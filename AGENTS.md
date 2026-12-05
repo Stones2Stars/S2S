@@ -1305,7 +1305,7 @@ the total-observability bar below.)
   data source" is not "gone", and a replaced info's XML must still never be read INTO THE GAME
   ([the hard rule](#build-and-test)).
 - **Docs-only changes go to `main` ONLY when the owner explicitly authorizes it**; default is the working branch. A
-  branch-coupled doc (e.g. cascade specs on `json-data-migration`) belongs with that work and commits on the branch.
+  branch-coupled doc (a spec for work living on a feature branch) belongs with that work and commits on the branch.
   The canonical straight-to-`main` docs are the INDEXES (`docs/indexes/DESPAIR_INDEX.*`, `REALISM_INDEX.*`, the
   COMPLEXITY catalog) — they pertain to no single branch. Nothing gameplay-affecting ever rides in a docs commit.
 - **⛔ COMMIT IS NOT PUSH, AND THE HARD GATE IS THE *PUSH*.** A commit on the wrong branch is a local mistake that
@@ -1337,6 +1337,12 @@ the total-observability bar below.)
   git rebase main` (a pure fast-forward when the rule holds — replayed commits mean the rule was violated upstream;
   STOP and surface it), verify `git log main..release` is empty, then push. Pushing `release` triggers the AppVeyor
   release build.
+- **⛔ A BRANCH CUT BEFORE THE REWORK IS NOT A SOURCE OF WORK.** The rework moved and rewrote most of `Sources/`, so
+  such a branch's paths and the code around its changes no longer exist: it is never rebased, merged or
+  cherry-picked forward, and its intent, where still live, belongs in `docs/plans/parked/`. ⚠ **A small FIX on one
+  is judged by its DEFECT, never its diff** — find the code in its new home and check whether the bug is still
+  there, then re-make the fix against the current tree. Deleting the branch without that check loses a live bug;
+  porting the diff revives a dead layout.
 - **Before adding commits to a PR, verify it has not already been merged**: `gh pr view <n> --json
   state,baseRefName` — confirm `state` is `OPEN` and `baseRefName` is what you assume (stacked PRs here can target a
   feature branch and merge out of order, silently missing `main`). If either is surprising, surface it before pushing.

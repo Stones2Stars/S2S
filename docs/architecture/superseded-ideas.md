@@ -538,3 +538,8 @@
     deposit index knew only the singleton. Replaced by the root being an ordinary tech record
     ([engine.md](../reference/engine.md)). **Never give a tech, or any registered info, a second record off its
     registry, and never route one type string to a different object than its id.**
+44. **THE `json-data-migration` BRANCH** *(dead — kept on the remote as a warning)* — the first home of the JSON
+    migration. It accumulated rollerskating until it could not be carried forward, and the migration was restarted.
+    The branch stays on GitHub as a reminder of what that drift costs, not as history to consult. **Never base work
+    on it, merge from it or commit to it, and never read a shape or ruling off it — the specs under `docs/` are the
+    only source.**
