@@ -101,7 +101,7 @@ candidate.
   entity's ordinary state ([not every legacy event is an event](#-the-scope-rule--what-the-machine-is-for)), and
   they fire when their condition holds, whether or not they offer a choice.
 - **A follow-up an event sets off for another player belongs to that event**, never to the other player's pick:
-  the trigger it `fires` on its `target` is asked whatever else that player has this turn.
+  the trigger it `fires` on that player's target is asked whatever else that player has this turn.
 
 ⚖ **A CHOICE IS ANSWERED ON THE TURN IT FIRES.** The popup offers no way to close it while an option is
 available, so nothing waits on the player; an unanswered choice expires after two turns as a safety net for a pick
@@ -112,22 +112,26 @@ subject forward.** It is the one way an action leads to another trigger: an even
 minor fire that may become a major one), and an outcome that sets off an event all author it. Anything that happens
 by chance, or because something else happened, is a trigger, so there is one way to set one off.
 
-⚖ **A SECOND PARTY IS THE TRIGGER'S `target` — the plural target of
-[json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md), never a new shape.** Where an
-event involves an entity other than its carrier — a rival player, that rival's city — the entry names the
-candidates the ordinary way (a plural kind, filtered by a condition) and narrows them to one with `max: 1` and an
-ordering; a random pick is `orderedBy: RANDOM`.
+⚖ **WHAT A TRIGGER HAPPENS TO, BEYOND ITS CARRIER, ARE ITS `targets` — each the plural target of
+[json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md) under a name the author picks,
+never a new shape.** A target names its candidates the ordinary way (a plural kind, filtered by a condition) and
+narrows them to one with `max: 1` and an ordering; a random pick is `orderedBy: RANDOM`. A trigger may have as many
+as the moment needs — the city a thing happens in, the rival it involves.
 ```jsonc
-"target": { "empires": { "all": [ <who qualifies> ] }, "max": 1, "orderedBy": "RANDOM" }
+"targets": {
+  "city":  { "cities":  { "all": [ <who qualifies> ] }, "max": 1, "orderedBy": "RANDOM" },
+  "rival": { "empires": { "all": [ <who qualifies>, <borders "city"> ] }, "max": 1, "orderedBy": "RANDOM" }
+}
 ```
-- **It resolves ONCE, when the trigger fires, and is remembered with it.** Every action and condition that follows
-  — the choices, a trigger it sets off, a quest it opens — names that same entity as `target`, as it names the
-  carrier as `self`. Re-resolving would let a quest's rival change under it.
-- **A trigger with no `target` has no second party**; a candidate set that comes up empty means the trigger does
-  not fire.
-- **When the second party chooses, that choice is a trigger carried BY the `target`.** The first party's option
-  `fires` it, the `target` becomes its carrier (`self`), and it offers its own `choices` to the `target`'s owner
-  like any other choice — so the second answer travels and applies exactly as the first one did.
+- **They resolve ONCE, in the order written, when the trigger fires, and are remembered with it.** A later target
+  may name an earlier one. Every action and condition that follows — the choices, a trigger it sets off, a quest
+  it opens — names each by its name, as it names the carrier as `self`. Re-resolving would let a quest's rival
+  change under it.
+- **A target that comes up empty means the trigger does not fire.**
+- **A second party is a target another player holds.** When that player chooses, the choice is a trigger carried
+  BY that target: the first party's option `fires` it, the target becomes its carrier (`self`), and it offers its
+  own `choices` to the target's owner like any other choice — so the second answer travels and applies exactly as
+  the first one did.
 
 ⚖ **A QUEST IS A STANDING GOAL THAT AN ACTION OPENS ON A PLAYER — `quest: { success, fail }`.** Each block is an
 ordinary trigger entry (`trigger` → `action`), so a quest is two triggers held open together, and the FIRST to fire
@@ -145,6 +149,35 @@ Its subject is the carrier of the trigger that opened it, and its conditions nam
 ([json.md §3.2](json/03-the-shared-vocabulary/02-scopes-the-containment-spine.md)) — a quest opened on a religion
 says "own the holy city of `self`" as a plain condition, with no reference mechanism of its own. An open quest is saved state; it is the one
 thing on this plane that waits across turns.
+
+## An event — `event_<name>.json`
+
+⚖ **AN EVENT IS AN ORDINARY ENTITY WHOSE PAYLOAD IS A TRIGGER.** One object per file,
+`Assets/Data/events/event_<name>.json`, type prefix `EVENT_`, carrying a `triggers` entry in the same shape as any
+other entity's ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) and pretty much nothing
+else — no event-only section, no event-only key.
+```jsonc
+{
+  "type": "EVENT_<NAME>",
+  "triggers": [ { "trigger": <prerequisites>, "chance": <odds>, "action": { "choices": [ <action>, <action> ] } } ]
+}
+```
+It is a new entity type, so it takes everything that requires
+([what a new entity type requires](#game-start-provisions--start-packages)).
+
+⚖ **HOW AN EVENT IS CHOSEN — once per player, on that player's turn, by this machine.** It arrives as the
+player-scoped turn event like the rest of the per-turn work
+([the spine is its only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)):
+1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
+   era's `eventChance`, never on the game's first turn. If it misses, no event is chosen.
+2. **Which events can?** The event's carrier (`self`) is this player. Every event whose `trigger` holds for it and
+   whose `targets` all resolve is a candidate.
+3. **Which one?** ONE candidate, picked by weight off the synchronized stream
+   ([at most one per player per turn](#choices-fires-and-quests)). The weight is the trigger's `chance`, and its
+   `per` scaler ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event
+   likelier the more of something the player has.
+4. **It fires:** its targets are remembered and its action applies — through the player's pick when it offers
+   `choices`.
 
 ## A new civilization — `newCivilization`
 

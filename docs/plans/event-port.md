@@ -13,19 +13,22 @@ shape first.
 - Quests with a stage between opening and closing (Holy Mountain's reveal): count them, then decide the shape.
 - Every `isHuman()` branch in the event Python: a gameplay difference between AI and human, listed for the owner.
 
+## The event entity
+- Stand up the `EVENT_` entity type ([triggers.md](../specs/triggers.md#an-event--event_namejson)): the
+  `Assets/Data/events/` folder, its row in the per-type repo dispatch, an `_order.json`, and the
+  [naming.md](../specs/naming.md) row moved off "XML only".
+
 ## What the trigger engine must apply
 An event's values are the existing channels and families, and its verbs are the one verb vocabulary shared with
 the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)): nothing
 here is new vocabulary. What is missing is the trigger engine APPLYING them, which today covers `grant`
 (buildings, civics, culture, techs, units, golden age, population, promotions, revolution, specialists, starting
 gold), `destroy`, `promote`, `heal` and property deltas.
-- Giving something is a `grant`, on the carrier or on the `target`. Channels the engine does not apply yet: gold
+- Giving something is a `grant`, on the carrier or on a target. Channels the engine does not apply yet: gold
   (including a random range), food, experience, tech progress, a bonus.
-- The occurred event as the source of its LASTING modifiers, rebuilt by the load reseed (building and plot yields,
-  commerces, happiness, health, free specialists, inflation, unit support).
 - The outcome verbs on a plot: `places`, `terraform`, and removing a bonus, feature, improvement or route.
 - Values with a `duration` (hurry anger, happy turns, revolt turns, immobile turns, anarchy).
-- `diplomacy` deposits on `target` (attitude, memory, espionage), war and peace.
+- `diplomacy` deposits on a target (attitude, memory, espionage), war and peace.
 - Ending another event or quest, religion and corporation spread.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
@@ -39,6 +42,8 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Civil War (`applyCivilWar`) belongs to the revolutions work, not this port
   ([revolutions-port.md](revolutions-port.md)).
 - New World Cities (`triggerNewWorldCities`) is not ported.
+- The per-game switch (`iPercentGamesActive`, `CvGame::isEventActive`: an event active in only X% of games) is not
+  ported; every event is always in the game.
 - The mercenary and pirate spawns are unit grants to the barbarian player; the unit's name is part of the grant.
 
 ## Defects found on the way

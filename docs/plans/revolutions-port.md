@@ -16,7 +16,7 @@ found so far; the revolution Python itself is uncensused
   `GAME.addPlayer` call passes three arguments to a four-argument binding. Porting it switches on a mechanic that
   has never run.
 - Author a revolution's demands as `choices` on its triggers; a revolution is not an event, so it stands outside
-  the one-random-event pick, and a demand on another player is a trigger its `target` carries
+  the one-random-event pick, and a demand on another player is a trigger that player's target carries
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - A standing revolutionary goal that resolves later is a `quest` (`success` / `fail`).
 - The duration-bound effects built for events (revolt turns, anarchy, hurry anger) are the same vocabulary here.
