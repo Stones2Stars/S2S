@@ -160,6 +160,11 @@ inputs differ between machines and must never decide synced code:
   synced code reads it through the owner of the unit, city or group it is deciding for. A `getBugOption*` read in
   synced code is a desync. ⚠ The setting is applied when the message EXECUTES, on every client including the
   sender — never set locally beside the send, or the sender's state runs ahead of everyone else's.
+  ⛔ **A GROUP'S owner is read through its HEAD UNIT (`getHeadOwner()`), never `CvSelectionGroup::getOwner()`.**
+  The EXE's UI selection list is a group it constructs itself and never `init`s, so its owner is `NO_PLAYER`
+  ([the ownerless UI selection group](unit-rendering/10-the-firaxis-reference-contract.md)), and it is the group
+  the goto-hover pathfinder is handed. `GET_PLAYER(NO_PLAYER)` reads before the player array: an access violation
+  at a small `faultAddr` (the option store's offset) the moment the player hovers a move target.
   ⚖ **A GAME-WIDE setting (`MODDERGAMEOPTION_*`) is the HOST's to decide**: only the host machine sends it
   (`CyGame.isRulesHost()` — the network host, the PitBoss server, or the only machine; each machine writes what
   it answered as `[SYNC/host]` in `Sync.log` once the game starts or loads), when it starts a game
