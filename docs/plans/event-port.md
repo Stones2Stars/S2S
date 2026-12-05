@@ -46,9 +46,9 @@ every legacy trigger as an `EVENT_` entry except the ones below.
   ([purely-Python effects are triggers](../specs/triggers.md#-purely-python-never-xml-effects-are-out-of-scope-for-this-data-model--but-out-of-scope-is-not-their-destination)).
 - `GLOBALWARMING` is wanted and stays `disabled` until its spec covers what its terrain changes do when they
   rewrite the map's areas ([its parked plan](parked/global-warming-mod.md)).
-- Every `isHuman()` branch in the event Python: a gameplay difference between AI and human, listed for the owner,
-  who rules per branch whether it is authored with `IS_HUMAN`
-  ([a predicate, never a field](../specs/triggers.md#an-event--event_namejson)) or dropped.
+- Every `isHuman()` branch in the event Python is authored as it stands, with `IS_HUMAN`
+  ([a predicate, never a field](../specs/triggers.md#an-event--event_namejson)); whether a branch keeps its
+  human/AI difference is a data decision made afterwards.
 
 ## The event entity
 - Stand up the `EVENT_` entity type ([triggers.md](../specs/triggers.md#an-event--event_namejson)): the
