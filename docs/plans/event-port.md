@@ -46,7 +46,9 @@ every legacy trigger as an `EVENT_` entry except the ones below.
   ([purely-Python effects are triggers](../specs/triggers.md#-purely-python-never-xml-effects-are-out-of-scope-for-this-data-model--but-out-of-scope-is-not-their-destination)).
 - `GLOBALWARMING` is wanted and stays `disabled` until its spec covers what its terrain changes do when they
   rewrite the map's areas ([its parked plan](parked/global-warming-mod.md)).
-- Every `isHuman()` branch in the event Python: a gameplay difference between AI and human, listed for the owner.
+- Every `isHuman()` branch in the event Python: a gameplay difference between AI and human, listed for the owner,
+  who rules per branch whether it is authored with `IS_HUMAN`
+  ([a predicate, never a field](../specs/triggers.md#an-event--event_namejson)) or dropped.
 
 ## The event entity
 - Stand up the `EVENT_` entity type ([triggers.md](../specs/triggers.md#an-event--event_namejson)): the
@@ -75,9 +77,13 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
 - Revealing a plot to a player (Holy Mountain): find its shape in [vision.md](../specs/vision.md) before naming a
   verb.
-- Predicate registry entries the conditions read and the registry lacks: impassable, lake, latitude, shares a
-  border, at war, has met, corporation headquarters, plot owner, is human, treasury. Engine-resolved token for the
-  world's default player count.
+- Conditions use the existing vocabulary ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)):
+  latitude, corporation headquarters (`IS_HEADQUARTERS`) and plot owner (`IS_OWNED`, `IS_FOREIGN`) are registry
+  entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
+  `foldTargets` set like `IS_WATER`. The registry gains only what has no entry: `IS_HUMAN`, and the relations to a
+  target — at war, has met, shares a border. The gold accumulated is the `TREASURY` token
+  ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), and the default player count a
+  world token beside `TARGET_NUM_CITIES`; the engine resolves both.
 
 ## Event dispositions
 - Civil War (`applyCivilWar`) belongs to the revolutions work, not this port

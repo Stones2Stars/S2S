@@ -10,6 +10,8 @@
   sequence; eras are ordered data defined in `Assets/Data/eras/`), **the commerce slider rates** `GOLD_RATE` /
   `RESEARCH_RATE` / `CULTURE_RATE` / `ESPIONAGE_RATE` (the player's current slider percents as plain counters —
   a wellbeing deposit per-scaled on one is "happiness per 10% culture rate" / "anger per gold rate"),
+  **`TREASURY`** (the gold the player has accumulated — gold itself is a yield; "at least 100 gold in the treasury"
+  is `{ "type": "TREASURY", "scope": "empire", "min": 100 }`),
   **`CULTURE_PERCENTAGE`** (the city's OWN-culture percent of its plot — the city-scope culture-share driver;
   foreign share authors as the `100 −` telescoping pair, never an inverse unit),
   **`CITY_LIMIT`** (SOURCE-resolved: the depositing civic's own city limit — its base-limit config × the

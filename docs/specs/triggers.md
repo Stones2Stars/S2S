@@ -184,6 +184,11 @@ that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-v
 event's occurrences, and the [tally](tally.md) reads it like any other count, so an event's `weight`, its
 prerequisites or one of its `choices` names `{ "type": "EVENT_<NAME>", "scope": "empire", "min": 1 }` to act
 differently once it has happened before. A second entry for "the same thing, again" is never authored.
+
+⚖ **WHAT AN EVENT TELLS APART IS A PREDICATE IN A CONDITION, NEVER A FIELD OF ITS OWN.** A human-only event, choice
+or quest entry names `IS_HUMAN` ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md))
+in its condition, and an AI-only one names it under `noneOf`; there is no `humanOnly` key. The same holds for every
+other distinction an event draws: the existing predicates, extended where one is missing.
 It is a new entity type, so it takes everything that requires
 ([what a new entity type requires](#game-start-provisions--start-packages)).
 
