@@ -8,13 +8,9 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > registries ([json.md §8](json.md)) the member set grows as states are identified from the data — an ongoing
 > activity, not a gap to close.
 
-> ⛔ **THIS DOC DOES NOT SPEC HOW A STATUS IS AUTHORED — THAT SHAPE DOES NOT EXIST YET.** Neither this file nor
-> [json.md §8](json.md) defines a JSON authoring shape for a status (timer / trigger / effect / expiry). Nothing
-> today is authored as data at all: every current status is applied only via a pseudo-promotion or a Python event
-> handler (see "Historically NOT a data block" below) and read through the runtime `hasStatus`/`ContextDict`
-> model this file DOES define. **Do not read this file as a complete data-model spec, and do not invent the
-> authoring shape to fill the gap** — that is exactly the guessing [the no-guessing rule](../../AGENTS.md#conduct)
-> bans. The shape is undesigned; see [Open](#open).
+> ⚖ **AN ACTION APPLIES A STATUS AS A GRANT.** `"grant": { "status": { "paralyze": 2 } }` adds two turns to
+> that status on the action's subject (a unit target, a city), through the holder's own status store. The block
+> name is §8's `status`, and its members are the states listed below.
 
 > **⚖ STATUS IS A SCOPE CONCEPT, NOT A UNIT ONE.** A unit is PARALYZED, a PLAYER is in a GOLDEN AGE, a
 > CITY is CELEBRATING — all three are the same mechanic: applied, ticking down every turn, over at zero. So each
@@ -47,14 +43,13 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 - ⚠ **It is id→COUNT like a city's `amenities`, but the COUNT MEANS SOMETHING ELSE** — an amenity's count is a
   refcount of live grantors (moved when events add or repeal one), a status's is TURNS REMAINING and moves on
   its own. Same shape, different model; do not merge the mechanisms.
-- Historically NOT a data block — a pseudo-promotion or a Python event stands in for it.
+- Applied by an action's `grant` (above); a pseudo-promotion or a Python handler standing in for one is legacy to
+  re-home.
 
 > **⚖ OPEN BY DESIGN — when we find more, we add more.** The `UnitStatus` enum is a HAND-MAINTAINED
 > list and identifying new statuses is an ongoing activity for the life of the mod, exactly as it is for
 > [tags](tags.md): a new member is a one-line addition, and **more arriving is the normal state, never a gap to
 > close**. ⛔ So this glossary is never "incomplete" against a finish line, and the short list is not a backlog.
-> ⚑ That nothing but an EVENT applies one today, and that no data authors one, is likewise BY DESIGN — the
-> standardization is the deliverable; the empty authoring surface is the model working.
 
 ## States
 
@@ -203,7 +198,6 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 ## Open
 - **Identify the faked states** — catalogue everything currently implemented as a pseudo-promotion or a Python
   event handler that is really a transient state, and list each here.
-- The **`state` data shape** — the formal model (timer / trigger / effect / expiry).
 
 ## See also
 - [json.md](json.md) §8 — the system. · [skills.md](skills.md) · [tags.md](tags.md) · [capabilities.md](capabilities.md).

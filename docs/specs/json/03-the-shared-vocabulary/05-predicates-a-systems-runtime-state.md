@@ -7,6 +7,12 @@ is **evaluated against the deposit's target** and so carries **no `_PLOT`/`_UNIT
 context: `IS_WATER` on `plots` = a water tile, on `units` = a sea unit. An **unknown/missing predicate is
 IGNORED**, never treated as false — retiring a system never spuriously disables unrelated data.
 
+⛔ **A predicate is never specific to one mechanic.** It states a fact about what it is evaluated against, and
+every mechanic that asks it supplies that; a data modder reads the predicate, never the code behind it, so one
+that answers in one mechanic and silently reads false in another is a trap. A relation is asked between the empire
+in context and its **counterpart**, the other empire the question is about, and whatever asks supplies the
+counterpart: a trade route its partner, an event the other player it involves.
+
 > **The predicate registry is EXTENSIBLE — and a condition is ALWAYS a predicate, never a bespoke member
 > ([conditions are predicates, never bespoke members](#35-predicates--a-systems-runtime-state-query)).** When a deposit's condition has no predicate named verbatim
 > below yet, **define a new predicate** (add it here, wire it in the evaluator, and emit the state fact it reads).
@@ -94,15 +100,23 @@ IGNORED**, never treated as false — retiring a system never spuriously disable
     every empire atom in an outcome gate (`TECH_X`, `IS_ANARCHY`) asks about the **unit's owner**, never the plot's —
     which is nobody on an unowned tile. That is how one unit carries a region per tech (the space settler's
     `{all: ["TECH_LUNAR_COLONIZATION", {terrain: [...]}]}` rows).
-  - **trade route** (evaluated against the ROUTE/its partner city): **`IS_FOREIGN`** (the route's partner belongs to
-    another team — the engine's foreign-trade gate, `CvCity::totalTradeModifier`; domestic routes are the plain
-    negation `"!IS_FOREIGN"`, never a second predicate) · **`SHARES_CIVIC`** (the route partner's owner runs the
-    deposit's SOURCE civic — the shared-civic trade bonus; only meaningful on a deposit a civic authors). Both
-    answer FALSE outside a route, so no package holds a deposit gated on them; the route's own modifier adds each
-    one per route ([the route-partner slot](../../../cascade/12-eval-ctx-and-counts.md)).
-- **parameterized** `{ PREDICATE: param }`: `{HAS_FEATURE: FEATURE_X}` · `{HAS_TERRAIN: TERRAIN_X}` ·
+  - **relation** (between the empire in context and its counterpart,
+    [the counterpart slot](../../../cascade/12-eval-ctx-and-counts.md)): **`IS_FOREIGN`** (the counterpart is
+    another player than `self`; **`{ "IS_FOREIGN": "team" }`** another team, which is the engine's foreign-trade
+    gate, `CvCity::totalTradeModifier`. Bare `"IS_FOREIGN"` is `{ "IS_FOREIGN": "self" }`, and the parameter is
+    `self` or `team` only. The same side is the plain negation, never a second predicate) · **`SHARES_CIVIC`** (the
+    counterpart runs the deposit's SOURCE civic — the shared-civic trade bonus; only meaningful on a deposit a civic
+    authors). Both answer FALSE with no counterpart in hand. A trade route supplies its partner route by route, so
+    no package holds a deposit gated on them; the route's own modifier adds each one per route.
+- **parameterized** `{ PREDICATE: param }`. ⛔ **The key states what kind of thing its parameter is, and takes
+  that kind only**: a bonus is `HAS_BONUS`, a bonus class is `HAS_BONUSCLASS`, never one key reading its
+  parameter's prefix to decide. The data says explicitly what it means; ambiguity in the structure is the defect.
+  `{HAS_FEATURE: FEATURE_X}` · `{HAS_TERRAIN: TERRAIN_X}` ·
   `{HAS_IMPROVEMENT: IMPROVEMENT_X}` (the plot carries that improvement — the plots-filter twin of terrain/feature) ·
-  `{HAS_BONUS: BONUS_X}` · `{HAS_RELIGION: RELIGION_X}` · `{STATE_RELIGION: RELIGION_X}` · `{IS_HOLY_CITY: RELIGION_X}` ·
+  `{HAS_BONUS: BONUS_X}` (a `BONUS_` id only) · `{HAS_BONUSCLASS: BONUSCLASS_X}` (the plot's bonus is one whose
+  `bonusClassType` is that class — the category a list of bonuses would otherwise spell out; read at load into the
+  class's member bonuses) ·
+  `{HAS_RELIGION: RELIGION_X}` · `{STATE_RELIGION: RELIGION_X}` · `{IS_HOLY_CITY: RELIGION_X}` ·
   `{IS_HEADQUARTERS: CORPORATION_X}` (the city is that corporation's HQ — the corp analog of `{IS_HOLY_CITY: …}`;
   carries the corp-HQ revenue condition) ·
   `{HAS_CORPORATION: CORPORATION_X}` ·
@@ -130,5 +144,20 @@ IGNORED**, never treated as false — retiring a system never spuriously disable
   `{all:["IS_LAND","HAS_COAST"]}`; flat land = `{all:["IS_LAND","IS_FLATLANDS"]}` (domain + relief). No bespoke
   "mars-peak"/"coastal-land" type.
 - **negation** uses the `disabled` twin (§3.9) or `noneOf` — never a `false` value.
+- **defined predicates** — a condition written once and used by name, so the same logic is never spelled out
+  twice. One file per predicate under `Assets/Data/predicates/`, holding an ordinary condition:
+  ```jsonc
+  { "type": "PREDICATE_MET_AT_PEACE",
+    "condition": { "all": [ { "IS_FOREIGN": "team" }, { "HAS_MET": "self" }, { "noneOf": [ { "IS_AT_WAR": "self" } ] } ] } }
+  ```
+  Any condition names it as a bare string, `"PREDICATE_MET_AT_PEACE"`, and it reads as that condition against the
+  same target. The `PREDICATE_` prefix ([naming.md](../../naming.md)) is what keeps a name from ever meaning
+  anything else.
+  - **It is expanded into the condition at load**, so every machine sees the ordinary atoms it holds — the
+    enabler's re-gating index included — and nothing evaluates a reference.
+  - **A defined predicate may name another; one that reaches itself is refused** and reported in the load
+    census, and the name it was used under reads as an unknown predicate.
+  - **An undefined name is an unresolved id** in the load census, like any other.
+  - A file exists for a predicate the data names, never speculatively.
 - (a `PROPERTY_*` band atom is the one exception to presence=`min:1` — absent `min` = no lower bound; §3.4.)
 

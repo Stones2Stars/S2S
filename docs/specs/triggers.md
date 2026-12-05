@@ -92,8 +92,21 @@ response.
 - **The pick travels as the choice's INDEX**, never as an identity of its own, and every machine checks it against
   the list before applying it. A choice is not a registry entity.
 - **What a choice offers is read off its action** — whether it can land — plus an optional condition for a true
-  precondition. Its help text is generated from the action, and the AI values it by what the action does; no
+  precondition, the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)'s own `enabled` / `disabled`
+  pair beside its verbs. Its help text is generated from the action, and the AI values it by what the action does; no
   authored AI weight.
+- **A trigger entry and a choice each carry an optional `text`**: the flavour the player reads, as a text key. On
+  the entry it is what the moment says (the popup's body); on a choice it is that option's own line, beside its verbs —
+  `{ "text": "TXT_KEY_…", "grant": { … } }`. The generated help text describes what the action does and stands
+  next to it, never in its place.
+- **A trigger entry and a choice each carry an optional `announcement`**: the text key the OTHER players read when
+  it happens ("the Romans have struck gold"). `text` is for the player it happens to; `announcement` is for
+  everyone else.
+- **Either takes one text key, or a list of [entries](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)**
+  (`{ "value": <text key>, "enabled"?: <condition>, "disabled"?: <condition> }`), and one of the entries whose
+  condition holds is shown,
+  drawn at random. That covers both variants and text that changes with the era. The draw decides only what is
+  shown, so it never comes off the synchronized stream.
 
 ⚖ **AT MOST ONE RANDOMLY OCCURRING EVENT PER PLAYER PER TURN.** Every event that could occur at random for a
 player this turn is a candidate; the engine picks ONE by its authored weight, off the synchronized stream, and the
@@ -103,7 +116,7 @@ candidate.
   entity's ordinary state ([not every legacy event is an event](#-the-scope-rule--what-the-machine-is-for)), and
   they fire when their condition holds, whether or not they offer a choice.
 - **A follow-up an event sets off for another player belongs to that event**, never to the other player's pick:
-  the trigger it `fires` on that player's target is asked whatever else that player has this turn.
+  the trigger it `fires` for that player is asked whatever else that player has this turn.
 
 ⚖ **A CHOICE IS ANSWERED ON THE TURN IT FIRES.** The popup offers no way to close it while an option is
 available, so nothing waits on the player; an unanswered choice expires after two turns as a safety net for a pick
@@ -114,26 +127,21 @@ subject forward.** It is the one way an action leads to another trigger: an even
 minor fire that may become a major one), and an outcome that sets off an event all author it. Anything that happens
 by chance, or because something else happened, is a trigger, so there is one way to set one off.
 
-⚖ **WHAT A TRIGGER HAPPENS TO, BEYOND ITS CARRIER, ARE ITS `targets` — each the plural target of
-[json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md) under a name the author picks,
-never a new shape.** A target names its candidates the ordinary way (a plural kind, filtered by a condition) and
-narrows them to one with `max: 1` and an ordering; a random pick is `orderedBy: RANDOM`. A trigger may have as many
-as the moment needs — the city a thing happens in, the rival it involves.
-```jsonc
-"targets": {
-  "city":  { "cities":  { "all": [ <who qualifies> ] }, "max": 1, "orderedBy": "RANDOM" },
-  "rival": { "empires": { "all": [ <who qualifies>, <borders "city"> ] }, "max": 1, "orderedBy": "RANDOM" }
-}
-```
-- **They resolve ONCE, in the order written, when the trigger fires, and are remembered with it.** A later target
-  may name an earlier one. Every action and condition that follows — the choices, a trigger it sets off, a quest
-  it opens — names each by its name, as it names the carrier as `self`. Re-resolving would let a quest's rival
-  change under it.
-- **A target that comes up empty means the trigger does not fire.**
-- **A second party is a target another player holds.** When that player chooses, the choice is a trigger carried
-  BY that target: the first party's option `fires` it, the target becomes its carrier (`self`), and it offers its
-  own `choices` to the target's owner like any other choice — so the second answer travels and applies exactly as
-  the first one did.
+⛔ **THE DATA NEVER TARGETS. THE ENGINE DECIDES WHAT EVENT POPS, AND WHERE.** A trigger's condition is evaluated
+in contexts like every other condition ([the eval contexts](../cascade/12-eval-ctx-and-counts.md)), and the engine
+picks one context it holds in: the plot, its city, a unit there, and the counterpart when the condition asks a
+relation ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)). Every effect
+lands on the object of its own scope in that context, as a deposit with no plural target does
+([json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md)): food on the city, a status on
+the unit, a bonus on the plot. An effect on every object of a kind takes its plural target, the ordinary §6 address
+([json.md §6.1](json/07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on)):
+`"food": { "empire": { "cities": { "flat": 150 } } }` feeds every city of the empire. A relation verb (`attitude`,
+`war`) acts between `self` and the counterpart.
+- **A second party is the counterpart.** When it answers, the choice is an event the first party's option `fires`:
+  it runs in the same context with the two roles swapped, so the counterpart is its carrier (`self`) and the first
+  party its counterpart, and it offers its own `choices` like any other — so the second answer travels and applies
+  exactly as the first one did. A message the second party only reads is the same: a fired event with a `text`
+  and no `choices`.
 
 ⚖ **A QUEST IS A STANDING GOAL THAT AN ACTION OPENS ON A PLAYER — `quest: { success, fail }`.** Each block is an
 ordinary trigger entry (`trigger` → `action`), so a quest is two triggers held open together, and the FIRST to fire
@@ -153,9 +161,9 @@ stays open. So something that happens partway through a quest — the holy mount
 is strong enough — is one more entry, never a stage; a quest has no stages.
 ```jsonc
 "quest": {
-  "triggers": [ { "trigger": <faith condition>, "action": <reveal "mountain" to the player> } ],
-  "success":  { "trigger": <own "mountain">,     "action": { "choices": [ <reward>, <reward> ] } },
-  "fail":     { "trigger": <another owns "mountain">, "action": { <message> } }
+  "triggers": [ { "trigger": <faith condition>, "action": <reveal the plot to the player> } ],
+  "success":  { "trigger": <own the plot>,     "action": { "choices": [ <reward>, <reward> ] } },
+  "fail":     { "trigger": <another owns the plot>, "action": { <message> } }
 }
 ```
 
@@ -173,17 +181,23 @@ else — no event-only section, no event-only key.
 ```jsonc
 {
   "type": "EVENT_<NAME>",
-  "triggers": [ { "trigger": <prerequisites>, "weight": <share>, "action": { "choices": [ <action>, <action> ] } } ]
+  "triggers": [ { "trigger": <prerequisites>, "weight": <share>, "text": <text key>,
+                  "action": { "choices": [ { "text": <text key>, <verbs> }, { "text": <text key>, <verbs> } ] } } ]
 }
 ```
 ⚖ **AN EVENT AUTHORS `weight`, NEVER `chance`.** `chance` is odds, a percentage rolled on its own; an event's
 number is its SHARE of the one random pick below, relative to the other candidates, so it carries the word for
-that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-vocabulary.md)).
+that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-vocabulary.md)). An event with no
+`weight` is never a random candidate: it happens only when a `fires` sets it off.
 
 ⚖ **AN EVENT THAT COMES BACK IS ONE EVENT, READING HOW OFTEN IT HAS HAPPENED.** The player keeps a count of each
 event's occurrences, and the [tally](tally.md) reads it like any other count, so an event's `weight`, its
 prerequisites or one of its `choices` names `{ "type": "EVENT_<NAME>", "scope": "empire", "min": 1 }` to act
 differently once it has happened before. A second entry for "the same thing, again" is never authored.
+
+⚖ **WHAT AN EVENT DID STAYS IN THE GAME STATE, NEVER TIED BACK TO THE EVENT.** Its results land on the objects
+they changed and are saved there; nothing reads them through the event. Removing an event therefore stops it
+happening again, and everything it already did stays.
 
 ⚖ **WHAT AN EVENT TELLS APART IS A PREDICATE IN A CONDITION, NEVER A FIELD OF ITS OWN.** A human-only event, choice
 or quest entry names `IS_HUMAN` ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md))
@@ -197,14 +211,14 @@ player-scoped turn event like the rest of the per-turn work
 ([the spine is its only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)):
 1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
    era's `eventChance`, never on the game's first turn. If it misses, no event is chosen.
-2. **Which events can?** The event's carrier (`self`) is this player. Every event whose `trigger` holds for it and
-   whose `targets` all resolve is a candidate.
+2. **Which events can?** The event's carrier (`self`) is this player. Every event whose `trigger` holds in one of
+   its contexts is a candidate.
 3. **Which one?** ONE candidate, picked by weight off the synchronized stream
    ([at most one per player per turn](#choices-fires-and-quests)), by its `weight`; the `per` scaler on it
    ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the
    more of something the player has.
-4. **It fires:** its targets are remembered and its action applies — through the player's pick when it offers
-   `choices`.
+4. **It fires** in the context the engine picks, and its action applies there — through the player's pick when it
+   offers `choices`.
 
 ## A new civilization — `newCivilization`
 

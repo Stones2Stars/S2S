@@ -45,7 +45,7 @@
     "percent": [
      {
       "value": 100,
-      "enabled": "IS_FOREIGN"
+      "enabled": { "IS_FOREIGN": "team" }
      }
     ]
    }

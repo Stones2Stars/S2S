@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_WEDDING_FEUD_OTHER_2",
+ "triggers": [ { "text": "TXT_KEY_EVENT_WEDDING_FEUD_OTHER_2", "action": { "gold": 100 } } ]
+}

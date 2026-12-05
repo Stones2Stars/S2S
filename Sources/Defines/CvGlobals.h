@@ -56,6 +56,7 @@ class CvLandscapeInfo;
 class CvTerrainInfo;
 class CvBonusClassInfo;
 class CvFoldTargetInfo;
+class CvPredicateInfo;
 class CvBonusInfo;
 class CvFeatureInfo;
 class CvCivilizationInfo;
@@ -383,6 +384,8 @@ public:
 	// The generalized-plot-predicate fold sets (json.md par.3.5 -- we never fold onto a boolean).
 	int getNumFoldTargetInfos() const;
 	CvFoldTargetInfo& getFoldTargetInfo(int iIndex) const;
+	int getNumPredicateInfos() const;
+	CvPredicateInfo& getPredicateInfo(int iIndex) const;
 
 	int getNumBonusInfos() const;
 	const std::vector<CvBonusInfo*>& getBonusInfos() const;
@@ -998,6 +1001,7 @@ protected:
 	std::vector<CvBonusClassInfo*> m_paBonusClassInfo;
 public:
 	std::vector<CvFoldTargetInfo*> m_paFoldTargetInfo;
+	std::vector<CvPredicateInfo*> m_paPredicateInfo;
 private:
 	std::vector<CvBonusInfo*> m_paBonusInfo;
 	std::vector<CvImprovementInfo*> m_paImprovementInfo;

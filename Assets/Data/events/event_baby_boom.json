@@ -1,0 +1,20 @@
+{
+ "type": "EVENT_BABY_BOOM",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_WARFARE", "!IS_AT_WAR" ] },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_BABY_BOOM_1",
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_BABY_BOOM_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_BABY_BOOM_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BABY_BOOM_1", "food": { "empire": { "cities": { "flat": 150 } } } },
+     { "text": "TXT_KEY_EVENT_BABY_BOOM_2", "gold": -250, "food": { "empire": { "cities": { "flat": 350 } } } }
+    ]
+   }
+  }
+ ]
+}

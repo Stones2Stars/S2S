@@ -44,6 +44,7 @@
 #include "CvHurryInfo.h"
 #include "CvBonusClassInfo.h"
 #include "CvFoldTargetInfo.h"
+#include "CvPredicateInfo.h"
 #include "CvInfos.h"               // the umbrella -- the remaining RJ_REPO_TYPES complete types with no own header
 #include "Data/CvReversePass.h"        // reversePassRun/reversePassCounts -- the ONE general reverse pass (docs/cascade.md §1 (reverse lookups are populated once, at load))
 #include "Enabler/CvEnablerKernel.h"   // EnablerKernel::clearCompiledIndexes -- the operate index compiles from the infos this re-map frees
@@ -274,6 +275,7 @@ static void rj_find(const std::string& dir, std::vector<std::string>& out)
 	X("BUILD_",         CvBuildInfo)          \
 	X("WORLDSIZE_",     CvWorldInfo)          \
 	X("FOLDTARGET_",    CvFoldTargetInfo)    \
+	X("PREDICATE_",     CvPredicateInfo)     \
 	X("PROPERTY_",      CvPropertyInfo)
 
 // get-or-create the entity's CvInfo (the reader calls mapFrom on it); NULL for types with no repo home.
@@ -445,12 +447,53 @@ static void loadJsonEnsureStore()
 		(unsigned)(GetTickCount() - scanT0)).c_str(), true, false);
 }
 
+// type -> its parsed JSON, built on the first lookup and gone with the store.
+static std::map<std::string, const picojson::value*>* s_jsonByType = NULL;
+
 // Free the store COMPLETELY (the postmenu pass end -- patterns.md: every JSON-shaped object is freed before
 // load ends).
 static void loadJsonFreeStore()
 {
+	delete s_jsonByType;
+	s_jsonByType = NULL;
 	delete s_jsonStore;
 	s_jsonStore = NULL;
+}
+
+static const std::map<std::string, const picojson::value*>& rj_typeIndex()
+{
+	loadJsonEnsureStore();
+	if (s_jsonByType == NULL)
+	{
+		s_jsonByType = new std::map<std::string, const picojson::value*>();
+		for (size_t iRecord = 0; iRecord < s_jsonStore->size(); ++iRecord)
+		{
+			const JsonFileRecord& record = (*s_jsonStore)[iRecord];
+			if (!record.type.empty())
+			{
+				(*s_jsonByType)[record.type] = &record.value;
+			}
+		}
+	}
+	return *s_jsonByType;
+}
+
+const picojson::value* rjEntityJson(const std::string& szType)
+{
+	const std::map<std::string, const picojson::value*>& typeIndex = rj_typeIndex();
+	const std::map<std::string, const picojson::value*>::const_iterator found = typeIndex.find(szType);
+	return found == typeIndex.end() ? NULL : found->second;
+}
+
+void rjEntityJsonsWithPrefix(const std::string& szPrefix,
+	std::vector<std::pair<std::string, const picojson::value*> >& aOutEntities)
+{
+	const std::map<std::string, const picojson::value*>& typeIndex = rj_typeIndex();
+	for (std::map<std::string, const picojson::value*>::const_iterator entity = typeIndex.lower_bound(szPrefix);
+		entity != typeIndex.end() && entity->first.compare(0, szPrefix.size(), szPrefix) == 0; ++entity)
+	{
+		aOutEntities.push_back(*entity);
+	}
 }
 
 // Does the record's directory sit under the category folder (equal, or a subdirectory of it)?

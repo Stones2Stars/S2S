@@ -7,6 +7,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvFoldTargetInfo.h"   // complete type for the foldtargets category load
+#include "CvPredicateInfo.h"    // complete type for the predicates category load
 #include "UI/CvArtFileMgr.h"
 #include "CvBuildingInfo.h"
 #include "UI/CvGameTextMgr.h"
@@ -794,6 +795,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	LoadGlobalClassInfoJson(GC.m_paTerrainInfo, "terrains");
 	// the generalized-plot-predicate fold sets -- AFTER terrains, whose ids their FK lists resolve to
 	LoadGlobalClassInfoJson(GC.m_paFoldTargetInfo, "foldtargets");
+	LoadGlobalClassInfoJson(GC.m_paPredicateInfo, "predicates");
 	LoadGlobalClassInfo(GC.m_paYieldInfo, "CIV4YieldInfos", "Terrain", L"/Civ4YieldInfos/YieldInfos/YieldInfo", false);
 	LoadGlobalClassInfo(GC.m_paCommerceInfo, "CIV4CommerceInfo", "GameInfo", L"/Civ4CommerceInfo/CommerceInfos/CommerceInfo", false);
 	LoadGlobalClassInfoJson(GC.m_aEraInfo, "eras");   // #430: JSON-fed (was CIV4EraInfos.xml)

@@ -45,7 +45,13 @@
 >   per-count-derived (the property-spawn shape the data authors). An event authors **`weight`** in its place, its
 >   share of the one random pick ([triggers.md](../triggers.md#an-event--event_namejson)).
 > - **`action`** — an OPEN verb registry: **`destroy`** · **`grant`** (the §5 payload vocabulary nested whole) ·
->   `promote` / `heal` / property deltas / **`fires`** (sets off another trigger) / **`quest`** (opens a standing
+>   `promote` / `heal` / property deltas / **`attitude`** (`"attitude": { "value": -1, "duration": 50, "reason":
+>   <text key> }` changes the attitude between the carrier and its counterpart
+>   ([§3.5](03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), both ways, for `duration` turns;
+>   `"mutual": false` changes only the counterpart's attitude toward the carrier; the reason is the text the
+>   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, filtered by its
+>   `enabled`, it changes the attitude with each of them ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
+>   where that declaration is allowed) / **`fires`** (sets off another trigger) / **`quest`** (opens a standing
 >   goal) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
 >   `places`, `terraform`, `found`, `consumes`) is used as spelled there and never re-coined. Two outcome keys are
 >   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which
@@ -55,6 +61,8 @@
 >   A verb needs no way to name its own carrier, exactly as a `grants` happening never names the source whose
 >   considered action it is. ⛔ So do NOT extend the `SELF` count-token (§3.1) into a target vocabulary; the
 >   off-spine `self` scope (§3.2) is the word, and the carrier is implicit everywhere else.
+> - **`text`** and **`announcement`** — optional, on an entry and on a choice: the text key the player reads, and
+>   the one every other player reads ([triggers.md](../triggers.md#choices-fires-and-quests)).
 >
 > ⚖ **A trigger may read an event from UP the containment spine — the plot hears its city.** The spine
 > (§3.2) puts `plot` directly under `city`, so a city's happening reaching the plot beneath it is an ordinary
@@ -122,6 +130,11 @@
   ask is never "is this a specialist?" but "does removing the source remove it?" — if it does, it is the
   modifier family and belongs nowhere near `grants`.
 - **numeric pulses** — `grants.<channel>: value` (`grants.revolution: -100`, `grants.goldenAge`).
+- **⚖ An action's `grant` lands on the action's SUBJECT and stays.** Whatever an event leaves behind is a grant:
+  extra happiness or health in a city, a yield on a plot, espionage points with another player, a specialist, a
+  promotion. It is handed over once and kept in the receiver's saved grant store, never in a value
+  the engine derives ([cascade](../../cascade/05-three-planes.md)). A grant onto one building of a city takes the
+  §6 named-entity key: `"grant": { "gold": { "buildings": { "BUILDING_TEMPLE": 2 } } }`.
 - **Founder buildings are PLAIN `grants.buildings` on the settler** — the settler's considered action IS
   founding, so no bespoke section exists; an entry may carry `enabled` (`{ "building": BUILDING_X, "enabled"?:
   <condition> }`). **A settler granting buildings at settle time is a NEW mechanic coined for this rework

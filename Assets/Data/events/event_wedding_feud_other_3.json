@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_WEDDING_FEUD_OTHER_3",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_WEDDING_FEUD_OTHER_3",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_POPUP_YES", "gold": 300, "war": true },
+     { "text": "TXT_KEY_POPUP_NO", "gold": 300 }
+    ]
+   }
+  }
+ ]
+}

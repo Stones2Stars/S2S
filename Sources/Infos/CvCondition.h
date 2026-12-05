@@ -97,11 +97,12 @@ enum CvCascPredKind
 	///<summary>The city is on its owner's capital's area -- the home-continent test (json §3.5); "other areas" is
 	/// its negation. Re-resolved on the capital facts, since moving the capital moves the home area.</summary>
 	CASC_PRED_IS_HOME_AREA,
-	///<summary>Trade route (json §3.5), evaluated against the route's partner (CvCascadeEvalCtx::routePartner):
-	/// the partner belongs to another team.</summary>
+	///<summary>Relation (json §3.5), between the empire in context and its counterpart
+	/// (CvCascadeEvalCtx::counterpart): the counterpart is another player than self, or another team when the
+	/// node's scope is CASC_SCOPE_TEAM.</summary>
 	CASC_PRED_IS_FOREIGN,
-	///<summary>Trade route (json §3.5), evaluated against the route's partner: the partner's owner runs the
-	/// deposit's source civic (a source-slot predicate).</summary>
+	///<summary>Relation (json §3.5): the counterpart runs the deposit's source civic (a source-slot
+	/// predicate).</summary>
 	CASC_PRED_SHARES_CIVIC,
 
 	NUM_CASC_PRED_KINDS

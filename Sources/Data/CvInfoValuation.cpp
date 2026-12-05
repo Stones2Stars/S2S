@@ -1421,7 +1421,7 @@ int InfoValuation::routeGatedTradeModifier(const CvCity& city, const CvCity& par
 	const CvPlayer& owner = GET_PLAYER(city.getOwner());
 	CvCascadeEvalCtx evalCtx;
 	fillEvalCtx(city.getCityContext(), owner.getEmpireContext(), NULL, evalCtx);
-	evalCtx.routePartner = &GET_PLAYER(partner.getOwner()).getEmpireContext();
+	evalCtx.counterpart = &GET_PLAYER(partner.getOwner()).getEmpireContext();
 	// A gated deposit counts where its source deposited -- the city's buildings into the city's package, the
 	// owner's civics, traits and techs into the empire and team packages -- at the multiplicity it applied there.
 	const CvCascScope aeScopes[3] = { CASC_SCOPE_CITY, CASC_SCOPE_EMPIRE, CASC_SCOPE_TEAM };

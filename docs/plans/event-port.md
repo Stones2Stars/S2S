@@ -19,7 +19,7 @@ every legacy trigger as an `EVENT_` entry except the ones below.
     `BUILDING_DISEASE_BUBONIC_PLAGUE`, `SMALLPOX` on `BUILDING_DISEASE_SMALLPOX`, `INFLUENZA`, `INFLUENZA1` and
     `INFLUENZA2` on `BUILDING_DISEASE_COMMON_COLD`, `GLOBALWARMING` on `BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING`.
   - On the city, by its unhappiness: `INDUSTRIAL_ACTION`, `NATIONAL_ANTHEM`, `SHERIFF`, `SLAVE_REVOLT`. `LOOTERS`
-    is carried by a neighbour's unhappy city, and its target is the player next door.
+    is carried by a neighbour's unhappy city, and the player next door is its counterpart.
   - On the city, by its unhealthiness: `SNAKEOIL`.
   - On the achievement building a great person places (`BUILDING_ACHIEVEMENT_<NAME>`, in the construct repertoire
     of the great-person units): the eight `<NAME>_ACHIEVEMENT` triggers, a reward the player plans for.
@@ -51,9 +51,13 @@ every legacy trigger as an `EVENT_` entry except the ones below.
   human/AI difference is a data decision made afterwards.
 
 ## The event entity
-- Stand up the `EVENT_` entity type ([triggers.md](../specs/triggers.md#an-event--event_namejson)): the
-  `Assets/Data/events/` folder, its row in the per-type repo dispatch, an `_order.json`, and the
-  [naming.md](../specs/naming.md) row moved off "XML only".
+In this order:
+1. Author the event JSONs into `Assets/Data/events/`, with an `_order.json`. Until step 4 nothing maps them.
+2. Cut the XML event load (`CIV4EventInfos`, `CIV4EventTriggerInfos`) and the event Python.
+3. Cut every variable and function that reads the XML event fields.
+4. Wire the JSON into `CvEventInfo`, which the JSON entity takes over: its row in the per-type repo dispatch
+   ([triggers.md](../specs/triggers.md#an-event--event_namejson)), and the [naming.md](../specs/naming.md) row
+   moved off "XML only".
 
 ## What the trigger engine must apply
 An event's values are the existing channels and families, and its verbs are the one verb vocabulary shared with
@@ -61,39 +65,77 @@ the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstags
 here is new vocabulary. What is missing is the trigger engine APPLYING them, which today covers `grant`
 (buildings, civics, culture, techs, units, golden age, population, promotions, revolution, specialists, starting
 gold), `destroy`, `promote`, `heal` and property deltas.
-- Giving something is a `grant`, on the carrier or on a target. Channels the engine does not apply yet: gold
-  (including a random range), food, experience, tech progress, a bonus.
-- The outcome verbs on a plot: `places`, `terraform`, and removing a bonus, feature, improvement or route.
-- Values with a `duration` (hurry anger, happy turns, revolt turns, immobile turns, anarchy).
-- `diplomacy` deposits on a target (attitude, memory, espionage), war and peace.
+- Giving something is a `grant`, landing on the object of its own scope in the context, and what an event leaves
+  behind is one too
+  ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). Channels the engine does not
+  apply yet: gold (including a random range), food, experience, tech progress, a bonus, happiness and health in a
+  city, a yield on a plot or on one building, espionage points with another player, inflation, unit support.
+  Attitude is not a grant: it is the `attitude` action below.
+- The outcome verbs on a plot: `places`, `terraform`, and `destroy` on a bonus, feature, improvement or route.
+- Values with a `duration` (hurry anger, revolt turns, immobile turns, anarchy). Happy turns are the outcome
+  verb `happiness: { "duration": N }` ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)),
+  which the trigger engine applies as the outcome does.
+- `war`: the carrier declares war on its counterpart ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
+- Peace with the counterpart.
+- An event a choice `fires` for the counterpart runs in the same context with the roles swapped; an event with no
+  `weight` is never a random candidate ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- Attitude changed by an action: `"attitude": { "value": -2, "duration": 50, "reason": <text key> }` changes the
+  attitude between the carrier and its counterpart, both ways unless `"mutual": false` limits it to the
+  counterpart's attitude toward the carrier. Each change is state its holder keeps
+  as its own record — the amount, the turns left and the reason — never folded into the AI memory counts. The
+  diplomacy list shows the reason beside the amount, and the record ends when its turns run out.
 - Ending another event or quest, religion and corporation spread.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
 - `fires` (set off another trigger): the trigger engine applies it, and the outcome's `triggers` key (read by
   `CvOutcome.cpp`) is replaced by it.
 - An event's trigger reads `weight` (its share of the pick), never `chance`.
+- The trigger parser (`CvTriggers.cpp`) reads `choices`, `text` and `announcement`
+  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The event engine picks the context an event pops in — the plot, its city, a unit there, the counterpart — and
+  each effect lands on the object of its own scope in it ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The plot context of a city's vicinity walk binds each plot, and the plot atoms answer about it ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md):
+  target-relative). Today `HAS_TERRAIN`, `HAS_FEATURE` and `HAS_IMPROVEMENT` read a bound plot only when a unit is
+  bound, and the `TERRAIN_` / `FEATURE_` / `IMPROVEMENT_` / `ROUTE_` atoms always scan the city's radius.
 - The player's count of each event's occurrences, saved on the player, and the tally's `EVENT_` domain that
   reads it ([tally.md §5](../specs/tally.md#5-domain-coverage)); `m_triggersFired` is its `min: 1` case and goes.
 - The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
 - Revealing a plot to a player (Holy Mountain): find its shape in [vision.md](../specs/vision.md) before naming a
   verb.
 - Conditions use the existing vocabulary ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)):
-  latitude, corporation headquarters (`IS_HEADQUARTERS`) and plot owner (`IS_OWNED`, `IS_FOREIGN`) are registry
-  entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
-  `foldTargets` set like `IS_WATER`. The registry gains only what has no entry: `IS_HUMAN`, and the relations to a
-  target — at war, has met, shares a border. The gold accumulated is the `TREASURY` token
+  latitude, corporation headquarters (`IS_HEADQUARTERS`), plot owner (`IS_OWNED`) and another player or team
+  (`IS_FOREIGN`, `{ "IS_FOREIGN": "team" }`) are registry entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
+  `foldTargets` set like `IS_WATER`. The registry gains only what has no entry: `IS_HUMAN`, and the relations to another
+  player — `{ "IS_AT_WAR": "self" }`, `{ "HAS_MET": "self" }`, `{ "SHARES_BORDER": "self" }`,
+  `{ "SHARES_STATE_RELIGION": "self" }`, asked between the counterpart and `self`. Bare, `IS_AT_WAR` is at war with anyone, as bare `IS_HOLY_CITY` is any religion's holy city. The gold accumulated is the `TREASURY` token
   ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), and the default player count a
   world token beside `TARGET_NUM_CITIES`; the engine resolves both.
+- The relations go into [json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)
+  and the condition parser.
+- The other player an event involves fills the counterpart slot ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)),
+  so `IS_FOREIGN` answers for `PREDICATE_MET_AT_PEACE` unchanged, and `HAS_MET`,
+  `IS_AT_WAR`, `SHARES_BORDER` and `SHARES_STATE_RELIGION` read the same slot.
 
 ## Event dispositions
 - Civil War (`applyCivilWar`) belongs to the revolutions work, not this port
   ([revolutions-port.md](revolutions-port.md)).
 - New World Cities (`triggerNewWorldCities`) is not ported.
+- Baby Boom fires at peace with everyone (`"!IS_AT_WAR"`). Legacy also required a war to have ended the turn
+  before; nothing measures how long ago a war ended, so that part is not ported.
+- Farm Bandits pops on a plot with a farm and a road in a city's vicinity: its food loss is that city's, and its paralysis lands
+  on a unit in that city.
+- Wedding Feud's other-player side is three fired events, run with the roles swapped: each pays the counterpart
+  its gold, two are messages, and the third offers the choice to declare war, which the AI values like any choice.
 - The seven triggers that carry no event (`FOREST_NEW_2`, `MOTHER_LODE`, `WASHED_OUT`, `SANDSTORM`, `BLIZZARD`,
   `BONUS_TAX`, `TORNADO`) are not ported: they can never fire and do nothing.
 - The per-game switch (`iPercentGamesActive`, `CvGame::isEventActive`: an event active in only X% of games) is not
   ported; every event is in the game unless it is authored `disabled`.
 - The mercenary and pirate spawns are unit grants to the barbarian player; the unit's name is part of the grant.
+- Legacy `ClearEvents` is not authored. Of its 51 uses, 45 close a quest, which its `success` trigger already does,
+  and 6 disarm a comeback, which the occurrence count replaces.
+- An event's amounts scale with game speed in the engine at grant time, as an outcome's do
+  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); no event authors it. Legacy scaled
+  only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too.
 
 ## Defects found on the way
 - Carnation Revolution's second-party popup applies its effects only on the clicking machine

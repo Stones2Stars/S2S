@@ -53,5 +53,12 @@ CvInfo* rjInfoForType(const std::string& szType, int iId);
 const CvInfo* rjInfoForTypeConst(const std::string& szType, int iId);
 // How many ids a JSON-backed registry holds (-1 = not a JSON registry). The registry END, from the ONE dispatch.
 int rjCountForType(const std::string& szType);
+///<summary>The parsed JSON of the entity whose type is szType, or NULL. Valid only during load, while the store
+/// exists; the condition parser reads a defined predicate's condition through it (json.md §3.5).</summary>
+const picojson::value* rjEntityJson(const std::string& szType);
+///<summary>Every entity whose type starts with szPrefix, as (type, parsed JSON), in type order. Valid only during
+/// load, like rjEntityJson.</summary>
+void rjEntityJsonsWithPrefix(const std::string& szPrefix,
+	std::vector<std::pair<std::string, const picojson::value*> >& aOutEntities);
 
 #endif // CV_READJSON_H

@@ -15786,4 +15786,28 @@
 		<Polish>Kiel Narwala</Polish>
 		<Russian>áèâíè íàðâàëà</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DRUIDS_ATTITUDE_1</Tag>
+		<English>"Druids left to worship at Stonehenge in peace."</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DRUIDS_ATTITUDE_2</Tag>
+		<English>"Druids held captive at Stonehenge."</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DRUIDS_ATTITUDE_3</Tag>
+		<English>"Druids slaughtered at Stonehenge."</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_1</Tag>
+		<English>"A wedding feud between our peoples."</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_2</Tag>
+		<English>"Wedding gifts that insulted a faith."</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_3</Tag>
+		<English>"A national holiday for a wedding that insulted a faith."</English>
+	</TEXT>
 </Civ4GameText>

@@ -42,6 +42,7 @@ The qualifier generalizes by counted kind — the field NAMES what is counted an
 > **Predicates vs tags.** `IS_*` predicates are **independent queries**, *not* tag-membership: `IS_LAND`
 > (used by cargo above) matches an intrinsic *domain*, not a `tag`. But a predicate **may be defined to encompass
 > tags** (e.g. `IS_MILITARY` set up to match the `military` tag + similar) — predicates have **definitions**.
-> **Post-migration:** make predicates **definable as JSON objects** and support **predicate groups** (compose
-> them); for **migration they are HARDCODED** (`IS_MILITARY`/`IS_LAND`/`IS_AIR` baked into the curator).
+> A predicate that composes others is a [defined predicate](05-predicates-a-systems-runtime-state.md#35-predicates--a-systems-runtime-state-query),
+> written once as data and used by name; one the engine answers from its own state (`IS_LAND`, `IS_AIR`) stays
+> in the registry.
 

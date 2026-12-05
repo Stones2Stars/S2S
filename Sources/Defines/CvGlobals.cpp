@@ -1192,6 +1192,17 @@ CvFoldTargetInfo& cvInternalGlobals::getFoldTargetInfo(int iIndex) const
 	return infoArrayAt(m_paFoldTargetInfo, iIndex, "m_paFoldTargetInfo");
 }
 
+int cvInternalGlobals::getNumPredicateInfos() const
+{
+	return (int)m_paPredicateInfo.size();
+}
+
+CvPredicateInfo& cvInternalGlobals::getPredicateInfo(int iIndex) const
+{
+	FASSERT_BOUNDS(0, GC.getNumPredicateInfos(), iIndex);
+	return infoArrayAt(m_paPredicateInfo, iIndex, "m_paPredicateInfo");
+}
+
 CvBonusClassInfo& cvInternalGlobals::getBonusClassInfo(BonusClassTypes eBonusNum) const
 {
 	FASSERT_BOUNDS(0, GC.getNumBonusClassInfos(), eBonusNum);

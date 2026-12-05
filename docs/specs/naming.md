@@ -39,6 +39,7 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `IMPROVEMENT_` | a tile improvement | ✅ `improvements/` |
 | `LEADER_` | a leader (leaderhead) | ✅ `leaderheads/` |
 | `OUTCOME_` | a mission / combat-kill outcome (the `CvOutcome` gate + identity + replace-tier tag — [mission-outcome-system.md](../reference/mission-outcome-system.md)) | ✅ `outcomes/` |
+| `PREDICATE_` | a defined predicate — a named condition any condition can use by name ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md#35-predicates--a-systems-runtime-state-query)) | ✅ `predicates/` |
 | `PROCESS_` | a process | ✅ `processes/` |
 | `PROJECT_` | a project | ✅ `projects/` |
 | `PROMOTION_` | a unit promotion | ✅ `promotions/` |

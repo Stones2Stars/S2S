@@ -46,7 +46,7 @@ So a **plain default-scope presence collapses to a bare type-string** — author
 array: `"all": ["BUILDING_FORGE", "TECH_ASTRONOMY"]` ≡ `[{type:"BUILDING_FORGE"},{type:"TECH_ASTRONOMY",scope:"team"}]`.
 Keep the object form only when a special case forces it: a `connection`, a count (`min`/`max`), or a non-default
 scope. **Forcing a redundant `{type, scope}` only invites authoring bugs.** *(Plot-substrate
-`{type:"TERRAIN_…"/"FEATURE_…"/"IMPROVEMENT_…"}` and `{type:"MAPCATEGORY_…"}` stay object-form — they are plot predicates, §3.5.)*
+`{type:"TERRAIN_…"/"FEATURE_…"/"IMPROVEMENT_…"/"ROUTE_…"}` and `{type:"MAPCATEGORY_…"}` stay object-form — they are plot predicates, §3.5.)*
 
 ⛔ **A bare `BUILDING_X` prerequisite means "in THIS city", so X must be able to stand on the same tile.** A
 building gated to one `MAPCATEGORY_` that names, bare, a prerequisite gated to a category no terrain shares with

@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_FOUND_FISH",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_FISHING", "VICINITY", "IS_WATER" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_FOUND_FISH_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FOUND_FISH",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FOUND_FISH_1", "places": "BONUS_FISH" }
+    ]
+   }
+  }
+ ]
+}

@@ -87,7 +87,7 @@
       "value": 5,
       "enabled": {
        "all": [
-        "IS_FOREIGN",
+        { "IS_FOREIGN": "team" },
         "SHARES_CIVIC"
        ]
       }

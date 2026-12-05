@@ -9,6 +9,8 @@
 #include "CvCondition.h"
 #include "CvJsonParse.h"        // jsonResolveId (FK diagnostics) + jsonParseScope (the ONE scope-token vocabulary)
 #include "Defines/CvEnums.h"    // YieldTypes -- the natureYield atom's channel axis
+#include "Data/CvReadJson.h"    // rjEntityJson -- a defined predicate's condition (json.md §3.5)
+#include <set>
 #include <string>
 
 // ---- the closed string->typed maps (the ONE place a name/scope/connection is recognized) -----------------------
@@ -149,6 +151,70 @@ static std::string po_str(const picojson::object& o, const char* k)
 static int po_int(const picojson::object& o, const char* k, int dflt)
 { const picojson::value* v = po_get(o, k); return (v && v->is<double>()) ? (int)v->get<double>() : dflt; }
 
+///<summary>`IS_FOREIGN` (json §3.5): another player than self, or `{IS_FOREIGN: team}` another team. The relation
+/// rides the node's scope; a word other than self or team is reported and reads false.</summary>
+static CvCondition* cp_foreign(const std::string& szRelation)
+{
+	CvCondition* pForeign = cp_predicate(CASC_PRED_IS_FOREIGN, "", -1, -1);
+	pForeign->scope = jsonParseScope(szRelation, CASC_SCOPE_CITY);
+	if (pForeign->scope != CASC_SCOPE_SELF && pForeign->scope != CASC_SCOPE_TEAM)
+	{
+		jsonNoteMissingKey(szRelation, "IS_FOREIGN", "wrongKind");
+	}
+	return pForeign;
+}
+
+///<summary>Each parameterized predicate key, the predicate it parses to and the only kind of id its parameter
+/// may be (json.md §3.5). HAS_BONUSCLASS parses to the HAS_BONUS atoms of its members.</summary>
+struct CpTypedKey
+{
+	const char* szKey;
+	CvCascPredKind eKind;
+	const char* szPrefix;
+};
+static const CpTypedKey CP_TYPED_KEYS[] = {
+	{ "HAS_BONUS",       CASC_PRED_HAS_BONUS,       "BONUS_" },
+	{ "HAS_BONUSCLASS",  CASC_PRED_HAS_BONUS,       "BONUSCLASS_" },
+	{ "HAS_TERRAIN",     CASC_PRED_HAS_TERRAIN,     "TERRAIN_" },
+	{ "HAS_FEATURE",     CASC_PRED_HAS_FEATURE,     "FEATURE_" },
+	{ "HAS_IMPROVEMENT", CASC_PRED_HAS_IMPROVEMENT, "IMPROVEMENT_" },
+	{ "HAS_RELIGION",    CASC_PRED_HAS_RELIGION,    "RELIGION_" },
+	{ "HAS_CORPORATION", CASC_PRED_HAS_CORPORATION, "CORPORATION_" },
+	{ "IS_HOLY_CITY",    CASC_PRED_IS_HOLY_CITY,    "RELIGION_" },
+	{ "IS_HEADQUARTERS", CASC_PRED_IS_HEADQUARTERS, "CORPORATION_" },
+	{ "STATE_RELIGION",  CASC_PRED_STATE_RELIGION,  "RELIGION_" },
+	{ "CIVIC_CATEGORY",  CASC_PRED_CIVIC_CATEGORY,  "CIVICOPTION_" },
+	{ NULL,              CASC_PRED_UNKNOWN,         NULL }
+};
+
+///<summary>`{HAS_BONUSCLASS: BONUSCLASS_X}` (json.md §3.5): any of the bonuses whose class is X, expanded at load into
+/// ordinary HAS_BONUS atoms, so every node holds a bonus id and every reader of HAS_BONUS sees the members. A class
+/// with no member is reported in the load census and reads false.</summary>
+static CvCondition* cp_bonusClass(const std::string& szBonusClass)
+{
+	jsonResolveId(szBonusClass);
+	std::vector<std::pair<std::string, const picojson::value*> > bonuses;
+	rjEntityJsonsWithPrefix("BONUS_", bonuses);
+	CvCondition* pAnyMember = cp_group();
+	for (size_t iBonus = 0; iBonus < bonuses.size(); ++iBonus)
+	{
+		const picojson::value* pIdentity = bonuses[iBonus].second->is<picojson::object>()
+			? po_get(bonuses[iBonus].second->get<picojson::object>(), "identity") : NULL;
+		if (pIdentity != NULL && pIdentity->is<picojson::object>()
+			&& po_str(pIdentity->get<picojson::object>(), "bonusClassType") == szBonusClass)
+		{
+			pAnyMember->anyOf.push_back(cp_predicate(CASC_PRED_HAS_BONUS, bonuses[iBonus].first, -1, -1));
+		}
+	}
+	if (pAnyMember->anyOf.empty())
+	{
+		jsonNoteMissingKey(szBonusClass, "members", "none");
+		delete pAnyMember;
+		return cp_predicate(CASC_PRED_HAS_BONUS, "", -1, -1);
+	}
+	return pAnyMember;
+}
+
 // ---- the parse (ConditionParser.cs) ----------------------------------------------------------------------------
 
 static CvCondition* cp_parseBareString(const std::string& s);
@@ -282,19 +348,52 @@ static CvCondition* cp_parseObject(const picojson::object& o)
 		// ⚑ The CITY question has its own spelling and is unaffected: a bare `BONUS_X` atom (optionally with
 		// `connection`/`vicinity`) is the presence test ([json.md §3.4](../../docs/specs/json.md)), which is what
 		// a building's requires uses. The two are different questions and now have different shapes.
-		if (k == "HAS_BONUS") return cp_predicate(CASC_PRED_HAS_BONUS, pv, -1, -1);
-		if (k == "HAS_TERRAIN")     return cp_predicate(CASC_PRED_HAS_TERRAIN, pv, -1, -1);
-		if (k == "HAS_FEATURE")     return cp_predicate(CASC_PRED_HAS_FEATURE, pv, -1, -1);
-		if (k == "HAS_IMPROVEMENT") return cp_predicate(CASC_PRED_HAS_IMPROVEMENT, pv, -1, -1);
-		if (k == "HAS_RELIGION")    return cp_predicate(CASC_PRED_HAS_RELIGION, pv, -1, -1);
-		if (k == "HAS_CORPORATION") return cp_predicate(CASC_PRED_HAS_CORPORATION, pv, -1, -1);
-		if (k == "IS_HOLY_CITY")    return cp_predicate(CASC_PRED_IS_HOLY_CITY, pv, -1, -1);
-		if (k == "IS_HEADQUARTERS") return cp_predicate(CASC_PRED_IS_HEADQUARTERS, pv, -1, -1);
-		if (k == "STATE_RELIGION")  return cp_predicate(CASC_PRED_STATE_RELIGION, pv, -1, -1);
+		// json.md §3.5: the key states the kind of its parameter and takes that kind only. A parameter of another
+		// kind is reported and reads false, never resolved into an id the predicate would misread.
+		if (k == "IS_FOREIGN") return cp_foreign(pv);
+		for (int iRow = 0; CP_TYPED_KEYS[iRow].szKey != NULL; ++iRow)
+		{
+			if (k != CP_TYPED_KEYS[iRow].szKey) continue;
+			if (!cp_starts(pv, CP_TYPED_KEYS[iRow].szPrefix))
+			{
+				jsonNoteMissingKey(pv, k, "wrongKind");
+				return cp_predicate(CP_TYPED_KEYS[iRow].eKind, "", -1, -1);
+			}
+			if (k == "HAS_BONUSCLASS") return cp_bonusClass(pv);
+			return cp_predicate(CP_TYPED_KEYS[iRow].eKind, pv, -1, -1);
+		}
 		const CvCascPredKind bk = cp_predKind(k);
 		if (bk != CASC_PRED_UNKNOWN) return cp_predicate(bk, "", -1, -1);   // bare-kind keyed object
 	}
 	return cp_predicate(CASC_PRED_UNKNOWN, "", -1, -1);
+}
+
+// The defined predicates being expanded right now; meeting one of them again is a cycle.
+static std::set<std::string> s_predicatesExpanding;
+
+///<summary>A defined predicate (json.md §3.5) expanded into its condition, so every machine sees the ordinary
+/// atoms it holds. An undefined name lands in the load census through jsonResolveId; a predicate with no
+/// condition, or one that reaches itself, is reported there too and reads as an unknown predicate.</summary>
+static CvCondition* cp_definedPredicate(const std::string& szName)
+{
+	jsonResolveId(szName);
+	const picojson::value* pEntity = rjEntityJson(szName);
+	const picojson::value* pCondition = (pEntity != NULL && pEntity->is<picojson::object>())
+		? po_get(pEntity->get<picojson::object>(), "condition") : NULL;
+	if (pCondition == NULL)
+	{
+		if (pEntity != NULL) jsonNoteMissingKey(szName, "condition", "unknown");
+		return cp_predicate(CASC_PRED_UNKNOWN, "", -1, -1);
+	}
+	if (s_predicatesExpanding.count(szName) > 0)
+	{
+		jsonNoteMissingKey(szName, "condition", "cycle");
+		return cp_predicate(CASC_PRED_UNKNOWN, "", -1, -1);
+	}
+	s_predicatesExpanding.insert(szName);
+	CvCondition* pExpanded = cascadeParseCondition(*pCondition);
+	s_predicatesExpanding.erase(szName);
+	return pExpanded;
 }
 
 static CvCondition* cp_parseBareString(const std::string& s)
@@ -308,7 +407,9 @@ static CvCondition* cp_parseBareString(const std::string& s)
 		return g;
 	}
 	const CvCascPredKind k = cp_predKind(s);
+	if (k == CASC_PRED_IS_FOREIGN) return cp_foreign("self");
 	if (k != CASC_PRED_UNKNOWN) return cp_predicate(k, "", -1, -1);
+	if (cp_starts(s, "PREDICATE_")) return cp_definedPredicate(s);
 	if (cp_isTypeRef(s)) return cp_presence(s, cp_impliedScope(s), 1, -1, CASC_CONN_NONE);
 	// an unrecognized IS_<SUFFIX> is a classification-TAG test against a unit target (json §8): IS_MILITARY ->
 	// the `military` tag. Store the full TAG_<SUFFIX> type name in `param`; eval resolves the id lazily (the TAG_*
