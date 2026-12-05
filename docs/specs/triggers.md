@@ -59,7 +59,9 @@ player can never plan to get one. That is the test for what an event is.
 ⚖ **NOT EVERY LEGACY EVENT IS AN EVENT.** One that a property or state threshold fires on an entity — a
 building catching fire from flammability, a city losing population to disease — is a trigger authored ON that
 entity (the `PROPERTY_FLAMMABILITY` shape in [json.md §5](json.md)), never an `EVENT_` entry: it follows from
-the entity's ordinary state, so it can be planned for. Choices, `fires` and quests:
+the entity's ordinary state, so it can be planned for. A trigger that follows from a property's band — a disease, a
+pollution stage — sits on that band's effect building (the building the band places, `BUILDING_DISEASE_<NAME>`,
+`BUILDING_POLLUTION_<NAME>`), so the city holds it exactly while the band holds. Choices, `fires` and quests:
 [the section below](#choices-fires-and-quests).
 
 ⛔ **OUT OF SCOPE — the remaining Python-driven subsystems.** Goody huts and espionage are Python-based and stay
@@ -145,6 +147,18 @@ closes it:
 }
 ```
 
+⚖ **A QUEST CARRIES ITS OWN `triggers`, AND `success` AND `fail` ARE THE TWO THAT CLOSE IT.** While it stands open
+it is a carrier like any entity: an ordinary `triggers` entry on it applies whenever its trigger holds, and the quest
+stays open. So something that happens partway through a quest — the holy mountain revealed once the player's faith
+is strong enough — is one more entry, never a stage; a quest has no stages.
+```jsonc
+"quest": {
+  "triggers": [ { "trigger": <faith condition>, "action": <reveal "mountain" to the player> } ],
+  "success":  { "trigger": <own "mountain">,     "action": { "choices": [ <reward>, <reward> ] } },
+  "fail":     { "trigger": <another owns "mountain">, "action": { <message> } }
+}
+```
+
 Its subject is the carrier of the trigger that opened it, and its conditions name that subject as `self`
 ([json.md §3.2](json/03-the-shared-vocabulary/02-scopes-the-containment-spine.md)) — a quest opened on a religion
 says "own the holy city of `self`" as a plain condition, with no reference mechanism of its own. An open quest is saved state; it is the one
@@ -159,9 +173,17 @@ else — no event-only section, no event-only key.
 ```jsonc
 {
   "type": "EVENT_<NAME>",
-  "triggers": [ { "trigger": <prerequisites>, "chance": <odds>, "action": { "choices": [ <action>, <action> ] } } ]
+  "triggers": [ { "trigger": <prerequisites>, "weight": <share>, "action": { "choices": [ <action>, <action> ] } } ]
 }
 ```
+⚖ **AN EVENT AUTHORS `weight`, NEVER `chance`.** `chance` is odds, a percentage rolled on its own; an event's
+number is its SHARE of the one random pick below, relative to the other candidates, so it carries the word for
+that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-vocabulary.md)).
+
+⚖ **AN EVENT THAT COMES BACK IS ONE EVENT, READING HOW OFTEN IT HAS HAPPENED.** The player keeps a count of each
+event's occurrences, and the [tally](tally.md) reads it like any other count, so an event's `weight`, its
+prerequisites or one of its `choices` names `{ "type": "EVENT_<NAME>", "scope": "empire", "min": 1 }` to act
+differently once it has happened before. A second entry for "the same thing, again" is never authored.
 It is a new entity type, so it takes everything that requires
 ([what a new entity type requires](#game-start-provisions--start-packages)).
 
@@ -173,9 +195,9 @@ player-scoped turn event like the rest of the per-turn work
 2. **Which events can?** The event's carrier (`self`) is this player. Every event whose `trigger` holds for it and
    whose `targets` all resolve is a candidate.
 3. **Which one?** ONE candidate, picked by weight off the synchronized stream
-   ([at most one per player per turn](#choices-fires-and-quests)). The weight is the trigger's `chance`, and its
-   `per` scaler ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event
-   likelier the more of something the player has.
+   ([at most one per player per turn](#choices-fires-and-quests)), by its `weight`; the `per` scaler on it
+   ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the
+   more of something the player has.
 4. **It fires:** its targets are remembered and its action applies — through the player's pick when it offers
    `choices`.
 

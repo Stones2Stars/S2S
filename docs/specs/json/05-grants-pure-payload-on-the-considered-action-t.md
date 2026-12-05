@@ -42,7 +42,8 @@
 >   grant (the source's OWN considered action, implicit, never written).
 > - **`chance`** — the odds, always here on the trigger, never inside a payload; scalable by the §3.7 `per`. A
 >   `chance` carrying ONLY a `per` (no `value`) means the scaled count IS the odds — the roll is
->   per-count-derived (the property-spawn shape the data authors).
+>   per-count-derived (the property-spawn shape the data authors). An event authors **`weight`** in its place, its
+>   share of the one random pick ([triggers.md](../triggers.md#an-event--event_namejson)).
 > - **`action`** — an OPEN verb registry: **`destroy`** · **`grant`** (the §5 payload vocabulary nested whole) ·
 >   `promote` / `heal` / property deltas / **`fires`** (sets off another trigger) / **`quest`** (opens a standing
 >   goal) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,

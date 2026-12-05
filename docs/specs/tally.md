@@ -117,6 +117,10 @@ needs (`CvPlayer::countNumBuildings`'s cities-having ≤1/city semantic, `CvTeam
 `getHasCorporationCount`) is an **unwired tally domain, not a keep**: it routes through the tally the same way
 ([north-star.md](../architecture/north-star.md) EACH IS ITS OWN SYSTEM).
 
+**EVENTS count occurrences, at empire.** `EVENT_<NAME>` reads how many times that event has happened to the
+player — a historical counter the player owns and saves, so "has it ever happened" is its `min: 1` case and needs
+no separate fired-flag ([an event that comes back](triggers.md#an-event--event_namejson)).
+
 ⚠ **Civic / religion / bonus / project have no domain of their own yet** — a `requires`/`per` atom naming one
 reads 0 until it is added. *(Cross-scope `RELIGION_X` already answers from `countReligionLevels` at the
 evaluator, ahead of a tally domain of its own.)*

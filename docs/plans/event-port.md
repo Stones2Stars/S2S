@@ -6,11 +6,46 @@ afresh. ⛔ An item that seems to need a mechanism of its own is a reading failu
 ([if you think something is missing, you are most probably wrong](../../AGENTS.md#conduct)): find the existing
 shape first.
 
-## Census
-- Sort every legacy trigger by [what an event is](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for):
-  a random moment the player cannot plan for is an `EVENT_`; one that follows from an entity's ordinary state is a
-  conditional trigger authored on that entity.
-- Quests with a stage between opening and closing (Holy Mountain's reveal): count them, then decide the shape.
+## Authoring
+The legacy trigger list is the inventory, the loaded modules' triggers included (the Cultures module's
+`TOXCATL`), sorted by [what an event is](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for). Author
+every legacy trigger as an `EVENT_` entry except the ones below.
+- **Conditional triggers on their carrier**, outside the one-random-event pick. A legacy weight is a share of that
+  pick, not odds, so each one's `chance` is authored afresh.
+  - On the city, by `PROPERTY_FLAMMABILITY`: `CITY_FIRE_LOWEST`, `_LOW`, `_MEDIUM`, `_HIGH`, `_HIGHEST`,
+    `CIGARETTE_SMOKER`, `INDUSTRIAL_FIRE`.
+  - On the effect building the legacy trigger requires
+    ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)): `BLACK_DEATH` on
+    `BUILDING_DISEASE_BUBONIC_PLAGUE`, `SMALLPOX` on `BUILDING_DISEASE_SMALLPOX`, `INFLUENZA`, `INFLUENZA1` and
+    `INFLUENZA2` on `BUILDING_DISEASE_COMMON_COLD`, `GLOBALWARMING` on `BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING`.
+  - On the city, by its unhappiness: `INDUSTRIAL_ACTION`, `NATIONAL_ANTHEM`, `SHERIFF`, `SLAVE_REVOLT`. `LOOTERS`
+    is carried by a neighbour's unhappy city, and its target is the player next door.
+  - On the city, by its unhealthiness: `SNAKEOIL`.
+  - On the achievement building a great person places (`BUILDING_ACHIEVEMENT_<NAME>`, in the construct repertoire
+    of the great-person units): the eight `<NAME>_ACHIEVEMENT` triggers, a reward the player plans for.
+- **Quest closes** are the opening event's `quest`: each `<NAME>_DONE` closes `EVENT_<NAME>_1`, and
+  `MODERNOLYMPICS` closes `EVENT_ANCIENTOLYMPICS_2`. Holy Mountain's reveal (`HOLY_MOUNTAIN_REVEALED`) is an entry
+  in that quest's own `triggers` ([a quest has no stages](../specs/triggers.md#choices-fires-and-quests)); legacy
+  gives it to human players only.
+- **Comebacks fold into their parent**, which reads its own occurrence count
+  ([an event that comes back](../specs/triggers.md#an-event--event_namejson)): `FARM_BANDITS_AGAIN` into
+  `FARM_BANDITS`, `DUSTBOWL_CONT` into `DUSTBOWL`, `MORE_FIAT_MONEY` (its two choices gated on the count) into
+  `FIAT_MONEY`. `SLAVE_REVOLT_AGAIN` folds into the city's slave-revolt trigger, which recurs on its own condition.
+  Legacy armed each only after one particular choice (`FARM_BANDITS_3`, `DUSTBOWL_2`, `FIAT_MONEY_1`,
+  `SLAVE_REVOLT_3`); the count is of the event, so each comes back after any of its parent's choices.
+- `LAWYER_LITIGATION` is not a random event: it is off in every game, and only the lawyer's outcome sets it off
+  (`unit_lawyer.json`), which `fires` it.
+- Seven legacy triggers are off in every game today, because the per-game switch draws against a missing or zero
+  percentage: `NATUROPATHY_FOUNDED`, `ARCHERY_FOUNDED`, `SAILING_FOUNDED`, `TRADE_FOUNDED`, `GLOBALWARMING`,
+  `CIVIL_WAR` and `LAWYER_LITIGATION`. Each is authored, and one kept off carries `"disabled": true`
+  ([the entity gate](../specs/json/02-anatomy-of-an-entity.md)); the four `_FOUNDED` stay off.
+- Forest fire is two mechanisms on the same thing: the `FOREST_FIRE` and `MASSIVE_FOREST_WILDFIRE` events, which
+  take the one random-event slot, and the Woodland Cycle's per-turn burn (`Contrib/WoodlandCycle.py`), which turns
+  a forest into `FEATURE_FOREST_BURNT` and damages the units on it outside the pick. Port the two events as
+  events, then settle forest fire as one mechanic, with the Woodland Cycle moved off Python onto the trigger plane
+  ([purely-Python effects are triggers](../specs/triggers.md#-purely-python-never-xml-effects-are-out-of-scope-for-this-data-model--but-out-of-scope-is-not-their-destination)).
+- `GLOBALWARMING` is wanted and stays `disabled` until its spec covers what its terrain changes do when they
+  rewrite the map's areas ([its parked plan](parked/global-warming-mod.md)).
 - Every `isHuman()` branch in the event Python: a gameplay difference between AI and human, listed for the owner.
 
 ## The event entity
@@ -34,6 +69,12 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   [ … ] }`.
 - `fires` (set off another trigger): the trigger engine applies it, and the outcome's `triggers` key (read by
   `CvOutcome.cpp`) is replaced by it.
+- An event's trigger reads `weight` (its share of the pick), never `chance`.
+- The player's count of each event's occurrences, saved on the player, and the tally's `EVENT_` domain that
+  reads it ([tally.md §5](../specs/tally.md#5-domain-coverage)); `m_triggersFired` is its `min: 1` case and goes.
+- The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
+- Revealing a plot to a player (Holy Mountain): find its shape in [vision.md](../specs/vision.md) before naming a
+  verb.
 - Predicate registry entries the conditions read and the registry lacks: impassable, lake, latitude, shares a
   border, at war, has met, corporation headquarters, plot owner, is human, treasury. Engine-resolved token for the
   world's default player count.
@@ -42,8 +83,10 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Civil War (`applyCivilWar`) belongs to the revolutions work, not this port
   ([revolutions-port.md](revolutions-port.md)).
 - New World Cities (`triggerNewWorldCities`) is not ported.
+- The seven triggers that carry no event (`FOREST_NEW_2`, `MOTHER_LODE`, `WASHED_OUT`, `SANDSTORM`, `BLIZZARD`,
+  `BONUS_TAX`, `TORNADO`) are not ported: they can never fire and do nothing.
 - The per-game switch (`iPercentGamesActive`, `CvGame::isEventActive`: an event active in only X% of games) is not
-  ported; every event is always in the game.
+  ported; every event is in the game unless it is authored `disabled`.
 - The mercenary and pirate spawns are unit grants to the barbarian player; the unit's name is part of the grant.
 
 ## Defects found on the way
@@ -55,3 +98,6 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   real triggered record (synchronized draws, a free-list id) inside a valuation.
 - Two trigger `canDo` predicates change game state: `canTriggerDustbowlCont`, `canTriggerHolyMountainRevealed`.
 - A human's pick travels as a global `EventTypes` that `applyEvent` never checks against the trigger's options.
+- `EVENTTRIGGER_EXPERIENCED_CAPTAIN`, `EVENTTRIGGER_PAPYRUS` and `EVENTTRIGGER_TEA` are each defined twice; the
+  loader merges the second into the first, so each runs as one trigger mixing two (`TEA` recurs at weight 1 yet
+  keeps the first entry's Commercial Port requirement and `canTriggerTea`). Authored afresh, each is two events.
