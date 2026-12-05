@@ -52,9 +52,13 @@ root `AGENTS.md`.
 - Quick compile check after editing: `Assert build` (~30s incremental). `MakeDLL*.bat` always rebuild+deploy.
 - **`FASSERT`/`FAssertMsg` compile out of `Release` and `FinalRelease`** (only `Assert`/`Debug`/`Testing`
   define `FASSERT_ENABLE`, per `fbuild.bff` — *not* the `.vcxproj`). FinalRelease is the build players
-  run, so to verify anything in a FinalRelease run use the gated logging system (`[PERF]` via
-  `gPerfLogLevel`/`Autolog__LogLevelPerf`, or a `log<Domain>AI` helper), which ships in every DLL —
-  see `docs/spine.md`.
+  run, so to verify anything in a FinalRelease run use the event spine (for timing, the gated `[PERF]` census via
+  `gPerfLogLevel`/`Autolog__LogLevelPerf`), which ships in every DLL — see `docs/spine.md` (the BetterBTSAI
+  `log<Domain>AI` helpers are retired for new work).
+  ⛔ **So asserts are not a development instrument, and an `FAssert` is never the only signal for a failure.**
+  No build that is played or tested contains them; the spine's logging replaced them. A failure that can be
+  reached is reported as a spine event carrying the values involved — never left to an assert, an
+  `OutputDebugString`, or nothing. A NULL or sentinel that a function DEFINES as its answer is not a failure.
 - `fbuild.bff` is the source-of-truth for compiled directories (the `.vcxproj` is IDE-only). **fbuild RECURSIVELY
   globs** every `.cpp` under `$SOURCE_DIR$`, so a new `Sources/<Dir>/` is compiled **automatically — no
   `.UnityInputPath` edit needed** (regen the `.vcxproj`(+`.filters`) for IDE display only).

@@ -148,13 +148,7 @@ WorldSizeTypes CvMapExternal::getWorldSize()
 CvPlot* CvMapExternal::plotByIndex(int iIndex) const
 {
 	FASSERT_BOUNDS(0, numPlots(), iIndex);
-	CvPlot* result = m_proxiedMap->plotByIndex(iIndex);
-
-	if (result == NULL)
-	{
-		OutputDebugString(CvString::format("    Plot at (%d,%d): NULL\n").c_str());
-	}
-	return result;
+	return m_proxiedMap->plotByIndex(iIndex);
 }
 
 

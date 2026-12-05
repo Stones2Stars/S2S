@@ -1367,10 +1367,9 @@ the total-observability bar below.)
   closes any running game and relaunches the mod loading the configured save (pass `bootcheck` to allow the dev
   DLL's boot-time rebuild). Ad-hoc headless launches outside it are banned. Flow: build + `deploy` →
   `agentstart.bat` → poll `http://127.0.0.1:7227/` until up → verify via the endpoints. Also check
-  `Documents/My Games/Beyond The Sword/Logs/`: `XmlLoad.log` per-category counts, no `Xml_MissingTypes.log`, no new
-  `Asserts.log` entries. Known pre-existing assert families on mature saves (filter, already filed):
-  `CvContractBroker::makeContract` NULL pJoinUnit (#336), `AI_formArmies` army-ID format (#364), unit stuck-in-loop
-  short-circuit (#189 family).
+  `Documents/My Games/Beyond The Sword/Logs/`: `XmlLoad.log` per-category counts, no `Xml_MissingTypes.log`, and an
+  empty `Exceptions.log` (below). `Asserts.log` is not a check: asserts are not part of any build that is run
+  ([asserts are not a development instrument](Sources/AGENTS.md#build-and-test)).
   - **⛔ THE CAUGHT `[EXCEPTION.caught]` LINE IS AN OPEN DEFECT, NOT NOISE — AND IT IS A LINUX CRASH RISK
 .** *"Such exceptions may crash people playing this on emulators with linux."* A first-chance access
     violation that Windows' SEH swallows is **not guaranteed to be swallowed under Wine/Proton**, so
