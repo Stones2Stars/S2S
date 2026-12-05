@@ -44,8 +44,12 @@
 >   `chance` carrying ONLY a `per` (no `value`) means the scaled count IS the odds — the roll is
 >   per-count-derived (the property-spawn shape the data authors).
 > - **`action`** — an OPEN verb registry: **`destroy`** · **`grant`** (the §5 payload vocabulary nested whole) ·
->   `spawn` / `place` / `promote` / property deltas / anything else the data needs — one verb vocabulary shared
->   with the §8 outcome plane (the outcome verb `triggers` renames to **`fires`** to clear this section's name).
+>   `promote` / `heal` / property deltas / **`fires`** (sets off another trigger) / **`quest`** (opens a standing
+>   goal) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
+>   `places`, `terraform`, `found`, `consumes`) is used as spelled there and never re-coined. Two outcome keys are
+>   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which
+>   clears this section's name. An entry may instead carry **`choices`**, a list of actions the player picks one
+>   of. What `fires`, `quest` and `choices` do at runtime is [triggers.md](../triggers.md#choices-fires-and-quests).
 >   ⚖ **The action's SUBJECT defaults to the entity the trigger is authored on — `"destroy": "self"`.**
 >   A verb needs no way to name its own carrier, exactly as a `grants` happening never names the source whose
 >   considered action it is. ⛔ So do NOT extend the `SELF` count-token (§3.1) into a target vocabulary; the

@@ -47,10 +47,25 @@ buy it, the machine owns it.
 - **OUT — modifiers.** Anything alive only while its source is never "arrived" independently; it is the source's
   ongoing effect, and it belongs to [the cascade](../cascade.md).
 
-⛔ **OUT OF SCOPE — Python-driven subsystems.** Goody huts, random events and espionage are Python-based and stay
-OUT of the machine. They have C++ apply helpers (`receiveGoody`, `applyEvent`, `doEspionageMission`) — do NOT read
-those as gaps to close: the C++ is the hand-over mechanism for a Python-driven system, and re-flagging them as
-"unmigrated grants" is a rediscovery loop. They move only if the Python boundary moves.
+⚖ **RANDOM EVENTS ARE IN THE MACHINE — the event port (#425) authors every event on this plane.** The trigger
+plane as specced is the home for every event case, and an event's help text is generated in C++ from its authored
+data; no Python decides, applies or describes an event.
+⛔ **The legacy events XML is NOT a source.** Its shape is not compatible with triggers, so it is never converted
+shape-for-shape and nothing relies on it: each event is authored afresh in the trigger vocabulary.
+⛔ **An event the plane cannot express is REPORTED for a keep-or-drop decision** — never accommodated with a
+bespoke section or an event-only verb ([no special-case exceptions](../../AGENTS.md#design)).
+⚖ **AN EVENT IS A PURELY RANDOM "SOMETHING HAPPENS" MOMENT, GOOD OR BAD.** It may have prerequisites, but a
+player can never plan to get one. That is the test for what an event is.
+⚖ **NOT EVERY LEGACY EVENT IS AN EVENT.** One that a property or state threshold fires on an entity — a
+building catching fire from flammability, a city losing population to disease — is a trigger authored ON that
+entity (the `PROPERTY_FLAMMABILITY` shape in [json.md §5](json.md)), never an `EVENT_` entry: it follows from
+the entity's ordinary state, so it can be planned for. Choices, `fires` and quests:
+[the section below](#choices-fires-and-quests).
+
+⛔ **OUT OF SCOPE — the remaining Python-driven subsystems.** Goody huts and espionage are Python-based and stay
+OUT of the machine. Their C++ apply helpers (`receiveGoody`, `doEspionageMission`) are the hand-over mechanism for
+a Python-driven system — do NOT read those as gaps to close; re-flagging them as "unmigrated grants" is a
+rediscovery loop. They move only if the Python boundary moves.
 
 ⛔ **OUTCOMES ARE NOT GRANTS.** The `outcomes.kill[]`/`actions[]` reward payloads are their OWN system, already set
 up separately: the `CvOutcome`/`CvOutcomeMission`/`CvOutcomeList` classes and their `execute()`/dispatch are
@@ -62,6 +77,95 @@ endpoints**: many scattered apply sites collapse into one. So a change that *wid
 accommodate the machine* is backwards by construction — it grows the endpoint count in service of a machine whose
 whole purpose is to shrink it. Widening a condemned legacy member is the transitional shim
 [build the proper structure once](../../AGENTS.md#design) bans.
+
+## Choices, `fires` and quests
+
+The three shapes the event port adds to the plane. Each is ordinary plane vocabulary that ANY trigger may use, on
+any entity — none of them is event-only.
+
+⚖ **A CHOICE STAYS A CHOICE, AND IT IS A LIST OF ORDINARY ACTIONS — `choices: [action, action, …]`.** Each element
+is an `action` from the one verb registry; the player picks one and the engine applies it. A threshold deciding
+WHEN something fires never removes the decision it offers: the fire that lets a city pay to contain it keeps that
+response.
+- **The pick travels as the choice's INDEX**, never as an identity of its own, and every machine checks it against
+  the list before applying it. A choice is not a registry entity.
+- **What a choice offers is read off its action** — whether it can land — plus an optional condition for a true
+  precondition. Its help text is generated from the action, and the AI values it by what the action does; no
+  authored AI weight.
+
+⚖ **AT MOST ONE RANDOMLY OCCURRING EVENT PER PLAYER PER TURN.** Every event that could occur at random for a
+player this turn is a candidate; the engine picks ONE by its authored weight, off the synchronized stream, and the
+others do not fire. An event set off by something — a `fires`, a happening — is not random and is not a
+candidate.
+- **Fire, disease, revolution and their kin are not random events at all**: they are conditional triggers on the
+  entity's ordinary state ([not every legacy event is an event](#-the-scope-rule--what-the-machine-is-for)), and
+  they fire when their condition holds, whether or not they offer a choice.
+- **A follow-up an event sets off for another player belongs to that event**, never to the other player's pick:
+  the trigger it `fires` on its `target` is asked whatever else that player has this turn.
+
+⚖ **A CHOICE IS ANSWERED ON THE TURN IT FIRES.** The popup offers no way to close it while an option is
+available, so nothing waits on the player; an unanswered choice expires after two turns as a safety net for a pick
+that never arrives.
+
+⚖ **`fires` SETS OFF ANOTHER TRIGGER — now, or after a delay, optionally with a chance — and carries the current
+subject forward.** It is the one way an action leads to another trigger: an event's follow-up, an escalation (a
+minor fire that may become a major one), and an outcome that sets off an event all author it. Anything that happens
+by chance, or because something else happened, is a trigger, so there is one way to set one off.
+
+⚖ **A SECOND PARTY IS THE TRIGGER'S `target` — the plural target of
+[json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md), never a new shape.** Where an
+event involves an entity other than its carrier — a rival player, that rival's city — the entry names the
+candidates the ordinary way (a plural kind, filtered by a condition) and narrows them to one with `max: 1` and an
+ordering; a random pick is `orderedBy: RANDOM`.
+```jsonc
+"target": { "empires": { "all": [ <who qualifies> ] }, "max": 1, "orderedBy": "RANDOM" }
+```
+- **It resolves ONCE, when the trigger fires, and is remembered with it.** Every action and condition that follows
+  — the choices, a trigger it sets off, a quest it opens — names that same entity as `target`, as it names the
+  carrier as `self`. Re-resolving would let a quest's rival change under it.
+- **A trigger with no `target` has no second party**; a candidate set that comes up empty means the trigger does
+  not fire.
+- **When the second party chooses, that choice is a trigger carried BY the `target`.** The first party's option
+  `fires` it, the `target` becomes its carrier (`self`), and it offers its own `choices` to the `target`'s owner
+  like any other choice — so the second answer travels and applies exactly as the first one did.
+
+⚖ **A QUEST IS A STANDING GOAL THAT AN ACTION OPENS ON A PLAYER — `quest: { success, fail }`.** Each block is an
+ordinary trigger entry (`trigger` → `action`), so a quest is two triggers held open together, and the FIRST to fire
+closes it:
+- **`success`** — its trigger holds, and its action applies (in practice `choices` of rewards);
+- **`fail`** — its trigger holds, and its action applies (the fail text, and any penalty).
+```jsonc
+"quest": {
+  "success": { "trigger": <goal condition>,  "action": { "choices": [ <reward>, <reward> ] } },
+  "fail":    { "trigger": <fail condition>,  "action": { <penalty, message> } }
+}
+```
+
+Its subject is the carrier of the trigger that opened it, and its conditions name that subject as `self`
+([json.md §3.2](json/03-the-shared-vocabulary/02-scopes-the-containment-spine.md)) — a quest opened on a religion
+says "own the holy city of `self`" as a plain condition, with no reference mechanism of its own. An open quest is saved state; it is the one
+thing on this plane that waits across turns.
+
+## A new civilization — `newCivilization`
+
+⚖ **CREATING A CIVILIZATION FROM CITIES IS ONE ENGINE STEP, AND EVERY ROUTE ENDS THERE** — as
+[creating a unit is one step](#-a-granted-entity-is-an-ordinary-entity). The step is `CvPlayer::splitEmpire`
+taking a set of cities instead of an area; the colony split, a civil war and barbarians becoming a civilization
+are three callers of it, never three ways of doing it.
+```jsonc
+"action": { "newCivilization": { "cities": "self", "civilization": "either", "stance": "war" } }
+```
+- **`cities`** — `self`, or a §3.3 city target. They change owner through `CvPlayer::acquireCity`, which seats the
+  capital of an empire that has none ([the palace](#-the-palace-three-triggers-not-one)); their units change owner
+  through `modifyUnit`.
+- **`civilization`** — which KIND of civilization the new player is: `revive` (a dead one comes back), `new` (one
+  not yet in the game) or `either`. The engine picks the actual civilization and leader within that kind; the data
+  never names them.
+- **`stance`** — the new civilization's stance toward the player who owned the cities just before: `vassal`, `war`
+  or `none`. A barbarian origin is `none`.
+- **No free player slot, or no civilization of the asked kind, means the trigger does not fire.**
+- The new player joins through the ordinary player creation (`CvGame::addPlayer` → `SEVT_PLAYER_INIT`), so it
+  starts with what any new player starts with, and the spine announces it like any other.
 
 ## The classification that decides ownership
 
@@ -80,11 +184,6 @@ And, orthogonally:
 - **NEW-DESIGN-NOT-YET-BUILT** — authored data for a mechanic that never had an apply. Not a regression.
   A founder's `grants.buildings` (settlers seeding buildings at settle time) is this: a **new mechanic coined for this
   rework**, not a port of the legacy `bNewCityFree`.
-
-⚖ **Reuse the engine's own partition — do not re-derive one.** `CvPlayer::applyEvent` takes
-`iEventTriggeredId == -1` to mean "replay the MODIFIER effects only" (`adjustModifiersOnly`), and every one-shot
-handout in the event surface is already guarded by `!adjustModifiersOnly`. That flag is an existing, load-bearing,
-hand-audited grant-vs-modifier split over the whole event surface. Adopt it.
 
 **MODIFIER, not grant** — building `getFreeTraitTypes` ("conferred while active"); vote
 `tradeRoutes`/`isFreeTrade`/`isNoNukes`/`forceCivic` (reversed on repeal); vote-source religion yields;
@@ -449,11 +548,11 @@ folded three sources with different LIFETIMES, so it must never be moved wholesa
 | leg | lifetime | owner |
 |---|---|---|
 | the unit info's own free promotions — fed from **`grants.promotions`** | set at creation, never removed | **GRANT — this machine** |
-| the player free-promotion registry, keyed by unit type AND unitcombat | written **ONLY** by `CvPlayer::applyEvent` | **OUT OF SCOPE — random events** (genuine one-shot event-store state) |
+| the player free-promotion registry, keyed by unit type AND unitcombat | written **ONLY** by `CvPlayer::applyEvent` | **the event port** (genuine one-shot event-store state, re-homed with the event that writes it) |
 | trait `isFreePromotionUnitCombats` | removed when the trait is lost | **TRIGGER/GRANT — this machine** |
 
-Moving the whole function would import an out-of-scope event store into the machine — the exact classification
-mistake above. The unit-info and TRAIT legs migrate; the event-registry leg does not.
+Moving the whole function would fold an event's own store into the other two legs — the exact classification
+mistake above. The unit-info and TRAIT legs migrate here; the event-registry leg goes with the event that writes it.
 
 ⚖ **FREE PROMOTIONS LIVE ON THIS PLANE — EVERY LEG, INCLUDING THE TRAIT'S.** The alive-with-source lifetime does
 NOT re-home this one to the modifier plane: a free promotion is a PAYLOAD handed to units, not a magnitude

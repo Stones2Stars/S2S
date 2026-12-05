@@ -133,6 +133,8 @@ Verify against the tree before acting on any claim that something is built.
 - **[plans/structural-cleanup/](plans/structural-cleanup/README.md)** — now just the
   owner-LOCKED property audit; the migration's remaining work lives as short per-concept bullets in
   `specs/`/`reference/`, not as a standing worklist here.
+- **[plans/event-port.md](plans/event-port.md)** — #425, random events onto the trigger plane: what is left.
+- **[plans/revolutions-port.md](plans/revolutions-port.md)** — revolutions onto the trigger plane, after the event port.
 - **[plans/parked/](plans/parked/README.md)** — un-killed forward design intent (the backlog). Carried AS-IS: stale
   paths and stale status are expected, and each is re-grounded only when its initiative becomes active.
 

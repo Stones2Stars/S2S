@@ -543,3 +543,10 @@
     The branch stays on GitHub as a reminder of what that drift costs, not as history to consult. **Never base work
     on it, merge from it or commit to it, and never read a shape or ruling off it — the specs under `docs/` are the
     only source.**
+45. **THE RECALCULATE-EVERYTHING ROUTE (`recalculateModifiers`)** *(dead)* — zeroed a player's modifier totals and
+    rebuilt them from every source, replaying each occurred event through `applyEvent(event, -1)` for the events'
+    share. The game builds all derived state ONCE, at load, from the reseed's facts
+    ([the load reseed](../spine/05-the-load-reseed.md#5-the-load-reseed)), and every mutation after that announces
+    itself. ⛔ **A recalculation beyond load is never the fix: needing one means a mutation did not announce or a
+    value has no source the load can rebuild it from** ([cascade/03](../cascade/03-no-staleness-no-selfheal.md)).
+    Repair that, never revive a rebuild pass.

@@ -5,5 +5,7 @@
 
 - **[structural-cleanup/](structural-cleanup/README.md)** — the *bulldozer reference*: what gets deleted when the
   cascade replaces legacy (the destroy map). Not everyday docs; reached for when the bulldozer arrives.
+- **[event-port.md](event-port.md)** — #425, random events onto the trigger plane: what is left.
+- **[revolutions-port.md](revolutions-port.md)** — revolutions onto the trigger plane, after the event port.
 - **[parked/](parked/README.md)** — un-killed forward design **intent** (out of active scope), kept per
   [the keep-unkilled-ideas policy](parked/README.md#parked--out-of-active-scope-plans-kept-for-intent). Triaged to live-only.
