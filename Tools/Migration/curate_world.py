@@ -8,7 +8,7 @@ Values are the human numbers the XML authors (every scale verified at its engine
 here is x100 -- fixed-point-and-scales.md 3).
 
 Emitted keys (identity.<key> = legacy tag -- consumption site, scale verdict):
-- `defaultPlayers` = iDefaultPlayers -- default player count for the size (EXE reads it via the DllExport
+- `defaultPlayerCount` = iDefaultPlayers -- default player count for the size (EXE reads it via the DllExport
   getter for the staging screens; CvGame.cpp:6963 ranged-civs cap; CvPlayerAI.cpp:22694 paranoia damping).
   Plain count.
 - `targetNumCities` = iTargetNumCities -- the per-civ expected city count (start-spacing normalizer; the
@@ -65,7 +65,7 @@ from store import Store, REPO
 
 # legacy tag -> identity key (all human values, emitted as-is; drop-if-zero is lossless vs the poco defaults)
 CONFIG_FIELDS = OrderedDict([
-    ("iDefaultPlayers",                "defaultPlayers"),
+    ("iDefaultPlayers",                "defaultPlayerCount"),
     ("iTargetNumCities",               "targetNumCities"),
     ("iGridWidth",                     "gridWidth"),
     ("iGridHeight",                    "gridHeight"),

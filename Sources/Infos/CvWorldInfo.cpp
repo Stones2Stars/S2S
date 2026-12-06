@@ -51,7 +51,7 @@ void CvWorldInfo::mapFrom(const picojson::value& entity)
 	static const picojson::object emptyObject;
 	const picojson::object& identityObj = pIdentity ? *pIdentity : emptyObject;
 
-	m_iDefaultPlayers               = jsonIdInt(identityObj, "defaultPlayers");
+	m_iDefaultPlayers               = jsonIdInt(identityObj, "defaultPlayerCount");
 	m_iTargetNumCities              = jsonIdInt(identityObj, "targetNumCities");
 	m_iGridWidth                    = jsonIdInt(identityObj, "gridWidth");
 	m_iGridHeight                   = jsonIdInt(identityObj, "gridHeight");
