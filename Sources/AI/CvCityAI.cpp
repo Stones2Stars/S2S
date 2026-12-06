@@ -6751,9 +6751,9 @@ ProjectTypes CvCityAI::AI_bestProject() const
 			int iValue = AI_projectValue((ProjectTypes)iI);
 
 			// A project that unlocks something for EVERY player is worth a nudge over one that does not, and
-			// the enables edge is what says so: a project opening a SpecialBuilding authors
-			// `enables.specialBuildings` ([json.md §5] -- it unlocks, it hands nothing out).
-			if (GC.getProjectInfo((ProjectTypes)iI).edge(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS) != NULL)
+			// the enables edge is what says so: a project opening a building group authors
+			// `enables.buildingGroups` ([json.md §5] -- it unlocks, it hands nothing out).
+			if (GC.getProjectInfo((ProjectTypes)iI).edge(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS) != NULL)
 			{
 				if (GC.getGame().getSorenRandNum(100, "Project Everyone") == 0)
 				{

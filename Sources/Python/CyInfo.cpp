@@ -41,7 +41,7 @@
 #include "Infos/CvUnitInfo.h"             // getGrantedBuildings -- the unit's MISSION_CONSTRUCT repertoire
 #include "Infos/CvAllowed.h"
 #include "Infos/CvHandicapInfo.h"         // HANDICAP_ -- the civic-upkeep difficulty scaler
-#include "Infos/CvSpecialBuildingInfo.h"   // the GROUP that may hold the cap for its members
+#include "Infos/CvBuildingGroupInfo.h"   // the GROUP that may hold the cap for its members
 #include "Infos/CvBonusInfo.h"
 #include "Infos/CvImprovementInfo.h"      // IMPROVEMENT_ -- the pillage-gold intrinsic
 #include "Infos/CvSpecialistInfo.h"

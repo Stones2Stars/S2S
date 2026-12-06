@@ -54,12 +54,14 @@
  "sound": {
   "construct": "AS2D_BUILD_GRANARY"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HERITAGE_GIRAFFE",
   "civilopedia": "TXT_KEY_BUILDING_HERITAGE_GIRAFFE_PEDIA",
   "worth": 4,
   "militaryWorth": 2,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_MILITARY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

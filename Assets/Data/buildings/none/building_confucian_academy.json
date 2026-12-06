@@ -119,12 +119,15 @@
  "sound": {
   "construct": "AS2D_BUILD_CONFUCIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CONFUCIAN_ACADEMY",
   "civilopedia": "TXT_KEY_BUILDING_CONFUCIAN_ACADEMY_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_CONFUCIANISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

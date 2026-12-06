@@ -122,12 +122,14 @@
  "sound": {
   "construct": "AS2D_BUILD_JEWISH"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_JEWISH_MONASTERY",
   "civilopedia": "TXT_KEY_BUILDING_JEWISH_MONASTERY_PEDIA",
   "pediaCategory": "religious",
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY",
   "religion": "RELIGION_JUDAISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

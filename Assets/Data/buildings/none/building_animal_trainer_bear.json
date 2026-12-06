@@ -76,6 +76,9 @@
  "sound": {
   "construct": "AS2D_BUILD_GRANARY"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ANIMAL_TRAINER_BEAR",
   "civilopedia": "TXT_KEY_BUILDING_ANIMAL_TRAINER_BEAR_PEDIA",
@@ -83,7 +86,6 @@
   "worth": 4,
   "militaryWorth": 2,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_MILITARY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

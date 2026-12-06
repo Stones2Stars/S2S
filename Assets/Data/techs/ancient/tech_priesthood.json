@@ -8,8 +8,8 @@
    "BUILDING_TEMPLE_OF_ISIS",
    "BUILDING_TOWER_OF_SILENCE"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_TEMPLE"
+  "buildingGroups": [
+   "BUILDINGGROUP_TEMPLE"
   ],
   "techs": [
    "TECH_CANDLE_MAKING",

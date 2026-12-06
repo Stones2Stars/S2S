@@ -251,6 +251,8 @@ public:
 	int  team() const;                        // CvCity::getTeam (the plot-bonus reveal axis)
 	const CvPlot* cityPlot() const;           // CvCity::plot -- the centre tile
 	const CvPlot* radiusPlot(int iRingIndex) const;   // CvCity::getCityIndexPlot -- O(1) coordinate arithmetic
+	/// <summary>How many of the city's held buildings belong to the building group; walks the held list, never the group's members.</summary>
+	int groupBuildingCount(int iGroup) const;
 	bool hasBuilding(int eBuilding) const;    // CvCity::hasBuilding -- the §7 raw-presence has-list (m_bHasBuildings)
 	// The GAME YEAR a present building was built (CvCity::getBuildingData().iTimeBuilt -- the serialized building
 	// ledger, raw object-owned state, so FORWARDED and never stored). Serves the `existedFor` age gate

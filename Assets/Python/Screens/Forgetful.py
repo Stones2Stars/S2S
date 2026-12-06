@@ -56,7 +56,7 @@ class Forgetful:
 			["Promotion", "PROMOTION_"],
 			["Religion", "RELIGION_"],
 			["Route", "ROUTE_"],
-			["SpecialBuilding", "SPECIALBUILDING_"],
+			["BuildingGroup", "BUILDINGGROUP_"],
 			["Specialist", "SPECIALIST_"],
 			["SpecialUnit", "SPECIALUNIT_"],
 			["Tech", "TECH_"],

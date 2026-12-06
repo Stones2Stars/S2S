@@ -1,0 +1,11 @@
+{
+ "type": "UNITCOMBAT_EARLY_WARSHIPS",
+ "ui": {
+  "art": {
+   "icon": "Art/Interface/Buttons/units/sparth/categories/wooden_ships.dds"
+  }
+ },
+ "identity": {
+  "description": "TXT_KEY_UNITCOMBAT_WOODEN_SHIPS"
+ }
+}

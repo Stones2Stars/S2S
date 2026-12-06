@@ -66,12 +66,14 @@
    "define": "ART_DEF_BUILDING_CAO_DAI_MONASTERY"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CAO_DAI_MONASTERY",
   "civilopedia": "TXT_KEY_BUILDING_CAO_DAI_MONASTERY_PEDIA",
   "pediaCategory": "religious",
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY",
   "religion": "RELIGION_CAO_DAI",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

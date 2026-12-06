@@ -30,7 +30,7 @@
 #include "CvEraInfo.h"          // #430: consolidated onto the engine class (Infos/), JSON-fed; poco retired
 #include "CvHandicapInfo.h"     // #430: consolidated onto the engine class (Infos/), JSON-fed; poco retired
 #include "CvGameSpeedInfo.h"   // #430: consolidated onto the engine class (Infos/), JSON-fed via mapFrom; poco retired
-#include "CvSpecialBuildingInfo.h" // #430: consolidated onto the engine class (Infos/), JSON-fed; poco retired
+#include "CvBuildingGroupInfo.h" // #430: consolidated onto the engine class (Infos/), JSON-fed; poco retired
 #include "CvPropertyInfo.h"
 #include "CvLeaderHeadInfo.h"   // #430: consolidated onto the engine class (Infos/), JSON-fed; poco retired
 #include "CvSpecialUnitInfo.h"   // #430: consolidated onto the engine class (Infos/), JSON-fed; poco retired
@@ -72,7 +72,7 @@ class CvTechInfo; class CvPromotionInfo; class CvUnitCombatInfo; class CvCivicIn
 class CvTerrainInfo; class CvFeatureInfo; class CvRouteInfo; class CvBuildInfo; class CvImprovementInfo;
 class CvBonusInfo; class CvSpecialistInfo; class CvProcessInfo; class CvCivicOptionInfo; class CvCultureLevelInfo;
 class CvProjectInfo; class CvHeritageInfo; class CvPromotionLineInfo;
-class CvCivilizationInfo; class CvEraInfo; class CvHandicapInfo; class CvGameSpeedInfo; class CvSpecialBuildingInfo;
+class CvCivilizationInfo; class CvEraInfo; class CvHandicapInfo; class CvGameSpeedInfo; class CvBuildingGroupInfo;
 class CvPropertyInfo; class CvLeaderHeadInfo; class CvSpecialUnitInfo; class CvVictoryInfo; class CvVoteInfo;
 class CvHurryInfo; class CvBonusClassInfo; class CvWorldInfo; class CvFoldTargetInfo; class CvPredicateInfo;
 
@@ -136,7 +136,7 @@ template <> struct RepoPayload<CvCivilizationInfo> { typedef CvCivilizationInfo 
 template <> struct RepoPayload<CvEraInfo>          { typedef CvEraInfo              type; };
 template <> struct RepoPayload<CvHandicapInfo>     { typedef CvHandicapInfo         type; };
 template <> struct RepoPayload<CvGameSpeedInfo>    { typedef CvGameSpeedInfo        type; };
-template <> struct RepoPayload<CvSpecialBuildingInfo> { typedef CvSpecialBuildingInfo type; };
+template <> struct RepoPayload<CvBuildingGroupInfo> { typedef CvBuildingGroupInfo type; };
 template <> struct RepoPayload<CvPropertyInfo>     { typedef CvPropertyInfo     type; };
 template <> struct RepoPayload<CvLeaderHeadInfo>   { typedef CvLeaderHeadInfo       type; };
 template <> struct RepoPayload<CvSpecialUnitInfo>  { typedef CvSpecialUnitInfo      type; };

@@ -51,8 +51,18 @@
 >   `"mutual": false` changes only the counterpart's attitude toward the carrier; the reason is the text the
 >   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, filtered by its
 >   `enabled`, it changes the attitude with each of them ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
->   where that declaration is allowed) / **`fires`** (sets off another trigger) / **`quest`** (opens a standing
->   goal) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
+>   where that declaration is allowed) / **`gift`** (`"gift": { "bonuses": [ "BONUS_X" ] }` — the carrier hands the
+>   counterpart these resources as a deal, through the ordinary deal code; the bucket names are `canTrade`'s) /
+>   **`spread`** (`"spread": { "religion": 100 }` — the unit's [§9 `spread`](10-auxiliary-bespoke-sections.md) block
+>   as an action: the religion or corporation in context spreads into the city with that strength, as a missionary
+>   spreads it; a keyed `{ "RELIGION_X": 100 }` names one, and a plural target spreads it into several cities,
+>   `{ "empire": { "cities": { "value": 100, "max": 3 } } }`) / **`purge`** (`"purge": "religion"` or
+>   `"purge": "corporation"` — the inquisition as an action, the opposite of `spread`: the city loses every religion
+>   but the owner's state religion, or every corporation, with the buildings that require them, at the
+>   inquisition's odds; a holy city lowers them for a religion as a headquarters does for a corporation, because
+>   religions and corporations leave a city the same way; a keyed `"RELIGION_X"` or `"CORPORATION_X"` names one) /
+>   **`fires`** (sets off another trigger) /
+>   **`quest`** (places a quest — the one object holding triggers open across turns) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
 >   `places`, `terraform`, `found`, `consumes`) is used as spelled there and never re-coined. Two outcome keys are
 >   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which
 >   clears this section's name. An entry may instead carry **`choices`**, a list of actions the player picks one
@@ -101,7 +111,7 @@
 > instead): `greatPersonAction` / `goldenAge` → **`missions`** (§8 — the rest of
 > the mission-CONCEPT unification is a PERMANENT carve-out: missions/CvOutcome ground-up rework);
 > `builds` → the **`builds`** block (§8); promotion `unitCombats`/`removesUnitCombats` → **`skills`**; project
-> `grantsSpecialBuilding` → **`enables.specialBuildings`** (flips SpecialBuildingValid — unlocks, hands out nothing);
+> `grantsSpecialBuilding` → **`enables.buildingGroups`** (flips BuildingGroupValid — unlocks, hands out nothing);
 > corp `bonusProduced` → **`provides.bonuses`** (continuous supply, §5a); building `holyCity` → **`requires.build`**
 > (a read-only "only in RELIGION_X's holy city" gate — `canConstruct`, `CvCity.cpp:2728`; the holy city is set by
 > religion FOUNDING, never a building); building `traits` → **`enables.traits`** (held-trait, §8).

@@ -64,7 +64,7 @@ DllExport void DLLPublishToPython()
 	registerAllowPyIntAsType<SpecialUnitTypes>();
 	registerAllowPyIntAsType<CivicOptionTypes>();
 	registerAllowPyIntAsType<CivicTypes>();
-	registerAllowPyIntAsType<SpecialBuildingTypes>();
+	registerAllowPyIntAsType<BuildingGroupTypes>();
 	registerAllowPyIntAsType<ControlTypes>();
 	registerAllowPyIntAsType<ForceControlTypes>();
 	registerAllowPyIntAsType<EventTriggerTypes>();

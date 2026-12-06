@@ -103,12 +103,14 @@
  "sound": {
   "construct": "AS2D_BUILD_BANK"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_WONKA_CONFECTIONERIES_SHOP",
   "civilopedia": "TXT_KEY_BUILDING_WONKA_CONFECTIONERIES_SHOP_PEDIA",
   "worth": 8,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": 1,
   "mapCategories": [

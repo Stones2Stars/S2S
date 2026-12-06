@@ -158,6 +158,9 @@
    "define": "ART_DEF_BUILDING_EU_UNIVERSITY_OF_BOLOGNA"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_ELITE_UNIVERSITIES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_EU_UNIVERSITY_OF_BOLOGNA",
   "civilopedia": "TXT_KEY_BUILDING_EU_UNIVERSITY_OF_BOLOGNA_PEDIA",
@@ -165,7 +168,6 @@
   "worth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_GREAT_STATESMAN",
-  "specialBuildingType": "SPECIALBUILDING_GROUP_ELITE_UNIVERSITIES",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": 1,
   "mapCategories": [

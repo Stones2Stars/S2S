@@ -125,12 +125,15 @@
  "sound": {
   "construct": "AS2D_BUILD_BUDDHIST"
  },
+ "groups": [
+  "BUILDINGGROUP_PANTHEON",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_TEMPLE_OF_TLALOC",
   "civilopedia": "TXT_KEY_BUILDING_TEMPLE_OF_TLALOC_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_PANTHEON",
   "religion": "RELIGION_NAGHUALISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

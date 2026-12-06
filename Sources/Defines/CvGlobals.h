@@ -87,7 +87,7 @@ class CvProcessInfo;
 class CvVoteInfo;
 class CvProjectInfo;
 class CvBuildingInfo;
-class CvSpecialBuildingInfo;
+class CvBuildingGroupInfo;
 class CvActionInfo;
 class CvMissionInfo;
 class CvControlInfo;
@@ -621,8 +621,8 @@ public:
 	InvisibleTypes getUnitMethod(UnitTypes eUnit) const;   // which method a unit TYPE hides by (info-level)
 	const std::vector<UnitTypes>& getUnitsSeeingInvisible(InvisibleTypes eInvisible) const;
 
-	int getNumSpecialBuildingInfos() const;
-	CvSpecialBuildingInfo& getSpecialBuildingInfo(SpecialBuildingTypes eSpecialBuildingNum) const;
+	int getNumBuildingGroupInfos() const;
+	CvBuildingGroupInfo& getBuildingGroupInfo(BuildingGroupTypes eBuildingGroupNum) const;
 
 	int getNumActionInfos() const;
 	CvActionInfo& getActionInfo(int i) const;
@@ -1032,7 +1032,7 @@ private:
 	std::vector< std::vector<UnitTypes> > m_buildingToUnitsEnabledIndex;
 	mutable std::vector<int> m_invisibleMethodSkill;   // InvisibleTypes -> its SKILL_* id (lazy; -2 = unresolved)
 	mutable std::vector< std::vector<UnitTypes> > m_invisibleSeerUnits;   // method -> trainable seers (lazy)
-	std::vector<CvSpecialBuildingInfo*> m_paSpecialBuildingInfo;
+	std::vector<CvBuildingGroupInfo*> m_paBuildingGroupInfo;
 	std::vector<CvUnitInfo*> m_paUnitInfo;
 	std::vector<CvSpawnInfo*> m_paSpawnInfo;
 	std::vector<CvSpecialUnitInfo*> m_paSpecialUnitInfo;

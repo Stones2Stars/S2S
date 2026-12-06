@@ -478,7 +478,7 @@ finished.
 
 - Obsoletes %s2_TechName  <!-- TXT_KEY_TECHHELP_OBSOLETES -->
 
-## `buildObsoleteSpecialString`
+## `buildObsoleteBuildingGroupString`
 
 - Obsoletes %s1_Name  <!-- TXT_KEY_TECHHELP_OBSOLETES_NO_LINK -->
 
@@ -517,7 +517,7 @@ finished.
 - → `setListHelp`
 - *Leads to  <!-- TXT_KEY_MISC_LEADS_TO -->
 
-## `buildSpecialBuildingString`
+## `buildBuildingGroupString`
 
 - *Can Construct %s1_BldgName  <!-- TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING -->
 - *Any player can Construct %s2_BldgName  <!-- TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING_ANYONE -->
@@ -2879,7 +2879,7 @@ shared line.
 - → `buildTechTreeString`
 - → `buildObsoleteString`
 - → `buildObsoleteBonusString`
-- → `buildObsoleteSpecialString`
+- → `buildObsoleteBuildingGroupString`
 - → `buildMoveString`
 - → `buildFreeUnitString`
 - → `buildFeatureProductionString`
@@ -2927,7 +2927,7 @@ shared line.
 - → `buildAdjustString`
 - → `buildTerrainTradeString`
 - → `buildRiverTradeString`
-- → `buildSpecialBuildingString`
+- → `buildBuildingGroupString`
 - → `buildBuildingTechSpecialistChangeString`
 - → `buildBuildingTechHappinessChangesString`
 - → `buildBuildingTechHealthChangesString`
@@ -4076,7 +4076,7 @@ so its help is asked without the city.
 - → `parseTradeRouteCityHelp`
 - → `parseEspionageCostHelp`
 - → `parseObsoleteHelp`
-- → `parseObsoleteSpecialHelp`
+- → `parseObsoleteBuildingGroupHelp`
 - → `parseMoveHelp`
 - → `parseFreeUnitHelp`
 - → `parseFeatureProductionHelp`
@@ -4103,7 +4103,7 @@ so its help is asked without the city.
 - → `parseDomainExtraMovesHelp`
 - → `parseAdjustHelp`
 - → `parseTerrainTradeHelp`
-- → `parseSpecialBuildingHelp`
+- → `parseBuildingGroupHelp`
 - → `parseYieldChangeHelp`
 - → `parseBonusRevealHelp`
 - → `parseCivicRevealHelp`
@@ -4232,9 +4232,9 @@ so its help is asked without the city.
 
 - → `buildObsoleteString`
 
-## `parseObsoleteSpecialHelp`
+## `parseObsoleteBuildingGroupHelp`
 
-- → `buildObsoleteSpecialString`
+- → `buildObsoleteBuildingGroupString`
 
 ## `parseOpenBordersHelp`
 
@@ -4298,9 +4298,9 @@ so its help is asked without the city.
 
 - Set %s1_CmrcType Rate to %d2_Value%%  <!-- TXT_KEY_MISC_SET_RATE -->
 
-## `parseSpecialBuildingHelp`
+## `parseBuildingGroupHelp`
 
-- → `buildSpecialBuildingString`
+- → `buildBuildingGroupString`
 
 ## `parseTechEntryHelp`
 

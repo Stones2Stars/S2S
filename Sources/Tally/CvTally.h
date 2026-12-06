@@ -38,6 +38,16 @@ public:
 	// common call (a count atom's owner-scope read) unchanged.
 	static int buildingCount(int iEntity, int iBuilding, CascadeCountScope eScope = CASCADE_COUNT_EMPIRE);
 	static int unitCount(int iEntity, int iUnit, CascadeCountScope eScope = CASCADE_COUNT_EMPIRE);
+	/// <summary>The buildings that author the group in their `groups` list, derived once from the building infos.</summary>
+	static const std::vector<int>& buildingGroupMembers(int iGroup);
+	static void clearBuildingGroupMembers();
+	/// <summary>The group's members HELD at the scope: the sum of buildingCount over the members.</summary>
+	static int buildingGroupCount(int iEntity, int iGroup, CascadeCountScope eScope = CASCADE_COUNT_EMPIRE);
+	/// <summary>Units whose type authors the unitcombat (primary or sub class) at the scope, read from the player's maintained per-unitcombat count.</summary>
+	static int unitCombatCount(int iEntity, int iUnitCombat, CascadeCountScope eScope = CASCADE_COUNT_EMPIRE);
+	/// <summary>The unit types whose type authors the unitcombat as primary or sub class, derived once from the unit infos.</summary>
+	static const std::vector<int>& unitCombatMembers(int iUnitCombat);
+	static void clearUnitCombatMembers();
 	// "How many units carry classification TAG at SCOPE?" -- ITERATE-ON-READ (owner ruling 2026-07-20): unlike a
 	// unit-TYPE count there is no O(1) object aggregate for a tag, so this walks each in-scope alive player's units
 	// testing the unit-info tag bitset (tally.md read-not-store). iTagId = the resolved TAG_* classification id.

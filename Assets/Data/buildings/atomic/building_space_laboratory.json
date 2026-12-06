@@ -100,12 +100,14 @@
  "sound": {
   "construct": "AS2D_BUILD_SPACEWAY"
  },
+ "groups": [
+  "BUILDINGGROUP_SPACE_LABORATORY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SPACE_LABORATORY",
   "civilopedia": "TXT_KEY_BUILDING_SPACE_LABORATORY_PEDIA",
   "pediaCategory": "nationalWonder",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_SPACE_LABORATORY",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": 1,
   "mapCategories": [

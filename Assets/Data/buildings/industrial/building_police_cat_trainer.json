@@ -55,11 +55,13 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_POLICE_CAT_TRAINER",
   "civilopedia": "TXT_KEY_BUILDING_POLICE_CAT_TRAINER_PEDIA",
   "worth": 2,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_ECONOMY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

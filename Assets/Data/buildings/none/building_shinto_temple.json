@@ -106,12 +106,14 @@
  "sound": {
   "construct": "SND_BUILD_SHINTO"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SHINTO_TEMPLE",
   "civilopedia": "TXT_KEY_BUILDING_SHINTO_TEMPLE_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "religion": "RELIGION_SHINTO",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

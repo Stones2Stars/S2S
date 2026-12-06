@@ -87,11 +87,13 @@
  "sound": {
   "construct": "AS2D_BUILD_BROADCASTTOWER"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_DIESEL"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_RADIOPLEX",
   "civilopedia": "TXT_KEY_BUILDING_RADIOPLEX_PEDIA",
   "worth": 5,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_DIESEL",
   "advisor": "ADVISOR_CULTURE",
   "visibilityPriority": "1.0",
   "mapCategories": [

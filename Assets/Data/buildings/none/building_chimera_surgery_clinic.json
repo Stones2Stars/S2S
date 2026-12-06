@@ -71,10 +71,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_BIO"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CHIMERA_SURGERY_CLINIC",
   "civilopedia": "TXT_KEY_BUILDING_CHIMERA_SURGERY_CLINIC_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_BIO",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": "1.0",
   "mapCategories": [

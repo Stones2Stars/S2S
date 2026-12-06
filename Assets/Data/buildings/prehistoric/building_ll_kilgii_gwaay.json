@@ -65,6 +65,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_LEGENDARY_LANDSCAPES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_LL_KILGII_GWAAY",
   "civilopedia": "TXT_KEY_BUILDING_LL_KILGII_GWAAY_PEDIA",
@@ -72,7 +75,6 @@
   "centerInCity": true,
   "worth": 10,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_GROUP_LEGENDARY_LANDSCAPES",
   "advisor": "ADVISOR_GROWTH",
   "visibilityPriority": 1,
   "mapCategories": [

@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_NANOPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_NANO"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_NANO"
   ]
  },
  "requires": {

@@ -121,12 +121,15 @@
  "sound": {
   "construct": "AS2D_BUILD_CHRISTIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_PANTHEON",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HELLENIC_PANTHEON",
   "civilopedia": "TXT_KEY_BUILDING_HELLENIC_PANTHEON_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_PANTHEON",
   "religion": "RELIGION_HELLENISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

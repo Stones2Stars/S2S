@@ -19,7 +19,7 @@
 	MACRO_FUNC(CvVoteInfo, VOTE_INFO, VoteTypes) \
 	MACRO_FUNC(CvVoteSourceInfo, VOTE_SOURCE_INFO, VoteSourceTypes) \
 	MACRO_FUNC(CvSpecialUnitInfo, SPECIAL_UNIT_INFO, SpecialUnitTypes) \
-	MACRO_FUNC(CvSpecialBuildingInfo, SPECIAL_BUILDING_INFO, SpecialBuildingTypes) \
+	MACRO_FUNC(CvBuildingGroupInfo, BUILDING_GROUP_INFO, BuildingGroupTypes) \
 	MACRO_FUNC(CvUpkeepInfo, UPKEEP_INFO, UpkeepTypes) \
 	MACRO_FUNC(CvHurryInfo, HURRY_INFO, HurryTypes) \
 	MACRO_FUNC(CvFeatureInfo, FEATURE_INFO, FeatureTypes) \

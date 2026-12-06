@@ -9,20 +9,36 @@ shape first.
 ## Authoring
 The legacy trigger list is the inventory, the loaded modules' triggers included (the Cultures module's
 `TOXCATL`), sorted by [what an event is](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for). Author
-every legacy trigger as an `EVENT_` entry except the ones below.
+every legacy trigger as an `EVENT_` entry except the ones below. An event keeps the gameplay it has unless there
+is a reason to change it; a change with a reason is made in the port, now, while nothing about the mod's gameplay
+is final, never left for later. Where the legacy engine does something other than what its event data states, the
+data is what is ported:
+- a random gold range pays the stated range — legacy ignores it when the base is 0, and widens a negative base
+  downward instead of across;
+- a bonus or plot requirement holds whether or not the trigger asks for a plot — legacy tests it only then;
+- a `NONE` in a plot list means "no improvement / bonus / route / feature here" (`"!HAS_IMPROVEMENT"` …) — legacy
+  drops it at load;
+- a building or unit count is the stated count — legacy tests it as at least one.
 - **Conditional triggers on their carrier**, outside the one-random-event pick. A legacy weight is a share of that
   pick, not odds, so each one's `chance` is authored afresh.
-  - On the city, by `PROPERTY_FLAMMABILITY`: `CITY_FIRE_LOWEST`, `_LOW`, `_MEDIUM`, `_HIGH`, `_HIGHEST`,
-    `CIGARETTE_SMOKER`, `INDUSTRIAL_FIRE`.
+  - A property's consequences are not events: they are `triggers` on the property's own entity, firing in a city
+    by its value there. On `property_flammability.json`: `CITY_FIRE_LOWEST`, `_LOW`, `_MEDIUM`, `_HIGH`,
+    `_HIGHEST`, `CIGARETTE_SMOKER`, `INDUSTRIAL_FIRE`.
   - On the effect building the legacy trigger requires
     ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)): `BLACK_DEATH` on
     `BUILDING_DISEASE_BUBONIC_PLAGUE`, `SMALLPOX` on `BUILDING_DISEASE_SMALLPOX`, `INFLUENZA`, `INFLUENZA1` and
     `INFLUENZA2` on `BUILDING_DISEASE_COMMON_COLD`, `GLOBALWARMING` on `BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING`.
-  - On the city, by its unhappiness: `INDUSTRIAL_ACTION`, `NATIONAL_ANTHEM`, `SHERIFF`, `SLAVE_REVOLT`. `LOOTERS`
-    is carried by a neighbour's unhappy city, and the player next door is its counterpart.
-  - On the city, by its unhealthiness: `SNAKEOIL`.
-  - On the achievement building a great person places (`BUILDING_ACHIEVEMENT_<NAME>`, in the construct repertoire
-    of the great-person units): the eight `<NAME>_ACHIEVEMENT` triggers, a reward the player plans for.
+- **An event that only carries an outcome's effect moves onto the outcome**
+  ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)); no `EVENT_` is authored for it:
+  - `LAWYER_LITIGATION`: the lawyer's outcome (`unit_lawyer.json`, `MISSION_LAWYER_REMOVE_CORPORATIONS`) purges the
+    city's corporations itself, `"purge": "corporation"`.
+  - The eight `<NAME>_ACHIEVEMENT` triggers: the achievement building is `notConstructible`, placed only by a great
+    person's construct, so `EVENT_ACHIEVEMENT`'s reward (10 happy turns in every city of the empire) rides that
+    construct. It goes only to the first player in the world to place each achievement, as it does today.
+  These are the only two: no other outcome, Python path or engine call sets off an event (the event-trigger screen
+  and WorldBuilder are developer tools).
+- **An event whose legacy effect is a Python callback is recreated as proper triggers** from what the callback
+  does. One the plane cannot express is dropped, and listed here with the reason.
 - **Quest closes** are the opening event's `quest`: each `<NAME>_DONE` closes `EVENT_<NAME>_1`, and
   `MODERNOLYMPICS` closes `EVENT_ANCIENTOLYMPICS_2`. Holy Mountain's reveal (`HOLY_MOUNTAIN_REVEALED`) is an entry
   in that quest's own `triggers` ([a quest has no stages](../specs/triggers.md#choices-fires-and-quests)); legacy
@@ -30,14 +46,16 @@ every legacy trigger as an `EVENT_` entry except the ones below.
 - **Comebacks fold into their parent**, which reads its own occurrence count
   ([an event that comes back](../specs/triggers.md#an-event--event_namejson)): `FARM_BANDITS_AGAIN` into
   `FARM_BANDITS`, `DUSTBOWL_CONT` into `DUSTBOWL`, `MORE_FIAT_MONEY` (its two choices gated on the count) into
-  `FIAT_MONEY`. `SLAVE_REVOLT_AGAIN` folds into the city's slave-revolt trigger, which recurs on its own condition.
+  `FIAT_MONEY`, and `SLAVE_REVOLT_AGAIN` into `SLAVE_REVOLT`.
+- Events that need an unhappy or unhealthy city are ordinary events whose condition reads the city's
+  `NET_HAPPINESS` / `NET_HEALTH` ([json §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)):
+  `INDUSTRIAL_ACTION`, `NATIONAL_ANTHEM`, `SHERIFF`, `SLAVE_REVOLT`, `LOOTERS` and `SNAKEOIL`, and the happy-city
+  ones (`HAPPY_HUNTING`, `FISH_FOUND`, `WHALE_FOUND`, `ELECTRIC_COMPANY`).
   Legacy armed each only after one particular choice (`FARM_BANDITS_3`, `DUSTBOWL_2`, `FIAT_MONEY_1`,
   `SLAVE_REVOLT_3`); the count is of the event, so each comes back after any of its parent's choices.
-- `LAWYER_LITIGATION` is not a random event: it is off in every game, and only the lawyer's outcome sets it off
-  (`unit_lawyer.json`), which `fires` it.
-- Seven legacy triggers are off in every game today, because the per-game switch draws against a missing or zero
-  percentage: `NATUROPATHY_FOUNDED`, `ARCHERY_FOUNDED`, `SAILING_FOUNDED`, `TRADE_FOUNDED`, `GLOBALWARMING`,
-  `CIVIL_WAR` and `LAWYER_LITIGATION`. Each is authored, and one kept off carries `"disabled": true`
+- Six legacy triggers are off in every game today, because the per-game switch draws against a missing or zero
+  percentage: `NATUROPATHY_FOUNDED`, `ARCHERY_FOUNDED`, `SAILING_FOUNDED`, `TRADE_FOUNDED`, `GLOBALWARMING` and
+  `CIVIL_WAR`. Each is authored, and one kept off carries `"disabled": true`
   ([the entity gate](../specs/json/02-anatomy-of-an-entity.md)); the four `_FOUNDED` stay off.
 - Forest fire is two mechanisms on the same thing: the `FOREST_FIRE` and `MASSIVE_FOREST_WILDFIRE` events, which
   take the one random-event slot, and the Woodland Cycle's per-turn burn (`Contrib/WoodlandCycle.py`), which turns
@@ -72,9 +90,28 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   city, a yield on a plot or on one building, espionage points with another player, inflation, unit support.
   Attitude is not a grant: it is the `attitude` action below.
 - The outcome verbs on a plot: `places`, `terraform`, and `destroy` on a bonus, feature, improvement or route.
-- Values with a `duration` (hurry anger, revolt turns, immobile turns, anarchy). Happy turns are the outcome
-  verb `happiness: { "duration": N }` ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)),
-  which the trigger engine applies as the outcome does.
+- Timed effects, `<family>: { "duration": N }` on `happiness`, `hurryAnger`, `occupationTime` and `anarchy`
+  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); immobile turns are
+  `grant.status.paralyze`. Legacy hurry anger N is `"hurryAnger": { "duration": 10×N }` (`HURRY_ANGER_DIVISOR`).
+- `research` lands on the research in progress; `{ "percent": N }` is N percent of its cost.
+- `gift` (resources to the counterpart, as a deal through the existing deal code) and `spread` (the religion or
+  corporation in context into a city, through the missionary's spread) ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
+- `purge` through `CvUnit::performInquisition`'s removal, generalized to take a religion or a corporation, so the
+  inquisitor and the lawyer's outcome share it; `doEventLawyer` is deleted with the event Python.
+- The outcome plane reads the effect verbs it carries (`purge` on the lawyer's outcome), and the great person's
+  construct carries the achievement reward; the outcome's `triggers` key then has no user left and goes.
+- The quest ([triggers.md](../specs/triggers.md#choices-fires-and-quests)): one saved object, placed by `quest`
+  on the empire, a city, a unit or a plot, holding its `triggers`, its optional `success` / `fail` and its
+  `APPLICATIONS` count. The player free-promotion registry `applyEvent` writes goes: an event's free promotion for
+  a unit class is a quest on the empire carrying the trait's `onUnitEnteredCity` entry.
+- `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
+  so `destroy: self` on an event that pops on a unit disbands it.
+- The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
+- The condition parser registers the bare `HAS_IMPROVEMENT`, `HAS_BONUS` and `HAS_ROUTE` beside `HAS_FEATURE`
+  (`CvJsonConditionParse.cpp`).
+- The engine picks a religion or a corporation for an event that is about one, into the eval context's source
+  slots, and the counterpart for which a `counterpart` node holds
+  ([json §3.4](../specs/json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)).
 - `war`: the carrier declares war on its counterpart ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
 - Peace with the counterpart.
 - An event a choice `fires` for the counterpart runs in the same context with the roles swapped; an event with no
@@ -84,11 +121,10 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   counterpart's attitude toward the carrier. Each change is state its holder keeps
   as its own record — the amount, the turns left and the reason — never folded into the AI memory counts. The
   diplomacy list shows the reason beside the amount, and the record ends when its turns run out.
-- Ending another event or quest, religion and corporation spread.
+- Ending another event or quest.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
-- `fires` (set off another trigger): the trigger engine applies it, and the outcome's `triggers` key (read by
-  `CvOutcome.cpp`) is replaced by it.
+- `fires` (set off another trigger): the trigger engine applies it.
 - An event's trigger reads `weight` (its share of the pick), never `chance`.
 - The trigger parser (`CvTriggers.cpp`) reads `choices`, `text` and `announcement`
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
@@ -108,8 +144,10 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   `foldTargets` set like `IS_WATER`. The registry gains only what has no entry: `IS_HUMAN`, and the relations to another
   player — `{ "IS_AT_WAR": "self" }`, `{ "HAS_MET": "self" }`, `{ "SHARES_BORDER": "self" }`,
   `{ "SHARES_STATE_RELIGION": "self" }`, asked between the counterpart and `self`. Bare, `IS_AT_WAR` is at war with anyone, as bare `IS_HOLY_CITY` is any religion's holy city. The gold accumulated is the `TREASURY` token
-  ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), and the default player count a
-  world token beside `TARGET_NUM_CITIES`; the engine resolves both.
+  ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), and the default player count the
+  `DEFAULT_PLAYER_COUNT` world token beside `TARGET_NUM_CITIES`, read from the world size's own
+  `defaultPlayerCount`; the
+  engine resolves both, and a count's `min` takes a token as `max` already does (`CvModifiers.cpp`).
 - The relations go into [json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)
   and the condition parser.
 - The other player an event involves fills the counterpart slot ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)),

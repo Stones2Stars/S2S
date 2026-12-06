@@ -5,18 +5,11 @@
    "trigger": {
     "all": [
      "TECH_AXE_MAKING",
-     {
-      "any": [
-       { "type": "UNIT_AXEMAN", "scope": "empire", "min": 3 },
-       { "type": "UNIT_STONE_AXEMAN", "scope": "empire", "min": 3 },
-       { "type": "UNIT_OBSIDIAN_AXEMAN", "scope": "empire", "min": 3 },
-       { "type": "UNIT_HEAVY_AXEMAN", "scope": "empire", "min": 3 }
-      ]
-     },
+     { "type": "UNITCOMBAT_AXEMEN", "scope": "empire", "min": 3 },
      { "noneOf": [ "TECH_NATIONALISM", { "type": "EVENT_AXE_HAFT", "scope": "world", "min": 1 } ] }
     ]
    },
-   "weight": { "value": 2, "per": { "anyOf": [ "UNIT_AXEMAN", "UNIT_STONE_AXEMAN", "UNIT_OBSIDIAN_AXEMAN", "UNIT_HEAVY_AXEMAN" ], "scope": "empire" } },
+   "weight": { "value": 2, "per": { "type": "UNITCOMBAT_AXEMEN", "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_AXE_HAFT_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_AXE_HAFT_1",
    "action": {

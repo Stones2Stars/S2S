@@ -65,13 +65,15 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_DELUXE_WINERIES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_DW_CHAMPAGNE",
   "civilopedia": "TXT_KEY_BUILDING_VINTAGE_WINERY_PEDIA",
   "pediaCategory": "groupWonder",
   "worth": 10,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_GROUP_DELUXE_WINERIES",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": 10,
   "mapCategories": [

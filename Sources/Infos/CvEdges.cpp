@@ -16,7 +16,7 @@ static const char* EDGE_FAMILY_NAMES[NUM_EDGEF] =
 static const char* EDGE_BUCKET_NAMES[NUM_EDGEB] =
 {
 	"buildings", "units", "builds", "techs", "civics", "religions", "corporations", "projects", "processes",
-	"promotions", "promotionLines", "heritages", "specialBuildings", "specialBuildingsWaived", "improvements",
+	"promotions", "promotionLines", "heritages", "buildingGroups", "buildingGroupsWaived", "improvements",
 	"bonuses", "routes", "routesAnd", "votes", "hurries", "traits", "traitsAnd", "traitsOr", "specialists",
 	"leaders", "civilizations"
 };

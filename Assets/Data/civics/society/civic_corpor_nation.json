@@ -4,8 +4,8 @@
   "buildings": [
    "BUILDING_MEGACORPORATE_HEADQUARTERS"
   ],
-  "specialBuildingsWaived": [
-   "SPECIALBUILDING_CORPORATION_HQ"
+  "buildingGroupsWaived": [
+   "BUILDINGGROUP_CORPORATION_HQ"
   ]
  },
  "food": {

@@ -78,6 +78,9 @@
  "sound": {
   "construct": "AS2D_BUILD_BANK"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION_HQ"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HQ_RED_CURTAINS",
   "civilopedia": "TXT_KEY_BUILDING_CORPORATION_RED_PEDIA",
@@ -86,7 +89,6 @@
   "worth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_ARTIST",
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION_HQ",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": 1,
   "mapCategories": [

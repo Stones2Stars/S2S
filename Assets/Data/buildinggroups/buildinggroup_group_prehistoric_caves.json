@@ -1,0 +1,9 @@
+{
+ "type": "BUILDINGGROUP_GROUP_PREHISTORIC_CAVES",
+ "allowed": {
+  "empire": 1
+ },
+ "identity": {
+  "description": "TXT_KEY_SPECIALBUILDING_GROUP_PREHISTORIC_CAVES"
+ }
+}

@@ -53,6 +53,9 @@
  "sound": {
   "construct": "AS2D_BUILD_BANK"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION_HQ"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HQ_ULTIMATE_SOLDIERS",
   "civilopedia": "TXT_KEY_BUILDING_CORPORATION_ULTSOLDIER_PEDIA",
@@ -61,7 +64,6 @@
   "worth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_GREAT_GENERAL",
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION_HQ",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": 1,
   "mapCategories": [

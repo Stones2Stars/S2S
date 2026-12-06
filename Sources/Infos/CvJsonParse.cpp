@@ -251,6 +251,7 @@ static const char* CJK_INTRINSIC_KEYS[] = {
 	"hideAndSeek",
 	"missions",         // the future missions block (json.md §8 -- the missions/CvOutcome carve-out)
 	"combatClass", "combatClasses",   // UNIT primary/sub combat classes -- ROOT keys (json.md §8)
+	"groups",   // BUILDING group membership -- a ROOT list of BUILDINGGROUP_* ids (json.md §4.4)
 	0
 };
 

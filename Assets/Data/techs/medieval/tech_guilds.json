@@ -29,8 +29,8 @@
    "IMPROVEMENT_TOWN",
    "IMPROVEMENT_YOUNG_FOREST"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_GUILD"
+  "buildingGroups": [
+   "BUILDINGGROUP_GUILD"
   ],
   "techs": [
    "TECH_CRUCIBLE_STEEL",

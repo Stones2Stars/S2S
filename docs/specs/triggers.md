@@ -63,6 +63,11 @@ the entity's ordinary state, so it can be planned for. A trigger that follows fr
 pollution stage — sits on that band's effect building (the building the band places, `BUILDING_DISEASE_<NAME>`,
 `BUILDING_POLLUTION_<NAME>`), so the city holds it exactly while the band holds. Choices, `fires` and quests:
 [the section below](#choices-fires-and-quests).
+⚖ **AN EVENT THAT ONLY CARRIES AN OUTCOME'S EFFECT IS THE OUTCOME'S.** Where a unit's mission sets off an event
+whose sole job is to apply what the mission does — or places a building whose only reward arrives as an event —
+the effect is authored on the outcome itself, in the [§8 verbs](json/09-classification-unit-skillstagsstate-building-a.md),
+and there is no event: the lawyer's litigation is `"purge": "corporation"` on its outcome, and an achievement's
+reward rides the great person's construct that places the achievement building.
 
 ⛔ **OUT OF SCOPE — the remaining Python-driven subsystems.** Goody huts and espionage are Python-based and stay
 OUT of the machine. Their C++ apply helpers (`receiveGoody`, `doEspionageMission`) are the hand-over mechanism for
@@ -126,39 +131,51 @@ that never arrives.
 subject forward.** It is the one way an action leads to another trigger: an event's follow-up, an escalation (a
 minor fire that may become a major one), and an outcome that sets off an event all author it. Anything that happens
 by chance, or because something else happened, is a trigger, so there is one way to set one off.
+`"fires": "EVENT_X"` sets it off now; the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md) form
+`{ "value": "EVENT_X", "delay": 5, "chance": 50 }` sets it off after `delay` turns, with `chance` percent odds; a
+list fires several.
 
 ⛔ **THE DATA NEVER TARGETS. THE ENGINE DECIDES WHAT EVENT POPS, AND WHERE.** A trigger's condition is evaluated
 in contexts like every other condition ([the eval contexts](../cascade/12-eval-ctx-and-counts.md)), and the engine
-picks one context it holds in: the plot, its city, a unit there, and the counterpart when the condition asks a
-relation ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)). Every effect
+picks one context it holds in: the plot, its city, a unit there, the counterpart when the condition asks a
+relation or names it in a `counterpart` node
+([json.md §3.4](json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)), and a religion or a corporation when
+the event is about one (the eval context's source slots, [the eval contexts](../cascade/12-eval-ctx-and-counts.md)).
+Every effect
 lands on the object of its own scope in that context, as a deposit with no plural target does
 ([json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md)): food on the city, a status on
 the unit, a bonus on the plot. An effect on every object of a kind takes its plural target, the ordinary §6 address
 ([json.md §6.1](json/07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on)):
 `"food": { "empire": { "cities": { "flat": 150 } } }` feeds every city of the empire. A relation verb (`attitude`,
-`war`) acts between `self` and the counterpart.
+`war`, `gift`) acts between the empire in context and the counterpart, and a verb about a religion or a corporation
+(`spread`) acts on the one in context unless it names one.
+- **`self` is the object the event happens on** — the unit, the city, the plot, or the player when it happens to
+  the empire as a whole. An event that pops on a unit and disbands it authors `"destroy": "self"`.
 - **A second party is the counterpart.** When it answers, the choice is an event the first party's option `fires`:
-  it runs in the same context with the two roles swapped, so the counterpart is its carrier (`self`) and the first
-  party its counterpart, and it offers its own `choices` like any other — so the second answer travels and applies
+  it runs in the same context with the two roles swapped, so the counterpart is its empire in context and the
+  first party its counterpart, and it offers its own `choices` like any other — so the second answer travels and applies
   exactly as the first one did. A message the second party only reads is the same: a fired event with a `text`
   and no `choices`.
 
-⚖ **A QUEST IS A STANDING GOAL THAT AN ACTION OPENS ON A PLAYER — `quest: { success, fail }`.** Each block is an
-ordinary trigger entry (`trigger` → `action`), so a quest is two triggers held open together, and the FIRST to fire
-closes it:
-- **`success`** — its trigger holds, and its action applies (in practice `choices` of rewards);
-- **`fail`** — its trigger holds, and its action applies (the fail text, and any penalty).
-```jsonc
-"quest": {
-  "success": { "trigger": <goal condition>,  "action": { "choices": [ <reward>, <reward> ] } },
-  "fail":    { "trigger": <fail condition>,  "action": { <penalty, message> } }
-}
-```
+⚖ **A QUEST IS THE ONE OBJECT THAT HOLDS TRIGGERS OPEN ACROSS TURNS — `quest: { triggers, success?, fail? }`.**
+An action places it on an object of its context — the empire in most cases, or a city, a unit or a plot — and that
+object keeps it in its saved state. It is the one thing on this plane that waits across turns, and every standing
+trigger an action leaves behind is a quest: a goal to reach, a repeatable handout, a trigger that gets worse each
+time it applies. The name is what sets it apart from an ordinary `triggers` entry, which fires and is done.
+- **`triggers`** — ordinary trigger entries (`trigger` → `action`). While it stands open the quest is a carrier
+  like any entity, so each entry applies whenever its trigger holds, and it stays open.
+- **`success`** and **`fail`** — optional, each an ordinary trigger entry. The first of them to fire applies its
+  action and closes the quest. A quest with neither stays open for the rest of the game: the classic repeatable
+  grant, such as a free promotion for every unit of a class
+  ([free promotions](#free-promotions--two-sources-one-relation): the same `onUnitEnteredCity` entry a trait
+  authors).
+- **It counts its own applications.** Each time one of its entries applies, its count rises, and a value or a
+  condition inside it reads that count as the `APPLICATIONS` token
+  ([json.md §3.1](json/03-the-shared-vocabulary/01-types-tokens-self.md)): `{ "value": -1, "per": "APPLICATIONS" }`
+  is a loss that grows by one each time.
 
-⚖ **A QUEST CARRIES ITS OWN `triggers`, AND `success` AND `fail` ARE THE TWO THAT CLOSE IT.** While it stands open
-it is a carrier like any entity: an ordinary `triggers` entry on it applies whenever its trigger holds, and the quest
-stays open. So something that happens partway through a quest — the holy mountain revealed once the player's faith
-is strong enough — is one more entry, never a stage; a quest has no stages.
+⚖ **A QUEST HAS NO STAGES.** Something that happens partway through one — the holy mountain revealed once the
+player's faith is strong enough — is one more `triggers` entry.
 ```jsonc
 "quest": {
   "triggers": [ { "trigger": <faith condition>, "action": <reveal the plot to the player> } ],
@@ -167,10 +184,9 @@ is strong enough — is one more entry, never a stage; a quest has no stages.
 }
 ```
 
-Its subject is the carrier of the trigger that opened it, and its conditions name that subject as `self`
-([json.md §3.2](json/03-the-shared-vocabulary/02-scopes-the-containment-spine.md)) — a quest opened on a religion
-says "own the holy city of `self`" as a plain condition, with no reference mechanism of its own. An open quest is saved state; it is the one
-thing on this plane that waits across turns.
+Its subject is the object it was placed on, and its conditions name that subject as `self`
+([json.md §3.2](json/03-the-shared-vocabulary/02-scopes-the-containment-spine.md)) — a quest placed on a
+religion's holy city says "own the holy city of `self`" as a plain condition, with no reference mechanism of its own.
 
 ## An event — `event_<name>.json`
 
@@ -211,8 +227,8 @@ player-scoped turn event like the rest of the per-turn work
 ([the spine is its only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)):
 1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
    era's `eventChance`, never on the game's first turn. If it misses, no event is chosen.
-2. **Which events can?** The event's carrier (`self`) is this player. Every event whose `trigger` holds in one of
-   its contexts is a candidate.
+2. **Which events can?** The contexts are this player's: the player, and its plots, cities and units. Every event
+   whose `trigger` holds in one of its contexts is a candidate.
 3. **Which one?** ONE candidate, picked by weight off the synchronized stream
    ([at most one per player per turn](#choices-fires-and-quests)), by its `weight`; the `per` scaler on it
    ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the

@@ -491,7 +491,7 @@ protected:
 	int* m_aiDiploVote;
 
 	bool* m_pabSpecialUnitValid;
-	bool* m_pabSpecialBuildingValid;
+	bool* m_pabBuildingGroupValid;
 	bool* m_abReligionSlotTaken;
 
 	bool m_bGameStart;
@@ -703,8 +703,8 @@ public:
 	bool isSpecialUnitValid(SpecialUnitTypes eIndex) const;
 	void makeSpecialUnitValid(SpecialUnitTypes eIndex);
 
-	bool isSpecialBuildingValid(SpecialBuildingTypes eIndex) const;
-	void makeSpecialBuildingValid(SpecialBuildingTypes eIndex, bool bAnnounce = false);
+	bool isBuildingGroupValid(BuildingGroupTypes eIndex) const;
+	void makeBuildingGroupValid(BuildingGroupTypes eIndex, bool bAnnounce = false);
 
 	bool isInAdvancedStart() const;
 

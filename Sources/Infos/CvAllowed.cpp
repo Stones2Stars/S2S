@@ -6,6 +6,7 @@
 
 #include "CvGameCoreDLL.h"   // PCH umbrella -- picojson
 #include "CvAllowed.h"
+#include "CvJsonParse.h"   // jsonNoteUnknownKey (the load census)
 #include <string>
 
 CvAllowed::CvAllowed()
@@ -19,6 +20,7 @@ void CvAllowed::clearParsed()
 	{
 		m_aiCaps[iKind] = -1;
 	}
+	m_iRebuildable = -1;
 }
 
 int CvAllowed::authoredCount() const
@@ -77,6 +79,18 @@ void CvAllowed::parse(const picojson::value& v)
 	const picojson::object& o = v.get<picojson::object>();
 	for (picojson::object::const_iterator entryIt = o.begin(); entryIt != o.end(); ++entryIt)
 	{
+		if (entryIt->first == "rebuildable")
+		{
+			if (entryIt->second.is<bool>())
+			{
+				m_iRebuildable = entryIt->second.get<bool>() ? 1 : 0;
+			}
+			else
+			{
+				jsonNoteUnknownKey("allowed", "rebuildable:nonBoolean");
+			}
+			continue;
+		}
 		if (!entryIt->second.is<double>())
 		{
 			continue;

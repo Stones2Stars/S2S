@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_BIOPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_BIO"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_BIO"
   ],
   "units": [
    "UNIT_ORGANIC_INFANTRY"

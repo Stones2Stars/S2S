@@ -5,14 +5,11 @@
    "trigger": {
     "all": [
      "TECH_GUNPOWDER",
-     { "any": [
-      { "type": "UNIT_ARQUEBUSIER", "scope": "empire", "min": 3 },
-      { "type": "UNIT_MUSKETMAN", "scope": "empire", "min": 3 }
-     ] },
+     { "type": "UNITCOMBAT_MUSKETEERS", "scope": "empire", "min": 3 },
      { "noneOf": [ "TECH_STEEL", { "type": "EVENT_SMOKELESS_POWDER", "scope": "world", "min": 1 } ] }
     ]
    },
-   "weight": { "value": 2, "per": { "anyOf": [ "UNIT_ARQUEBUSIER", "UNIT_MUSKETMAN" ], "scope": "empire" } },
+   "weight": { "value": 2, "per": { "type": "UNITCOMBAT_MUSKETEERS", "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_SMOKELESS_POWDER_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_SMOKELESS_POWDER_1",
    "action": {

@@ -1058,6 +1058,13 @@ public:
 
 	int getUnitCount(const UnitTypes eUnit) const;
 	void changeUnitCount(const UnitTypes eUnit, const int iChange);
+	/// <summary>Units this player owns whose type authors the unitcombat as primary or sub class; a unit in
+	/// several counts once in each. Maintained by changeUnitCount, rebuilt from the per-type counts on load.</summary>
+	int getUnitCombatCount(const UnitCombatTypes eUnitCombat) const;
+	void changeUnitCombatCount(const UnitCombatTypes eUnitCombat, const int iChange);
+	/// <summary>Units of the type this player has ever completed, living or dead; raised where CvGame's world created count is, never lowered.</summary>
+	int getUnitCompletedCount(const UnitTypes eUnit) const;
+	void incrementUnitCompletedCount(const UnitTypes eUnit);
 	int getUnitCountSM(const UnitTypes eUnit) const;
 	void changeUnitCountSM(const UnitTypes eUnit, const int iChange);
 	bool isUnitMaxedOut(const UnitTypes eUnit, const int iExtra = 0) const;
@@ -1091,16 +1098,11 @@ public:
 	// vector, and the reads reachable from load-stream facts answer false rather than trusting reset ordering.
 	void ensureEmpireBuildingActiveSized();
 
-	int getBuildingGroupCount(SpecialBuildingTypes eIndex) const;
 	bool isBuildingMaxedOut(BuildingTypes eIndex, int iExtra = 0) const;
 	void changeBuildingCount(BuildingTypes eIndex, int iChange);
-	void changeBuildingGroupCount(SpecialBuildingTypes eIndex, int iChange);
 
 	int getBuildingMaking(const BuildingTypes eIndex) const;
 	void changeBuildingMaking(const BuildingTypes eIndex, int iChange);
-
-	int getBuildingGroupMaking(SpecialBuildingTypes eIndex) const;
-	void changeBuildingGroupMaking(SpecialBuildingTypes eIndex, int iChange);
 
 	int getBuildingCountPlusMaking(BuildingTypes eIndex) const;
 
@@ -1109,8 +1111,8 @@ public:
 	bool canPopRush() const;
 	void changeHurryCount(HurryTypes eIndex, int iChange);
 
-	int getSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex) const;
-	void changeSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex, int iChange);
+	int getBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex) const;
+	void changeBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex, int iChange);
 
 	int getHasReligionCount(ReligionTypes eIndex) const;
 	int countTotalHasReligion() const;
@@ -1821,10 +1823,9 @@ protected:
 	// DERIVED, never serialized -- maintained by `changeBuildingCount` at its 0<->held crossings and rebuilt
 	// by the load reseed, exactly as `CvCity::m_hasBuildings` is at city scope.
 	std::vector<BuildingTypes> m_heldBuildings;
-	int* m_paiBuildingGroupCount;
-	int* m_paiBuildingGroupMaking;
 	int* m_paiHurryCount;
-	int* m_paiSpecialBuildingNotRequiredCount;
+	int* m_paiUnitCompletedCount;
+	int* m_paiBuildingGroupNotRequiredCount;
 	int* m_paiHasReligionCount;
 	int* m_paiHasCorporationCount;
 	int* m_paiSpecialistValidCount;
@@ -2082,6 +2083,7 @@ private:
 	std::map<BuildingTypes, int> m_unitConstructionCounts;
 	std::map<short, uint32_t> m_unitCount;
 	std::map<short, uint32_t> m_unitCountSM;
+	std::map<short, uint32_t> m_unitCombatCount;
 	std::map<short, uint32_t> m_unitMaking;
 	std::map<short, uint32_t> m_buildingMaking;
 	std::map<short, uint32_t> m_bonusExport;

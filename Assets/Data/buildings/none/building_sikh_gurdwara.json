@@ -132,12 +132,14 @@
    "define": "ART_DEF_BUILDING_SIKH_GURDWARA"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY_II"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SIKH_GURDWARA",
   "civilopedia": "TXT_KEY_BUILDING_SIKH_GURDWARA_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY_II",
   "religion": "RELIGION_SIKHISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

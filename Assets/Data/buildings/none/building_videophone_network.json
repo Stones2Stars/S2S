@@ -93,10 +93,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_VIDEOPHONE_NETWORK",
   "civilopedia": "TXT_KEY_BUILDING_VIDEOPHONE_NETWORK_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

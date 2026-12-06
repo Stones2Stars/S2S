@@ -93,7 +93,7 @@ CvGame::CvGame()
 	m_aiVoteTimer = NULL;
 	m_aiDiploVote = NULL;
 	m_pabSpecialUnitValid = NULL;
-	m_pabSpecialBuildingValid = NULL;
+	m_pabBuildingGroupValid = NULL;
 	m_abReligionSlotTaken = NULL;
 	m_abTechCanFoundReligion = NULL;
 	m_paHolyCity = NULL;
@@ -316,11 +316,11 @@ void CvGame::init(HandicapTypes eHandicap)
 		}
 	}
 
-	for (int iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (int iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (GC.getSpecialBuildingInfo((SpecialBuildingTypes)iI).isValid())
+		if (GC.getBuildingGroupInfo((BuildingGroupTypes)iI).isValid())
 		{
-			makeSpecialBuildingValid((SpecialBuildingTypes)iI);
+			makeBuildingGroupValid((BuildingGroupTypes)iI);
 		}
 	}
 
@@ -951,7 +951,7 @@ void CvGame::uninit()
 	SAFE_DELETE_ARRAY(m_aiVoteTimer);
 	SAFE_DELETE_ARRAY(m_aiDiploVote);
 	SAFE_DELETE_ARRAY(m_pabSpecialUnitValid);
-	SAFE_DELETE_ARRAY(m_pabSpecialBuildingValid);
+	SAFE_DELETE_ARRAY(m_pabBuildingGroupValid);
 	SAFE_DELETE_ARRAY(m_abReligionSlotTaken);
 	SAFE_DELETE_ARRAY(m_abTechCanFoundReligion);
 	SAFE_DELETE_ARRAY(m_paHolyCity);
@@ -1146,7 +1146,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 		FAssertMsg(!m_paiForceCivicCount, "about to leak memory, CvGame::m_paiForceCivicCount");
 		FAssertMsg(!m_aiDiploVote, "about to leak memory, CvGame::m_aiDiploVote");
 		FAssertMsg(!m_pabSpecialUnitValid, "about to leak memory, CvGame::m_pabSpecialUnitValid");
-		FAssertMsg(!m_pabSpecialBuildingValid, "about to leak memory, CvGame::m_pabSpecialBuildingValid");
+		FAssertMsg(!m_pabBuildingGroupValid, "about to leak memory, CvGame::m_pabBuildingGroupValid");
 
 		m_paiImprovementCount = new int[GC.getNumImprovementInfos()]();
 		m_paiUnitCreatedCount = new int[GC.getNumUnitInfos()]();
@@ -1154,7 +1154,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 		m_paiProjectCreatedCount = new int[GC.getNumProjectInfos()]();
 		m_paiForceCivicCount = new int[GC.getNumCivicInfos()]();
 		m_pabSpecialUnitValid = new bool[GC.getNumSpecialUnitInfos()]();
-		m_pabSpecialBuildingValid = new bool[GC.getNumSpecialBuildingInfos()]();
+		m_pabBuildingGroupValid = new bool[GC.getNumBuildingGroupInfos()]();
 
 		FAssertMsg(0 < GC.getNumVoteInfos(), "GC.getNumVoteInfos() is not greater than zero in CvGame::reset");
 		FAssertMsg(!m_paiVoteOutcome, "about to leak memory, CvGame::m_paiVoteOutcome");
@@ -5720,21 +5720,21 @@ void CvGame::makeSpecialUnitValid(SpecialUnitTypes eIndex)
 }
 
 
-bool CvGame::isSpecialBuildingValid(SpecialBuildingTypes eIndex) const
+bool CvGame::isBuildingGroupValid(BuildingGroupTypes eIndex) const
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	return m_pabSpecialBuildingValid[eIndex];
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
+	return m_pabBuildingGroupValid[eIndex];
 }
 
 
-void CvGame::makeSpecialBuildingValid(SpecialBuildingTypes eIndex, bool bAnnounce)
+void CvGame::makeBuildingGroupValid(BuildingGroupTypes eIndex, bool bAnnounce)
 {
 	PROFILE_EXTRA_FUNC();
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
 
-	if (!m_pabSpecialBuildingValid[eIndex])
+	if (!m_pabBuildingGroupValid[eIndex])
 	{
-		m_pabSpecialBuildingValid[eIndex] = true;
+		m_pabBuildingGroupValid[eIndex] = true;
 
 		if (bAnnounce)
 		{
@@ -5744,7 +5744,7 @@ void CvGame::makeSpecialBuildingValid(SpecialBuildingTypes eIndex, bool bAnnounc
 				{
 					AddDLLMessage(
 						(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
-						gDLL->getText("TXT_KEY_SPECIAL_BUILDING_VALID", GC.getSpecialBuildingInfo(eIndex).getTextKeyWide()),
+						gDLL->getText("TXT_KEY_SPECIAL_BUILDING_VALID", GC.getBuildingGroupInfo(eIndex).getTextKeyWide()),
 						"AS2D_PROJECT_COMPLETED", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT()
 					);
 				}
@@ -8662,7 +8662,7 @@ void CvGame::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiDiploVote);
 
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_SPECIAL_UNITS, GC.getNumSpecialUnitInfos(), m_pabSpecialUnitValid);
-	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_pabSpecialBuildingValid);
+	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_pabBuildingGroupValid);
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_abReligionSlotTaken);
 
 	WRAPPER_READ(wrapper,"CvGame",&m_bGameStart);
@@ -8973,7 +8973,7 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiDiploVote);
 
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_SPECIAL_UNITS, GC.getNumSpecialUnitInfos(), m_pabSpecialUnitValid);
-	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_pabSpecialBuildingValid);
+	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_pabBuildingGroupValid);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_abReligionSlotTaken);
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_bGameStart);

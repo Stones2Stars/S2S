@@ -470,10 +470,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PUSHBUTTON_AUTOMAT",
   "civilopedia": "TXT_KEY_BUILDING_PUSHBUTTON_AUTOMAT_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

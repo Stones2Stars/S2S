@@ -112,12 +112,14 @@
  "sound": {
   "construct": "AS2D_BUILD_DRUID"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY_II"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_NATURE_CIRCLE_OF_POWER",
   "civilopedia": "TXT_KEY_BUILDING_NATURE_CIRCLE_OF_POWER_PEDIA",
   "pediaCategory": "religious",
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY_II",
   "religion": "RELIGION_DRUIDIC_TRADITIONS",
   "advisor": "ADVISOR_RELIGION",
   "mapCategories": [

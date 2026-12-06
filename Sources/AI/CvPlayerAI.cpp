@@ -14921,21 +14921,21 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	}
 
 	iTempValue = 0;
-	for (int iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (int iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
-			int iTempSpecialBuildingNotRequiredCount = 0;
-			iTempSpecialBuildingNotRequiredCount += getSpecialBuildingNotRequiredCount((SpecialBuildingTypes)iI);
+			int iTempBuildingGroupNotRequiredCount = 0;
+			iTempBuildingGroupNotRequiredCount += getBuildingGroupNotRequiredCount((BuildingGroupTypes)iI);
 			if (!bCivicOptionVacuum)
 			{
-				if (eCivicOptionCivic != NO_CIVIC && cvEdgesHas(GC.getCivicInfo(eCivicOptionCivic).getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+				if (eCivicOptionCivic != NO_CIVIC && cvEdgesHas(GC.getCivicInfo(eCivicOptionCivic).getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 				{
-					iTempSpecialBuildingNotRequiredCount--;
+					iTempBuildingGroupNotRequiredCount--;
 				}
 			}
-			iTempSpecialBuildingNotRequiredCount = std::max(0, iTempSpecialBuildingNotRequiredCount);
-			iTempValue += ((getNumCities() / 2) + 1) / (1 + iTempSpecialBuildingNotRequiredCount); // XXX
+			iTempBuildingGroupNotRequiredCount = std::max(0, iTempBuildingGroupNotRequiredCount);
+			iTempValue += ((getNumCities() / 2) + 1) / (1 + iTempBuildingGroupNotRequiredCount); // XXX
 		}
 
 	}
@@ -25525,9 +25525,9 @@ bool CvPlayerAI::AI_isCivicCanChangeOtherValues(CivicTypes eCivicSelected, Relig
 			return true;
 		}
 	}
-	for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+		if (cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			return true;
 		}
@@ -25644,9 +25644,9 @@ bool CvPlayerAI::AI_isCivicValueRecalculationRequired(CivicTypes eCivic, CivicTy
 			return true;
 		}
 	}
-	for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI) && cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI) && cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			return true;
 		}

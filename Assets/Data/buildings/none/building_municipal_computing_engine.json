@@ -61,11 +61,13 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_STEAM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_MUNICIPAL_COMPUTING_ENGINE",
   "civilopedia": "TXT_KEY_BUILDING_MUNICIPAL_COMPUTING_ENGINE_PEDIA",
   "worth": 5,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_STEAM",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": "1.0",
   "mapCategories": [

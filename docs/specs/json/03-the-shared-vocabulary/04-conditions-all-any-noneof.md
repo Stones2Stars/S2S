@@ -22,6 +22,12 @@ each holds a list of **children**, and a child is **either a leaf** (a count/pre
 { "all": [ "IS_HOLY_CITY", "!IS_STATE_RELIGION" ] }   // ≡ all:[ "IS_HOLY_CITY", {noneOf:["IS_STATE_RELIGION"]} ]
 ```
 
+- **`counterpart`** = the condition it holds is asked of the **counterpart** ([§3.5](05-predicates-a-systems-runtime-state.md)),
+  the other empire in context, as if it were the empire in context: `{ "counterpart": "TECH_ASTRONOMY" }` holds when
+  the other player has Astronomy, `{ "counterpart": "!IS_HUMAN" }` when it is an AI. It answers FALSE with no
+  counterpart in hand. Where the engine picks the counterpart (an event's), it picks one for which the whole
+  condition holds.
+
 So `any` is exactly `||` on what is directly below it:
 
 - `any: [BONUS_COPPER, BONUS_IRON]` = `copper || iron`.
@@ -103,6 +109,19 @@ never whether the two category lists differ.
 - **`PROPERTY_*` band atom** `{type:PROPERTY_X, scope, min?, max?}` — its "count" is the city's property value;
   **absent `min` = no lower bound** (a max-only band), the one exception to the presence=`min:1` convention.
   Authored in `requires.operate`.
+
+- **`BUILDINGGROUP_X` and `UNITCOMBAT_X` count atoms** — a group counts what it contains, at `empire` (the implied
+  scope), `team` or `world`. A building group counts the member buildings **held** at the scope (a member in
+  production is not held), and also at `city`: the city's own held buildings in the group. A unitcombat counts the
+  units whose type authors it as primary or sub class — a unit in several unitcombats counts once in each; a
+  class granted at runtime does not count. A `UNITCOMBAT_X` count is `empire`/`team`/`world` only; authored at
+  `city` it is reported at load. A bare atom with no `min` is presence (count ≥ 1).
+  Both read maintained counts, never a registry walk.
+
+  ```jsonc
+  { "type": "BUILDINGGROUP_CATHEDRAL", "scope": "empire", "min": 2 }   // at least two cathedral-group buildings held
+  { "type": "UNITCOMBAT_SIEGE",        "scope": "empire", "min": 3 }   // at least three units with the siege class
+  ```
 
 > **Counts vs caps.** `min`/`max` express what you **need** (a count of *some other* type, e.g. "≥12 Barracks").
 > "How many of THIS may exist" is **not** a condition — it is the [`allowed`](../04-availability.md#44-allowed--caps) cap.

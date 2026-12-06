@@ -11,50 +11,7 @@
       ]
      },
      "VICINITY",
-     {
-      "any": [
-       {
-        "type": "UNIT_GALLEY",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_TRIREME",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_CARAVEL",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_GALLEON",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_PRIVATEER",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_FRIGATE",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_SHIP_OF_THE_LINE",
-        "scope": "world",
-        "min": 5
-       },
-       {
-        "type": "UNIT_IRONCLAD",
-        "scope": "world",
-        "min": 5
-       }
-      ]
-     },
+     { "type": "UNITCOMBAT_EARLY_WARSHIPS", "scope": "world", "min": 5 },
      {
       "noneOf": [
        {

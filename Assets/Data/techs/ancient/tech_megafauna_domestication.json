@@ -1,8 +1,8 @@
 {
  "type": "TECH_MEGAFAUNA_DOMESTICATION",
  "enables": {
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_MEGAFAUNA"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_MEGAFAUNA"
   ],
   "units": [
    "UNIT_BALLISTA_MAMMOTH",

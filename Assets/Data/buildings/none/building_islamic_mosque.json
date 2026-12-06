@@ -121,12 +121,15 @@
  "sound": {
   "construct": "AS2D_BUILD_ISLAMIC"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ISLAMIC_MOSQUE",
   "civilopedia": "TXT_KEY_BUILDING_ISLAMIC_MOSQUE_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_ISLAM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

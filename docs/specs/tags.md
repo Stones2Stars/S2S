@@ -173,6 +173,16 @@ those classes' authored tag like any other — the criminals proper, the exiles,
 > IDENTITY, whether or not it hides its nationality. An undefended barbarian city is therefore simply entered,
 > never taken.
 
+## Buildings
+
+**A building's tags are the union of its building groups' `tags`.** A group (`BUILDINGGROUP_*`, listed on the
+building's `groups`) authors the same `tags` block a unitcombat does, and `CvBuildingInfo::deriveAtRegistryComplete`
+folds each member group's tags into the building's own tag set at load, after the group registry and the tag
+registry are resolved — the building-side twin of the unit fold above. A building carries no authored `tags` of its
+own and no baked copy; a building in no group holds an empty set. Group membership is optional.
+
+The tag vocabulary is shared with units; no group authors a tag yet.
+
 ## Open
 
 - **The FLAGGED unitcombat remainder** — the unitcombats still carrying no identity tag: the taxonomy families

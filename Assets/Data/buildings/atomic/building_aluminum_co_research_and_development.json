@@ -81,13 +81,15 @@
  "sound": {
   "construct": "AS2D_BUILD_FACTORY"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ALUMINUM_CO_RESEARCH_AND_DEVELOPMENT",
   "civilopedia": "TXT_KEY_BUILDING_CORPORATION_6_PEDIA",
   "worth": 6,
   "militaryWorth": 2,
   "conquestProbability": 75,
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION",
   "advisor": "ADVISOR_GROWTH",
   "visibilityPriority": 1,
   "mapCategories": [

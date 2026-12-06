@@ -152,7 +152,7 @@ public:
 
 	//	The GENERAL keyed point read that `keyedCombat` above is one specialization of: sum this entity's own
 	//	compiled deposits onto ONE named target, for ANY family whose §6.1 address ends in a named-entity key
-	//	(`buildRate.<scope>.{units|buildings|unitCombats|specialBuildings}.{TARGET}`, and its siblings).
+	//	(`buildRate.<scope>.{units|buildings|unitCombats|buildingGroups}.{TARGET}`, and its siblings).
 	//	`iKind < 0` matches ANY kind -- a wildcard for a caller that does not care which member it hit.
 	//	⛔ It is NOT the kind a member-less address carries: `<family>.<scope>.{TARGET}.<unit>` with no member
 	//	segment compiles to KIND 0, the scope-wide amount (`CvModifiers.cpp` mod_decodeLeaf). Reading the wildcard

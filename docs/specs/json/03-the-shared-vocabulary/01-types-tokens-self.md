@@ -21,10 +21,18 @@
   per-read walk),
   **`TARGET_NUM_CITIES`** (the world-size's
   expected city count — `CvWorldInfo.getTargetNumCities`, e.g. 2/3/4/6/8/11/14/18 per world size; a runtime-resolved
-  world constant, used as a `max:` in ranked selection §3.3), **`WORLD_WONDER`** / **`NATIONAL_WONDER`** /
+  world constant, used as a `max:` in ranked selection §3.3), **`DEFAULT_PLAYER_COUNT`** (the world size's default
+  player count — its own `defaultPlayerCount`, `CvWorldInfo.getDefaultPlayers`, 2/4/6/8/10/12/14/16; the
+  world-size yardstick a goal scales with, e.g. a quest's "as many libraries as there are players on this map size"
+  is `{ "type": "BUILDING_LIBRARY", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" }`), **`WORLD_WONDER`** / **`NATIONAL_WONDER`** /
   **`TEAM_WONDER`** (the count of wonders of that category in the scope — `city` = `CvCity::getNum{World,National,Team}Wonders`;
   the existing engine terms, pedia display names TBD; used as a `per` count-scaler, e.g. a trait's free-specialist-per-
-  wonder), … (an engine-resolved, extensible registry).
+  wonder), **`NET_HAPPINESS`** / **`NET_HEALTH`** (the city's signed net level, happiness less anger and health
+  less unhealth — `InfoValuation::netHappiness` / `netHealth`, [wellbeing](../../../cascade/09-wellbeing-channels.md);
+  "at least 3 unhappy" is `{ "type": "NET_HAPPINESS", "scope": "city", "max": -3 }`, "content" is `min: 1`),
+  **`APPLICATIONS`** (how many times the [quest](../../triggers.md#choices-fires-and-quests) carrying
+  it has applied — a value that grows each time is `{ "value": -1, "per": "APPLICATIONS" }`), … (an engine-resolved,
+  extensible registry).
 - **`SELF`** — "this entity's own type," resolved per-entity. Used only in a `per` count-scaler ("per how many of
   me exist"). It is **not** used in `requires` — a "one of me" cap is [`allowed`](../04-availability.md#44-allowed--caps), not a
   condition.

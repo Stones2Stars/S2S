@@ -110,12 +110,14 @@
  "sound": {
   "construct": "SND_BUILD_SHINTO"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SHINTO_MONASTERY",
   "civilopedia": "TXT_KEY_BUILDING_SHINTO_MONASTERY_PEDIA",
   "pediaCategory": "religious",
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY",
   "religion": "RELIGION_SHINTO",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

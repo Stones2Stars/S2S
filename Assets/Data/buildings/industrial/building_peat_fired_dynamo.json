@@ -82,11 +82,13 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_STEAM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PEAT_FIRED_DYNAMO",
   "civilopedia": "TXT_KEY_BUILDING_PEAT_FIRED_DYNAMO_PEDIA",
   "worth": 5,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_STEAM",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

@@ -139,12 +139,14 @@
  "sound": {
   "construct": "AS2D_BUILD_SUSHI_RESTAURANT"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SIDS_SUSHI_RESTAURANT",
   "civilopedia": "TXT_KEY_BUILDING_CORPORATION_2_PEDIA",
   "worth": 8,
   "conquestProbability": 75,
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION",
   "advisor": "ADVISOR_GROWTH",
   "visibilityPriority": 1,
   "mapCategories": [

@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_DIESELPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_DIESEL"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_DIESEL"
   ],
   "units": [
    "UNIT_BIG_BERTHA",

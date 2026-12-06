@@ -845,7 +845,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 		GC.setInfoTypeFromString(aCorporationInfos.at(i)->getType(), i);
 	}
 
-	LoadGlobalClassInfoJson(GC.m_paSpecialBuildingInfo, "specialbuildings");   // #430: JSON-fed (was CIV4SpecialBuildingInfos.xml)
+	LoadGlobalClassInfoJson(GC.m_paBuildingGroupInfo, "buildinggroups");
 	LoadGlobalClassInfoJson(GC.m_paBuildingInfo, "buildings");
 	LoadGlobalClassInfoJson(GC.m_paCivicInfo, "civics");
 	LoadGlobalClassInfo(GC.m_paPlayerColorInfo, "CIV4PlayerColorInfos", "Interface", L"/Civ4PlayerColorInfos/PlayerColorInfos/PlayerColorInfo", false);

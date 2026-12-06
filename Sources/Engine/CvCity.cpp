@@ -4068,11 +4068,6 @@ void CvCity::processBuilding(const BuildingTypes eBuilding, const int iChange, c
 	{
 		GC.getGame().processBuilding(eBuilding, iChange);
 
-		const SpecialBuildingTypes eSpecialBuilding = (SpecialBuildingTypes)kBuilding.getSpecialBuildingType();
-		if (eSpecialBuilding != NO_SPECIALBUILDING)
-		{
-			owner.changeBuildingGroupCount(eSpecialBuilding, iChange);
-		}
 		owner.changeWondersScore(getWonderScore(eBuilding) * iChange);
 	}
 
@@ -11585,12 +11580,6 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 
 				owner.changeBuildingMaking(buildingType, 1);
 
-				const SpecialBuildingTypes eSpecialBuilding = static_cast<SpecialBuildingTypes>(GC.getBuildingInfo(buildingType).getSpecialBuildingType());
-				if (eSpecialBuilding != NO_SPECIALBUILDING)
-				{
-					owner.changeBuildingGroupMaking(eSpecialBuilding, 1);
-				}
-
 				CvEventReporter::getInstance().cityBuildingBuilding(this, buildingType);
 				setBuildingListInvalid();
 				bValid = true;
@@ -11964,12 +11953,6 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 			eConstructBuilding = order.getBuildingType();
 
 			owner.changeBuildingMaking(eConstructBuilding, -1);
-
-			const SpecialBuildingTypes eSpecialBuilding = static_cast<SpecialBuildingTypes>(GC.getBuildingInfo(eConstructBuilding).getSpecialBuildingType());
-			if (eSpecialBuilding != NO_SPECIALBUILDING)
-			{
-				owner.changeBuildingGroupMaking(eSpecialBuilding, -1);
-			}
 
 			if (bFinish)
 			{

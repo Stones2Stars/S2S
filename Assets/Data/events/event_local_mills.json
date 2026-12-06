@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_LOCAL_MILLS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MACHINERY",
+     { "type": "BUILDINGGROUP_MILLS", "scope": "empire", "min": 2 },
+     "VICINITY",
+     "!HAS_FEATURE",
+     { "improvement": [ "IMPROVEMENT_TOWN" ] },
+     { "noneOf": [ { "type": "EVENT_LOCAL_MILLS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 30, "per": { "type": "BUILDINGGROUP_MILLS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENTTRIGGER_LOCAL_MILLS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LOCAL_MILLS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LOCAL_MILLS_1", "grant": { "production": { "plot": { "flat": 2 } } } },
+     { "text": "TXT_KEY_EVENT_LOCAL_MILLS_2", "gold": { "base": -2650, "random": 2501 }, "grant": { "production": { "plot": { "flat": 4 } } } }
+    ]
+   }
+  }
+ ]
+}

@@ -50,13 +50,15 @@
  "sound": {
   "construct": "SND_AMB_HORSE_COBBLESTONES"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HERD_RATITE",
   "civilopedia": "TXT_KEY_BUILDING_HERD_RATITE_PEDIA",
   "notConstructible": true,
   "worth": 3,
   "conquestProbability": 75,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_GROWTH",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

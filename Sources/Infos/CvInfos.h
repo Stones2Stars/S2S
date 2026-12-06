@@ -25,7 +25,7 @@
 #include "CvSpecialUnitInfo.h"
 #include "CvCivicOptionInfo.h"
 #include "CvCivicInfo.h"
-#include "CvSpecialBuildingInfo.h"
+#include "CvBuildingGroupInfo.h"
 #include "CvRiverModelInfo.h"
 #include "CvRouteModelInfo.h"
 #include "CvCivilizationInfo.h"

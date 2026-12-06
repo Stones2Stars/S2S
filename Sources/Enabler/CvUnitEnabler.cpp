@@ -14,6 +14,7 @@
 #include "Tally/CvTally.h"       // cascadeTally -- the empire live-count leg of the instance cap
 #include "Spine/CvEventSpine.h"         // spineGameLoadInProgress -- load gates once at GAME_LOAD_FINISHED, never mid-read
 #include "CvInfo.h"
+#include "CvUnitCombatInfo.h"     // the unitcombat cap (getAllowed)
 #include "CvUnitInfo.h"           // spawnOnly / m_superseding -- the static exclusion + the replacedBy poco read
 #include "CvBuildingInfo.h"
 #include "CvTechInfo.h"           // the tech HAVE axis
@@ -213,21 +214,122 @@ void UnitEnabler::onPlayerCivicsChanged(PlayerTypes ePlayer, int iOldCivic, int 
 // LOAD follows the par.7.1 order rule's "gate once after the stream ends" option (GAME_LOAD_FINISHED gates
 // every city; a mid-read evaluation would ensure the operating-buildings cache against half-read state).
 
-// Unit instance cap (StoneBase UnitEnabler.Capped).
+// Whether a WORLD cap also counts every one ever completed: its authored `rebuildable: false`, else the world
+// default (not rebuildable). Only the world scope has an ever-completed count (CvGame::getUnitCreatedCount).
+static bool ud_worldCountsEverCompleted(const CvAllowed* pAllowed)
+{
+	const int iAuthored = pAllowed->rebuildableAuthored();
+	return iAuthored < 0 || iAuthored == 0;
+}
+
+// The unit type's combat classes, primary then subs, each once -- the set the maintained unitcombat count uses.
+static void ud_combatClasses(int eU, std::vector<int>& classesOut)
+{
+	const CvUnitInfo& kUnitInfo = GC.getUnitInfo((UnitTypes)eU);
+	const int iPrimary = kUnitInfo.getCombatClass();
+	if (iPrimary >= 0)
+	{
+		classesOut.push_back(iPrimary);
+	}
+	const std::vector<int>& subClasses = kUnitInfo.getCombatClasses();
+	for (size_t iSub = 0; iSub < subClasses.size(); ++iSub)
+	{
+		if (subClasses[iSub] >= 0 && subClasses[iSub] != iPrimary)
+		{
+			classesOut.push_back(subClasses[iSub]);
+		}
+	}
+}
+
+// Per unit type, the combat classes that carry a cap (load-compiled by ud_buildClasses, cleared with the other
+// compiled indexes). Empty for almost every unit, so the gate path answers without a single class lookup.
+static std::vector<std::vector<int> > s_udCappedClasses;
+static void ud_buildClasses();
+static const std::vector<int>& ud_cappedClassesOf(int eUnit)
+{
+	ud_buildClasses();
+	static const std::vector<int> noClasses;
+	if (eUnit < 0 || eUnit >= (int)s_udCappedClasses.size()) return noClasses;
+	return s_udCappedClasses[eUnit];
+}
+
+// The unitcombat caps on a unit: a class cap at a scope applies unless the unit authors its own cap at that scope.
+static bool ud_classCapped(const CvInfo* pUnitInfo, int eUnit, const CvPlayer& kPlayer, bool noNationalLimit, int iOrdersLeftOut)
+{
+	const std::vector<int>& classes = ud_cappedClassesOf(eUnit);
+	for (size_t iClass = 0; iClass < classes.size(); ++iClass)
+	{
+		const CvAllowed* pAllowed = GC.getUnitCombatInfo((UnitCombatTypes)classes[iClass]).getAllowed();
+		if (pAllowed == NULL || pAllowed->isEmpty()) continue;
+		const std::vector<int>& members = CvCascadeTally::unitCombatMembers(classes[iClass]);
+		int iMaking = -iOrdersLeftOut;
+		for (size_t iMember = 0; iMember < members.size(); ++iMember)
+		{
+			iMaking += kPlayer.getUnitMaking((UnitTypes)members[iMember]);
+		}
+		const int iWorldCap = pAllowed->cap(ALLOWEDCAP_WORLD);
+		if (iWorldCap >= 0 && pUnitInfo->allowedCap(ALLOWEDCAP_WORLD) < 0)
+		{
+			int iHeld = CvCascadeTally::unitCombatCount(-1, classes[iClass], CASCADE_COUNT_WORLD);
+			if (ud_worldCountsEverCompleted(pAllowed))
+			{
+				int iEverCompleted = 0;
+				for (size_t iMember = 0; iMember < members.size(); ++iMember)
+				{
+					iEverCompleted += GC.getGame().getUnitCreatedCount((UnitTypes)members[iMember]);
+				}
+				iHeld = std::max(iHeld, iEverCompleted);
+			}
+			if (iHeld + iMaking >= iWorldCap) return true;
+		}
+		const int iEmpireCap = pAllowed->cap(ALLOWEDCAP_EMPIRE);
+		if (iEmpireCap >= 0 && pUnitInfo->allowedCap(ALLOWEDCAP_EMPIRE) < 0
+			&& !(noNationalLimit && !GC.getUnitInfo((UnitTypes)eUnit).hasSkill(CLS_SKILL_UNLIMITED_EXCEPTION)))
+		{
+			int iHeld = CvCascadeTally::unitCombatCount((int)kPlayer.getID(), classes[iClass], CASCADE_COUNT_EMPIRE);
+			if (pAllowed->rebuildableAuthored() == 0)
+			{
+				int iEverCompleted = 0;
+				for (size_t iMember = 0; iMember < members.size(); ++iMember)
+				{
+					iEverCompleted += kPlayer.getUnitCompletedCount((UnitTypes)members[iMember]);
+				}
+				iHeld = std::max(iHeld, iEverCompleted);
+			}
+			if (iHeld + iMaking >= iEmpireCap) return true;
+		}
+	}
+	return false;
+}
+
+// Unit instance cap (StoneBase UnitEnabler.Capped): the unit's own caps, then its unitcombats'.
 static bool ud_capped(const CvInfo* j, int eU, const CvPlayer& kPlayer, bool noNationalLimit, int iOrdersLeftOut)
 {
 	if (j == NULL) return false;
 	const int making = kPlayer.getUnitMaking((UnitTypes)eU) - iOrdersLeftOut;
 	const int wcap = j->allowedCap(ALLOWEDCAP_WORLD);
-	if (wcap >= 0 && GC.getGame().getUnitCreatedCount((UnitTypes)eU) + making >= wcap) return true;
+	if (wcap >= 0)
+	{
+		int iHeld = CvCascadeTally::unitCount(-1, eU, CASCADE_COUNT_WORLD);
+		if (ud_worldCountsEverCompleted(j->getAllowed()))
+		{
+			iHeld = std::max(iHeld, GC.getGame().getUnitCreatedCount((UnitTypes)eU));   // every one ever completed includes the living
+		}
+		if (iHeld + making >= wcap) return true;
+	}
 	const int ecap = j->allowedCap(ALLOWEDCAP_EMPIRE);
 	if (ecap >= 0 && !(noNationalLimit && !GC.getUnitInfo((UnitTypes)eU).hasSkill(CLS_SKILL_UNLIMITED_EXCEPTION)))
 	{
 		const int era = (int)kPlayer.getCurrentEra();
 		const int cap = (ecap == 5 && era > 0) ? ecap + era * 5 : ecap;   // era-scaled base-5 national cap
-		if (CvCascadeTally::unitCount((int)kPlayer.getID(), eU, CASCADE_COUNT_EMPIRE) + making >= cap) return true;
+		int iHeld = CvCascadeTally::unitCount((int)kPlayer.getID(), eU, CASCADE_COUNT_EMPIRE);
+		if (j->getAllowed()->rebuildableAuthored() == 0)
+		{
+			iHeld = std::max(iHeld, kPlayer.getUnitCompletedCount((UnitTypes)eU));
+		}
+		if (iHeld + making >= cap) return true;
 	}
-	return false;
+	return ud_classCapped(j, eU, kPlayer, noNationalLimit, iOrdersLeftOut);
 }
 
 // The per-gate-pass context: the ONE per-city setup (waived / ec / operating buildings / flags) computed once,
@@ -417,16 +519,29 @@ void UnitEnabler::clearCompiledIndexes()
 	s_udUnitDeps.clear();
 	s_udUpgradePred.clear();
 	s_udPlotAtomConsumers.clear();
+	s_udCappedClasses.clear();
+	CvCascadeTally::clearUnitCombatMembers();
 }
 
 static void ud_buildClasses()
 {
 	if (s_udClassBuilt) return;
 	s_udClassBuilt = true;
+	s_udCappedClasses.assign(GC.getNumUnitInfos(), std::vector<int>());
 	for (int u = 0; u < GC.getNumUnitInfos(); ++u)
 	{
 		const CvInfo* j = InfoRepo<CvUnitInfo>::get().get(u);
 		if (j == NULL) continue;
+		std::vector<int> unitClasses;
+		ud_combatClasses(u, unitClasses);
+		for (size_t iClass = 0; iClass < unitClasses.size(); ++iClass)
+		{
+			const CvAllowed* pClassAllowed = GC.getUnitCombatInfo((UnitCombatTypes)unitClasses[iClass]).getAllowed();
+			if (pClassAllowed != NULL && !pClassAllowed->isEmpty())
+			{
+				s_udCappedClasses[u].push_back(unitClasses[iClass]);
+			}
+		}
 		CascadeCondDeps deps;
 		EnablerKernel::scanCondDeps(j->requiresBuild(), deps, /*bTrackUnits*/ true, /*bMarkDynamic*/ true);
 		if (deps.pop)           s_udClass[UnitEnabler::GATE_POP].insert(u);
@@ -593,16 +708,29 @@ void UnitEnabler::onUnitCountChanged(PlayerTypes ePlayer, int eUnit)
 	const bool bCapped = (jU != NULL && jU->getAllowed() != NULL && !jU->getAllowed()->isEmpty());
 	const bool bReferenced = (s_udUnitDeps.find(eUnit) != s_udUnitDeps.end());
 	const bool bUpgrade = (s_udUpgradePred.find(eUnit) != s_udUpgradePred.end());
-	if (!bCapped && !bReferenced && !bUpgrade) return;
+	// A capped unitcombat's count moved: every member of it answers to that cap, so each re-gates.
+	const std::vector<int>& cappedClasses = ud_cappedClassesOf(eUnit);
+	bool bWorldClassCap = false;
+	for (size_t iClass = 0; iClass < cappedClasses.size(); ++iClass)
+	{
+		const CvAllowed* pClassAllowed = GC.getUnitCombatInfo((UnitCombatTypes)cappedClasses[iClass]).getAllowed();
+		bWorldClassCap = bWorldClassCap || pClassAllowed->cap(ALLOWEDCAP_WORLD) >= 0;
+	}
+	if (!bCapped && !bReferenced && !bUpgrade && cappedClasses.empty()) return;
 	std::set<int> affected;
 	affected.insert(eUnit);
+	for (size_t iClass = 0; iClass < cappedClasses.size(); ++iClass)
+	{
+		const std::vector<int>& members = CvCascadeTally::unitCombatMembers(cappedClasses[iClass]);
+		affected.insert(members.begin(), members.end());
+	}
 	{
 		std::map<int, std::vector<int> >::const_iterator it = s_udUnitDeps.find(eUnit);
 		if (it != s_udUnitDeps.end()) affected.insert(it->second.begin(), it->second.end());
 		it = s_udUpgradePred.find(eUnit);
 		if (it != s_udUpgradePred.end()) affected.insert(it->second.begin(), it->second.end());
 	}
-	const bool bWorldCap = (jU != NULL && jU->allowedCap(ALLOWEDCAP_WORLD) >= 0);
+	const bool bWorldCap = bWorldClassCap || (jU != NULL && jU->allowedCap(ALLOWEDCAP_WORLD) >= 0);
 	for (int iP = 0; iP < MAX_PLAYERS; iP++)
 	{
 		if (!bWorldCap && (PlayerTypes)iP != ePlayer) continue;   // empire caps reach the owner only

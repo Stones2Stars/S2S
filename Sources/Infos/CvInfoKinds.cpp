@@ -521,11 +521,11 @@ namespace
 		{ MODFAM_COMBAT, "unitTargets" },
 		{ MODFAM_COMBAT, "defenders" },
 		{ MODFAM_COMBAT, "flanking" },
-		// buildRate's SpecialBuilding GROUP key -- `buildRate.<scope>.specialBuildings.{SPECIALBUILDING_X}`, the
+		// buildRate's building group key -- `buildRate.<scope>.buildingGroups.{BUILDINGGROUP_X}`, the
 		// group-cap sibling of the `buildings.{BUILDING_X}` key beside it (json §4.4: a member authors its group,
 		// the group holds the cap). It is family-scoped rather than global because only buildRate addresses a
-		// SPECIALBUILDING as a modifier target; `enables.specialBuildings` is a SECTION and never reaches here.
-		{ MODFAM_BUILD_RATE, "specialBuildings" },
+		// BUILDINGGROUP as a modifier target; `enables.buildingGroups` is a SECTION and never reaches here.
+		{ MODFAM_BUILD_RATE, "buildingGroups" },
 		{ MODFAM_NONE, 0 }
 	};
 

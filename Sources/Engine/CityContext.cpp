@@ -455,6 +455,22 @@ int  CityContext::team() const                 { return m_city != NULL ? (int)m_
 const CvPlot* CityContext::cityPlot() const    { return m_city != NULL ? m_city->plot() : NULL; }
 const CvPlot* CityContext::radiusPlot(int iRingIndex) const { return m_city != NULL ? m_city->getCityIndexPlot(iRingIndex) : NULL; }
 bool CityContext::hasBuilding(int eBuilding) const   { return m_city != NULL && eBuilding >= 0 && m_city->hasBuilding((BuildingTypes)eBuilding); }
+
+int CityContext::groupBuildingCount(int iGroup) const
+{
+	int iCount = 0;
+	if (m_city != NULL && iGroup >= 0)
+	{
+		foreach_(const BuildingTypes eHeld, m_city->getHasBuildings())
+		{
+			if (GC.getBuildingInfo(eHeld).isInGroup(iGroup))
+			{
+				++iCount;
+			}
+		}
+	}
+	return iCount;
+}
 // MIN_INT when the city does not hold it -- getBuildingData answers that sentinel for an absent building, and a
 // build YEAR is legitimately negative, so absence cannot be signalled by sign.
 int  CityContext::buildingBuildYear(int eBuilding) const

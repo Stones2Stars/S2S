@@ -20,7 +20,7 @@
 class CvCivicOptionInfo; class CvPromotionLineInfo; class CvCultureLevelInfo; class CvSpecialistInfo;
 class CvBonusInfo; class CvImprovementInfo; class CvFeatureInfo; class CvTerrainInfo; class CvRouteInfo;
 class CvProjectInfo; class CvProcessInfo; class CvHeritageInfo; class CvBuildInfo; class CvCivilizationInfo;
-class CvEraInfo; class CvHandicapInfo; class CvSpecialBuildingInfo; class CvPropertyInfo;
+class CvEraInfo; class CvHandicapInfo; class CvBuildingGroupInfo; class CvPropertyInfo;
 // The five GENERATED classification categories (ClassificationRegistry mints SKILL_/TAG_/ATTRIBUTE_/CAPABILITY_/
 // POLICY_ infos from the union of authored §8/§9 block keys) -- JSON-derived, no XML shell, plain-CvInfo payload.
 class CvSkillClsTag; class CvTagClsTag; class CvAttributeClsTag; class CvCapabilityClsTag; class CvPolicyClsTag;
@@ -103,7 +103,7 @@ CASCADE_INFOREPO_OWNED(CvComplexTraitTag)    // the complex-trait set -- JSON-on
 CASCADE_INFOREPO_ALIAS(CvCivilizationInfo,  m_paCivilizationInfo) // #430: consolidated onto the JSON-fed engine class (re-mapped for post-sort derivativeCiv)
 CASCADE_INFOREPO_ALIAS(CvEraInfo,           m_aEraInfo)            // #430: consolidated onto the JSON-fed engine class (note: m_aEraInfo)
 CASCADE_INFOREPO_ALIAS(CvHandicapInfo,      m_paHandicapInfo)     // #430: consolidated onto the JSON-fed engine class
-CASCADE_INFOREPO_ALIAS(CvSpecialBuildingInfo, m_paSpecialBuildingInfo) // #430: consolidated onto the JSON-fed engine class
+CASCADE_INFOREPO_ALIAS(CvBuildingGroupInfo, m_paBuildingGroupInfo) // #430: consolidated onto the JSON-fed engine class
 CASCADE_INFOREPO_ALIAS(CvGameSpeedInfo,     m_paGameSpeedInfo)   // #430: consolidated onto the JSON-fed engine class
 CASCADE_INFOREPO_ALIAS(CvLeaderHeadInfo,    m_paLeaderHeadInfo)   // #430: consolidated onto the JSON-fed engine class
 CASCADE_INFOREPO_ALIAS(CvSpecialUnitInfo,   m_paSpecialUnitInfo)   // #430: consolidated onto the JSON-fed engine class

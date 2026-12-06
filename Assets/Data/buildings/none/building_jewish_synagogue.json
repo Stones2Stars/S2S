@@ -114,12 +114,15 @@
  "sound": {
   "construct": "AS2D_BUILD_JEWISH"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_JEWISH_SYNAGOGUE",
   "civilopedia": "TXT_KEY_BUILDING_JEWISH_SYNAGOGUE_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_JUDAISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

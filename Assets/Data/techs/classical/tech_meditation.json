@@ -20,8 +20,8 @@
   "promotions": [
    "PROMOTION_MARTIAL_ARTS"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_MONASTERY"
+  "buildingGroups": [
+   "BUILDINGGROUP_MONASTERY"
   ],
   "techs": [
    "TECH_BUDDHISM",

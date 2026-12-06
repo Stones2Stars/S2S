@@ -72,12 +72,14 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_DIESEL"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_GRAND_AERODROME",
   "civilopedia": "TXT_KEY_BUILDING_GRAND_AERODROME_PEDIA",
   "airlift": 4,
   "airUnitCapacity": 9,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_DIESEL",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

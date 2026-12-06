@@ -9,25 +9,7 @@
        "TECH_ARTILLERY"
       ]
      },
-     {
-      "any": [
-       {
-        "type": "UNIT_CANNON",
-        "scope": "empire",
-        "min": 3
-       },
-       {
-        "type": "UNIT_CULVERIN",
-        "scope": "empire",
-        "min": 3
-       },
-       {
-        "type": "UNIT_FALCONET",
-        "scope": "empire",
-        "min": 3
-       }
-      ]
-     },
+     { "type": "UNITCOMBAT_FIELD_CANNONS", "scope": "empire", "min": 3 },
      {
       "noneOf": [
        {
@@ -42,11 +24,7 @@
    "weight": {
     "value": 3,
     "per": {
-     "anyOf": [
-      "UNIT_CANNON",
-      "UNIT_CULVERIN",
-      "UNIT_FALCONET"
-     ],
+     "type": "UNITCOMBAT_FIELD_CANNONS",
      "scope": "empire"
     }
    },

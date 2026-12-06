@@ -8,16 +8,11 @@
      "TECH_LASER",
      "VICINITY",
      { "HAS_BONUS": "BONUS_OIL" },
-     {
-      "any": [
-       { "type": "UNIT_AH64_GUNSHIP", "scope": "empire", "min": 3 },
-       { "type": "UNIT_GUNSHIP", "scope": "empire", "min": 3 }
-      ]
-     },
+     { "type": "UNITCOMBAT_GUNSHIP", "scope": "empire", "min": 3 },
      { "noneOf": [ { "type": "EVENT_BATTLE_LASERS", "scope": "empire", "min": 1 } ] }
     ]
    },
-   "weight": { "value": 1, "per": { "anyOf": [ "UNIT_AH64_GUNSHIP", "UNIT_GUNSHIP" ], "scope": "empire" } },
+   "weight": { "value": 1, "per": { "type": "UNITCOMBAT_GUNSHIP", "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_BATTLE_LASERS_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_BATTLE_LASERS_1",
    "action": {

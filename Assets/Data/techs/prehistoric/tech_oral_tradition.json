@@ -20,8 +20,8 @@
   "promotions": [
    "PROMOTION_SILVER_TONGUE1"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_FOLKLORE_EXPLORATION"
+  "buildingGroups": [
+   "BUILDINGGROUP_FOLKLORE_EXPLORATION"
   ],
   "techs": [
    "TECH_PREHISTORIC_MUSIC"

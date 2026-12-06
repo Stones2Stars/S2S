@@ -71,11 +71,13 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_STEAM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PANOPTICON_PRISON",
   "civilopedia": "TXT_KEY_BUILDING_PANOPTICON_PRISON_PEDIA",
   "worth": 5,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_STEAM",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": "1.0",
   "mapCategories": [

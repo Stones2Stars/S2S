@@ -86,6 +86,9 @@
  "sound": {
   "construct": "AS2D_BUILD_WESTPOINT"
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_ELITE_MILITARY_ACADEMIES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_MA_WEST_POINT",
   "civilopedia": "TXT_KEY_BUILDING_MA_WEST_POINT_PEDIA",
@@ -94,7 +97,6 @@
   "militaryWorth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_GREAT_GENERAL",
-  "specialBuildingType": "SPECIALBUILDING_GROUP_ELITE_MILITARY_ACADEMIES",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": 1,
   "mapCategories": [

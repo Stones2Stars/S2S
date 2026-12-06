@@ -35,9 +35,9 @@ Modeling calls made this pass (light-batch-classification.json + the C++):
   current data; if ever set it needs its own store edge). VictoryPrereq -> identity.launchesVictory (the victory
   this project's creation LAUNCHES — not a build prereq; the reverse 'launchedBy' is a cold-path derived edge).
 - EveryoneSpecialUnit -> grants (one-shot makeSpecialUnitValid on completion).
-- EveryoneSpecialBuilding -> enables.specialBuildings (owner 2026-07-01): completion flips the game-wide
+- EveryoneSpecialBuilding -> enables.buildingGroups (owner 2026-07-01): completion flips the game-wide
   SpecialBuildingValid flag (CvGame::makeSpecialBuildingValid) — it UNLOCKS constructibility, hands out no
-  instance, so it is an `enables` edge (the specialBuildings enables bucket, json.md §4.1), NOT a grant.
+  instance, so it is an `enables` edge (the buildingGroups enables bucket, json.md §4.1), NOT a grant.
 
 nukeInterception (combat) is PROVISIONAL and belongs to the ruling-16 trigger-plane set.
 
@@ -120,7 +120,7 @@ def _keyed_ints(node):
 def curate(typ, rec, store):
     text, fam, grants, art_blocks, identity, victory, cost, requires, leftover = {}, {}, {}, {}, {}, {}, {}, {}, []
     allowed = OrderedDict()
-    enables_special = []   # EveryoneSpecialBuilding -> enables.specialBuildings (unlocks constructibility)
+    enables_special = []   # EveryoneSpecialBuilding -> enables.buildingGroups (unlocks constructibility)
     for c in rec:
         tag, t = c.tag, engine.text(c)
         if tag == "Type" or tag in DROP:
@@ -193,8 +193,8 @@ def curate(typ, rec, store):
         if k in text:
             out[k] = text[k]
     enables = dict(store.enabled_by(typ))                  # project -> project (PrereqProjects; Apollo -> SS_* parts)
-    if enables_special:                                    # completion unlocks these SPECIALBUILDING_* for construction
-        enables["specialBuildings"] = enables_special
+    if enables_special:                                    # completion unlocks these BUILDINGGROUP_* for construction
+        enables["buildingGroups"] = enables_special
     if enables:
         out["enables"] = OrderedDict((k, enables[k]) for k in sorted(enables))
     if requires:

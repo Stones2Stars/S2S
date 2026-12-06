@@ -22,8 +22,8 @@
   "improvements": [
    "IMPROVEMENT_FORT"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PANTHEON"
+  "buildingGroups": [
+   "BUILDINGGROUP_PANTHEON"
   ],
   "techs": [
    "TECH_DEMOCRACY",

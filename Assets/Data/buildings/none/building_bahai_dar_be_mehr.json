@@ -105,12 +105,15 @@
    "define": "ART_DEF_BUILDING_BAHAI_DAR_BE_MEHR"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_BAHAI_DAR_BE_MEHR",
   "civilopedia": "TXT_KEY_BUILDING_BAHAI_DAR_BE_MEHR_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_BAHAI",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

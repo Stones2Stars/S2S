@@ -108,6 +108,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_MILLS"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_WATERMILL",
   "civilopedia": "TXT_KEY_BUILDING_WATERMILL_PEDIA",

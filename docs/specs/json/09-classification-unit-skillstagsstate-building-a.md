@@ -192,8 +192,12 @@ restricts nothing and is one. The question is whose property it is, never who is
   > city, in the capital, or on a random map plot where the `anywhere` condition holds · **`places`** a bonus ·
   > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot · **`promote`** `{promotions}` ·
   > **`fires`** a trigger · **`consumes`** the unit · reused families for one-shot yields
-  > (`food`/`production`/`commerce`/`gold`/…), `greatPeople`/`population`/`revolution`, `happiness:{duration}`,
-  > `PROPERTY_*`; `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
+  > (`food`/`production`/`commerce`/`gold`/…), `greatPeople`/`population`/`revolution`, `PROPERTY_*`;
+  > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { "duration": N }`**, N turns, landing on
+  > the object of its scope in the context: `happiness: { "duration": 5 }` is happy turns, `hurryAnger` hurry
+  > anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes ·
+  > a one-shot `research` lands on the research in progress, and `"research": { "percent": N }` is N percent of
+  > that tech's cost · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
   > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom` (the CvOutcome
   > engine/dispatch is unchanged, just JSON-loaded; conditions eval through `cascadeEvalCondition`, no BoolExpr
   > round-trip). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See
@@ -212,6 +216,7 @@ NOT `grants` (it is held-while-active, not a one-shot handout).
 "combatClasses": [ "UNITCOMBAT_SPECIES_HUMAN", "…" ],       // UNIT: sub combat classes -> ROOT
 "strength": { "unit": { "flat": 26 } },                     // UNIT base STRENGTH (a modifier family, not identity.base; absent if it can't attack/defend)
 "movement": { "unit": { "flat": 1 } },                      // UNIT base MOVES (the movement subsystem, not identity.base)
+"groups":       [ "BUILDINGGROUP_X", "…" ],                 // BUILDING: the building groups it is in -> ROOT, optional, unordered ([the group entity](04-availability.md#44-allowed--caps))
 "attributes":   { "teamShare": true, "destroyedOnCapture": true }, // BUILDING: what it IS/DOES itself (held)
 "amenities":    { "nukeImmune": true, "providesPower": true },     // city-HELD, grantor-PROVIDED (id->COUNT on the city)
 "capabilities": { "moveOnWater": true, "setCultureRate": true }    // empire-HELD, grantor-PROVIDED (tech/civic/building)

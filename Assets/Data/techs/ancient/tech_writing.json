@@ -31,8 +31,8 @@
   "promotions": [
    "PROMOTION_INDUSTRYESPIONAGE"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_ACHIEVEMENT"
+  "buildingGroups": [
+   "BUILDINGGROUP_ACHIEVEMENT"
   ],
   "techs": [
    "TECH_MONOTHEISM",

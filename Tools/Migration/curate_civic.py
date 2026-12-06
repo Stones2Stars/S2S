@@ -36,7 +36,7 @@ Curator batch 4 (info-rebuild.md rulings 25/26/27 + the free-upkeep owner ruling
 Other: TechPrereq -> DROP (store inverts to tech.enables.civics). SpecialistYield/CommercePercentChanges ->
 DROP (already folded onto the specialist by curate_specialist — double-author). Entity-keyed maps
 (Building*/Feature*/Improvement*/Terrain*/Unit*/UnitCombat*) STAY target-keyed on the civic. Capability LISTS
-(SpecialistValids/Hurrys/SpecialBuildingNotRequireds) -> enables.{specialists,hurries,specialBuildingsWaived}.
+(SpecialistValids/Hurrys/SpecialBuildingNotRequireds) -> enables.{specialists,hurries,buildingGroupsWaived}.
 FreeSpecialistCounts -> grants. PropertyManipulators -> empire gated property family. CivicAttitudeChanges ->
 diplomacy keyed by civic. iAnarchyLength/Upkeep/CivicOptionType/WeLoveTheKing -> identity. x100/floats faithful.
 
@@ -255,7 +255,7 @@ CITY_AMENITIES_COND = {
 }
 
 # --- capability LIST fields -> enables.{key}; each entry is <XType> + a bool value-element. ---
-ENABLE_LISTS = {"SpecialistValids": "specialists", "Hurrys": "hurries", "SpecialBuildingNotRequireds": "specialBuildingsWaived"}
+ENABLE_LISTS = {"SpecialistValids": "specialists", "Hurrys": "hurries", "SpecialBuildingNotRequireds": "buildingGroupsWaived"}
 TEXT = {"Description": "description", "Civilopedia": "civilopedia", "Help": "help", "Strategy": "strategy"}
 IDENTITY = {"Upkeep": "upkeepLevel", "CivicOptionType": "civicOption", "iAnarchyLength": "anarchyLength",
             "WeLoveTheKing": "weLoveTheKing"}

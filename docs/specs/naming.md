@@ -47,7 +47,7 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `PROPERTY_` | a city property (`PROPERTY_CRIME`, …) | ✅ `properties/` |
 | `RELIGION_` | a religion | ✅ `religions/` |
 | `ROUTE_` | a route | ✅ `routes/` |
-| `SPECIALBUILDING_` | a special-building group (shared cap) | ✅ `specialbuildings/` |
+| `BUILDINGGROUP_` | a building group (an optional set a building belongs to; may carry a cap and tags) | ✅ `buildinggroups/` |
 | `SPECIALIST_` | a specialist | ✅ `specialists/` |
 | `SPECIALUNIT_` | a special-unit group | ✅ `specialunits/` |
 | `TECH_` | a technology | ✅ `techs/` |

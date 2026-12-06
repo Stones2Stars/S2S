@@ -4,15 +4,11 @@
   {
    "trigger": {
     "all": [
-     { "any": [
-      { "type": "UNIT_LIGHT_CROSSBOWMAN", "scope": "empire", "min": 3 },
-      { "type": "UNIT_CROSSBOWMAN", "scope": "empire", "min": 3 },
-      { "type": "UNIT_HEAVY_CROSSBOWMAN", "scope": "empire", "min": 3 }
-     ] },
+     { "type": "UNITCOMBAT_CROSSBOWMEN", "scope": "empire", "min": 3 },
      { "noneOf": [ "TECH_NATIONALISM", { "type": "EVENT_STRONGER_FITTINGS", "scope": "world", "min": 1 } ] }
     ]
    },
-   "weight": { "value": 2, "per": { "anyOf": [ "UNIT_LIGHT_CROSSBOWMAN", "UNIT_CROSSBOWMAN", "UNIT_HEAVY_CROSSBOWMAN" ], "scope": "empire" } },
+   "weight": { "value": 2, "per": { "type": "UNITCOMBAT_CROSSBOWMEN", "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_STRONGER_FITTINGS_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_STRONGER_FITTINGS_1",
    "action": {

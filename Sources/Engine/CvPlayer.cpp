@@ -194,10 +194,9 @@ m_cachedBonusCount(NULL)
 
 	m_paiImprovementCount = NULL;
 	m_paiBuildingCount = NULL;
-	m_paiBuildingGroupCount = NULL;
-	m_paiBuildingGroupMaking = NULL;
 	m_paiHurryCount = NULL;
-	m_paiSpecialBuildingNotRequiredCount = NULL;
+	m_paiUnitCompletedCount = NULL;
+	m_paiBuildingGroupNotRequiredCount = NULL;
 	m_paiHasReligionCount = NULL;
 	m_paiHasCorporationCount = NULL;
 	m_paiSpecialistValidCount = NULL;
@@ -605,10 +604,9 @@ void CvPlayer::uninit()
 	PROFILE_EXTRA_FUNC();
 	SAFE_DELETE_ARRAY(m_paiImprovementCount);
 	SAFE_DELETE_ARRAY(m_paiBuildingCount);
-	SAFE_DELETE_ARRAY(m_paiBuildingGroupCount);
-	SAFE_DELETE_ARRAY(m_paiBuildingGroupMaking);
 	SAFE_DELETE_ARRAY(m_paiHurryCount);
-	SAFE_DELETE_ARRAY(m_paiSpecialBuildingNotRequiredCount);
+	SAFE_DELETE_ARRAY(m_paiUnitCompletedCount);
+	SAFE_DELETE_ARRAY(m_paiBuildingGroupNotRequiredCount);
 	SAFE_DELETE_ARRAY(m_paiHasReligionCount);
 	SAFE_DELETE_ARRAY(m_paiHasCorporationCount);
 	SAFE_DELETE_ARRAY(m_paiSpecialistValidCount);
@@ -640,6 +638,7 @@ void CvPlayer::uninit()
 	m_bonusMintedPercent.clear();
 	m_unitCount.clear();
 	m_unitCountSM.clear();
+	m_unitCombatCount.clear();
 	m_unitMaking.clear();
 	m_greatGeneralPointsType.clear();
 	m_goldenAgeOnBirthOfGreatPersonCount.clear();
@@ -1276,16 +1275,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		// The empire-level OPERATE verdicts empty with the count they gate (derived, never serialized).
 		m_abEmpireBuildingActive.assign(GC.getNumBuildingInfos(), false);
 
-		FAssertMsg(m_paiBuildingGroupCount==NULL, "about to leak memory, CvPlayer::m_paiBuildingGroupCount");
-		m_paiBuildingGroupCount = new int [GC.getNumSpecialBuildingInfos()];
-		FAssertMsg(m_paiBuildingGroupMaking==NULL, "about to leak memory, CvPlayer::m_paiBuildingGroupMaking");
-		m_paiBuildingGroupMaking = new int [GC.getNumSpecialBuildingInfos()];
-		for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
-		{
-			m_paiBuildingGroupCount[iI] = 0;
-			m_paiBuildingGroupMaking[iI] = 0;
-		}
-
 		FAssertMsg(m_paiHurryCount==NULL, "about to leak memory, CvPlayer::m_paiHurryCount");
 		m_paiHurryCount = new int [GC.getNumHurryInfos()];
 		for (iI = 0; iI < GC.getNumHurryInfos(); iI++)
@@ -1293,11 +1282,14 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 			m_paiHurryCount[iI] = 0;
 		}
 
-		FAssertMsg(m_paiSpecialBuildingNotRequiredCount==NULL, "about to leak memory, CvPlayer::m_paiSpecialBuildingNotRequiredCount");
-		m_paiSpecialBuildingNotRequiredCount = new int [GC.getNumSpecialBuildingInfos()];
-		for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+		FAssertMsg(m_paiUnitCompletedCount==NULL, "about to leak memory, CvPlayer::m_paiUnitCompletedCount");
+		m_paiUnitCompletedCount = new int [GC.getNumUnitInfos()]();
+
+		FAssertMsg(m_paiBuildingGroupNotRequiredCount==NULL, "about to leak memory, CvPlayer::m_paiBuildingGroupNotRequiredCount");
+		m_paiBuildingGroupNotRequiredCount = new int [GC.getNumBuildingGroupInfos()];
+		for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 		{
-			m_paiSpecialBuildingNotRequiredCount[iI] = 0;
+			m_paiBuildingGroupNotRequiredCount[iI] = 0;
 		}
 
 		FAssertMsg(m_paeCivics==NULL, "about to leak memory, CvPlayer::m_paeCivics");
@@ -6832,8 +6824,8 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding) const
 	int iMultiplier = 0;
 	// Resolved ONCE per call (see the UnitTypes overload above).
 	const int iBuildingsSegment = InfoValuation::keyedTargetSegment("buildings");
-	const int iSpecialBuildingsSegment = InfoValuation::keyedTargetSegment("specialBuildings");
-	const SpecialBuildingTypes eSpecialBuilding = (SpecialBuildingTypes)GC.getBuildingInfo(eBuilding).getSpecialBuildingType();
+	const int iBuildingGroupsSegment = InfoValuation::keyedTargetSegment("buildingGroups");
+	const std::vector<int>& buildingGroups = GC.getBuildingInfo(eBuilding).getGroups();
 
 	for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 	{
@@ -6842,15 +6834,15 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding) const
 		{
 			const CvTraitInfo& kTrait = GC.getTraitInfo(eTrait);
 
-			// `buildRate.<scope>.buildings.{BUILDING_X}` + the SpecialBuilding group key beside it.
+			// `buildRate.<scope>.buildings.{BUILDING_X}` + the building group key beside it.
 			iMultiplier += InfoValuation::keyedTarget(
 				kTrait.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingsSegment, (int)eBuilding);
 
-			if (eSpecialBuilding != NO_SPECIALBUILDING)
+			for (size_t iGroupIndex = 0; iGroupIndex < buildingGroups.size(); ++iGroupIndex)
 			{
 				iMultiplier += InfoValuation::keyedTarget(
-					kTrait.getModifiers(), MODFAM_BUILD_RATE, -1, iSpecialBuildingsSegment,
-					(int)eSpecialBuilding);
+					kTrait.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingGroupsSegment,
+					buildingGroups[iGroupIndex]);
 			}
 		}
 	}
@@ -6866,11 +6858,11 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding) const
 				kCivic.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingsSegment, (int)eBuilding,
 				(int)CASC_SCOPE_EMPIRE);
 
-			if (eSpecialBuilding != NO_SPECIALBUILDING)
+			for (size_t iGroupIndex = 0; iGroupIndex < buildingGroups.size(); ++iGroupIndex)
 			{
 				iMultiplier += InfoValuation::keyedTarget(
-					kCivic.getModifiers(), MODFAM_BUILD_RATE, -1, iSpecialBuildingsSegment,
-					(int)eSpecialBuilding, (int)CASC_SCOPE_EMPIRE);
+					kCivic.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingGroupsSegment,
+					buildingGroups[iGroupIndex], (int)CASC_SCOPE_EMPIRE);
 			}
 		}
 	}
@@ -12315,10 +12307,56 @@ bool CvPlayer::isUnitMaxedOut(const UnitTypes eIndex, const int iExtra) const
 
 
 
+// A unit type's primary combat class and every sub class, each once.
+static void pl_changeCombatClasses(CvPlayer& kPlayer, const UnitTypes eUnit, const int iChange)
+{
+	const CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
+	const int iPrimary = kUnitInfo.getCombatClass();
+	if (iPrimary >= 0)
+	{
+		kPlayer.changeUnitCombatCount((UnitCombatTypes)iPrimary, iChange);
+	}
+	const std::vector<int>& subClasses = kUnitInfo.getCombatClasses();
+	for (size_t iSub = 0; iSub < subClasses.size(); ++iSub)
+	{
+		if (subClasses[iSub] >= 0 && subClasses[iSub] != iPrimary)
+		{
+			kPlayer.changeUnitCombatCount((UnitCombatTypes)subClasses[iSub], iChange);
+		}
+	}
+}
+
+void CvPlayer::changeUnitCombatCount(const UnitCombatTypes eUnitCombat, const int iChange)
+{
+	std::map<short, uint32_t>::iterator itr = m_unitCombatCount.find((short)eUnitCombat);
+	if (itr == m_unitCombatCount.end())
+	{
+		if (iChange > 0)
+		{
+			m_unitCombatCount.insert(std::make_pair((short)eUnitCombat, (uint32_t)iChange));
+		}
+	}
+	else if (iChange < 0 && (int)itr->second <= -iChange)
+	{
+		m_unitCombatCount.erase(itr);
+	}
+	else
+	{
+		itr->second += iChange;
+	}
+}
+
+int CvPlayer::getUnitCombatCount(const UnitCombatTypes eUnitCombat) const
+{
+	std::map<short, uint32_t>::const_iterator itr = m_unitCombatCount.find((short)eUnitCombat);
+	return itr != m_unitCombatCount.end() ? (int)itr->second : 0;
+}
+
 void CvPlayer::changeUnitCount(const UnitTypes eUnit, const int iChange)
 {
 	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
 	FAssertMsg(iChange != 0, "This is not a change!");
+	pl_changeCombatClasses(*this, eUnit, iChange);
 
 	std::map<short, uint32_t>::const_iterator itr = m_unitCount.find((short)eUnit);
 
@@ -12349,6 +12387,18 @@ void CvPlayer::changeUnitCount(const UnitTypes eUnit, const int iChange)
 	{
 		emitEmpireUnitCountRemoved((int)getID(), (int)eUnit, -iChange);
 	}
+}
+
+int CvPlayer::getUnitCompletedCount(const UnitTypes eUnit) const
+{
+	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
+	return m_paiUnitCompletedCount[eUnit];
+}
+
+void CvPlayer::incrementUnitCompletedCount(const UnitTypes eUnit)
+{
+	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
+	++m_paiUnitCompletedCount[eUnit];
 }
 
 int CvPlayer::getUnitCount(const UnitTypes eUnit) const
@@ -12658,25 +12708,6 @@ int CvPlayer::getBuildingCountPlusMaking(BuildingTypes eIndex) const
 }
 
 
-void CvPlayer::changeBuildingGroupCount(SpecialBuildingTypes eIndex, int iChange)
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	m_paiBuildingGroupCount[eIndex] += iChange;
-	FASSERT_NOT_NEGATIVE(getBuildingGroupCount(eIndex));
-
-	invalidateBuildingLists();
-}
-
-int CvPlayer::getBuildingGroupCount(SpecialBuildingTypes eIndex) const
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-
-	if (m_paiBuildingGroupCount[eIndex] < 0)
-		return 0;
-
-	return m_paiBuildingGroupCount[eIndex];
-}
-
 bool CvPlayer::isBuildingMaxedOut(BuildingTypes eIndex, int iExtra) const
 {
 	PROFILE_FUNC();
@@ -12698,30 +12729,6 @@ bool CvPlayer::isBuildingMaxedOut(BuildingTypes eIndex, int iExtra) const
 	);
 
 	return ((getBuildingCount(eIndex) + iExtra) >= (GC.getBuildingInfo(eIndex).getAllowed()->cap(ALLOWEDCAP_EMPIRE) + GC.getBuildingInfo(eIndex).getMaxPlayerInstancesExtra()));
-}
-
-void CvPlayer::changeBuildingGroupMaking(SpecialBuildingTypes eIndex, int iChange)
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-
-	if (iChange != 0)
-	{
-		m_paiBuildingGroupMaking[eIndex] += iChange;
-		FASSERT_NOT_NEGATIVE(getBuildingGroupMaking(eIndex));
-
-		if (getID() == GC.getGame().getActivePlayer())
-		{
-			gDLL->getInterfaceIFace()->setDirty(Help_DIRTY_BIT, true);
-		}
-
-		invalidateBuildingLists();
-	}
-}
-
-int CvPlayer::getBuildingGroupMaking(SpecialBuildingTypes eIndex) const
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	return m_paiBuildingGroupMaking[eIndex];
 }
 
 
@@ -12763,19 +12770,19 @@ void CvPlayer::changeHurryCount(HurryTypes eIndex, int iChange)
 	}
 }
 
-int CvPlayer::getSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex) const
+int CvPlayer::getBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex) const
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	return m_paiSpecialBuildingNotRequiredCount[eIndex];
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
+	return m_paiBuildingGroupNotRequiredCount[eIndex];
 }
 
 
 
-void CvPlayer::changeSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex, int iChange)
+void CvPlayer::changeBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex, int iChange)
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	m_paiSpecialBuildingNotRequiredCount[eIndex] += iChange;
-	FASSERT_NOT_NEGATIVE(getSpecialBuildingNotRequiredCount(eIndex));
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
+	m_paiBuildingGroupNotRequiredCount[eIndex] += iChange;
+	FASSERT_NOT_NEGATIVE(getBuildingGroupNotRequiredCount(eIndex));
 }
 
 
@@ -16816,12 +16823,12 @@ void CvPlayer::processCivics(const CivicTypes eCivic, const int iChange, const b
 			changeHurryCount((HurryTypes)(*pHurries)[iHurry], iChange);
 		}
 	}
-	const std::vector<int>* pWaived = kCivic.getEdges()->find(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED);
+	const std::vector<int>* pWaived = kCivic.getEdges()->find(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED);
 	if (pWaived != NULL)
 	{
 		for (size_t iWaived = 0; iWaived < pWaived->size(); ++iWaived)
 		{
-			changeSpecialBuildingNotRequiredCount((SpecialBuildingTypes)(*pWaived)[iWaived], iChange);
+			changeBuildingGroupNotRequiredCount((BuildingGroupTypes)(*pWaived)[iWaived], iChange);
 		}
 	}
 }
@@ -17109,7 +17116,8 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		}
 
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_HURRIES, GC.getNumHurryInfos(), m_paiHurryCount);
-		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiSpecialBuildingNotRequiredCount);
+		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_UNITS, GC.getNumUnitInfos(), m_paiUnitCompletedCount);
+		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_paiBuildingGroupNotRequiredCount);
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiHasReligionCount);
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_paiHasCorporationCount);
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistValidCount);
@@ -17802,8 +17810,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iFocusPlotX);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iFocusPlotY);
 
-		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupCount);
-		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupMaking);
 
 		// @SAVEBREAK - remove
 		WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayer", m_iArrestingUnit, SAVE_VALUE_ANY);
@@ -17901,6 +17907,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				if (iType > -1)
 				{
 					m_unitCount.insert(std::make_pair(iType, iCountU));
+					pl_changeCombatClasses(*this, (UnitTypes)iType, (int)iCountU);
+					// An older save carries no completed count: every unit living now was completed, so seed from it.
+					m_paiUnitCompletedCount[iType] = std::max(m_paiUnitCompletedCount[iType], (int)iCountU);
 				}
 			}
 
@@ -18193,7 +18202,8 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiBuildingCount);
 
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_HURRIES, GC.getNumHurryInfos(), m_paiHurryCount);
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiSpecialBuildingNotRequiredCount);
+		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_UNITS, GC.getNumUnitInfos(), m_paiUnitCompletedCount);
+		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_paiBuildingGroupNotRequiredCount);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiHasReligionCount);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_paiHasCorporationCount);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistValidCount);
@@ -18520,8 +18530,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iFocusPlotX);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iFocusPlotY);
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupCount);
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupMaking);
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iUpgradeRoundCount);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iSelectionRegroup);

@@ -9,8 +9,8 @@
    "BUILDING_SEMINARY",
    "BUILDING_TELEVANGELIST_STUDIO"
   ],
-  "specialBuildingsWaived": [
-   "SPECIALBUILDING_MONASTERY"
+  "buildingGroupsWaived": [
+   "BUILDINGGROUP_MONASTERY"
   ]
  },
  "gold": {

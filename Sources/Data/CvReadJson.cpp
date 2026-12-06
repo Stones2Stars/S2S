@@ -33,7 +33,7 @@
 #include "CvSpecialistInfo.h"      // /state/info typed-member dispatch (rjInfoForType)
 #include "CvUnitCombatInfo.h"      // /state/info typed-member dispatch (rjInfoForType)
 // the JSON-fed uniformity set -- complete types for the RJ_REPO_TYPES dispatch (re-map + DepositIndex + /state/info)
-#include "CvSpecialBuildingInfo.h"
+#include "CvBuildingGroupInfo.h"
 #include "CvSpecialUnitInfo.h"
 #include "CvEraInfo.h"
 #include "CvHandicapInfo.h"
@@ -248,7 +248,7 @@ static void rj_find(const std::string& dir, std::vector<std::string>& out)
 	X("CIVIC_",         CvCivicInfo)          \
 	X("CIVILIZATION_",  CvCivilizationInfo)   \
 	X("TRAIT_",         CvTraitInfo)          \
-	X("SPECIALBUILDING_", CvSpecialBuildingInfo) \
+	X("BUILDINGGROUP_", CvBuildingGroupInfo) \
 	X("SPECIALUNIT_",   CvSpecialUnitInfo)    \
 	X("SPECIALIST_",    CvSpecialistInfo)     \
 	X("C2C_ERA_",       CvEraInfo)            \
@@ -697,7 +697,7 @@ void loadJson(JsonLoadPhase eLoadPhase)
 	// AUTHORED-BUT-UNCONSUMED sections (the same Orwell bar, the other half): a section the type composes NO unit
 	// for is recorded by jsonNoteUnconsumed -- "never silently dropped" (CvInfo.h) only holds if someone READS the
 	// census, and nothing did, so the misses sat dark. They are REAL data losses: the authored value never reaches
-	// any getter (the SpecialBuilding group cap -- `allowed` authored, no CvAllowed composed -- was invisible
+	// any getter (the building group cap -- `allowed` authored, no CvAllowed composed -- was invisible
 	// this way, leaving every group member offered at once). Surfaced beside the FK misses so the next one is loud.
 	const std::set<std::string>& unc = jsonUnconsumedSections();
 	for (std::set<std::string>::const_iterator it = unc.begin(); it != unc.end(); ++it)

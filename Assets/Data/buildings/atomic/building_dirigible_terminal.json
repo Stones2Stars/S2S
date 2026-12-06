@@ -58,10 +58,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_DIESEL"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_DIRIGIBLE_TERMINAL",
   "civilopedia": "TXT_KEY_BUILDING_DIRIGIBLE_TERMINAL_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_DIESEL",
   "advisor": "ADVISOR_ECONOMY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

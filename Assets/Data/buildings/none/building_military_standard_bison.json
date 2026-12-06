@@ -41,6 +41,9 @@
  "sound": {
   "construct": "AS2D_BUILD_BARRACKS"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_MILITARY_STANDARD_BISON",
   "civilopedia": "TXT_KEY_BUILDING_MILITARY_STANDARD_ANIMAL_MASCOT_PEDIA",
@@ -48,7 +51,6 @@
   "notConstructible": true,
   "worth": 2,
   "conquestProbability": 25,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_MILITARY",
   "freeStartEra": "C2C_ERA_ANCIENT",
   "mapCategories": [

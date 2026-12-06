@@ -59,6 +59,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_LEGENDARY_LANDSCAPES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_LL_CACTUS_HILL",
   "civilopedia": "TXT_KEY_BUILDING_LL_CACTUS_HILL_PEDIA",
@@ -66,7 +69,6 @@
   "centerInCity": true,
   "worth": 10,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_GROUP_LEGENDARY_LANDSCAPES",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": 1,
   "mapCategories": [

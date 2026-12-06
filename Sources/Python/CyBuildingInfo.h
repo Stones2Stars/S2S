@@ -3,6 +3,8 @@
 #ifndef CyBuildingInfo_h__
 #define CyBuildingInfo_h__
 
+#include <boost/python/list.hpp>
+
 //
 //	CyBuildingInfo -- the BUILDING accessor, one of the PER-INFO accessors the Python read boundary is built from
 //	([patterns.md] THE PYTHON READ BOUNDARY).
@@ -31,9 +33,8 @@ class CyBuildingInfo
 public:
 	CyBuildingInfo() {}
 
-	//	The SPECIALBUILDING_* group this building shares a cap with, NO_SPECIALBUILDING when it is ungrouped
-	//	(json §4.4: the member authors the group, the GROUP entity holds `allowed`).
-	int getSpecialBuilding(int iBuilding) const;
+	///<summary>Every BUILDINGGROUP_* the building belongs to, as a list of ids; empty when it is in no group.</summary>
+	python::list getGroups(int iBuilding) const;
 
 	///<summary>The wonder category (wonderScope): ALLOWEDCAP_WORLD, ALLOWEDCAP_TEAM or ALLOWEDCAP_EMPIRE, or -1 when
 	/// the building is not capped.</summary>

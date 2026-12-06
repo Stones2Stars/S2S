@@ -4379,7 +4379,7 @@ void CvGameTextMgr::buildObsoleteBonusString(CvWStringBuffer &szBuffer, int iIte
 	szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_OBSOLETES", CvWString(GC.getBonusInfo((BonusTypes)iItem).getType()).GetCString(), GC.getBonusInfo((BonusTypes) iItem).getTextKeyWide()));
 }
 
-void CvGameTextMgr::buildObsoleteSpecialString(CvWStringBuffer &szBuffer, int iItem, bool bList, bool bPlayerContext)
+void CvGameTextMgr::buildObsoleteBuildingGroupString(CvWStringBuffer &szBuffer, int iItem, bool bList, bool bPlayerContext)
 {
 	CvWString szTempBuffer;
 
@@ -4387,7 +4387,7 @@ void CvGameTextMgr::buildObsoleteSpecialString(CvWStringBuffer &szBuffer, int iI
 	{
 		szBuffer.append(NEWLINE);
 	}
-	szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_OBSOLETES_NO_LINK", GC.getSpecialBuildingInfo((SpecialBuildingTypes) iItem).getTextKeyWide()));
+	szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_OBSOLETES_NO_LINK", GC.getBuildingGroupInfo((BuildingGroupTypes) iItem).getTextKeyWide()));
 }
 
 void CvGameTextMgr::buildMoveString(CvWStringBuffer &szBuffer, TechTypes eTech, bool bList, bool bPlayerContext)
@@ -4598,10 +4598,10 @@ void CvGameTextMgr::buildTerrainTradeString(CvWStringBuffer &szBuffer, TechTypes
 		GC.getTerrainInfo((TerrainTypes)iTerrainType).getTextKeyWide()));
 }
 
-void CvGameTextMgr::buildSpecialBuildingString(CvWStringBuffer &szBuffer, TechTypes eTech, int iBuildingType, bool bList, bool bPlayerContext)
+void CvGameTextMgr::buildBuildingGroupString(CvWStringBuffer &szBuffer, TechTypes eTech, int iBuildingType, bool bList, bool bPlayerContext)
 {
-	// The two legacy prereqs are two EDGE BUCKETS ([json.md] par.4.1): `specialBuildings` is what THIS player may
-	// then construct, `specialBuildingsWaived` is the anyone-may-build flip. Both render -- a tech can carry either.
+	// The two legacy prereqs are two EDGE BUCKETS ([json.md] par.4.1): `buildingGroups` is what THIS player may
+	// then construct, `buildingGroupsWaived` is the anyone-may-build flip. Both render -- a tech can carry either.
 	if ((int)eTech < 0 || iBuildingType < 0)
 	{
 		return;
@@ -4611,23 +4611,23 @@ void CvGameTextMgr::buildSpecialBuildingString(CvWStringBuffer &szBuffer, TechTy
 	{
 		return;
 	}
-	const CvInfo& kSpecialBuilding = GC.getSpecialBuildingInfo((SpecialBuildingTypes)iBuildingType);
-	if (pEdges->has(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS, iBuildingType))
+	const CvInfo& kBuildingGroup = GC.getBuildingGroupInfo((BuildingGroupTypes)iBuildingType);
+	if (pEdges->has(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS, iBuildingType))
 	{
 		if (bList)
 		{
 			szBuffer.append(NEWLINE);
 		}
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING", kSpecialBuilding.getTextKeyWide()));
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING", kBuildingGroup.getTextKeyWide()));
 	}
-	if (pEdges->has(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, iBuildingType))
+	if (pEdges->has(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, iBuildingType))
 	{
 		if (bList)
 		{
 			szBuffer.append(NEWLINE);
 		}
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING_ANYONE",
-			CvWString(kSpecialBuilding.getType()).GetCString(), kSpecialBuilding.getTextKeyWide()));
+			CvWString(kBuildingGroup.getType()).GetCString(), kBuildingGroup.getTextKeyWide()));
 	}
 }
 
@@ -4975,9 +4975,9 @@ static CvWString gt_edgeEntityName(EnEdgeBucket eBucket, int iId)
 		return (iId < GC.getNumPromotionLineInfos()) ? GC.getPromotionLineInfo((PromotionLineTypes)iId).getDescription() : CvWString();
 	case EDGEB_HERITAGES:
 		return (iId < GC.getNumHeritageInfos()) ? GC.getHeritageInfo((HeritageTypes)iId).getDescription() : CvWString();
-	case EDGEB_SPECIAL_BUILDINGS:
-	case EDGEB_SPECIAL_BUILDINGS_WAIVED:
-		return (iId < GC.getNumSpecialBuildingInfos()) ? GC.getSpecialBuildingInfo((SpecialBuildingTypes)iId).getDescription() : CvWString();
+	case EDGEB_BUILDING_GROUPS:
+	case EDGEB_BUILDING_GROUPS_WAIVED:
+		return (iId < GC.getNumBuildingGroupInfos()) ? GC.getBuildingGroupInfo((BuildingGroupTypes)iId).getDescription() : CvWString();
 	case EDGEB_IMPROVEMENTS:
 		return (iId < GC.getNumImprovementInfos()) ? GC.getImprovementInfo((ImprovementTypes)iId).getDescription() : CvWString();
 	case EDGEB_BONUSES:

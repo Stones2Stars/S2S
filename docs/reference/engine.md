@@ -418,7 +418,9 @@ where it is. Read what the option is being ASKED, never match on the option name
   attached to no unit — vestigial)**; ~96% of live classes are inert tags (size/species/motility taxonomies crammed
   into the combat-role enum). **The proliferation came largely from the killed EQUIPMENT mod** — it minted a
   combat class per equipment permutation, which is why the enum bloated into a size/species/weapon taxonomy far
-  beyond the strengths/weaknesses role.
+  beyond the strengths/weaknesses role. ⛔ **The `UNITCOMBAT_WEAPON_*` classes are relics of that mod and are never
+  used** — not as a group a condition or count names, not as a modifier target, not as the home of a new
+  membership; they go in the full unitcombat pass ([group consolidation](../plans/parked/group-consolidation.md)).
 - Combat resolution: **additive-accumulate, multiply-once** — ~40 signed-% layers sum into one `iModifier`, applied
   multiplicatively once; "vs X" folds into the *defender's* number. **Four overlapping "vs" channels** add into the
   same `iModifier` with no precedence (silent stacking; a known live bug swaps the vs-class / vs-unit help labels).

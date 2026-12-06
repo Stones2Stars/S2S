@@ -236,7 +236,26 @@ void CvInfo::mapSections(const picojson::value& entity)
 			if (CvProvides* u = mutProvides()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_ALLOWED:
-			if (CvAllowed* u = mutAllowed()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
+			if (CvAllowed* u = mutAllowed())
+			{
+				u->parse(v);
+				// Authored caps no reader consumes are reported, never dropped silently: `rebuildable` is read for
+				// units and unitcombats only, and a unitcombat's caps are world and empire.
+				static const std::string szUnitPrefix = "UNIT_";
+				static const std::string szUnitCombatPrefix = "UNITCOMBAT_";
+				const std::string szOwnerType(m_szType.GetCString());
+				const bool bIsUnitCombat = szOwnerType.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) == 0;
+				const bool bIsUnit = szOwnerType.compare(0, szUnitPrefix.size(), szUnitPrefix) == 0;
+				if (u->rebuildableAuthored() >= 0 && !bIsUnit && !bIsUnitCombat)
+				{
+					jsonNoteUnconsumed(szOwnerType, "allowed/rebuildableNotRead");
+				}
+				if (bIsUnitCombat && u->cap(ALLOWEDCAP_TEAM) >= 0)
+				{
+					jsonNoteUnconsumed(szOwnerType, "allowed/teamCapNotRead");
+				}
+			}
+			else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_GRANTS:
 			// The `grants` AUTHORING shape compiles into the SAME entry list as `triggers` -- a grant is a

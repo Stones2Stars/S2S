@@ -90,12 +90,14 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GUILD"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_GUILD_WOODCUTTERS",
   "civilopedia": "TXT_KEY_BUILDING_GUILDS_PEDIA",
   "pediaCategory": "nationalWonder",
   "greatPeopleUnitType": "UNIT_GREAT_ENGINEER",
-  "specialBuildingType": "SPECIALBUILDING_GUILD",
   "advisor": "ADVISOR_GROWTH",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

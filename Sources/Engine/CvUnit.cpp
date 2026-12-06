@@ -552,6 +552,7 @@ void CvUnit::init(int iID, UnitTypes eUnit, UnitAITypes eUnitAI, PlayerTypes eOw
 		calcUpkeep(); // This updates total upkeep on the player level too
 
 		GC.getGame().incrementUnitCreatedCount(eUnit);
+		GET_PLAYER(eOwner).incrementUnitCompletedCount(eUnit);
 		GET_PLAYER(eOwner).changeUnitCount(eUnit, 1);
 
 		if (eUnitAI == UNITAI_SUBDUED_ANIMAL)

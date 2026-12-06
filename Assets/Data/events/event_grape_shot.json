@@ -7,15 +7,7 @@
      "TECH_GUNPOWDER",
      { "noneOf": [ "TECH_STEAM_POWER" ] },
      "VICINITY",
-     {
-      "any": [
-       { "type": "UNIT_BOMBARD", "scope": "empire", "min": 1 },
-       { "type": "UNIT_CANNON", "scope": "empire", "min": 1 },
-       { "type": "UNIT_CULVERIN", "scope": "empire", "min": 1 },
-       { "type": "UNIT_FALCONET", "scope": "empire", "min": 1 },
-       { "type": "UNIT_GREAT_BOMBARD", "scope": "empire", "min": 1 }
-      ]
-     },
+     { "type": "UNITCOMBAT_GUNPOWDER_ARTILLERY", "scope": "empire", "min": 2 },
      { "noneOf": [ { "type": "EVENT_GRAPE_SHOT", "scope": "world", "min": 1 } ] }
     ]
    },

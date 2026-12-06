@@ -336,6 +336,15 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		iOut = GC.getGame().countReligionLevels((ReligionTypes)id);
 		return true;
 	}
+	// BUILDINGGROUP_X at CITY scope: the city's own held buildings that belong to the group (the held list is
+	// walked, never the group's member list). A UNITCOMBAT_X has no city count; it is reported at parse.
+	if (eScope == CASC_SCOPE_CITY && en_starts(t, "BUILDINGGROUP_"))
+	{
+		const int iCityGroupId = id >= 0 ? id : GC.getInfoTypeForString(t.c_str(), /*bHideAssert*/true);
+		if (iCityGroupId < 0) return false;
+		iOut = cityContext != NULL ? cityContext->groupBuildingCount(iCityGroupId) : 0;
+		return true;
+	}
 	if (eScope == CASC_SCOPE_EMPIRE || eScope == CASC_SCOPE_TEAM || eScope == CASC_SCOPE_WORLD)
 	{
 		const CascadeCountScope sc = (eScope == CASC_SCOPE_TEAM) ? CASCADE_COUNT_TEAM
@@ -349,6 +358,17 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		// across cities is the tally's job -- one place holding the count of all specialists in scope.
 		if (t == "SPECIALIST") { iOut = CvCascadeTally::specialistCount(ent, sc); return true; }
 		if (en_starts(t, "BUILDING_") && id >= 0) { iOut = CvCascadeTally::buildingCount(ent, id, sc); return true; }
+		// BUILDINGGROUP_X / UNITCOMBAT_X as a COUNT: the group's members held, or the units whose type authors the
+		// combat class. An id unresolved at parse resolves lazily (as IS_TAG does); one that still names nothing
+		// returns false to the caller's presence fallback.
+		if (en_starts(t, "BUILDINGGROUP_") || en_starts(t, "UNITCOMBAT_"))
+		{
+			const int iGroupId = id >= 0 ? id : GC.getInfoTypeForString(t.c_str(), /*bHideAssert*/true);
+			if (iGroupId < 0) return false;
+			iOut = en_starts(t, "BUILDINGGROUP_") ? CvCascadeTally::buildingGroupCount(ent, iGroupId, sc)
+			                                      : CvCascadeTally::unitCombatCount(ent, iGroupId, sc);
+			return true;
+		}
 		// TECH_X as a COUNT: how many teams hold it (world) / does this side hold it (team, empire). The count
 		// domain a `techShare`-style threshold reads -- "known by N other teams" is `{TECH_X, world, min: N}`.
 		if (en_starts(t, "TECH_") && id >= 0) { iOut = CvCascadeTally::techCount(ent, id, sc); return true; }
@@ -436,6 +456,11 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	}
 	// bare presence -- an EXPLICIT empire/team BUILDING scope means "the player/team HAS it anywhere" (the tally).
 	if ((a->scope == CASC_SCOPE_EMPIRE || a->scope == CASC_SCOPE_TEAM) && en_starts(t, "BUILDING_"))
+		return ev_countOf(ctx, a) >= 1;
+	// the group counts read the same way bare: at least one member held / one unit of the class at the atom's scope
+	// (a building group also at city scope; a unitcombat has no city count)
+	if (en_starts(t, "BUILDINGGROUP_")
+	 || (en_starts(t, "UNITCOMBAT_") && a->scope != CASC_SCOPE_CITY))
 		return ev_countOf(ctx, a) >= 1;
 	return ev_present(ctx, a);
 }
@@ -637,8 +662,8 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 // ---- IsWaivedPrereq + EvalGroup (StoneBase) --------------------------------------------------------------------
 
 // A BUILDING prereq is WAIVED iff it is in the cascade's precomputed waived set (StoneBase IsWaivedPrereq reading
-// EvalState.ObsoleteBuildings ∪ PrereqWaivedBuildings: a prereq obsoleted by a held tech, OR one whose SpecialBuilding
-// group is civic-not-required). The set is built by AugmentState (en_augmentWaived) and pointed-to in the ctx; the
+// EvalState.ObsoleteBuildings ∪ PrereqWaivedBuildings: a prereq obsoleted by a held tech, OR one in a building
+// group that is civic-not-required). The set is built by AugmentState (en_augmentWaived) and pointed-to in the ctx; the
 // evaluator just reads it (decoupled -- no InfoRepo / civic walk here). NULL set -> no waivers.
 static bool ev_isWaivedPrereq(const CvCascadeEvalCtx& ctx, const CvCondition* c)
 {

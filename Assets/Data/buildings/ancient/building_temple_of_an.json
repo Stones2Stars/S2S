@@ -132,13 +132,15 @@
  "sound": {
   "construct": "AS2D_BUILD_MESOPOTAMIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY_II"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_TEMPLE_OF_AN",
   "civilopedia": "TXT_KEY_BUILDING_TEMPLE_OF_AN_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
   "greatPeopleUnitType": "UNIT_PROPHET",
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY_II",
   "religion": "RELIGION_MESOPOTAMISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

@@ -51,10 +51,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_CYBER"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_INSECT_MANIPULATION_LAB",
   "civilopedia": "TXT_KEY_BUILDING_INSECT_MANIPULATION_LAB_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_CYBER",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": "1.0",
   "mapCategories": [

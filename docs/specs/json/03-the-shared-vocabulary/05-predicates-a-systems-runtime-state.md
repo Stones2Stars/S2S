@@ -69,7 +69,8 @@ counterpart: a trade route its partner, an event the other player it involves.
     The engine's per-plot-TYPE `PLOT_LAND` accumulator maps to exactly that pair.
   - **plot attributes** `HAS_<attr>` (relief & adjacency a plot carries, orthogonal to environment so they
     compose): `HAS_PEAK` · `HAS_HILLS` · `HAS_COAST` (adjacent to water) · `HAS_RIVER` · `HAS_FRESHWATER` ·
-    `HAS_IRRIGATION` · `HAS_FEATURE` ("has *any* feature") · `HAS_LANDMARK` (the plot is an auto-detected geographic
+    `HAS_IRRIGATION` · `HAS_FEATURE` ("has *any* feature") · `HAS_IMPROVEMENT` · `HAS_BONUS` · `HAS_ROUTE` (has
+    *any* improvement, bonus, route — `"!HAS_IMPROVEMENT"` is an empty plot for one) · `HAS_LANDMARK` (the plot is an auto-detected geographic
     **landmark** — `getLandmarkType() != NO_LANDMARK`, i.e. bay/forest/jungle/peak/mountain-range/desert/lake; used by
     landmark-yield, which is also `GAMEOPTION_MAP_PERSONALIZED`-gated. NOT a natural wonder).
   - **plot city-relative state** (nested `VICINITY ⊇ WORKABLE ⊇ IS_WORKED`): `VICINITY` (in the city's workable

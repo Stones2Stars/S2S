@@ -61,12 +61,14 @@
  "sound": {
   "construct": "AS2D_BUILD_CLONING_FACTORY"
  },
+ "groups": [
+  "BUILDINGGROUP_CLONING_LABORATORY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CLONING_LABORATORY",
   "civilopedia": "TXT_KEY_BUILDING_CLONING_LABORATORY_PEDIA",
   "worth": 6,
   "conquestProbability": 75,
-  "specialBuildingType": "SPECIALBUILDING_CLONING_LABORATORY",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": 1,
   "mapCategories": [

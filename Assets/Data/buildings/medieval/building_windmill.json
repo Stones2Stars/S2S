@@ -110,6 +110,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_MILLS"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_WINDMILL",
   "civilopedia": "TXT_KEY_BUILDING_WINDMILL_PEDIA",

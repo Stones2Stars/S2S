@@ -83,6 +83,9 @@
    "define": "ART_DEF_BUILDING_MA_REPUBLIC_NAVAL_ACADEMY"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_ELITE_MILITARY_ACADEMIES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_MA_REPUBLIC_NAVAL_ACADEMY",
   "civilopedia": "TXT_KEY_BUILDING_MA_REPUBLIC_NAVAL_ACADEMY_PEDIA",
@@ -91,7 +94,6 @@
   "militaryWorth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_GREAT_ADMIRAL",
-  "specialBuildingType": "SPECIALBUILDING_GROUP_ELITE_MILITARY_ACADEMIES",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": 1,
   "mapCategories": [

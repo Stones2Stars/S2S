@@ -52,13 +52,15 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_C2C_CULTURE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CULTURE_FULANI",
   "civilopedia": "TXT_KEY_BUILDING_CULTURE_FULANI_PEDIA",
   "pediaCategory": "culture",
   "noInstanceLimit": true,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_C2C_CULTURE",
   "advisor": "ADVISOR_CULTURE",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

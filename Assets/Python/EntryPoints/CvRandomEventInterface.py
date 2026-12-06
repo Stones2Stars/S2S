@@ -94,7 +94,7 @@ def applyBlessedSea2(argsList):
 
 	if -1 != data.eReligion:
 		for i in xrange(GC.getNumBuildingInfos()):
-			if BUILDING.getSpecialBuilding(i) == GC.getInfoTypeForString("SPECIALBUILDING_TEMPLE"):
+			if GC.getInfoTypeForString("BUILDINGGROUP_TEMPLE") in BUILDING.getGroups(i):
 				if BUILDING.getReligion(i) == data.eReligion:
 					iBuilding = i
 					break
@@ -114,7 +114,7 @@ def canApplyBlessedSea2(argsList):
 	iBuilding = -1
 	if -1 != data.eReligion:
 		for i in xrange(GC.getNumBuildingInfos()):
-			if BUILDING.getSpecialBuilding(i) == GC.getInfoTypeForString("SPECIALBUILDING_TEMPLE"):
+			if GC.getInfoTypeForString("BUILDINGGROUP_TEMPLE") in BUILDING.getGroups(i):
 				if BUILDING.getReligion(i) == data.eReligion:
 					iBuilding = i
 					break
@@ -139,9 +139,10 @@ def getHelpHolyMountain1(argsList):
 	if iReligion != -1:
 		iBuilding = -1
 		for i in xrange(GC.getNumBuildingInfos()):
-			if((BUILDING.getSpecialBuilding(i) == GC.getInfoTypeForString("SPECIALBUILDING_CATHEDRAL")
-			or  BUILDING.getSpecialBuilding(i) == GC.getInfoTypeForString("SPECIALBUILDING_CATHEDRAL_II")
-			or  BUILDING.getSpecialBuilding(i) == GC.getInfoTypeForString("SPECIALBUILDING_PANTHEON")
+			lGroups = BUILDING.getGroups(i)
+			if((GC.getInfoTypeForString("BUILDINGGROUP_CATHEDRAL") in lGroups
+			or  GC.getInfoTypeForString("BUILDINGGROUP_CATHEDRAL_II") in lGroups
+			or  GC.getInfoTypeForString("BUILDINGGROUP_PANTHEON") in lGroups
 			)
 			and BUILDING.getReligion(i) == iReligion
 			):
@@ -207,19 +208,15 @@ def canTriggerHolyMountainRevealed(argsList):
 	for i in xrange(GC.getNumBuildingInfos()):
 		if BUILDING.getReligion(i) == dataOriginal.eReligion:
 
-			iSpecialBuilding = BUILDING.getSpecialBuilding(i)
+			lGroups = BUILDING.getGroups(i)
 
-			if iSpecialBuilding in (
-				GC.getInfoTypeForString("SPECIALBUILDING_CATHEDRAL"),
-				GC.getInfoTypeForString("SPECIALBUILDING_CATHEDRAL_II"),
-				GC.getInfoTypeForString("SPECIALBUILDING_PANTHEON")
-			):
+			if (GC.getInfoTypeForString("BUILDINGGROUP_CATHEDRAL") in lGroups
+			or GC.getInfoTypeForString("BUILDINGGROUP_CATHEDRAL_II") in lGroups
+			or GC.getInfoTypeForString("BUILDINGGROUP_PANTHEON") in lGroups):
 				iPoints += 4 * CyPlayer.countNumBuildings(i)
 
-			elif iSpecialBuilding in (
-				GC.getInfoTypeForString("SPECIALBUILDING_TEMPLE"),
-				GC.getInfoTypeForString("SPECIALBUILDING_MONASTERY")
-			):
+			elif (GC.getInfoTypeForString("BUILDINGGROUP_TEMPLE") in lGroups
+			or GC.getInfoTypeForString("BUILDINGGROUP_MONASTERY") in lGroups):
 				iPoints += CyPlayer.countNumBuildings(i)
 
 	MAP = GC.getMap()

@@ -140,8 +140,9 @@ unit never goes dormant on resource loss, and on-map behaviour is out of the cas
 parity).** `canTrain` is the same generate-then-gate over unit inputs: frontier (every unit) → prune
 `obsoletedBy.techs` (the target-side obsoleting tech, mirroring buildings; an obsolete unit leaves the buildable set
 but persists on the map, upgradeable) → exclude `identity.spawnOnly` (never-trainable; building/farm-improvement/
-vassalage-granted only) → the `allowed` instance cap (`world` = lifetime-created, `empire` = live count *era-scaled
-for a base of 5*, each plus the units in production — [§4](04-the-allowed-cap.md); units have no `team` cap) → `requires.build` via the **same** condition evaluator. The two upgrade
+vassalage-granted only) → the `allowed` instance cap (`empire` = the player's living units *era-scaled for a base of
+5*; `world` = every player's living units; each plus the units in production, and plus every one ever completed when the
+cap is not `rebuildable` — a `world` cap's default — [§4](04-the-allowed-cap.md); units have no `team` cap) → `requires.build` via the **same** condition evaluator. The two upgrade
 relationships are **distinct gates, mirroring the engine** (`build`/`operate` share the conditional vocabulary):
 - **`UnitUpgrades` → `requires.build.dormant.all`** = the unit's *direct* upgrades **minus** any that are also
   superseders. The cascade recurses these engine-side: hide the unit only when

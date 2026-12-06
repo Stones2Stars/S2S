@@ -195,8 +195,8 @@ PREREQ_FIELDS = [
     ("HeritageInfo",       "PrereqTech",                             "heritages"),
     # heritage -> heritage succession (a Taxon tier requires a Folklore tier via PrereqOrHeritage/<Type>):
     ("HeritageInfo",       "PrereqOrHeritage/Type",                  "heritages"),
-    ("SpecialBuildingInfo", "TechPrereq",                            "specialBuildings"),
-    ("SpecialBuildingInfo", "TechPrereqAnyone",                      "specialBuildings"),
+    ("SpecialBuildingInfo", "TechPrereq",                            "buildingGroups"),
+    ("SpecialBuildingInfo", "TechPrereqAnyone",                      "buildingGroups"),
     ("ImprovementInfo",    "PrereqTech",                             "improvements"),
     ("BuildInfo", "FeatureStructs/FeatureStruct/PrereqTech",         "builds"),
     ("BuildInfo", "TerrainStructs/TerrainStruct/PrereqTech",         "builds"),
@@ -253,8 +253,8 @@ DROPPED_TYPE_PREFIXES = (
     "PROMOTION_INFLUENCE_OF_", "PROMOTION_WAY_OF_THE_",
 )
 DROPPED_TYPES = frozenset((
-    "SPECIALBUILDING_GROUP_ASTROLOGICAL_INFLUENCES",
-    "SPECIALBUILDING_GROUP_ANCIENT_WAYS",
+    "BUILDINGGROUP_GROUP_ASTROLOGICAL_INFLUENCES",
+    "BUILDINGGROUP_GROUP_ANCIENT_WAYS",
 ))
 
 
@@ -463,7 +463,7 @@ class Store:
         """SpecialBuilding GROUP obsoletion inheritance (data-model §7, the building-group wrangle): a MEMBER
         building inherits its group's ObsoleteTech. The cascade reads tech.obsoletes.buildings, so expand each
         SpecialBuilding's ObsoleteTech onto its member buildings (those whose SpecialBuildingType is that group).
-        1 group today (SPECIALBUILDING_MONASTERY -> TECH_MODERN_PHYSICS); hardens the edge for future groups.
+        1 group today (BUILDINGGROUP_MONASTERY -> TECH_MODERN_PHYSICS); hardens the edge for future groups.
         (The group TechPrereq inheritance is curator-side, curate_building.requires_building.)"""
         sb_obs = {}
         for sb, rec in self.tables.get("SpecialBuildingInfo", {}).items():
@@ -600,13 +600,13 @@ class Store:
         return None
 
     def culture_bonuses(self):
-        """Bonuses granted by a Culture national wonder (SpecialBuildingType SPECIALBUILDING_C2C_CULTURE,
+        """Bonuses granted by a Culture national wonder (SpecialBuildingType BUILDINGGROUP_C2C_CULTURE,
         or a BUILDING_CULTURE_* type, via ExtraFreeBonuses) — the removal-candidate set."""
         if self._culture_bonuses is None:
             s = set()
             for B, rec in self.tables.get("BuildingInfo", {}).items():
                 sb = engine.text(rec.find("SpecialBuildingType"))
-                if sb == "SPECIALBUILDING_C2C_CULTURE" or B.startswith("BUILDING_CULTURE_"):
+                if sb == "BUILDINGGROUP_C2C_CULTURE" or B.startswith("BUILDING_CULTURE_"):
                     for fb in rec.iter("FreeBonus"):
                         t = engine.text(fb)
                         if t:

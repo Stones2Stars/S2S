@@ -108,12 +108,15 @@
  "sound": {
   "construct": "AS2D_BUILD_MORMON"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_LDS_TEMPLE",
   "civilopedia": "TXT_KEY_BUILDING_LDS_TEMPLE_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_MORMON",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

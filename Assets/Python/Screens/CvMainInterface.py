@@ -5813,8 +5813,7 @@ class CvMainInterface:
 						elif TYPE == "BUILDING":
 							iOrder = OrderTypes.ORDER_CONSTRUCT
 							szTxt = INFO.getDescription("BUILDING_", iType)
-							iSpeci = BUILDING.getSpecialBuilding(iType)
-							if iSpeci > -1:
+							if BUILDING.getGroups(iType):
 								self.bUpdateCityTab = self.iCityTab > CITYTAB_ADMIN
 							else:
 								screen.hide(NAME + str(iType))

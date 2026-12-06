@@ -69,11 +69,13 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_CLOCK"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ORCHESTRION_THEATER",
   "civilopedia": "TXT_KEY_BUILDING_ORCHESTRION_THEATER_PEDIA",
   "worth": 2,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_CLOCK",
   "advisor": "ADVISOR_CULTURE",
   "visibilityPriority": "1.0",
   "mapCategories": [

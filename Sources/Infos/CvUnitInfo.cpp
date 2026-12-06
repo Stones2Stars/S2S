@@ -478,8 +478,47 @@ void CvUnitInfo::mapFrom(const picojson::value& entity)
 	jsonReadIdList(entityObj, "builds", m_aiBuilds);
 
 	// --- the root combat-class FKs (json par.8) ---
-	m_iCombatClass = jsonIdFk(entityObj, "combatClass");
-	jsonReadIdList(entityObj, "combatClasses", m_aiCombatClasses);
+	// An id of any other kind is reported through the load census (never used, never dropped silently).
+	{
+		static const std::string szUnitCombatPrefix = "UNITCOMBAT_";
+		m_iCombatClass = -1;
+		std::string szPrimaryId;
+		if (jsonIdStr(entityObj, "combatClass", szPrimaryId))
+		{
+			if (szPrimaryId.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) == 0)
+			{
+				m_iCombatClass = jsonResolveId(szPrimaryId);
+			}
+			else
+			{
+				jsonNoteUnconsumed(getType(), "combatClass/notAUnitCombat:" + szPrimaryId);
+			}
+		}
+		picojson::object::const_iterator subClassesIter = entityObj.find("combatClasses");
+		if (subClassesIter != entityObj.end() && subClassesIter->second.is<picojson::array>())
+		{
+			const picojson::array& subClassEntries = subClassesIter->second.get<picojson::array>();
+			for (size_t iEntry = 0; iEntry < subClassEntries.size(); ++iEntry)
+			{
+				if (!subClassEntries[iEntry].is<std::string>())
+				{
+					jsonNoteUnconsumed(getType(), "combatClasses/entryNotAString");
+					continue;
+				}
+				const std::string& szSubClassId = subClassEntries[iEntry].get<std::string>();
+				if (szSubClassId.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) != 0)
+				{
+					jsonNoteUnconsumed(getType(), "combatClasses/notAUnitCombat:" + szSubClassId);
+					continue;
+				}
+				const int iSubClass = jsonResolveId(szSubClassId);
+				if (iSubClass >= 0)
+				{
+					m_aiCombatClasses.push_back(iSubClass);
+				}
+			}
+		}
+	}
 
 	// --- identity (scalars + base + lists) ---
 	if (const picojson::object* pIdentity = jsonChildObj(entityObj, "identity"))

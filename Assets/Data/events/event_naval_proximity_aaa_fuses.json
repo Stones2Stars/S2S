@@ -1,0 +1,43 @@
+{
+ "type": "EVENT_NAVAL_PROXIMITY_AAA_FUSES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_INDUSTRIALISM",
+     "TECH_ARTILLERY",
+     { "type": "TREASURY", "scope": "empire", "min": 10000 },
+     { "type": "UNITCOMBAT_MODERN_WARSHIPS", "scope": "empire", "min": 5 },
+     { "noneOf": [ { "type": "EVENT_NAVAL_PROXIMITY_AAA_FUSES", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 300, "per": { "type": "UNITCOMBAT_MODERN_WARSHIPS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_NAVAL_PROXIMITY_AAA_FUSES",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NAVAL_PROXIMITY_AAA_FUSES",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_NAVAL_PROXIMITY_AAA_FUSES_1",
+      "gold": -4500,
+      "promote": {
+       "promotions": [
+        {
+         "promotion": "PROMOTION_INTERCEPTION1",
+         "enabled": {
+          "any": [
+           "UNIT_DESTROYER", "UNIT_BATTLESHIP", "UNIT_MISSILE_CRUISER", "UNIT_STEALTH_DESTROYER", "UNIT_CARRIER",
+           "UNIT_BATTLECRUISER", "UNIT_STEAM_DESTROYER", "UNIT_CRUISER", "UNIT_AEGIS_CRUISER", "UNIT_NUCLEAR_CARRIER",
+           "UNIT_FF_DESTROYER_I", "UNIT_FUSION_CRUISER", "UNIT_FUSION_BATTLESHIP", "UNIT_FUSION_CARRIER", "UNIT_HEAVY_CRUISER",
+           "UNIT_WW1_DESTROYER", "UNIT_PRE_DREADNOUGHT", "UNIT_DREADNOUGHT_SHIP", "UNIT_WW2_BATTLESHIP", "UNIT_EARLY_CARRIER",
+           "UNIT_LITTORAL_COMBAT_SHIP"
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -12,7 +12,7 @@ exist. (The two-pass machine that consumes them is the [enabler](../enabler.md).
 ```
 
 Buckets: `buildings · units · builds · techs · civics · religions · corporations · projects · processes ·
-promotions · promotionLines · heritages · specialBuildings · specialBuildingsWaived · improvements · bonuses ·
+promotions · promotionLines · heritages · buildingGroups · buildingGroupsWaived · improvements · bonuses ·
 routes · votes · hurries · traits · specialists`. **Tech unlocks live here** (a tech `enables` what it researches).
 
 ### 4.2 `obsoletes` / `replaces` / `disables` — removal (permanent, source-side)
@@ -169,11 +169,36 @@ count is below it. Absent ⇒ uncapped. Two shapes, told apart by the key:
 - **category count-cap** — a **wonder-category** key (`worldWonders`/`teamWonders`/`nationalWonders`; `totalWonders`
   reserved), on `CultureLevel`, caps how many of a category a *city* may hold.
 
-- **SpecialBuilding group cap** — each member authors `identity.specialBuildingType: SPECIALBUILDING_X`; the group
-  entity holds the cap (`allowed:{empire:N}`). Member→group is authored, group→members derived.
-- **Units have no `team` cap** (units belong to players) — unit caps are `world`/`empire` only; for units `world`
-  reads the lifetime-created count and `empire` the live count, each plus the units in production
-  ([enabler.md §4](../enabler/04-the-allowed-cap.md)); buildings keep all three scopes.
+- **building group** — a `BUILDINGGROUP_<NAME>` entity in `Assets/Data/buildinggroups/`: `identity.description`,
+  optional `identity.valid`, `ui` (icon), optional `allowed` (the group cap), optional `tags` (held by every member,
+  folded into the building's own tag set at load), optional `obsoletedBy`. A building authors a top-level
+  `"groups": [ "BUILDINGGROUP_X", … ]`, optional; `groups` is an **unordered set**, and an id that is not a building
+  group (a `UNITCOMBAT_` id, say) is rejected at load and reported through the load census.
+- **building group cap** — each member authors a top-level `groups: [BUILDINGGROUP_X, ...]` list (a building may be in
+  several groups, and every capped group must have room); the group
+  entity holds the cap (`allowed:{empire:N}`). Member→group is authored, group→members derived. A group's cap counts
+  its members held at the scope **plus its members actively built there** — the same count and arbitration a
+  self-cap uses ([enabler.md §4](../enabler/04-the-allowed-cap.md)) — so two cities cannot both start the last slot
+  of a cap-1 group. **The member wins:** a scope the building authors its own cap at is governed by that cap, not
+  the group's; a group's cap at a scope the building does not author still applies.
+- **Units have no `team` cap** (units belong to players) — unit caps are `world`/`empire` only; buildings keep all
+  three scopes. A unit's cap counts two different things, kept apart: how many are ON THE MAP (the living units
+  — every player's for `world`, the player's own for `empire` — plus those in production), and how many were
+  EVER COMPLETED. **`rebuildable`** on the cap says which: `true` counts the map only, so a dead one frees its
+  slot; `false` also counts every one ever completed, so the slot stays spent after it dies. A unit's `world` cap
+  defaults to `false` — completed that many times in the game and never again (a hero) — and every other cap to
+  `true`; either is overridden by authoring it: `"allowed": { "world": 1, "rebuildable": true }` is at most one
+  alive at a time, `"allowed": { "empire": 1, "rebuildable": false }` is once per player, ever
+  ([enabler.md §4](../enabler/04-the-allowed-cap.md)). A unit that changes hands — given, captured, upgraded — is
+  copied and the original killed, so a not-rebuildable slot stays spent for the player who lost it, and the copy
+  counts as completed for the player who gains it.
+- **unitcombat cap** — a unitcombat's `allowed` (`empire` / `world`) caps how many units whose type authors that
+  class (primary or sub) the player has on the map (`empire`) or all players have (`world`), units in production
+  counted. A unit's `combatClass` / `combatClasses` must name `UNITCOMBAT_` ids; any other id is reported at load
+  and not used. `rebuildable` reads as on a unit's own cap (a `world` cap defaults to not rebuildable). A unit answers to
+  every capped class it is in. **The member wins per scope:** a cap the unit authors at a scope replaces the class's
+  at that scope. The class `empire` cap honours the no-national-unit-limit option and its skill exemption, and is not
+  era-scaled.
 
 The engine owns ignoring caps under the relevant game options, era-scaling, and per-entity exceptions — you just
 declare the number. Enforcement reads the [tally](../tally.md) count.

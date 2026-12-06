@@ -2242,15 +2242,15 @@ CvBuildingInfo& cvInternalGlobals::getBuildingInfo(BuildingTypes eBuildingNum) c
 	return *static_cast<CvBuildingInfo*>(InfoRepo<CvBuildingInfo>::get().atPtr(eBuildingNum, "CvBuildingInfo"));
 }
 
-int cvInternalGlobals::getNumSpecialBuildingInfos() const
+int cvInternalGlobals::getNumBuildingGroupInfos() const
 {
-	return (int)m_paSpecialBuildingInfo.size();
+	return (int)m_paBuildingGroupInfo.size();
 }
 
-CvSpecialBuildingInfo& cvInternalGlobals::getSpecialBuildingInfo(SpecialBuildingTypes eSpecialBuildingNum) const
+CvBuildingGroupInfo& cvInternalGlobals::getBuildingGroupInfo(BuildingGroupTypes eBuildingGroupNum) const
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eSpecialBuildingNum);
-	return infoArrayAt(m_paSpecialBuildingInfo, eSpecialBuildingNum, "m_paSpecialBuildingInfo");
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eBuildingGroupNum);
+	return infoArrayAt(m_paBuildingGroupInfo, eBuildingGroupNum, "m_paBuildingGroupInfo");
 }
 
 int cvInternalGlobals::getNumActionInfos() const

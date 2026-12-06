@@ -1266,6 +1266,9 @@ the total-observability bar below.)
   recorded as an open question, and an emit surface declared SEVERED in one paragraph and wired two screens later
   in the same file. **Verify a status claim against the tree before acting on it, and prefer deleting it to
   updating it.**
+- **⛔ A STALE PLAN IS DELETED, ALWAYS.** A plan whose work is done — or that no longer describes what will be
+  built — is removed from `docs/plans/` in the same change that makes it stale, once anything durable in it has
+  moved into the spec. It is never kept as a record: git history is the record.
 - **ACTIVELY find, READ, and VERIFY the docs for whatever you are working on — BEFORE and WHILE you work.** For ANY
   subsystem you touch: search `docs/` for it, read the relevant spec/reference page end-to-end, and confirm the
   intended design FROM THE DOC — never reconstruct the model from the live code or memory, and never propose

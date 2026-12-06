@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_CLOCKPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_CLOCK"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_CLOCK"
   ],
   "units": [
    "UNIT_CLOCKWORK_GOLEM",

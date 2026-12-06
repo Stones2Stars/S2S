@@ -64,6 +64,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_PREHISTORIC_CAVES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PC_BLOMBOS_CAVE",
   "civilopedia": "TXT_KEY_BUILDING_PC_BLOMBOS_CAVE_PEDIA",
@@ -71,7 +74,6 @@
   "centerInCity": true,
   "worth": 10,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_GROUP_PREHISTORIC_CAVES",
   "advisor": "ADVISOR_GROWTH",
   "visibilityPriority": 1,
   "mapCategories": [

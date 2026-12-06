@@ -126,12 +126,14 @@
  "sound": {
   "construct": "AS2D_BUILD_CHRISTIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HELLENIC_GYMNASIA",
   "civilopedia": "TXT_KEY_BUILDING_HELLENIC_GYMNASIA_PEDIA",
   "pediaCategory": "religious",
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY",
   "religion": "RELIGION_HELLENISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

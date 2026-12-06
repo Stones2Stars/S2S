@@ -127,6 +127,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_MILLS"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_OXEN_MILL",
   "civilopedia": "TXT_KEY_BUILDING_OXEN_MILL_PEDIA",

@@ -1,8 +1,8 @@
 {
  "type": "PROJECT_INTERNATIONAL_MONETARY_FUND",
  "enables": {
-  "specialBuildings": [
-   "SPECIALBUILDING_WORLD_BANK"
+  "buildingGroups": [
+   "BUILDINGGROUP_WORLD_BANK"
   ]
  },
  "allowed": {

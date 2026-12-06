@@ -68,12 +68,14 @@
  "sound": {
   "construct": "AS2D_BUILD_MESOPOTAMIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_TEMPLE_OF_KI_WHEAT",
   "civilopedia": "TXT_KEY_BUILDING_KI_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",
   "mapCategories": [
