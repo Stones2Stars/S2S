@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_TUSK",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_WHALE" },
+     { "noneOf": [ { "type": "EVENT_TUSK", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_TUSK_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TUSK",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TUSK_1", "grant": { "commerce": { "plot": { "flat": 3 } } } },
+     { "text": "TXT_KEY_EVENT_TUSK_2", "gold": -150, "grant": { "commerce": { "plot": { "flat": 6 } } } },
+     { "text": "TXT_KEY_EVENT_TUSK_3", "gold": -300, "grant": { "commerce": { "plot": { "flat": 9 } } } }
+    ]
+   }
+  }
+ ]
+}

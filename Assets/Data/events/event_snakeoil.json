@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_SNAKEOIL",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_DOCTORS_OFFICE",
+     { "type": "TREASURY", "scope": "empire", "min": 100 },
+     { "type": "NET_HEALTH", "scope": "city", "max": -1 },
+     { "noneOf": [ { "type": "EVENT_SNAKEOIL", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 200, "per": { "type": "BUILDING_DOCTORS_OFFICE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SNAKEOIL",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SNAKEOIL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SNAKEOIL_1", "gold": { "base": -50, "random": 26 }, "grant": { "health": { "buildings": { "BUILDING_DOCTORS_OFFICE": -1 } } } },
+     { "text": "TXT_KEY_EVENT_SNAKEOIL_2", "enabled": "TECH_MERCANTILISM", "grant": { "gold": { "buildings": { "BUILDING_DOCTORS_OFFICE": 2 } }, "health": { "buildings": { "BUILDING_DOCTORS_OFFICE": -2 } } } },
+     { "text": "TXT_KEY_EVENT_SNAKEOIL_3", "enabled": "TECH_MEDICINE", "gold": { "base": -200, "random": 101 }, "grant": { "happiness": { "empire": { "buildings": { "BUILDING_DOCTORS_OFFICE": 1 } } } } }
+    ]
+   }
+  }
+ ]
+}

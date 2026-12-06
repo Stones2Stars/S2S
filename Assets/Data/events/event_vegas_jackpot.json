@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_VEGAS_JACKPOT",
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_LAS_VEGAS_STRIP" ] },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_VEGAS_JACKPOT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_VEGAS_JACKPOT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_1", "gold": { "base": 400, "random": 1501 } },
+     { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_2", "happiness": { "duration": 20 } }
+    ]
+   }
+  }
+ ]
+}

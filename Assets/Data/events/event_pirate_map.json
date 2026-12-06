@@ -1,0 +1,49 @@
+{
+ "type": "EVENT_PIRATE_MAP",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ASTRONOMY",
+     "VICINITY",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PIRATE_MAP",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 7,
+   "text": "TXT_KEY_EVENTTRIGGER_PIRATE_MAP_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PIRATE_MAP",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_MAP_1",
+      "hurryAnger": {
+       "duration": 10
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_MAP_2",
+      "gold": -500,
+      "happiness": {
+       "duration": 3
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_MAP_3",
+      "gold": {
+       "base": -750,
+       "random": 2501
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

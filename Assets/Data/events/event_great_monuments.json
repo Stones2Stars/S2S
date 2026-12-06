@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_GREAT_MONUMENTS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SCIENTIFIC_METHOD",
+     "BUILDING_MONUMENT",
+     "VICINITY",
+     { "noneOf": [ { "type": "EVENT_GREAT_MONUMENTS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 10, "per": { "type": "BUILDING_MONUMENT", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_GREAT_MONUMENTS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_MONUMENTS_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_1", "grant": { "commerce": { "buildings": { "BUILDING_MONUMENT": 2 } } } },
+     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_2", "gold": -1500, "grant": { "commerce": { "buildings": { "BUILDING_MONUMENT": 6 } } } },
+     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_3", "gold": -1500, "grant": { "culture": { "buildings": { "BUILDING_MONUMENT": 6 } } } }
+    ]
+   }
+  }
+ ]
+}

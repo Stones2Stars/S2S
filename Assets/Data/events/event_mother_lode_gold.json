@@ -1,0 +1,40 @@
+{
+ "type": "EVENT_MOTHER_LODE_GOLD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_HYDRAULIC_MINING",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_MINE", "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_MODERN_MINE" ] },
+     { "HAS_BONUS": "BONUS_GOLD_ORE" },
+     {
+      "any": [
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     }
+    ]
+   },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_MOTHER_LODE_GOLD_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MOTHER_LODE_GOLD",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_MOTHER_LODE_1", "gold": { "base": 300, "random": 501 } },
+     {
+      "text": "TXT_KEY_EVENT_MOTHER_LODE_2",
+      "gold": -100,
+      "fires": { "value": "EVENT_MOTHER_LODE_GOLD_3", "chance": 50 }
+     }
+    ]
+   }
+  }
+ ]
+}

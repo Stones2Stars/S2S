@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_MAN_NAMED_JED",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "any": [
+       { "type": "UNIT_SCOUT", "scope": "empire", "min": 1 },
+       { "type": "UNIT_EXPLORER", "scope": "empire", "min": 1 },
+       { "type": "UNIT_ADVENTURER", "scope": "empire", "min": 1 }
+      ]
+     },
+     { "HAS_BONUS": "BONUS_OIL" },
+     { "noneOf": [ { "type": "EVENT_MAN_NAMED_JED", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "anyOf": [ "UNIT_SCOUT", "UNIT_EXPLORER", "UNIT_ADVENTURER" ], "scope": "empire" } },
+   "text": [ { "value": "TXT_KEY_EVENT_TRIGGER_MAN_NAMED_JED_1" }, { "value": "TXT_KEY_EVENT_TRIGGER_MAN_NAMED_JED_2" } ],
+   "announcement": "TXT_KEY_EVENT_TRIGGER_MAN_NAMED_JED",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_MAN_NAMED_JED_1" }, { "text": "TXT_KEY_EVENT_MAN_NAMED_JED_2", "gold": -10 } ] }
+  }
+ ]
+}

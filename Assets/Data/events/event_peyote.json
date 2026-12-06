@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_PEYOTE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     "!HAS_FEATURE",
+     {
+      "terrain": [
+       "TERRAIN_DUNES",
+       "TERRAIN_DESERT"
+      ]
+     },
+     "!HAS_IMPROVEMENT"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PEYOTE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PEYOTE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PEYOTE_1",
+      "places": "BONUS_PEYOTE"
+     }
+    ]
+   }
+  }
+ ]
+}

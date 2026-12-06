@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_CITY_RUINS_TREASURE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_CITY_RUINS" ] },
+     "!IS_WATER",
+     { "noneOf": [ "TECH_SATELLITES", "TECH_ECOLOGY" ] }
+    ]
+   },
+   "weight": 15,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_CITY_RUINS_TREASURE_ANCIENT_1", "enabled": { "type": "ERA", "min": 2, "max": 5 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_CITY_RUINS_TREASURE_INDUSTRIAL_1", "enabled": { "type": "ERA", "min": 6, "max": 7 } }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_CITY_RUINS_TREASURE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CITY_RUINS_TREASURE_1", "grant": { "units": [ { "unit": "UNIT_TREASURE", "count": 1 } ] } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_HINDENBERG",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_RADIO",
+     "VICINITY",
+     { "type": "UNIT_AIRSHIP", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_HINDENBERG", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 3, "per": { "type": "UNIT_AIRSHIP", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_HINDENBERG_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HINDENBERG",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HINDENBERG_1", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
+     { "text": "TXT_KEY_EVENT_HINDENBERG_2", "gold": -225, "grant": { "happiness": { "empire": { "buildings": { "BUILDING_AIRPORT": 1 } } } } }
+    ]
+   }
+  }
+ ]
+}

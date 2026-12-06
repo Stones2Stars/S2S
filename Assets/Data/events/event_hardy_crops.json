@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_HARDY_CROPS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_BIOLOGY",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_FARM" ] },
+     {
+      "any": [
+       { "HAS_BONUS": "BONUS_CORN" },
+       { "HAS_BONUS": "BONUS_RICE" },
+       { "HAS_BONUS": "BONUS_WHEAT" },
+       { "HAS_BONUS": "BONUS_POTATOES" },
+       { "HAS_BONUS": "BONUS_BARLEY" },
+       { "HAS_BONUS": "BONUS_MELONS" },
+       { "HAS_BONUS": "BONUS_PUMPKIN" },
+       { "HAS_BONUS": "BONUS_SQUASH" }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_HARDY_CROPS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_HARDY_CROPS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HARDY_CROPS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HARDY_CROPS_1", "grant": { "food": { "plot": { "flat": 4 } } } }
+    ]
+   }
+  }
+ ]
+}

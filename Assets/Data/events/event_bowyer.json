@@ -1,0 +1,34 @@
+{
+ "type": "EVENT_BOWYER",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ARCHERY",
+     "VICINITY",
+     { "noneOf": [ "TECH_NATIONALISM" ] },
+     { "type": "UNIT_ARCHER", "scope": "empire", "min": 3 },
+     { "noneOf": [ { "type": "EVENT_BOWYER", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 30, "per": { "type": "UNIT_ARCHER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BOWYER_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BOWYER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BOWYER_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": "IS_ARCHERY" } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

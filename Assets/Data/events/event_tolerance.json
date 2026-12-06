@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_TOLERANCE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_LIBERALISM",
+     "CIVIC_SECULARISM",
+     { "noneOf": [ { "type": "EVENT_TOLERANCE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 40,
+   "text": "TXT_KEY_EVENT_TOLERANCE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TOLERANCE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TOLERANCE_1", "grant": { "units": [ { "unit": "UNIT_PROPHET", "count": 1 } ] } }
+    ]
+   }
+  }
+ ]
+}

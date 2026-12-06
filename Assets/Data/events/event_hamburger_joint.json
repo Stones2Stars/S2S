@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_HAMBURGER_JOINT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_FRANCHISES",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_PASTURE" ] },
+     { "HAS_BONUS": "BONUS_COW" },
+     {
+      "any": [
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_HAMBURGER_JOINT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_HAMBURGER_JOINT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HAMBURGER_JOINT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HAMBURGER_JOINT_1", "gold": { "base": 1200, "random": 4501 } },
+     {
+      "text": "TXT_KEY_EVENT_HAMBURGER_JOINT_2",
+      "gold": { "base": 1500, "random": 12501 },
+      "grant": { "health": { "empire": { "flat": -1 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

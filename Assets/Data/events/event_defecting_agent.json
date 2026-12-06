@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_DEFECTING_AGENT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "PREDICATE_MET_AT_PEACE",
+     { "type": "BUILDING_INTELLIGENCE_AGENCY", "scope": "world", "min": 5 },
+     { "noneOf": [ { "type": "EVENT_DEFECTING_AGENT", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 8, "per": { "type": "BUILDING_INTELLIGENCE_AGENCY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_DEFECTING_AGENT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DEFECTING_AGENT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_DEFECTING_AGENT_1", "grant": { "espionage": -300 } },
+     { "text": "TXT_KEY_EVENT_DEFECTING_AGENT_2", "gold": -250, "fires": { "value": "EVENT_DEFECTING_AGENT_3", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

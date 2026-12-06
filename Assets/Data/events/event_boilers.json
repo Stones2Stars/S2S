@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_BOILERS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_STEEL",
+     { "type": "BUILDING_FACTORY", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_BOILERS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_FACTORY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BOILERS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BOILERS",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_TRIGGER_BOILERS_1", "gold": { "base": 450, "random": 2501 } } ] }
+  }
+ ]
+}

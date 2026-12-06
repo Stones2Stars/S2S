@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_TREASURY_PLUNDERED",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MONARCHY",
+     "BUILDING_TREASURY",
+     { "noneOf": [ { "type": "EVENT_TREASURY_PLUNDERED", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 8, "per": { "type": "BUILDING_TREASURY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_TREASURY_PLUNDERED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TREASURY_PLUNDERED_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_TREASURY_PLUNDERED_1",
+      "gold": -500,
+      "grant": { "commerce": { "buildings": { "BUILDING_TREASURY": 2 } }, "happiness": { "city": { "flat": -5 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_TREASURY_PLUNDERED_2",
+      "gold": -750,
+      "happiness": { "duration": 5 },
+      "grant": { "happiness": { "city": { "flat": 1 } }, "specialists": [ "SPECIALIST_SPY" ] }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_HIGH_WALLS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "type": "BUILDING_HIGH_WALLS", "scope": "empire", "min": 1 } ] },
+   "weight": { "value": 3, "per": { "type": "BUILDING_HIGH_WALLS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_HIGH_WALLS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HIGH_WALLS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HIGH_WALLS_1", "gold": -40 },
+     { "text": "TXT_KEY_EVENT_HIGH_WALLS_2", "gold": -8, "fires": { "value": "EVENT_DESTROY_HIGH_WALLS", "chance": 25 } },
+     { "text": "TXT_KEY_EVENT_HIGH_WALLS_3", "fires": { "value": "EVENT_DESTROY_HIGH_WALLS", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

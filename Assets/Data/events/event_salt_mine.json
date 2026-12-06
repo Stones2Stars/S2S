@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_SALT_MINE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MINING",
+     "VICINITY",
+     "HAS_HILLS",
+     "!HAS_FEATURE",
+     {
+      "improvement": [
+       "IMPROVEMENT_MINE",
+       "IMPROVEMENT_SHAFT_MINE",
+       "IMPROVEMENT_QUARRY",
+       "IMPROVEMENT_MODERN_MINE"
+      ]
+     },
+     "!HAS_BONUS"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_SALT_MINE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SALT_MINE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SALT_MINE_1",
+      "places": "BONUS_SALT"
+     }
+    ]
+   }
+  }
+ ]
+}

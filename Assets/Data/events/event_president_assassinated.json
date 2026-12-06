@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_PRESIDENT_ASSASSINATED",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_DEMOCRACY",
+     "TECH_REPRESENTATIVE_DEMOCRACY",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PRESIDENT_ASSASSINATED",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_PRESIDENT_ASSASSINATED",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PRESIDENT_ASSASSINATED",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PRESIDENT_ASSASSINATED_1",
+      "grant": {
+       "espionage": {
+        "empire": {
+         "buildings": {
+          "BUILDING_COURTHOUSE": 2
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

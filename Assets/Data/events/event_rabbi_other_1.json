@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_RABBI_OTHER_1",
+ "triggers": [
+  {
+   "action": {
+    "spread": {
+     "religion": {
+      "empire": {
+       "cities": {
+        "value": 100,
+        "max": 3
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

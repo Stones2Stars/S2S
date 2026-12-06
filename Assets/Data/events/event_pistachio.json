@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_PISTACHIO",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "feature": [
+       "FEATURE_FOREST"
+      ]
+     },
+     "!HAS_IMPROVEMENT"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PISTACHIO_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PISTACHIO",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PISTACHIO_1",
+      "places": "BONUS_PISTACHIO"
+     }
+    ]
+   }
+  }
+ ]
+}

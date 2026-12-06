@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_TOXCATL",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_COURTHOUSE",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_AZTEC" },
+     { "noneOf": [ "TECH_EDUCATION" ] }
+    ]
+   },
+   "weight": { "value": 6, "per": { "type": "BUILDING_COURTHOUSE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TOXCATL",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TOXCATL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TOXCATL_1", "hurryAnger": { "duration": 50 } },
+     { "text": "TXT_KEY_EVENT_TOXCATL_2", "gold": -350, "grant": { "status": { "paralyze": 3 } } }
+    ]
+   }
+  }
+ ]
+}

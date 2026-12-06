@@ -1,0 +1,47 @@
+{
+ "type": "EVENT_NAPALM",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ADVANCED_AVIATION",
+     { "noneOf": [ "TECH_MILITARY_ROBOTICS" ] },
+     "!CIVIC_PACIFISM",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_PETROLEUM_PRODUCTS" },
+     { "noneOf": [ { "type": "EVENT_NAPALM", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_NAPALM",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_NAPALM_1",
+      "announcement": "TXT_KEY_WORLD_NAPALM_1",
+      "gold": -5000,
+      "promote": {
+       "promotions": [
+        {
+         "promotion": "PROMOTION_NAPALM_BOMBS",
+         "enabled": {
+          "any": [
+           "UNIT_FIGHTER_BOMBER",
+           "UNIT_BOMBER",
+           "UNIT_A10_BOMBER",
+           "UNIT_UAV",
+           "UNIT_B52_BOMBER",
+           "UNIT_STEALTH_BOMBER",
+           "UNIT_B1_LANCER"
+          ]
+         }
+        }
+       ]
+      }
+     },
+     { "text": "TXT_KEY_EVENT_NAPALM_2", "announcement": "TXT_KEY_WORLD_NAPALM_2" }
+    ]
+   }
+  }
+ ]
+}

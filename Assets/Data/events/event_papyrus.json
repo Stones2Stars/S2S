@@ -1,0 +1,29 @@
+{
+ "type": "EVENT_PAPYRUS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_SCHOOL_OF_SCRIBES",
+     { "noneOf": [ "TECH_PAPER" ] },
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_PAPYRUS" },
+     { "noneOf": [ { "type": "EVENT_PAPYRUS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_SCHOOL_OF_SCRIBES", "scope": "empire" } },
+   "text": [ { "value": "TXT_KEY_EVENT_TRIGGER_PAPYRUS_1" }, { "value": "TXT_KEY_EVENT_TRIGGER_PAPYRUS_2" } ],
+   "announcement": [ { "value": "TXT_KEY_EVENTTRIGGER_PAPYRUS_1" }, { "value": "TXT_KEY_EVENTTRIGGER_PAPYRUS_2" } ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_PAPYRUS_1", "research": { "percent": 80 } },
+     {
+      "text": "TXT_KEY_EVENT_PAPYRUS_2",
+      "gold": -500,
+      "grant": { "research": { "buildings": { "BUILDING_SCHOOL_OF_SCRIBES": 2 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

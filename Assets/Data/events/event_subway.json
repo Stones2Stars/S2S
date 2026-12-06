@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_SUBWAY",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_PUBLIC_TRANSPORTATION",
+     "VICINITY",
+     { "type": "POPULATION", "scope": "city", "min": 25 },
+     { "noneOf": [ { "type": "EVENT_SUBWAY", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 20, "per": { "type": "BUILDING_PUBLIC_TRANSPORTATION", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SUBWAY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SUBWAY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SUBWAY_1", "grant": { "commerce": { "buildings": { "BUILDING_PUBLIC_TRANSPORTATION": 5 } } } }
+    ]
+   }
+  }
+ ]
+}

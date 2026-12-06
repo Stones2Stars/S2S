@@ -1,0 +1,42 @@
+{
+ "type": "EVENT_MARBLE_STATUES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_AESTHETICS",
+     { "type": "BUILDING_SCULPTORS_WORKSHOP", "scope": "world", "min": 3 },
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_QUARRY" ] },
+     { "HAS_BONUS": "BONUS_MARBLE" },
+     {
+      "any": [
+       { "type": "ROUTE_TRAIL", "scope": "plot" },
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_MARBLE_STATUES", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_MARBLE_STATUES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MARBLE_STATUES",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_TRIGGER_MARBLE_STATUES_1",
+      "gold": { "base": -1250, "random": 1001 },
+      "grant": { "culture": { "buildings": { "BUILDING_SCULPTORS_WORKSHOP": 4 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

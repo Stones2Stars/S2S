@@ -1,0 +1,138 @@
+{
+ "type": "EVENT_HOLY_RITUAL",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "any": [
+       "BUILDING_BUDDHIST_TEMPLE",
+       "BUILDING_HINDU_TEMPLE",
+       "BUILDING_JEWISH_TEMPLE",
+       "BUILDING_CONFUCIAN_TEMPLE",
+       "BUILDING_TAOIST_TEMPLE",
+       "BUILDING_CHRISTIAN_TEMPLE",
+       "BUILDING_ISLAMIC_TEMPLE",
+       "BUILDING_LDS_MEETINGHOUSE",
+       "BUILDING_SCIENTOLOGY_TEMPLE",
+       "BUILDING_SHINTO_TEMPLE",
+       "BUILDING_SIKH_GURDWARA",
+       "BUILDING_LOA_HWE",
+       "BUILDING_HELLENIC_TEMPLE",
+       "BUILDING_ZOROASTRIAN_FIRE_TEMPLE",
+       "BUILDING_TEMPLE_OF_RA",
+       "BUILDING_TEMPLE_OF_QUETZALCOATL",
+       "BUILDING_JAIN_TEMPLE",
+       "BUILDING_CAO_DAI_TEMPLE",
+       "BUILDING_CANAANITE_TEMPLE",
+       "BUILDING_BAHAI_TEMPLE",
+       "BUILDING_ASATRU_TEMPLE",
+       "BUILDING_ANDEAN_TEMPLE"
+      ]
+     },
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_PLANTATION"
+      ]
+     },
+     {
+      "HAS_BONUS": "BONUS_INCENSE"
+     },
+     {
+      "any": [
+       {
+        "type": "ROUTE_TRAIL",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_PATH",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_ROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_PAVED_ROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_HIGHWAY",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_RAILROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_ELECTRIC_RAILROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_MAGLEV",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_JUMPLANE",
+        "scope": "plot"
+       }
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_HOLY_RITUAL",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 5,
+    "per": {
+     "anyOf": [
+      "BUILDING_BUDDHIST_TEMPLE",
+      "BUILDING_HINDU_TEMPLE",
+      "BUILDING_JEWISH_TEMPLE",
+      "BUILDING_CONFUCIAN_TEMPLE",
+      "BUILDING_TAOIST_TEMPLE",
+      "BUILDING_CHRISTIAN_TEMPLE",
+      "BUILDING_ISLAMIC_TEMPLE",
+      "BUILDING_LDS_MEETINGHOUSE",
+      "BUILDING_SCIENTOLOGY_TEMPLE",
+      "BUILDING_SHINTO_TEMPLE",
+      "BUILDING_SIKH_GURDWARA",
+      "BUILDING_LOA_HWE",
+      "BUILDING_HELLENIC_TEMPLE",
+      "BUILDING_ZOROASTRIAN_FIRE_TEMPLE",
+      "BUILDING_TEMPLE_OF_RA",
+      "BUILDING_TEMPLE_OF_QUETZALCOATL",
+      "BUILDING_JAIN_TEMPLE",
+      "BUILDING_CAO_DAI_TEMPLE",
+      "BUILDING_CANAANITE_TEMPLE",
+      "BUILDING_BAHAI_TEMPLE",
+      "BUILDING_ASATRU_TEMPLE",
+      "BUILDING_ANDEAN_TEMPLE"
+     ],
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_HOLY_RITUAL_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HOLY_RITUAL",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HOLY_RITUAL_1",
+      "gold": {
+       "base": 100,
+       "random": 2001
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

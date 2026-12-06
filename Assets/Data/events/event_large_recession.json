@@ -1,0 +1,55 @@
+{
+ "type": "EVENT_LARGE_RECESSION",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_FREE_MARKET",
+     "TECH_CORPORATION",
+     {
+      "type": "TREASURY",
+      "scope": "empire",
+      "min": 100
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_LARGE_RECESSION",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_LARGE_RECESSION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LARGE_RECESSION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LARGE_RECESSION_1",
+      "grant": {
+       "inflation": {
+        "empire": {
+         "percent": 15
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_LARGE_RECESSION_2",
+      "gold": -12500,
+      "grant": {
+       "inflation": {
+        "empire": {
+         "percent": 1
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

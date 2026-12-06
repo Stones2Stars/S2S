@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_SETBACK",
+ "triggers": [
+  {
+   "trigger": "VICINITY",
+   "weight": 9,
+   "text": "TXT_KEY_EVENT_TRIGGER_SETBACK_1",
+   "announcement": [ "TXT_KEY_EVENTTRIGGER_SETBACK_1", "TXT_KEY_EVENTTRIGGER_SETBACK_2" ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SETBACK_1", "research": { "percent": -12 } }
+    ]
+   }
+  }
+ ]
+}

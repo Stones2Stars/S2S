@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_EARTH_WALL",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "BUILDING_EARTH_WALL", "scope": "empire", "min": 1 },
+     "VICINITY"
+    ]
+   },
+   "weight": { "value": 3, "per": { "type": "BUILDING_EARTH_WALL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_EARTH_WALL_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_EARTH_WALL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_EARTH_WALL_1", "gold": -10 },
+     { "text": "TXT_KEY_EVENT_EARTH_WALL_2", "gold": -2, "fires": { "value": "EVENT_DESTROY_EARTH_WALL", "chance": 25 } },
+     { "text": "TXT_KEY_EVENT_EARTH_WALL_3", "fires": { "value": "EVENT_DESTROY_EARTH_WALL", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "type": "EVENT_REACTIVE_ARMOR",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_COMPOSITES",
+     "VICINITY",
+     {
+      "HAS_BONUS": "BONUS_PETROLEUM_PRODUCTS"
+     },
+     {
+      "any": [
+       {
+        "type": "UNIT_EARLY_TANK",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_TANK",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_LIGHT_TANK",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_HEAVY_TANK",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_REACTIVE_ARMOR",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 1,
+    "per": {
+     "anyOf": [
+      "UNIT_EARLY_TANK",
+      "UNIT_TANK",
+      "UNIT_LIGHT_TANK",
+      "UNIT_HEAVY_TANK"
+     ],
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_REACTIVE_ARMOR",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_REACTIVE_ARMOR_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_REACTIVE_ARMOR_1",
+      "promote": {
+       "promotions": [
+        "PROMOTION_DRILL2"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

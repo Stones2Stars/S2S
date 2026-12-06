@@ -1,0 +1,69 @@
+{
+ "type": "EVENT_RIFLED_CANNON",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "noneOf": [
+       "TECH_ARTILLERY"
+      ]
+     },
+     {
+      "any": [
+       {
+        "type": "UNIT_CANNON",
+        "scope": "empire",
+        "min": 3
+       },
+       {
+        "type": "UNIT_CULVERIN",
+        "scope": "empire",
+        "min": 3
+       },
+       {
+        "type": "UNIT_FALCONET",
+        "scope": "empire",
+        "min": 3
+       }
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_RIFLED_CANNON",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 3,
+    "per": {
+     "anyOf": [
+      "UNIT_CANNON",
+      "UNIT_CULVERIN",
+      "UNIT_FALCONET"
+     ],
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_RIFLED_CANNON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_RIFLED_CANNON_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RIFLED_CANNON_1",
+      "promote": {
+       "promotions": [
+        "PROMOTION_COMBAT1"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

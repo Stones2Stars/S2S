@@ -1,0 +1,50 @@
+{
+ "type": "EVENT_QUALITY_WOOL",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "type": "BUILDING_SHEARING_BARN",
+      "scope": "empire",
+      "min": 1
+     },
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_PASTURE"
+      ]
+     },
+     {
+      "HAS_BONUS": "BONUS_SHEEP"
+     },
+     {
+      "noneOf": [
+       "TECH_INDUSTRIALISM"
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 5,
+    "per": {
+     "type": "BUILDING_SHEARING_BARN",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_QUALITY_WOOL",
+   "announcement": "TXT_KEY_EVENTTRIGGER_QUALITY_WOOL",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_QUALITY_WOOL_1",
+      "gold": {
+       "base": 500,
+       "random": 2501
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

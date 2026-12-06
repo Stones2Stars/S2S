@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_FULLERENES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MODERN_PHYSICS",
+     "BUILDING_CHEMISTRY_LAB",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_GRAPHITE" },
+     { "noneOf": [ { "type": "EVENT_FULLERENES", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_CHEMISTRY_LAB", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FULLERENES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FULLERENES_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FULLERENES_1", "grant": { "research": { "buildings": { "BUILDING_CHEMISTRY_LAB": 10 } } } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_TOWER_SHIELD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MINING",
+     { "noneOf": [ "TECH_RIFLING" ] },
+     {
+      "any": [
+       { "type": "UNIT_HEAVY_PIKEMAN", "scope": "empire", "min": 5 },
+       { "type": "UNIT_HEAVY_SWORDSMAN", "scope": "empire", "min": 5 },
+       { "type": "UNIT_HEAVY_AXEMAN", "scope": "empire", "min": 5 }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_TOWER_SHIELD", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "anyOf": [ "UNIT_HEAVY_PIKEMAN", "UNIT_HEAVY_SWORDSMAN", "UNIT_HEAVY_AXEMAN" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_TOWER_SHIELD_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TOWER_SHIELD_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_TOWER_SHIELD_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COVER", "enabled": "IS_MELEE" } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

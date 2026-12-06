@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_V_GER",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ROBOTICS",
+     "TECH_SATELLITES",
+     { "type": "BUILDING_OBSERVATORY", "scope": "empire", "min": 1 },
+     { "type": "VICTORY_SPACE_RACE", "scope": "world" },
+     { "noneOf": [ { "type": "EVENT_V_GER", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 100,
+   "text": "TXT_KEY_EVENT_TRIGGER_V_GER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_V_GER_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_V_GER_1",
+      "gold": -7000,
+      "grant": { "research": { "empire": { "buildings": { "BUILDING_OBSERVATORY": 10 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_V_GER_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_V_GER_2",
+      "gold": -4000,
+      "grant": { "research": { "empire": { "buildings": { "BUILDING_OBSERVATORY": 5 } } } }
+     },
+     { "text": "TXT_KEY_EVENT_V_GER_3", "announcement": "TXT_KEY_EVENT_WORLD_V_GER_3" },
+     {
+      "text": "TXT_KEY_EVENT_V_GER_4",
+      "announcement": "TXT_KEY_EVENT_WORLD_V_GER_4",
+      "gold": 2250,
+      "grant": { "happiness": { "empire": { "flat": 10 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

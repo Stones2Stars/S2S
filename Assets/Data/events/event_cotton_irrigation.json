@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_COTTON_IRRIGATION",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_PLANNED",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_PLANTATION" ] },
+     { "HAS_BONUS": "BONUS_COTTON" },
+     { "noneOf": [ { "type": "EVENT_COTTON_IRRIGATION", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_COTTON_IRRIGATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COTTON_IRRIGATION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COTTON_IRRIGATION_1", "grant": { "food": { "plot": { "flat": -1 } }, "production": { "plot": { "flat": 3 } } } },
+     { "text": "TXT_KEY_EVENT_COTTON_IRRIGATION_2" }
+    ]
+   }
+  }
+ ]
+}

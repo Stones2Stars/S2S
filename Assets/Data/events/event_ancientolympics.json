@@ -1,0 +1,52 @@
+{
+ "type": "EVENT_ANCIENTOLYMPICS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ATHLETICS",
+     { "type": "BUILDING_OLYMPIC_GAMES", "scope": "world", "min": 1 },
+     { "SHARES_BORDER": "self" },
+     {
+      "noneOf": [
+       "TECH_FEUDALISM",
+       { "STATE_RELIGION": "RELIGION_JUDAISM" },
+       { "STATE_RELIGION": "RELIGION_CHRISTIANITY" },
+       { "STATE_RELIGION": "RELIGION_ISLAM" },
+       { "type": "EVENT_ANCIENTOLYMPICS", "scope": "world", "min": 1 }
+      ]
+     }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_ANCIENTOLYMPICS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ANCIENTOLYMPICS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ANCIENTOLYMPICS_1" },
+     {
+      "text": "TXT_KEY_EVENT_ANCIENTOLYMPICS_2",
+      "gold": -100,
+      "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_GOOD_TO_US", "mutual": false, "enabled": { "SHARES_BORDER": "self" } } } },
+      "quest": {
+       "success": {
+        "trigger": "TECH_LAWN_SPORTS",
+        "text": "TXT_KEY_EVENT_TRIGGER_MODERNOLYMPICS_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_MODERNOLYMPICS",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_MODERNOLYMPICS_1",
+           "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD", "mutual": false, "enabled": { "HAS_MET": "self" } } } }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_FEUDALISM", "text": "TXT_KEY_EVENT_FAIL_OLYMPICS" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

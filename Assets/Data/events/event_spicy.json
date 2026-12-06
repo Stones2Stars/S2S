@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_SPICY",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_CALENDAR", "VICINITY" ] },
+   "weight": 1,
+   "text": [ "TXT_KEY_EVENT_TRIGGER_SPICY_1", "TXT_KEY_EVENT_TRIGGER_SPICY_2" ],
+   "announcement": [ "TXT_KEY_EVENTTRIGGER_SPICY_1", "TXT_KEY_EVENTTRIGGER_SPICY_2" ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SPICY_1", "places": "BONUS_SPICES" }
+    ]
+   }
+  }
+ ]
+}

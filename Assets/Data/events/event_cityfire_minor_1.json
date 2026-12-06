@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_CITYFIRE_MINOR_1",
+ "triggers": [ { "text": "TXT_KEY_EVENT_CITYFIRE_MINOR_1", "action": { "destroy": { "building": "random" } } } ]
+}

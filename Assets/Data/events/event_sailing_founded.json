@@ -1,0 +1,64 @@
+{
+ "type": "EVENT_SAILING_FOUNDED",
+ "disabled": true,
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SAILING",
+     {
+      "noneOf": [
+       "TECH_SEAFARING"
+      ]
+     },
+     "HAS_COAST",
+     "VICINITY",
+     {
+      "latitude": {
+       "min": 1
+      }
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_SAILING_FOUNDED",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 100,
+   "text": "TXT_KEY_EVENT_TRIGGER_SAILING_FOUNDED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SAILING_FOUNDED_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SAILING_FOUNDED_1",
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_GALLEY",
+         "count": 1
+        }
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SAILING_FOUNDED_2",
+      "gold": -1500,
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_GALLEY",
+         "count": 5
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_DISSIDENT_PRIEST",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_KEMETISM",
+     { "noneOf": [ "TECH_PRINTING_PRESS", "IS_GOVERNMENT_CENTER", "HAS_STATE_RELIGION" ] },
+     { "type": "CULTURE_RATE", "scope": "city", "min": 30 }
+    ]
+   },
+   "weight": 32,
+   "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DISSIDENT_PRIEST",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST_1", "hurryAnger": { "duration": 10 }, "occupationTime": { "duration": 3 } },
+     { "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST_2", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
+     { "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST_3", "gold": -500, "grant": { "research": { "buildings": { "BUILDING_LIBRARY": 2 } }, "culture": { "buildings": { "BUILDING_LIBRARY": 2 } } } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_TOO_CLOSE_TO_CALL",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EDUCATION",
+     "CIVIC_DEMOCRACY",
+     { "noneOf": [ { "type": "EVENT_TOO_CLOSE_TO_CALL", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_TOO_CLOSE_TO_CALL_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TOO_CLOSE_TO_CALL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TOO_CLOSE_TO_CALL_1", "grant": { "gold": { "empire": { "buildings": { "BUILDING_COURTHOUSE": 3 } } } } },
+     { "text": "TXT_KEY_EVENT_TOO_CLOSE_TO_CALL_2", "grant": { "culture": { "empire": { "buildings": { "BUILDING_COURTHOUSE": 10 } } } } }
+    ]
+   }
+  }
+ ]
+}

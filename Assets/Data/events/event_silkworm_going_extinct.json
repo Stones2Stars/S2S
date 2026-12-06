@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_SILKWORM_GOING_EXTINCT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ASTRONOMY",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_SILK_FARM" ] },
+     { "HAS_BONUS": "BONUS_SILK" },
+     { "noneOf": [ "TECH_ECOLOGY", { "type": "EVENT_SILKWORM_GOING_EXTINCT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 7,
+   "text": "TXT_KEY_EVENT_SILKWORM_GOING_EXTINCT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SILKWORM_GOING_EXTINCT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SILKWORM_GOING_EXTINCT_1", "gold": { "base": -1375, "random": 1001 } },
+     { "text": "TXT_KEY_EVENT_SILKWORM_GOING_EXTINCT_2", "destroy": { "improvement": "IMPROVEMENT_SILK_FARM", "bonus": "BONUS_SILK" } }
+    ]
+   }
+  }
+ ]
+}

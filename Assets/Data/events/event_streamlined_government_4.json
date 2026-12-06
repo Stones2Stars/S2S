@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_STREAMLINED_GOVERNMENT_4",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_4",
+   "action": { "grant": { "inflation": { "empire": { "percent": 5 } } } }
+  }
+ ]
+}

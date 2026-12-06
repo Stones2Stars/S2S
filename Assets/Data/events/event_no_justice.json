@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_NO_JUSTICE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_JUNTA", { "noneOf": [ "TECH_CODE_OF_LAWS" ] } ] },
+   "weight": 100,
+   "text": "TXT_KEY_EVENT_NO_JUSTICE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NO_JUSTICE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_NO_JUSTICE_1", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
+     { "text": "TXT_KEY_EVENT_NO_JUSTICE_2", "gold": { "base": -650, "random": 501 } }
+    ]
+   }
+  }
+ ]
+}

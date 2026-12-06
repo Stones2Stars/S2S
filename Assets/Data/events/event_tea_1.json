@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_TEA_1",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_KNOWLEDGE_MERCANTILISM",
+     "PREDICATE_MET_AT_PEACE",
+     "VICINITY",
+     { "any": [ "BUILDING_COMMERCIAL_PORT", "BUILDING_INTERNATIONAL_PORT" ] },
+     { "improvement": [ "IMPROVEMENT_PLANTATION" ] },
+     { "HAS_BONUS": "BONUS_TEA" },
+     { "any": [
+      { "type": "ROUTE_PATH", "scope": "plot" },
+      { "type": "ROUTE_ROAD", "scope": "plot" },
+      { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+      { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+      { "type": "ROUTE_RAILROAD", "scope": "plot" },
+      { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+      { "type": "ROUTE_MAGLEV", "scope": "plot" },
+      { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+     ] },
+     { "noneOf": [ "CIVIC_MERCANTILISM", { "type": "EVENT_TEA_1", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 30, "per": { "anyOf": [ "BUILDING_COMMERCIAL_PORT", "BUILDING_INTERNATIONAL_PORT" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_TEA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TEA",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_TEA_1",
+      "gold": { "base": 250, "random": 2501 },
+      "attitude": { "value": 1, "duration": 50 },
+      "fires": "EVENT_TEA_OTHER_1"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "type": "EVENT_INDEPENDENT_FISHERS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SAILING",
+     "VICINITY",
+     "!HAS_IMPROVEMENT",
+     {
+      "any": [
+       {
+        "HAS_BONUS": "BONUS_CLAM"
+       },
+       {
+        "HAS_BONUS": "BONUS_CRAB"
+       },
+       {
+        "HAS_BONUS": "BONUS_FISH"
+       },
+       {
+        "HAS_BONUS": "BONUS_SHRIMP"
+       },
+       {
+        "HAS_BONUS": "BONUS_PEARLS"
+       },
+       {
+        "HAS_BONUS": "BONUS_LOBSTER"
+       },
+       {
+        "HAS_BONUS": "BONUS_MUREX"
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_INDEPENDENT_FISHERS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INDEPENDENT_FISHERS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INDEPENDENT_FISHERS_1",
+      "places": "IMPROVEMENT_FISHING_BOATS"
+     }
+    ]
+   }
+  }
+ ]
+}

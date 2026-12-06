@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_FISHING_BOATS_SUNK",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_CALENDAR", "VICINITY", { "improvement": [ "IMPROVEMENT_FISHING_BOATS" ] } ] },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_FISHING_BOATS_SUNK",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FISHING_BOATS_SUNK",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FISHING_BOATS_SUNK_1", "gold": -150 },
+     { "text": "TXT_KEY_EVENT_FISHING_BOATS_SUNK_2", "destroy": { "improvement": "IMPROVEMENT_FISHING_BOATS" } }
+    ]
+   }
+  }
+ ]
+}

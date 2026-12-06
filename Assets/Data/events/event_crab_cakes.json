@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_CRAB_CAKES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_GROCER",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_FISHING_BOATS" ] },
+     { "HAS_BONUS": "BONUS_CRAB" },
+     { "noneOf": [ { "type": "EVENT_CRAB_CAKES", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_GROCER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CRAB_CAKES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CRAB_CAKES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CRAB_CAKES_1", "gold": { "base": 150, "random": 2001 } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "type": "EVENT_JOYOUS_WEDDING_OTHER_3",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_OTHER_3"
+  }
+ ]
+}

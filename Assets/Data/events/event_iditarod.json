@@ -1,0 +1,65 @@
+{
+ "type": "EVENT_IDITAROD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_SLED_DOG_TRAINER",
+     "TECH_MOTORIZED_TRANSPORTATION",
+     {
+      "noneOf": [
+       "TECH_GLOBALIZATION"
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_IDITAROD",
+   "announcement": "TXT_KEY_EVENTTRIGGER_IDITAROD",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_IDITAROD_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_IDITAROD_2",
+      "gold": {
+       "base": -500,
+       "random": 251
+      },
+      "culture": 500,
+      "happiness": {
+       "duration": 30
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_IDITAROD_3",
+      "enabled": "TECH_MASS_MEDIA",
+      "gold": {
+       "base": -2000,
+       "random": 1001
+      },
+      "culture": 5000,
+      "grant": {
+       "gold": {
+        "buildings": {
+         "BUILDING_SLED_DOG_TRAINER": -3
+        }
+       },
+       "culture": {
+        "buildings": {
+         "BUILDING_SLED_DOG_TRAINER": 2
+        }
+       },
+       "happiness": {
+        "buildings": {
+         "BUILDING_SLED_DOG_TRAINER": 2
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

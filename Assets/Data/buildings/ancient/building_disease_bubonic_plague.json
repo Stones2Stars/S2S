@@ -70,6 +70,43 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "type": "POPULATION",
+      "scope": "city",
+      "min": 8
+     },
+     {
+      "noneOf": [
+       "TECH_MEDICINE"
+      ]
+     }
+    ]
+   },
+   "chance": 0.2,
+   "text": "TXT_KEY_EVENT_TRIGGER_BLACK_DEATH_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BLACK_DEATH",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BLACK_DEATH_1",
+      "gold": -1500,
+      "population": -3
+     },
+     {
+      "text": "TXT_KEY_EVENT_BLACK_DEATH_3",
+      "population": -6,
+      "occupationTime": {
+       "duration": 10
+      }
+     }
+    ]
+   }
+  }
+ ],
  "world": {
   "art": {
    "define": "ART_DEF_BUILDING_PROPERTYDISEASE",

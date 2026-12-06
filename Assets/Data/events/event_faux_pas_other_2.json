@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_FAUX_PAS_OTHER_2",
+ "triggers": [ { "text": "TXT_KEY_EVENT_FAUX_PAS_OTHER_2", "action": { "gold": 150 } } ]
+}

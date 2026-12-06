@@ -1,0 +1,10 @@
+{
+ "type": "EVENT_LEFT_AT_ALTAR_OTHER_2",
+ "triggers": [
+  {
+   "action": {
+    "gold": 100
+   }
+  }
+ ]
+}

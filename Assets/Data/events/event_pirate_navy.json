@@ -1,0 +1,122 @@
+{
+ "type": "EVENT_PIRATE_NAVY",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ASTRONOMY",
+     {
+      "noneOf": [
+       "TECH_COMBUSTION"
+      ]
+     },
+     "VICINITY",
+     {
+      "any": [
+       {
+        "type": "UNIT_GALLEY",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_TRIREME",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_CARAVEL",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_GALLEON",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_PRIVATEER",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_FRIGATE",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_SHIP_OF_THE_LINE",
+        "scope": "world",
+        "min": 5
+       },
+       {
+        "type": "UNIT_IRONCLAD",
+        "scope": "world",
+        "min": 5
+       }
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PIRATE_NAVY",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 50,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENTTRIGGER_PIRATE_NAVY_1",
+     "enabled": {
+      "type": "ERA",
+      "min": 5,
+      "max": 5
+     }
+    },
+    {
+     "value": "TXT_KEY_EVENTTRIGGER_PIRATE_NAVY_2",
+     "enabled": {
+      "type": "ERA",
+      "min": 6,
+      "max": 6
+     }
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_PIRATE_NAVY",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_NAVY_1",
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_PRIVATEER",
+         "count": 1
+        }
+       ],
+       "experience": 2
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_NAVY_2",
+      "grant": {
+       "specialists": [
+        "SPECIALIST_GREAT_MILITARY_INSTRUCTOR"
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_NAVY_3",
+      "gold": {
+       "base": 50,
+       "random": 2001
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

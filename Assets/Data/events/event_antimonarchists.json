@@ -1,0 +1,56 @@
+{
+ "type": "EVENT_ANTIMONARCHISTS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_MONARCHY",
+     { "noneOf": [ { "type": "EVENT_ANTIMONARCHISTS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_ANTIMONARCHISTS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ANTIMONARCHISTS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_ANTIMONARCHISTS_1",
+      "grant": { "happiness": { "empire": { "buildings": { "BUILDING_PALACE": 3 } } }, "production": { "empire": { "buildings": { "BUILDING_PALACE": 5 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_ANTIMONARCHISTS_2",
+      "grant": {
+       "gold": {
+        "empire": {
+         "buildings": {
+          "BUILDING_JEWISH_SYNAGOGUE": 2,
+          "BUILDING_HINDU_MANDIR": 2,
+          "BUILDING_BUDDHIST_STUPA": 2,
+          "BUILDING_CONFUCIAN_ACADEMY": 2,
+          "BUILDING_CHRISTIAN_CATHEDRAL": 2,
+          "BUILDING_TAOIST_PAGODA": 2,
+          "BUILDING_ISLAMIC_MOSQUE": 2,
+          "BUILDING_HELLENIC_PANTHEON": 2,
+          "BUILDING_ZOROASTRIAN_PANTHEON": 2,
+          "BUILDING_TEMPLE_OF_TLALOC": 2,
+          "BUILDING_LDS_TEMPLE": 2,
+          "BUILDING_SCIENTOLOGY_CATHEDRAL": 2,
+          "BUILDING_SHINTO_JINGU": 2,
+          "BUILDING_SIKH_CATHEDRAL": 2,
+          "BUILDING_VOODOO_MARKET": 2,
+          "BUILDING_JAIN_CATHEDRAL": 2,
+          "BUILDING_CAO_DAI_CATHEDRAL": 2,
+          "BUILDING_CANAANITE_CATHEDRAL": 2,
+          "BUILDING_BAHAI_DAR_BE_MEHR": 2,
+          "BUILDING_ASATRU_CATHEDRAL": 2,
+          "BUILDING_ANDEAN_CATHEDRAL": 2
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

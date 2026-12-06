@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_ESTEEMED_PLAYWRIGHT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_THEATRE",
+     { "noneOf": [ { "type": "BUILDING_WORLDVIEW_SLAVERY_ACTIVE", "scope": "empire", "min": 1 } ] },
+     { "noneOf": [ { "type": "EVENT_ESTEEMED_PLAYWRIGHT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_THEATRE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_ESTEEMED_PLAYWRIGHT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ESTEEMED_PLAYWRIGHT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_1", "grant": { "commerce": { "buildings": { "BUILDING_THEATRE": 4 } } } },
+     { "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_2", "gold": -150, "grant": { "culture": { "buildings": { "BUILDING_THEATRE": 10 } } } }
+    ]
+   }
+  }
+ ]
+}

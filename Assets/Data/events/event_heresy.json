@@ -1,0 +1,29 @@
+{
+ "type": "EVENT_HERESY",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_DIVINE_CULT",
+     "HAS_STATE_RELIGION",
+     "STATE_RELIGION_IN_CITY",
+     { "noneOf": [ { "type": "EVENT_HERESY", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 200,
+   "text": "TXT_KEY_EVENT_TRIGGER_HERESY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HERESY",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HERESY_1",
+      "hurryAnger": { "duration": 20 },
+      "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 2 } } } }
+     },
+     { "text": "TXT_KEY_EVENT_HERESY_2", "gold": -200, "research": { "percent": 45 } },
+     { "text": "TXT_KEY_EVENT_HERESY_3", "grant": { "happiness": { "empire": { "flat": -1 } } } }
+    ]
+   }
+  }
+ ]
+}

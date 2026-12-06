@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_FIG",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT" ] },
+     { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH" ] },
+     "!HAS_IMPROVEMENT"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_FIG_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FIG",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_FIG_1", "places": "BONUS_FIG" } ] }
+  }
+ ]
+}

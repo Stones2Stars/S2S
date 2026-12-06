@@ -1,0 +1,61 @@
+{
+ "type": "EVENT_MUSICOFGODS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_ELECTRONICS", { "noneOf": [ { "type": "EVENT_MUSICOFGODS", "scope": "world", "min": 1 } ] } ] },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_MUSICOFGODS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MUSICOFGODS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_MUSICOFGODS_1" },
+     {
+      "text": "TXT_KEY_EVENT_MUSICOFGODS_2",
+      "gold": -2500,
+      "grant": {
+       "culture": {
+        "buildings": {
+         "BUILDING_MAJOR_LEAGUE_STADIUM": 2,
+         "BUILDING_MINOR_LEAGUE_STADIUM": 2,
+         "BUILDING_FAIRGROUNDS": 2,
+         "BUILDING_SPEEDWAY": 2
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MUSICOFGODS_3",
+      "enabled": "TECH_SUPERCONDUCTORS",
+      "gold": -2500,
+      "grant": {
+       "culture": {
+        "buildings": {
+         "BUILDING_MAJOR_LEAGUE_STADIUM": 3,
+         "BUILDING_MINOR_LEAGUE_STADIUM": 3,
+         "BUILDING_FAIRGROUNDS": 3,
+         "BUILDING_SPEEDWAY": 3
+        }
+       },
+       "gold": {
+        "buildings": {
+         "BUILDING_MAJOR_LEAGUE_STADIUM": -5,
+         "BUILDING_MINOR_LEAGUE_STADIUM": -5,
+         "BUILDING_FAIRGROUNDS": -5,
+         "BUILDING_SPEEDWAY": -5
+        }
+       },
+       "happiness": {
+        "buildings": {
+         "BUILDING_MAJOR_LEAGUE_STADIUM": 1,
+         "BUILDING_MINOR_LEAGUE_STADIUM": 1,
+         "BUILDING_FAIRGROUNDS": 1,
+         "BUILDING_SPEEDWAY": 1
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

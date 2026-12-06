@@ -1,0 +1,63 @@
+{
+ "type": "EVENT_LOOSE_MORALS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_EGALITARIAN",
+     "TECH_MASS_MEDIA",
+     "BUILDING_BROADCAST_TOWER",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_LOOSE_MORALS",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 50,
+    "per": {
+     "type": "BUILDING_BROADCAST_TOWER",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_LOOSE_MORALS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LOOSE_MORALS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LOOSE_MORALS_1",
+      "grant": {
+       "culture": {
+        "buildings": {
+         "BUILDING_BROADCAST_TOWER": 1
+        }
+       }
+      },
+      "hurryAnger": {
+       "duration": 10
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_LOOSE_MORALS_2",
+      "gold": -500,
+      "grant": {
+       "culture": {
+        "buildings": {
+         "BUILDING_BROADCAST_TOWER": 1
+        }
+       }
+      },
+      "hurryAnger": {
+       "duration": 10
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

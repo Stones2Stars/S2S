@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_GUAVAS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", "!HAS_IMPROVEMENT", { "feature": [ "FEATURE_JUNGLE", "FEATURE_FOREST" ] } ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_GUAVA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GUAVA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GUAVAS_1", "places": "BONUS_GUAVAS" }
+    ]
+   }
+  }
+ ]
+}

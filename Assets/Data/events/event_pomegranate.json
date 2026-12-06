@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_POMEGRANATE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "feature": [
+       "FEATURE_JUNGLE",
+       "FEATURE_FOREST"
+      ]
+     },
+     "!HAS_IMPROVEMENT"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_POMEGRANATE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_POMEGRANATE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_POMEGRANATE_1",
+      "places": "BONUS_POMEGRANATE"
+     }
+    ]
+   }
+  }
+ ]
+}

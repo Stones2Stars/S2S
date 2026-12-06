@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_WASHED_OUT_TRAIL",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "type": "ROUTE_TRAIL", "scope": "plot" } ] },
+   "weight": 16,
+   "text": "TXT_KEY_EVENT_TRIGGER_WASHED_OUT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WASHED_OUT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_1", "destroy": { "route": "ROUTE_TRAIL" } },
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_2", "gold": -10 }
+    ]
+   }
+  }
+ ]
+}

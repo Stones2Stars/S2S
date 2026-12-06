@@ -1,0 +1,52 @@
+{
+ "type": "EVENT_IMPACT_CRATER",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_QUANTUM_PHYSICS",
+     "VICINITY",
+     {
+      "feature": [
+       "FEATURE_JUNGLE",
+       "FEATURE_FOREST"
+      ]
+     },
+     {
+      "terrain": [
+       "TERRAIN_TAIGA",
+       "TERRAIN_PLAINS",
+       "TERRAIN_GRASSLAND",
+       "TERRAIN_DESERT",
+       "TERRAIN_ICE",
+       "TERRAIN_MARSH"
+      ]
+     },
+     "!HAS_IMPROVEMENT",
+     "!HAS_BONUS",
+     "!HAS_ROUTE",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_IMPACT_CRATER",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_IMPACT_CRATER_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_IMPACT_CRATER_1",
+      "announcement": "TXT_KEY_EVENT_NEWS_IMPACT_CRATER_1",
+      "places": "FEATURE_CRATER"
+     }
+    ]
+   }
+  }
+ ]
+}

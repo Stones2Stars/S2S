@@ -1,0 +1,79 @@
+{
+ "type": "EVENT_RABBI",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_JEWISH_MONASTERY",
+     "RELIGION_JUDAISM",
+     "TECH_PAPER",
+     {
+      "noneOf": [
+       "TECH_MASS_MEDIA"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_RABBI",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 12,
+    "per": {
+     "type": "BUILDING_JEWISH_MONASTERY",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_RABBI",
+   "announcement": "TXT_KEY_EVENTTRIGGER_RABBI",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RABBI_1",
+      "spread": {
+       "religion": {
+        "empire": {
+         "cities": {
+          "value": 100,
+          "max": 5
+         }
+        }
+       }
+      },
+      "fires": "EVENT_RABBI_OTHER_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_RABBI_2",
+      "gold": -125,
+      "grant": {
+       "specialists": [
+        "SPECIALIST_SCIENTIST"
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_RABBI_3",
+      "grant": {
+       "culture": {
+        "buildings": {
+         "BUILDING_JEWISH_MONASTERY": 8
+        }
+       },
+       "gold": {
+        "buildings": {
+         "BUILDING_JEWISH_MONASTERY": 5
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

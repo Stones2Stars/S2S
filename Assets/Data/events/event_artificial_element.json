@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_ARTIFICIAL_ELEMENT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "BUILDING_ACCELERATOR", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_ARTIFICIAL_ELEMENT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_ACCELERATOR", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_ARTIFICIAL_ELEMENT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ARTIFICIAL_ELEMENT_1",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_ARTIFICIAL_ELEMENT_1", "grant": { "research": { "buildings": { "BUILDING_ACCELERATOR": 10 } } } } ] }
+  }
+ ]
+}

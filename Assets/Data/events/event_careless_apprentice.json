@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_CARELESS_APPRENTICE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_FORGE", "VICINITY", { "noneOf": [ "TECH_SATELLITES", "TECH_ECOLOGY" ] } ] },
+   "weight": { "value": 3, "per": { "type": "BUILDING_FORGE", "scope": "empire" } },
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_CARELESS_APPRENTICE_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_CARELESS_APPRENTICE_2" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_CARELESS_APPRENTICE_3" }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_CARELESS_APPRENTICE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_1", "gold": -250 },
+     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_2", "gold": -100, "destroy": { "building": "BUILDING_FORGE" } },
+     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_3", "destroy": { "building": "BUILDING_FORGE" }, "hurryAnger": { "duration": 30 } }
+    ]
+   }
+  }
+ ]
+}

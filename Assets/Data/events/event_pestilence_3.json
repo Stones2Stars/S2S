@@ -1,0 +1,48 @@
+{
+ "type": "EVENT_PESTILENCE_3",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_FARM"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_PESTILENCE_4"
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_PESTILENCE_6"
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_PESTILENCE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PESTILENCE_1",
+      "destroy": {
+       "improvement": "IMPROVEMENT_FARM"
+      },
+      "hurryAnger": {
+       "empire": {
+        "cities": {
+         "duration": 10
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PESTILENCE_2",
+      "gold": -100
+     }
+    ]
+   }
+  }
+ ]
+}

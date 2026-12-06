@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_BUNKER_IN_DISREPAIR",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "improvement": [ "IMPROVEMENT_COMMAND_BUNKER" ] } ] },
+   "weight": 35,
+   "text": "TXT_KEY_EVENT_FORT_IN_DISREPAIR",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BUNKER_IN_DISREPAIR",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FORT_IN_DISREPAIR_1", "destroy": { "improvement": "IMPROVEMENT_COMMAND_BUNKER" } },
+     { "text": "TXT_KEY_EVENT_FORT_IN_DISREPAIR_2", "gold": -50 }
+    ]
+   }
+  }
+ ]
+}

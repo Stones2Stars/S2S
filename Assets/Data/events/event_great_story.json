@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_GREAT_STORY",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ORAL_TRADITION",
+     { "noneOf": [ "TECH_LITERATURE" ] },
+     "VICINITY",
+     { "type": "BUILDING_STORYTELLER", "scope": "empire", "min": 1 }
+    ]
+   },
+   "weight": { "value": 9, "per": { "type": "BUILDING_STORYTELLER", "scope": "empire" } },
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_GREAT_STORY_1", "enabled": { "type": "ERA", "min": 1, "max": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_GREAT_STORY_2", "enabled": { "type": "ERA", "min": 2, "max": 2 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_GREAT_STORY_3", "enabled": { "type": "ERA", "min": 3, "max": 3 } }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_STORY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GREAT_STORY_1", "culture": 533 },
+     {
+      "text": "TXT_KEY_EVENT_GREAT_STORY_2",
+      "grant": { "research": { "empire": { "buildings": { "BUILDING_STORYTELLER": 1 } } }, "gold": { "empire": { "buildings": { "BUILDING_STORYTELLER": -1 } } } }
+     },
+     { "text": "TXT_KEY_EVENT_GREAT_STORY_3" }
+    ]
+   }
+  }
+ ]
+}

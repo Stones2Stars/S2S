@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_CORRUPT_SENATE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_PRINTING_PRESS",
+     "CIVIC_LEGISLATURE",
+     { "noneOf": [ { "type": "EVENT_CORRUPT_SENATE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_CORRUPT_SENATE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CORRUPT_SENATE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CORRUPT_SENATE_1", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
+     { "text": "TXT_KEY_EVENT_CORRUPT_SENATE_2", "gold": -250, "happiness": { "empire": { "cities": { "duration": 5 } } } }
+    ]
+   }
+  }
+ ]
+}

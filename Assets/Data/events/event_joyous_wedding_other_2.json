@@ -1,0 +1,11 @@
+{
+ "type": "EVENT_JOYOUS_WEDDING_OTHER_2",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_OTHER_2",
+   "action": {
+    "gold": 100
+   }
+  }
+ ]
+}

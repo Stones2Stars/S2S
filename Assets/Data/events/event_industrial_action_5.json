@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_INDUSTRIAL_ACTION_5",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_5",
+   "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_5",
+   "action": {
+    "occupationTime": {
+     "duration": 10
+    }
+   }
+  }
+ ]
+}

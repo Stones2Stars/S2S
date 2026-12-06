@@ -1,0 +1,64 @@
+{
+ "type": "EVENT_HORTICULTURE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CALENDAR",
+     "VICINITY",
+     {
+      "feature": [
+       "FEATURE_FOREST",
+       "FEATURE_JUNGLE"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_HORTICULTURE",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": [
+    "TXT_KEY_EVENT_TRIGGER_HORTICULTURE_1",
+    "TXT_KEY_EVENT_TRIGGER_HORTICULTURE_2",
+    "TXT_KEY_EVENT_TRIGGER_HORTICULTURE_3"
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_HORTICULTURE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HORTICULTURE_1",
+      "grant": {
+       "commerce": {
+        "plot": {
+         "flat": 2
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_HORTICULTURE_2",
+      "gold": -250,
+      "grant": {
+       "commerce": {
+        "plot": {
+         "flat": 3
+        }
+       }
+      },
+      "fires": {
+       "value": "EVENT_HORTICULTURE_3",
+       "chance": 67
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

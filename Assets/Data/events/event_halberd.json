@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_HALBERD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ENGINEERING",
+     { "noneOf": [ "TECH_ARTILLERY" ] },
+     {
+      "any": [
+       { "type": "UNIT_PIKEMAN", "scope": "empire", "min": 1 },
+       { "type": "UNIT_HEAVY_PIKEMAN", "scope": "empire", "min": 1 }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_HALBERD", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "anyOf": [ "UNIT_PIKEMAN", "UNIT_HEAVY_PIKEMAN" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_HALBERD_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HALBERD_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HALBERD_1", "promote": { "promotions": [ "PROMOTION_SHOCK" ] } }
+    ]
+   }
+  }
+ ]
+}

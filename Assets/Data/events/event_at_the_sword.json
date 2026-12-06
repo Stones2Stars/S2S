@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_AT_THE_SWORD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "any": [
+       { "type": "UNIT_LIGHT_SWORDSMAN", "scope": "empire", "min": 1 },
+       { "type": "UNIT_SWORDSMAN", "scope": "empire", "min": 1 },
+       { "type": "UNIT_HEAVY_SWORDSMAN", "scope": "empire", "min": 1 }
+      ]
+     },
+     { "noneOf": [ "TECH_GUNPOWDER" ] }
+    ]
+   },
+   "weight": { "value": 100, "per": { "anyOf": [ "UNIT_LIGHT_SWORDSMAN", "UNIT_SWORDSMAN", "UNIT_HEAVY_SWORDSMAN" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_AT_THE_SWORD_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_AT_THE_SWORD",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_AT_THE_SWORD_1", "grant": { "experience": 10 } } ] }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_CHILD_LABOUR_INCIDENT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_COOPERATION",
+     "VICINITY",
+     "BUILDING_CHILD_LABOR_CREW",
+     { "noneOf": [ { "type": "EVENT_CHILD_LABOUR_INCIDENT", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_CHILD_LABOR_CREW", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT1_1",
+   "announcement": "TXT_KEY_CHILD_LABOUR_INCIDENT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_1",
+      "occupationTime": { "duration": 3 },
+      "grant": { "production": { "buildings": { "BUILDING_CHILD_LABOR_CREW": -1 } } }
+     },
+     { "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_2", "gold": -25 },
+     {
+      "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_3",
+      "gold": -10,
+      "grant": { "production": { "empire": { "buildings": { "BUILDING_CHILD_LABOR_CREW": 1 } } }, "gold": { "empire": { "buildings": { "BUILDING_CHILD_LABOR_CREW": -1 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

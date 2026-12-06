@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_FUTBOL_WAR_OTHER_1",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENTOTHER_FUTBOL_WAR_1",
+   "action": { "war": true }
+  }
+ ]
+}

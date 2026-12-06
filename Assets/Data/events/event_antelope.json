@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_ANTELOPE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_HUNTING", "VICINITY", { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT" ] } ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_ANTELOPE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ANTELOPE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ANTELOPE_1", "places": "BONUS_DEER" },
+     { "text": "TXT_KEY_EVENT_ANTELOPE_2", "gold": -50, "places": [ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ] }
+    ]
+   }
+  }
+ ]
+}

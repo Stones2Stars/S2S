@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_CORN",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH", "TERRAIN_PLAINS", "TERRAIN_SCRUB" ] },
+     "!HAS_FEATURE",
+     "!HAS_IMPROVEMENT"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_CORN_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CORN",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CORN_1", "places": "BONUS_CORN" }
+    ]
+   }
+  }
+ ]
+}

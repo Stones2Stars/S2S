@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_ANCIENT_TEXTS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_SCIENTIFIC_METHOD", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_DESERT", "TERRAIN_DUNES" ] } ] },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_ANCIENT_TEXTS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ANCIENT_TEXTS_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ANCIENT_TEXTS_1", "research": { "percent": 55 } },
+     {
+      "text": "TXT_KEY_EVENT_ANCIENT_TEXTS_2",
+      "gold": -1000,
+      "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD", "mutual": false, "enabled": { "HAS_MET": "self" } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_COMMUNITY_BOND",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_ORAL_TRADITION", "VICINITY", { "type": "BUILDING_COMMUNITY_DISCUSSIONS", "scope": "empire", "min": 1 } ] },
+   "weight": { "value": 28, "per": { "type": "BUILDING_COMMUNITY_DISCUSSIONS", "scope": "empire" } },
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_1", "enabled": { "type": "ERA", "min": 1, "max": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_2", "enabled": { "type": "ERA", "min": 2, "max": 2 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_3", "enabled": { "type": "ERA", "min": 3, "max": 3 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_4", "enabled": { "type": "ERA", "min": 4, "max": 4 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_5", "enabled": { "type": "ERA", "min": 5, "max": 5 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_6", "enabled": { "type": "ERA", "min": 6, "max": 6 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_7", "enabled": { "type": "ERA", "min": 7, "max": 7 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_COMMUNITY_BOND_8", "enabled": { "type": "ERA", "min": 8, "max": 8 } }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_COMMUNITY_BOND",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COMMUNITY_BOND_1", "culture": 130, "happiness": { "duration": 5 } }
+    ]
+   }
+  }
+ ]
+}

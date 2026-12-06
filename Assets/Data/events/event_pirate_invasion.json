@@ -1,0 +1,95 @@
+{
+ "type": "EVENT_PIRATE_INVASION",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_OPTICS",
+     {
+      "noneOf": [
+       "TECH_STEAM_POWER"
+      ]
+     },
+     "VICINITY",
+     {
+      "terrain": [
+       "TERRAIN_OCEAN",
+       "TERRAIN_OCEAN_POLAR",
+       "TERRAIN_OCEAN_TROPICAL",
+       "TERRAIN_SEA",
+       "TERRAIN_SEA_DEEP",
+       "TERRAIN_SEA_DEEP_POLAR",
+       "TERRAIN_SEA_DEEP_TROPICAL",
+       "TERRAIN_SEA_POLAR",
+       "TERRAIN_SEA_TROPICAL",
+       "TERRAIN_TRENCH",
+       "TERRAIN_TRENCH_POLAR",
+       "TERRAIN_TRENCH_TROPICAL"
+      ]
+     },
+     {
+      "any": [
+       {
+        "type": "UNIT_FRIGATE",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_CARAVEL",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_GALLEON",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_PRIVATEER",
+        "scope": "empire",
+        "min": 1
+       },
+       {
+        "type": "UNIT_SHIP_OF_THE_LINE",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 35,
+   "text": "TXT_KEY_EVENTTRIGGER_PIRATE_INVASION_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PIRATE_INVASION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_INVASION_1",
+      "destroy": "self"
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_INVASION_2",
+      "gold": 250,
+      "grant": {
+       "status": {
+        "paralyze": 3
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_INVASION_3",
+      "gold": -1750,
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_PRIVATEER",
+         "count": 2
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

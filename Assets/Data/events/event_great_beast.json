@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_GREAT_BEAST",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_HUNTING",
+     { "noneOf": [ "TECH_EDUCATION" ] },
+     "HAS_STATE_RELIGION",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_HUNTING_CAMP" ] },
+     { "noneOf": [ { "type": "EVENT_GREAT_BEAST", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_GREAT_BEAST",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_BEAST",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GREAT_BEAST_1", "grant": { "food": { "plot": { "flat": 2 } } } },
+     { "text": "TXT_KEY_EVENT_GREAT_BEAST_2", "gold": -75, "population": 1 },
+     { "text": "TXT_KEY_EVENT_GREAT_BEAST_3", "happiness": { "empire": { "cities": { "duration": { "value": 40, "enabled": "STATE_RELIGION_IN_CITY" } } } } }
+    ]
+   }
+  }
+ ]
+}

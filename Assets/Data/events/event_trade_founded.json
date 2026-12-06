@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_TRADE_FOUNDED",
+ "disabled": true,
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_TRADE",
+     { "noneOf": [ "TECH_WRITING" ] },
+     { "noneOf": [ { "type": "EVENT_TRADE_FOUNDED", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_TRADE_FOUNDED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TRADE_FOUNDED_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TRADE_FOUNDED_1", "grant": { "units": [ { "unit": "UNIT_TRADE_CARAVAN", "count": 1 } ] } },
+     { "text": "TXT_KEY_EVENT_TRADE_FOUNDED_2", "gold": { "base": -1000, "random": 501 }, "grant": { "units": [ { "unit": "UNIT_TRADE_CARAVAN", "count": 4 } ] } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_COCONUT",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE", "FEATURE_FOREST" ] }, "!HAS_IMPROVEMENT" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_COCONUT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COCONUT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COCONUT_1", "places": "BONUS_COCONUT" }
+    ]
+   }
+  }
+ ]
+}

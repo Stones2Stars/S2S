@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_TANNERY_GLUE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_TANNERY",
+     "VICINITY",
+     { "noneOf": [ { "type": "EVENT_TANNERY_GLUE", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_TANNERY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_TANNERY_GLUE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TANNERY_GLUE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TANNERY_GLUE_1", "grant": { "commerce": { "buildings": { "BUILDING_TANNERY": 2 } } } },
+     { "text": "TXT_KEY_EVENT_TANNERY_GLUE_2", "gold": -125, "grant": { "commerce": { "buildings": { "BUILDING_TANNERY": 3 } }, "production": { "buildings": { "BUILDING_RIVER_PORT": 1 } } } }
+    ]
+   }
+  }
+ ]
+}

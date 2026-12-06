@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_FAMOUS_DOCTOR",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_UNIVERSITY",
+     "TECH_MEDICINE",
+     { "noneOf": [ { "type": "EVENT_FAMOUS_DOCTOR", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_UNIVERSITY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FAMOUS_DOCTOR",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_1",
+      "grant": { "research": { "buildings": { "BUILDING_UNIVERSITY": 2 } }, "health": { "buildings": { "BUILDING_UNIVERSITY": 2 } } }
+     },
+     { "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_2", "grant": { "buildings": [ "BUILDING_HOSPITAL" ] } },
+     { "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_3", "gold": 150, "occupationTime": { "duration": 2 } }
+    ]
+   }
+  }
+ ]
+}

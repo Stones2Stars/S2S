@@ -1,0 +1,8 @@
+{
+ "type": "EVENT_DESTROY_EARTH_WALL",
+ "triggers": [
+  {
+   "action": { "destroy": { "building": "BUILDING_EARTH_WALL" } }
+  }
+ ]
+}

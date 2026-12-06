@@ -1,0 +1,54 @@
+{
+ "type": "EVENT_IMPEACHMENT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_DEMOCRACY",
+     "TECH_CONSTITUTION",
+     "IS_CAPITAL",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_IMPEACHMENT",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 8,
+   "text": "TXT_KEY_EVENT_IMPEACHMENT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_IMPEACHMENT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_IMPEACHMENT_1",
+      "happiness": {
+       "empire": {
+        "cities": {
+         "duration": 20
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_IMPEACHMENT_2",
+      "gold": -500,
+      "grant": {
+       "production": {
+        "buildings": {
+         "BUILDING_COURTHOUSE": 2
+        }
+       }
+      },
+      "occupationTime": {
+       "duration": 2
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

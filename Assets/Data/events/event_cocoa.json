@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_COCOA",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE" ] } ] },
+   "weight": 1,
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COCOA_1", "places": "BONUS_COCOA" }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_FIRING_PINS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EXPLOSIVES",
+     { "noneOf": [ "TECH_ARTILLERY" ] },
+     { "any": [ "UNIT_GRENADIER", "UNIT_MODERN_GRENADIER" ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "anyOf": [ "UNIT_GRENADIER", "UNIT_MODERN_GRENADIER" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FIRING_PINS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FIRING_PINS_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FIRING_PINS_1", "promote": { "promotions": [ { "promotion": "PROMOTION_PINCH", "enabled": { "any": [ "UNIT_GRENADIER", "UNIT_MODERN_GRENADIER" ] } } ] } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "type": "EVENT_LEFT_AT_ALTAR",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "PREDICATE_MET_AT_PEACE",
+     {
+      "SHARES_BORDER": "self"
+     }
+    ]
+   },
+   "weight": 10,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_LEFT_AT_ALTAR_1",
+     "enabled": {
+      "type": "ERA",
+      "max": 3
+     }
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_LEFT_AT_ALTAR_2",
+     "enabled": {
+      "type": "ERA",
+      "min": 4,
+      "max": 5
+     }
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_LEFT_AT_ALTAR_3",
+     "enabled": {
+      "type": "ERA",
+      "min": 6
+     }
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_LEFT_AT_ALTAR",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LEFT_AT_ALTAR_1",
+      "attitude": {
+       "value": -1,
+       "duration": 50,
+       "reason": "TXT_KEY_EVENT_ATTITUDE_BAD"
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_LEFT_AT_ALTAR_2",
+      "gold": -100,
+      "fires": "EVENT_LEFT_AT_ALTAR_OTHER_2"
+     }
+    ]
+   }
+  }
+ ]
+}

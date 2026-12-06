@@ -1,0 +1,46 @@
+{
+ "type": "EVENT_LOYALTY_TESTS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_TOTALITARIANISM",
+     "TECH_FASCISM",
+     "BUILDING_PALACE",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_LOYALTY_TESTS",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 120,
+    "per": {
+     "type": "BUILDING_PALACE",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_LOYALTY_TESTS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LOYALTY_TESTS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LOYALTY_TESTS_1",
+      "grant": {
+       "espionage": {
+        "buildings": {
+         "BUILDING_PALACE": 4
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

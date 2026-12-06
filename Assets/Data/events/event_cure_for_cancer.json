@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_CURE_FOR_CANCER",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_RESEARCH_HOSPITAL",
+     "TECH_MOLECULAR_MEDICINE",
+     { "noneOf": [ "CIVIC_DIVINE_CULT" ] },
+     { "type": "BUILDING_NATIONAL_MEDICAL_DATABASE", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_CURE_FOR_CANCER", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_RESEARCH_HOSPITAL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CURE_FOR_CANCER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CURE_FOR_CANCER_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_CURE_FOR_CANCER_1",
+      "grant": { "health": { "buildings": { "BUILDING_HOSPITAL": 5 } } },
+      "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_GOOD_TO_US", "mutual": false, "enabled": { "all": [ "IS_FOREIGN", { "HAS_MET": "self" } ] } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

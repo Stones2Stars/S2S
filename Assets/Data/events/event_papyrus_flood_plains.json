@@ -1,0 +1,12 @@
+{
+ "type": "EVENT_PAPYRUS_FLOOD_PLAINS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_FLOOD_PLAINS" ] }, "!HAS_IMPROVEMENT" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PAPYRUS_11",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PAPYRUS",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_PAPYRUS_11", "places": "BONUS_PAPYRUS" } ] }
+  }
+ ]
+}

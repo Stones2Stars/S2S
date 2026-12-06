@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_SOCIAL_STAGNATION",
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_CASTE_SYSTEM", { "type": "POPULATION", "scope": "city", "min": 5 } ] },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_SOCIAL_STAGNATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SOCIAL_STAGNATION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_1", "population": -1 },
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_2", "gold": { "base": -750, "random": 501 } },
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_3", "occupationTime": { "empire": { "cities": { "duration": 5 } } }, "hurryAnger": { "empire": { "cities": { "duration": 100 } } } }
+    ]
+   }
+  }
+ ]
+}

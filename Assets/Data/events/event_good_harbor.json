@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_GOOD_HARBOR",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_BARTER",
+     "TECH_CURRENCY",
+     { "any": [ "BUILDING_HARBOR", "BUILDING_PORT", "BUILDING_COMMERCIAL_PORT", "BUILDING_MARKET" ] },
+     { "noneOf": [ { "type": "EVENT_GOOD_HARBOR", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 3, "per": { "anyOf": [ "BUILDING_HARBOR", "BUILDING_PORT", "BUILDING_COMMERCIAL_PORT", "BUILDING_MARKET" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_GOOD_HARBOR",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GOOD_HARBOR",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_GOOD_HARBOR_1",
+      "grant": { "commerce": { "buildings": { "BUILDING_PORT": 2, "BUILDING_HARBOR": 3, "BUILDING_COMMERCIAL_PORT": 4 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_GOOD_HARBOR_2",
+      "gold": -2500,
+      "grant": { "commerce": { "buildings": { "BUILDING_PORT": 3, "BUILDING_HARBOR": 4, "BUILDING_COMMERCIAL_PORT": 5 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

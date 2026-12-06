@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_BARDS_TALE",
+ "triggers": [
+  {
+   "trigger": "TECH_MUSICAL_NOTATION",
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_BARDS_TALE_1",
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_BARDS_TALE_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_BARDS_TALE_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BARDS_TALE_1", "culture": 500 },
+     { "text": "TXT_KEY_EVENT_BARDS_TALE_2", "gold": -125, "culture": 900 },
+     {
+      "text": "TXT_KEY_EVENT_BARDS_TALE_3",
+      "enabled": "TECH_RADIO",
+      "gold": { "empire": { "cities": { "flat": -50 } } },
+      "culture": { "empire": { "cities": { "flat": 2500 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

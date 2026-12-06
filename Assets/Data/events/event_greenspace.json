@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_GREENSPACE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_ECOLOGY", "VICINITY", "!HAS_FEATURE", { "improvement": [ "IMPROVEMENT_VILLAGE", "IMPROVEMENT_TOWN" ] } ] },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_GREENSPACE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GREENSPACE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GREENSPACE_1", "places": "FEATURE_FOREST" }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "type": "EVENT_SALTPETER",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GUNPOWDER",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "feature": [
+       "FEATURE_FOREST"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_SALTPETER",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_SALTPETER_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SALTPETER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SALTPETER_1",
+      "grant": {
+       "commerce": {
+        "plot": {
+         "flat": 2
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_FUEL_ADDITIVES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ECOLOGY",
+     "BUILDING_PUBLIC_TRANSPORTATION",
+     { "noneOf": [ { "type": "EVENT_FUEL_ADDITIVES", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 15, "per": { "type": "BUILDING_PUBLIC_TRANSPORTATION", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FUEL_ADDITIVES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FUEL_ADDITIVES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FUEL_ADDITIVES_1", "gold": { "base": 550, "random": 3501 } },
+     {
+      "text": "TXT_KEY_EVENT_FUEL_ADDITIVES_2",
+      "gold": { "base": 150, "random": 1001 },
+      "grant": { "health": { "empire": { "flat": 1 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

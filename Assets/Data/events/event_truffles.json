@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_TRUFFLES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "!HAS_IMPROVEMENT",
+     "!HAS_BONUS",
+     { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT", "FEATURE_JUNGLE", "FEATURE_CAVES" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_TRUFFLES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TRUFFLES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TRUFFLES_1", "places": "BONUS_MUSHROOMS" }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_SOUR_CRUDE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_HYDROCARBON_WELL", "IMPROVEMENT_OFFSHORE_PLATFORM" ] },
+     { "HAS_BONUS": "BONUS_OIL" },
+     { "noneOf": [ { "type": "EVENT_SOUR_CRUDE", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_SOUR_CRUDE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SOUR_CRUDE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SOUR_CRUDE_1", "grant": { "production": { "plot": { "flat": -1 } } } }
+    ]
+   }
+  }
+ ]
+}

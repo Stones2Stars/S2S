@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_CITY_RUINS_ANCIENT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_CITY_RUINS" ] },
+     { "noneOf": [ "TECH_GLOBALIZATION", "TECH_MASS_MEDIA" ] }
+    ]
+   },
+   "weight": 4,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_CITY_RUINS_PREHISTORIC_1", "enabled": { "type": "ERA", "max": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_CITY_RUINS_ANCIENT_1", "enabled": { "type": "ERA", "min": 2, "max": 5 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_CITY_RUINS_INDUSTRIAL_1", "enabled": { "type": "ERA", "min": 6, "max": 7 } }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_CITY_RUINS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CITY_RUINS_1", "research": { "percent": 15 } },
+     { "text": "TXT_KEY_EVENT_CITY_RUINS_2", "gold": -150, "research": { "percent": 15 }, "fires": { "value": "EVENT_CITY_RUINS_3", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

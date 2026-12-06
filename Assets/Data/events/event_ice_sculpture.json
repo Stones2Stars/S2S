@@ -1,0 +1,52 @@
+{
+ "type": "EVENT_ICE_SCULPTURE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_AESTHETICS",
+     "VICINITY",
+     "IS_LAND",
+     "IS_FLATLANDS",
+     "!HAS_FEATURE",
+     {
+      "terrain": [
+       "TERRAIN_TAIGA",
+       "TERRAIN_TUNDRA",
+       "TERRAIN_ICE"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_ICE_SCULPTURE",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_ICE_SCULPTURE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ICE_SCULPTURE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_ICE_SCULPTURE_1",
+      "culture": 1000
+     },
+     {
+      "text": "TXT_KEY_EVENT_ICE_SCULPTURE_2",
+      "gold": -250,
+      "grant": {
+       "specialists": [
+        "SPECIALIST_GREAT_ARTIST"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

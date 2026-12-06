@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_FRIENDLY_LOCALS",
+ "triggers": [
+  {
+   "trigger": { "noneOf": [ "TECH_NATIONALISM" ] },
+   "weight": 12,
+   "text": "TXT_KEY_EVENT_TRIGGER_FRIENDLY_LOCALS_1",
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_FRIENDLY_LOCALS_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_FRIENDLY_LOCALS_2" },
+    { "value": "TXT_KEY_EVENTTRIGGER_FRIENDLY_LOCALS_3" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FRIENDLY_LOCALS_1", "grant": { "experience": 1 } },
+     { "text": "TXT_KEY_EVENT_FRIENDLY_LOCALS_2", "gold": -25, "grant": { "experience": 4 } }
+    ]
+   }
+  }
+ ]
+}

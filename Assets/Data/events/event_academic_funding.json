@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_ACADEMIC_FUNDING",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_FREE_MARKET",
+     { "type": "BUILDING_ACADEMY", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_ACADEMIC_FUNDING", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 80, "per": { "type": "BUILDING_ACADEMY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_ACADEMIC_FUNDING",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ACADEMIC_FUNDING",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ACADEMIC_FUNDING_1", "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ] } },
+     {
+      "text": "TXT_KEY_EVENT_ACADEMIC_FUNDING_2",
+      "gold": -2500,
+      "grant": { "specialists": [ "SPECIALIST_SCIENTIST", "SPECIALIST_SCIENTIST", "SPECIALIST_SCIENTIST" ] }
+     }
+    ]
+   }
+  }
+ ]
+}

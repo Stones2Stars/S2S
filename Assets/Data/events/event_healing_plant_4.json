@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_HEALING_PLANT_4",
+ "triggers": [ { "text": "TXT_KEY_EVENT_HEALING_PLANT_4", "action": { "population": { "empire": { "cities": { "flat": -1 } } } } } ]
+}

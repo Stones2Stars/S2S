@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_GIRLS_BEST_FRIEND",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_INDUSTRIAL_LIFESTYLE",
+     { "any": [ "BUILDING_FORGE", "BUILDING_JEWELER" ] },
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_GEMSTONE" },
+     { "noneOf": [ { "type": "EVENT_GIRLS_BEST_FRIEND", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "anyOf": [ "BUILDING_FORGE", "BUILDING_JEWELER" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_GIRLS_BEST_FRIEND_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GIRLS_BEST_FRIEND",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TRIGGER_GIRLS_BEST_FRIEND_1", "gold": { "base": 500, "random": 3001 } }
+    ]
+   }
+  }
+ ]
+}

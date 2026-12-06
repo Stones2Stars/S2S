@@ -1,0 +1,48 @@
+{
+ "type": "EVENT_FUTBOL_WAR",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MODERN_SPORTS",
+     { "noneOf": [ "TECH_VIRTUAL_REALITY" ] },
+     "BUILDING_MINOR_LEAGUE_STADIUM",
+     "PREDICATE_MET_AT_PEACE",
+     { "SHARES_BORDER": "self" },
+     { "counterpart": "!IS_HUMAN" },
+     { "counterpart": "TECH_NATIONALISM" },
+     { "noneOf": [ { "type": "EVENT_FUTBOL_WAR", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "type": "BUILDING_MINOR_LEAGUE_STADIUM", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_FUTBOL_WAR",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FUTBOL_WAR",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_FUTBOL_WAR_1",
+      "announcement": "TXT_KEY_EVENTWORLD_FUTBOL_WAR_1",
+      "grant": { "units": [ { "unit": "UNIT_INFANTRY", "count": 3 } ] },
+      "happiness": { "empire": { "cities": { "duration": 10 } } },
+      "fires": "EVENT_FUTBOL_WAR_OTHER_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_FUTBOL_WAR_2",
+      "announcement": "TXT_KEY_EVENTWORLD_FUTBOL_WAR_2",
+      "gold": -750,
+      "hurryAnger": { "empire": { "cities": { "duration": 10 } } },
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_FUTBOL_WAR_2" },
+      "fires": "EVENT_FUTBOL_WAR_OTHER_2"
+     },
+     {
+      "text": "TXT_KEY_EVENT_FUTBOL_WAR_3",
+      "announcement": "TXT_KEY_EVENTWORLD_FUTBOL_WAR_3",
+      "gold": { "base": -5000, "random": 5001 },
+      "attitude": { "value": -3, "duration": 50, "reason": "TXT_KEY_EVENT_FUTBOL_WAR_3" },
+      "fires": "EVENT_FUTBOL_WAR_OTHER_3"
+     }
+    ]
+   }
+  }
+ ]
+}

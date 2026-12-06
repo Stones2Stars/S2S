@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_BILLIONS_AND_BILLIONS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MASS_MEDIA",
+     { "type": "BUILDING_BROADCAST_TOWER", "scope": "empire", "min": 1 },
+     { "any": [ "CIVIC_DEMOCRACY", "CIVIC_FEDERALISM" ] },
+     "CIVIC_EGALITARIAN",
+     { "noneOf": [ "CIVIC_DIVINE_CULT", "CIVIC_INQUISITORIAL", { "type": "EVENT_BILLIONS_AND_BILLIONS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_BROADCAST_TOWER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BILLIONS_AND_BILLIONS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BILLIONS_AND_BILLIONS_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_BILLIONS_AND_BILLIONS_1",
+      "grant": { "research": { "empire": { "buildings": { "BUILDING_BROADCAST_TOWER": 8 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_BILLIONS_AND_BILLIONS_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_BILLIONS_AND_BILLIONS_2",
+      "gold": -1000,
+      "grant": { "research": { "empire": { "buildings": { "BUILDING_THEATRE": 5 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

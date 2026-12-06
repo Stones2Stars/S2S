@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_HAPPY_HUNTING",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_PERSISTENCE_HUNTING",
+     { "noneOf": [ "TECH_ARTILLERY" ] },
+     { "type": "NET_HAPPINESS", "scope": "city", "min": 1 },
+     { "type": "NET_HEALTH", "scope": "city", "min": 1 },
+     "VICINITY",
+     { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT" ] }
+    ]
+   },
+   "weight": 100,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_HAPPY_HUNTING_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_HAPPY_HUNTING_2" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_HAPPY_HUNTING_3" }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_HAPPY_HUNTING",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HAPPY_HUNTING_1", "food": 40 },
+     { "text": "TXT_KEY_EVENT_HAPPY_HUNTING_2", "happiness": { "duration": 2 }, "food": 100, "gold": -5 }
+    ]
+   }
+  }
+ ]
+}

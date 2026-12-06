@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_EXPENSIVE_HABITS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_PALACE",
+     "CIVIC_MONARCHY",
+     "TECH_AESTHETICS",
+     { "noneOf": [ { "type": "EVENT_EXPENSIVE_HABITS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 20, "per": { "type": "BUILDING_PALACE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_EXPENSIVE_HABITS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_EXPENSIVE_HABITS_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_EXPENSIVE_HABITS_1", "gold": -250, "grant": { "culture": { "empire": { "buildings": { "BUILDING_PALACE": 2 } } } } },
+     { "text": "TXT_KEY_EVENT_EXPENSIVE_HABITS_2", "gold": -2500, "grant": { "culture": { "empire": { "buildings": { "BUILDING_PALACE": 10 } } } } }
+    ]
+   }
+  }
+ ]
+}

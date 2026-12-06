@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_AIRLINER_CRASH_OTHER_2",
+ "triggers": [ { "text": "TXT_KEY_EVENT_AIRLINER_CRASH_OTHER_2" } ]
+}

@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_SEGMENTED_ARMOR",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_ARMOURER",
+     { "noneOf": [ "TECH_DIVINE_RIGHT", { "type": "EVENT_SEGMENTED_ARMOR", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 3, "per": { "type": "BUILDING_ARMOURER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SEGMENTED_ARMOR_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SEGMENTED_ARMOR_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SEGMENTED_ARMOR_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_SEGMENTED_ARMOR", "enabled": "IS_MELEE" } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_FAVORITE_SON",
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_COLOSSEUM", { "noneOf": [ "TECH_ARTILLERY" ] } ] },
+   "weight": { "value": 5, "per": { "type": "BUILDING_COLOSSEUM", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FAVORITE_SON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FAVORITE_SON",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FAVORITE_SON_1", "gold": 400 },
+     { "text": "TXT_KEY_EVENT_FAVORITE_SON_2", "gold": -250, "grant": { "culture": { "buildings": { "BUILDING_COLOSSEUM": 4 } } } }
+    ]
+   }
+  }
+ ]
+}

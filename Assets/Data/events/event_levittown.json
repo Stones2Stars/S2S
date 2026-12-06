@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_LEVITTOWN",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_RAILROAD",
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_COTTAGE",
+       "IMPROVEMENT_HAMLET"
+      ]
+     }
+    ]
+   },
+   "weight": 8,
+   "text": "TXT_KEY_EVENT_LEVITTOWN",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LEVITTOWN",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LEVITTOWN_1",
+      "places": "IMPROVEMENT_VILLAGE"
+     }
+    ]
+   }
+  }
+ ]
+}

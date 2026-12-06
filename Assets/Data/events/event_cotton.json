@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_COTTON",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_PLAINS" ] } ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_COTTON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COTTON",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COTTON_1", "places": "BONUS_COTTON" }
+    ]
+   }
+  }
+ ]
+}

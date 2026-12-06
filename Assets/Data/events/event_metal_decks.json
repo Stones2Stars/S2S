@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_METAL_DECKS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "UNIT_CARRIER", "scope": "empire", "min": 2 },
+     "TECH_NAVAL_FLIGHT",
+     { "noneOf": [ "TECH_COMPOSITES" ] },
+     { "noneOf": [ { "type": "EVENT_METAL_DECKS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "UNIT_CARRIER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_METAL_DECKS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_METAL_DECKS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_METAL_DECKS_1",
+      "promote": { "promotions": [ { "promotion": "PROMOTION_DRILL3", "enabled": { "any": [ "UNIT_CARRIER" ] } } ] }
+     }
+    ]
+   }
+  }
+ ]
+}

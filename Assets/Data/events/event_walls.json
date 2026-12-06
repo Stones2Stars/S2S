@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_WALLS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_WALLS" ] },
+   "weight": { "value": 3, "per": { "type": "BUILDING_WALLS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_WALLS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WALLS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WALLS_1", "gold": -20 },
+     { "text": "TXT_KEY_EVENT_WALLS_2", "gold": -4, "fires": { "value": "EVENT_DESTROY_WALLS", "chance": 25 } },
+     { "text": "TXT_KEY_EVENT_WALLS_3", "fires": { "value": "EVENT_DESTROY_WALLS", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

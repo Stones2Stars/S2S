@@ -1,0 +1,37 @@
+{
+ "type": "EVENT_QUICKSAND",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "terrain": [
+       "TERRAIN_DUNES"
+      ]
+     }
+    ]
+   },
+   "weight": 120,
+   "text": "TXT_KEY_EVENT_QUICKSAND",
+   "announcement": "TXT_KEY_EVENTTRIGGER_QUICKSAND",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_QUICKSAND_1",
+      "destroy": "self"
+     },
+     {
+      "text": "TXT_KEY_EVENT_QUICKSAND_2",
+      "enabled": "TECH_COOPERATION",
+      "grant": {
+       "status": {
+        "paralyze": 1
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

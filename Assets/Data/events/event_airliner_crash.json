@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_AIRLINER_CRASH",
+ "triggers": [
+  {
+   "trigger": { "all": [ { "SHARES_BORDER": "self" }, { "counterpart": "TECH_FLIGHT" } ] },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_AIRLINER_CRASH_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_AIRLINER_CRASH",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_AIRLINER_CRASH_1",
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+      "fires": "EVENT_AIRLINER_CRASH_OTHER_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_AIRLINER_CRASH_2",
+      "grant": { "espionage": 1000 },
+      "fires": "EVENT_AIRLINER_CRASH_OTHER_2"
+     },
+     {
+      "text": "TXT_KEY_EVENT_AIRLINER_CRASH_3",
+      "research": { "percent": 15 },
+      "attitude": { "value": -2, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_BAD" },
+      "fires": [ "EVENT_AIRLINER_CRASH_OTHER_3", { "value": "EVENT_AIRLINER_CRASH_4", "chance": 50 } ]
+     }
+    ]
+   }
+  }
+ ]
+}

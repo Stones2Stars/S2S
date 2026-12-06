@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_MEGA_ATTACK",
+ "triggers": [
+  {
+   "trigger": "BUILDING_PLEISTOCENE_PARK",
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_MEGA_ATTACK",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MEGA_ATTACK",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_MEGA_ATTACK_1", "gold": { "base": -1150, "random": 1001 } },
+     { "text": "TXT_KEY_EVENT_MEGA_ATTACK_2", "hurryAnger": { "duration": 20 }, "occupationTime": { "duration": 1 } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_MASSIVE_FOREST_WILDFIRE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_FOREST" ] } ] },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_FOREST_MASSIVE_WILDFIRE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MASSIVE_FOREST_WILDFIRE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_1",
+      "gold": -15,
+      "destroy": { "feature": "FEATURE_FOREST" },
+      "fires": [ { "value": "EVENT_FOREST_WILDFIRE_SAVED", "chance": 85 }, { "value": "EVENT_FOREST_BURNED", "chance": 10 } ]
+     },
+     {
+      "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_2",
+      "gold": -5,
+      "destroy": { "feature": "FEATURE_FOREST" },
+      "fires": { "value": "EVENT_FOREST_FIRE_END", "chance": 70 }
+     },
+     {
+      "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_3",
+      "hurryAnger": { "duration": 30 },
+      "destroy": { "feature": "FEATURE_FOREST" },
+      "places": "FEATURE_FOREST_BURNT"
+     }
+    ]
+   }
+  }
+ ]
+}

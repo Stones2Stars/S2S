@@ -1,0 +1,43 @@
+{
+ "type": "EVENT_KANGAROO_MIGRATION",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "terrain": [
+       "TERRAIN_GRASSLAND",
+       "TERRAIN_MARSH",
+       "TERRAIN_PLAINS",
+       "TERRAIN_SCRUB",
+       "TERRAIN_ROCKY",
+       "TERRAIN_BADLAND",
+       "TERRAIN_DESERT"
+      ]
+     },
+     "!HAS_FEATURE",
+     "!HAS_IMPROVEMENT",
+     "!HAS_BONUS",
+     "!HAS_ROUTE",
+     {
+      "noneOf": [
+       "TECH_INDUSTRIAL_LIFESTYLE"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_GAME_MIGRATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GAME_MIGRATION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_GAME_MIGRATION_1",
+      "places": "BONUS_KANGAROO"
+     }
+    ]
+   }
+  }
+ ]
+}

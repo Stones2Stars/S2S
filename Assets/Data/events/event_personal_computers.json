@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_PERSONAL_COMPUTERS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_FACTORY_COMPUTERS",
+     "TECH_SEMICONDUCTORS",
+     { "noneOf": [ { "type": "EVENT_PERSONAL_COMPUTERS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_FACTORY_COMPUTERS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_PERSONAL_COMPUTERS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PERSONAL_COMPUTERS",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_TRIGGER_PERSONAL_COMPUTERS_1", "gold": { "base": 500, "random": 45001 } } ] }
+  }
+ ]
+}

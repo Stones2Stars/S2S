@@ -1,0 +1,66 @@
+{
+ "type": "EVENT_LABOR_UNIONS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_EGALITARIAN",
+     "TECH_INDUSTRIALISM",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_LABOR_UNIONS",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 150,
+   "text": "TXT_KEY_EVENT_LABOR_UNIONS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LABOR_UNIONS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LABOR_UNIONS_1",
+      "announcement": "TXT_KEY_NEWS_EVENT_LABOR_UNIONS_1",
+      "gold": -500,
+      "grant": {
+       "health": {
+        "empire": {
+         "buildings": {
+          "BUILDING_FACTORY": 1,
+          "BUILDING_COAL_PLANT": 1
+         }
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_LABOR_UNIONS_2",
+      "announcement": "TXT_KEY_NEWS_EVENT_LABOR_UNIONS_2",
+      "grant": {
+       "production": {
+        "empire": {
+         "buildings": {
+          "BUILDING_FACTORY": 2,
+          "BUILDING_COAL_PLANT": 2
+         }
+        }
+       },
+       "happiness": {
+        "empire": {
+         "buildings": {
+          "BUILDING_FACTORY": -2,
+          "BUILDING_COAL_PLANT": -2
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

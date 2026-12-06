@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_DINO_ATTACK",
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_DINOSAUR_PARK" ] },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_DINO_ATTACK",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DINO_ATTACK",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_DINO_ATTACK_1", "gold": { "base": -1800, "random": 1501 } },
+     { "text": "TXT_KEY_EVENT_DINO_ATTACK_2", "hurryAnger": { "duration": 30 }, "occupationTime": { "duration": 2 } }
+    ]
+   }
+  }
+ ]
+}

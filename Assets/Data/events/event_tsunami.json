@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_TSUNAMI",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_BRONZE_WORKING", "HAS_COAST" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_TSUNAMI_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TSUNAMI",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_TSUNAMI_1",
+      "enabled": { "type": "POPULATION", "scope": "city", "max": 5 },
+      "destroy": "self",
+      "grant": { "units": [ { "unit": "UNIT_TRIBE", "count": 1 } ] }
+     },
+     {
+      "text": "TXT_KEY_EVENT_TSUNAMI_2",
+      "enabled": { "type": "POPULATION", "scope": "city", "min": 6 },
+      "population": -5
+     }
+    ]
+   }
+  }
+ ]
+}

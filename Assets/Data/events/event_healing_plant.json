@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_HEALING_PLANT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_HERBALISM",
+     { "noneOf": [ "TECH_FEUDALISM", { "type": "EVENT_HEALING_PLANT", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 12,
+   "text": "TXT_KEY_EVENT_HEALING_PLANT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HEALING_PLANT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HEALING_PLANT_1", "happiness": { "empire": { "cities": { "duration": 10 } } } },
+     {
+      "text": "TXT_KEY_EVENT_HEALING_PLANT_2",
+      "hurryAnger": { "empire": { "cities": { "duration": 10 } } },
+      "fires": [ { "value": "EVENT_HEALING_PLANT_4", "chance": 20 }, { "value": "EVENT_HEALING_PLANT_5", "chance": 35 } ]
+     },
+     {
+      "text": "TXT_KEY_EVENT_HEALING_PLANT_3",
+      "hurryAnger": { "empire": { "cities": { "duration": 20 } } },
+      "fires": [ { "value": "EVENT_HEALING_PLANT_4", "chance": 50 }, { "value": "EVENT_HEALING_PLANT_6", "chance": 90 } ]
+     }
+    ]
+   }
+  }
+ ]
+}

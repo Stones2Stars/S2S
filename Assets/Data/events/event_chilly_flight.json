@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_CHILLY_FLIGHT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "any": [ "BUILDING_AIRFIELD", "BUILDING_AIRPORT", "BUILDING_COMMERCIAL_AIRPORT" ] },
+     { "noneOf": [ { "type": "EVENT_CHILLY_FLIGHT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "anyOf": [ "BUILDING_AIRFIELD", "BUILDING_AIRPORT", "BUILDING_COMMERCIAL_AIRPORT" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CHILLY_FLIGHT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CHILLY_FLIGHT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CHILLY_FLIGHT_1",
+      "grant": { "commerce": { "buildings": { "BUILDING_AIRFIELD": 3, "BUILDING_AIRPORT": 3, "BUILDING_COMMERCIAL_AIRPORT": 3 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

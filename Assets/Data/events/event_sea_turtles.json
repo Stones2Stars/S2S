@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_SEA_TURTLES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SAILING",
+     "VICINITY",
+     { "terrain": [ "TERRAIN_COAST", "TERRAIN_COAST_TROPICAL", "TERRAIN_SEA", "TERRAIN_SEA_DEEP", "TERRAIN_SEA_DEEP_TROPICAL", "TERRAIN_SEA_TROPICAL" ] },
+     "!HAS_BONUS",
+     { "noneOf": [ { "type": "EVENT_SEA_TURTLES", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 13,
+   "text": "TXT_KEY_EVENT_TRIGGER_SEA_TURTLES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SEA_TURTLES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SEA_TURTLES_1", "grant": { "food": { "plot": { "flat": 2 } } } }
+    ]
+   }
+  }
+ ]
+}

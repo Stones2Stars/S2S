@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_MONEY_CHANGERS",
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_MARKET", { "noneOf": [ { "type": "EVENT_MONEY_CHANGERS", "scope": "empire", "min": 1 } ] } ] },
+   "weight": { "value": 30, "per": { "type": "BUILDING_MARKET", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_MONEY_CHANGERS_1",
+   "announcement": [ { "value": "TXT_KEY_EVENTTRIGGER_MONEY_CHANGERS_1" }, { "value": "TXT_KEY_EVENTTRIGGER_MONEY_CHANGERS_2" } ],
+   "action": {
+    "choices": [ { "text": "TXT_KEY_EVENT_MONEY_CHANGERS_1", "grant": { "commerce": { "buildings": { "BUILDING_MARKET": 2 } } } } ]
+   }
+  }
+ ]
+}

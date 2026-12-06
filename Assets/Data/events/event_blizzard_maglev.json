@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_BLIZZARD_MAGLEV",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "terrain": [ "TERRAIN_TAIGA", "TERRAIN_TUNDRA", "TERRAIN_ICE" ] },
+     { "type": "ROUTE_MAGLEV", "scope": "plot" },
+     { "noneOf": [ "TECH_WEATHER_CONTROL" ] }
+    ]
+   },
+   "weight": 30,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_BLIZZARD_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_BLIZZARD_2" }
+   ],
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_BLIZZARD_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_BLIZZARD_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BLIZZARD_1", "destroy": { "route": "ROUTE_MAGLEV" } },
+     { "text": "TXT_KEY_EVENT_BLIZZARD_2", "gold": -50 }
+    ]
+   }
+  }
+ ]
+}

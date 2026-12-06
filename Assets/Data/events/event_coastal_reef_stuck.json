@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_COASTAL_REEF_STUCK",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "IS_WATER",
+     { "HAS_FEATURE": "FEATURE_REEF" },
+     { "terrain": [ "TERRAIN_COAST", "TERRAIN_COAST_POLAR", "TERRAIN_COAST_TROPICAL" ] },
+     { "noneOf": [ "TECH_SONAR" ] },
+     {
+      "any": [
+       { "type": "UNIT_GALLEY", "scope": "empire", "min": 1 },
+       { "type": "UNIT_WARGALLEY", "scope": "empire", "min": 1 },
+       { "type": "UNIT_QUINQUEREME", "scope": "empire", "min": 1 },
+       { "type": "UNIT_TRIREME", "scope": "empire", "min": 1 },
+       { "type": "UNIT_CARAVEL", "scope": "empire", "min": 1 },
+       { "type": "UNIT_FLUYT", "scope": "empire", "min": 1 },
+       { "type": "UNIT_GALLEON", "scope": "empire", "min": 1 },
+       { "type": "UNIT_SLOOP", "scope": "empire", "min": 1 },
+       { "type": "UNIT_BRIGANTINE", "scope": "empire", "min": 1 },
+       { "type": "UNIT_FRIGATE", "scope": "empire", "min": 1 },
+       { "type": "UNIT_PRIVATEER", "scope": "empire", "min": 1 },
+       { "type": "UNIT_MANOWAR", "scope": "empire", "min": 1 },
+       { "type": "UNIT_SHIP_OF_THE_LINE", "scope": "empire", "min": 1 },
+       { "type": "UNIT_IRON_FRIGATE", "scope": "empire", "min": 1 },
+       { "type": "UNIT_IRONCLAD", "scope": "empire", "min": 1 }
+      ]
+     }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENTTRIGGER_COASTAL_REEF_STUCK",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COASTAL_REEF_STUCK", "grant": { "status": { "paralyze": 2 } } }
+    ]
+   }
+  }
+ ]
+}

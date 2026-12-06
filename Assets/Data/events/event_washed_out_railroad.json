@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_WASHED_OUT_RAILROAD",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "type": "ROUTE_RAILROAD", "scope": "plot" } ] },
+   "weight": 18,
+   "text": "TXT_KEY_EVENT_TRIGGER_WASHED_OUT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WASHED_OUT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_1", "destroy": { "route": "ROUTE_RAILROAD" } },
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_2", "gold": -40 }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "type": "EVENT_TEA_OTHER_1",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_TEA_OTHER_1"
+  }
+ ]
+}

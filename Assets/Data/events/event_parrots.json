@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_PARROTS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [ "TECH_SCAVENGING", "VICINITY", { "feature": [ "FEATURE_JUNGLE" ] }, "!HAS_IMPROVEMENT", "!HAS_BONUS", "!HAS_ROUTE" ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PARROTS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PARROTS",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_PARROTS_1", "places": "BONUS_PARROT" } ] }
+  }
+ ]
+}

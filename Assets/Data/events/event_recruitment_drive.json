@@ -1,0 +1,75 @@
+{
+ "type": "EVENT_RECRUITMENT_DRIVE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_NATIONALISM",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_RECRUITMENT_DRIVE",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_RECRUITMENT_DRIVE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_1",
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_MUSKETMAN",
+         "count": 1
+        }
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_2",
+      "gold": -600,
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_MUSKETMAN",
+         "count": 3
+        }
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_3",
+      "gold": -1500,
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_MUSKETMAN",
+         "count": 6
+        }
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_4",
+      "gold": -4000,
+      "grant": {
+       "units": [
+        {
+         "unit": "UNIT_MUSKETMAN",
+         "count": 12
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

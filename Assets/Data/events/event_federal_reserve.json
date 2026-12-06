@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_FEDERAL_RESERVE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_FREE_MARKET", "TECH_CORPORATION" ] },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_FEDERAL_RESERVE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FEDERAL_RESERVE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FEDERAL_RESERVE_1", "grant": { "inflation": -10 } },
+     { "text": "TXT_KEY_EVENT_FEDERAL_RESERVE_2", "gold": { "base": -1000, "random": 751 }, "grant": { "inflation": -25 } }
+    ]
+   }
+  }
+ ]
+}

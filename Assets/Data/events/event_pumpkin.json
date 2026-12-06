@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_PUMPKIN",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     "!HAS_FEATURE",
+     {
+      "terrain": [
+       "TERRAIN_GRASSLAND",
+       "TERRAIN_LUSH",
+       "TERRAIN_PLAINS",
+       "TERRAIN_SCRUB"
+      ]
+     },
+     "!HAS_IMPROVEMENT"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PUMPKIN_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PUMPKIN",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PUMPKIN_1",
+      "places": "BONUS_PUMPKIN"
+     }
+    ]
+   }
+  }
+ ]
+}

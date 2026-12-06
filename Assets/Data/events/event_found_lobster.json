@@ -1,0 +1,12 @@
+{
+ "type": "EVENT_FOUND_LOBSTER",
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_FISHING", "VICINITY", "IS_WATER", "!HAS_FEATURE", "!HAS_BONUS" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_FOUND_LOBSTERS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FOUND_LOBSTER",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_FOUND_LOBSTER_1", "places": "BONUS_LOBSTER" } ] }
+  }
+ ]
+}

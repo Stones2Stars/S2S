@@ -1,0 +1,52 @@
+{
+ "type": "EVENT_RURAL_FARMERS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_GROCER",
+     "VICINITY",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_RURAL_FARMERS",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 30,
+    "per": {
+     "type": "BUILDING_GROCER",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_RURAL_FARMERS_1",
+   "announcement": [
+    {
+     "value": "TXT_KEY_EVENTTRIGGER_RURAL_FARMERS_1"
+    },
+    {
+     "value": "TXT_KEY_EVENTTRIGGER_RURAL_FARMERS_2"
+    }
+   ],
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RURAL_FARMERS_1",
+      "grant": {
+       "food": {
+        "buildings": {
+         "BUILDING_GROCER": 2
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

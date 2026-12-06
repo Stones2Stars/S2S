@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_MOTHER_LODE_3",
+ "triggers": [ { "text": "TXT_KEY_EVENT_MOTHER_LODE", "action": { "gold": { "base": 800, "random": 2001 } } } ]
+}

@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_TOBACCO",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_GRASSLAND" ] },
+     { "feature": [ "FEATURE_FOREST" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_TOBACCO_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TOBACCO",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TOBACCO_1", "places": "BONUS_TOBACCO" }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "type": "EVENT_PESTILENCE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_PASTURE"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_PESTILENCE_1"
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_PESTILENCE_2"
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_PESTILENCE_3"
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_PESTILENCE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PESTILENCE_1",
+      "destroy": {
+       "improvement": "IMPROVEMENT_PASTURE"
+      },
+      "hurryAnger": {
+       "empire": {
+        "cities": {
+         "duration": 10
+        }
+       }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PESTILENCE_2",
+      "gold": -100
+     }
+    ]
+   }
+  }
+ ]
+}

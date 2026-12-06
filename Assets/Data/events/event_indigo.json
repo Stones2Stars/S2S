@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_INDIGO",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_INDIGO_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INDIGO",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INDIGO_1",
+      "places": "BONUS_INDIGO"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "type": "EVENT_PLATINUM",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_METAL_CASTING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "improvement": [
+       "IMPROVEMENT_MINE",
+       "IMPROVEMENT_SHAFT_MINE",
+       "IMPROVEMENT_QUARRY",
+       "IMPROVEMENT_MODERN_MINE"
+      ]
+     },
+     {
+      "any": [
+       {
+        "type": "ROUTE_TRAIL",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_PATH",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_ROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_PAVED_ROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_HIGHWAY",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_RAILROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_ELECTRIC_RAILROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_MAGLEV",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_JUMPLANE",
+        "scope": "plot"
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PLATINUM_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PLATINUM",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PLATINUM_1",
+      "places": "BONUS_PLATINUM_ORE"
+     }
+    ]
+   }
+  }
+ ]
+}
