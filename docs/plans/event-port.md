@@ -136,9 +136,6 @@ deltas.
   as its own record — the amount, the turns left and the reason — never folded into the AI memory counts. The
   diplomacy list shows the reason beside the amount, and the record ends when its turns run out.
 - Ending another event or quest.
-- The per-turn building pass (`tr_applyCityPerTurn`: the pooled full heal, the property-signed spawn owner), the
-  feature `destroy: self` and the unit-entered promotion relation apply their actions through `CvVerbs::apply`, as
-  events and outcomes do; today each still dispatches the action's verbs itself.
 - A `fires` with a `delay`; the `announcement`
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The AI's pick among a fired event's `choices` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
@@ -157,7 +154,7 @@ deltas.
 - The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
   is that civilization, and `TAG_` as a count atom read through the per-tag tally (`countUnitsWithTag`).
-- `spawns` reads `count`, `unitAI` and `promotions`
+- `spawns` reads `count` and `promotions`
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)), and takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude`
   does.
 - A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the

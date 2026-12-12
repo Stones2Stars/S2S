@@ -341,12 +341,11 @@ cities standing at the time and silently misses every future one.
 
 ## ⛔ The traps, and the cases that only LOOK like defects
 
-- ⚠ **Do NOT confuse the two `getNumUnitFullHeal`s — they are DIFFERENT RECEIVERS with different fates.** The
-  **city-side** `CvCity::getNumUnitFullHeal()` is the applier and STAYS (its accumulator was cut; the mechanic was
-  not). The **info-side** read is GONE from the rebuilt info: the effect — the herbalist shape, "set N units to
-  100% HP" — is authored as a `triggers` entry ([json.md §5](json.md): a recurring handout is a trigger, never a
-  grant), so its payload lives on the compiled entry (`healFull` + `healCount`) and a consumer that SCORES or
-  DISPLAYS it reads `CvInfo::hasTriggerFullHeal()`.
+- ⚠ **The full heal is a verb, not a city counter.** The herbalist shape, "set N units to 100% HP", is authored as
+  a `triggers` entry ([json.md §5](json.md): a recurring handout is a trigger, never a grant), its payload on the
+  compiled entry (`heal: "full"`, `count`), applied by `CvVerbs::healFull` through the one dispatch: each entry
+  heals with its own shuffle on the synchronized stream. A consumer that SCORES or DISPLAYS it reads
+  `CvInfo::hasTriggerFullHeal()`.
   ⚑ **It touches no cache and no cascade** — setting units to full HP moves no deposit and no derived value, so the
   applier needs no mark and the read needs no eval context. ⛔ Do not wire an invalidation for it.
 - ⚠ **`m_aPropertySpawns`'s serialization survives as an inert stream drain**, and it cannot simply be dropped.
@@ -434,6 +433,12 @@ is that the production/cost step is skipped. Settled by this, not open:
 > founding and culture-flip defenders, and the great-person birth, whose CEREMONY sits on top of it.
 > ⛔ A payload applier calls it and adds only what is genuinely its own — the excile's jump, a spent movement
 > allowance — never a second creation sequence.
+> ⚖ **A SPAWNED OR GRANTED UNIT JUST SPAWNS: nothing about the unit is checked where it appears.** Whether it
+> appears is the trigger's question — its condition, its odds, an outcome's own gates — so the requirements of an
+> event's spawned unit live on the event, never on the spawn. A unit's own `requires` describe where it can be
+> TRAINED and are never asked of a spawn. Its AI is the spawn's `unitAI` when the data names one
+> (`"spawns": { "unit": "UNIT_THIEF", "unitAI": "UNITAI_BARB_CRIMINAL" }`), its own default otherwise; WHO receives
+> it is the action's context, so a hostile property's spawn is the barbarian player's.
 > ⚖ **IT IS THE PLAYER'S, NOT THE CITY'S, AND THE TELL IS WORTH KEEPING.** The player OWNS units, and
 > not every creation has a city — so a city-side step forces every caller holding only COORDINATES to resolve a
 > city first, and the moment two of them did, a second entry point was about to be minted beside it. **Two entry

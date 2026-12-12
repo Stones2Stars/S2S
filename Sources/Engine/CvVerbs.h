@@ -28,8 +28,10 @@ struct CvActionContext
 	int counterpartTeam;                 // NO_TEAM = none
 	const CvCascadeEvalCtx* evalCtx;     // the evaluation a verb's own condition is asked in
 	bool spawnToCity;                    // the engine sends every spawn to the city (the teleport-awards option)
+	CvPlayer* unitReceiver;              // who a spawned or granted unit belongs to; NULL = the player
+	CvPlot* selfFeature;                 // the plot whose feature is the action's own carrier (`destroy: self`)
 	CvActionContext() : player(NULL), city(NULL), plot(NULL), unit(NULL), counterpartTeam(-1), evalCtx(NULL),
-		spawnToCity(false) {}
+		spawnToCity(false), unitReceiver(NULL), selfFeature(NULL) {}
 };
 
 ///<summary>What an action did where it landed, for its caller's message and its diagnostic line. `unapplied`
@@ -43,14 +45,15 @@ struct CvActionReport
 	std::vector<std::pair<CvUnit*, bool> > spawned;   // each spawned unit, and whether it arrived in the city
 	std::vector<int> promoted;                   // the promotions the acting unit took
 	int buildings;
-	int units;
 	int occupationReduced;
 	int happinessTurns;
+	int healed;                                  // units set to full health
 	bool terraformed;
 	bool founded;
+	bool destroyedSelf;
 	int unapplied;
-	CvActionReport() : buildings(0), units(0), occupationReduced(0), happinessTurns(0), terraformed(false),
-		founded(false), unapplied(0) {}
+	CvActionReport() : buildings(0), occupationReduced(0), happinessTurns(0), healed(0), terraformed(false),
+		founded(false), destroyedSelf(false), unapplied(0) {}
 };
 
 //
@@ -74,9 +77,18 @@ public:
 	/// researched, so nothing landed.</summary>
 	static bool research(CvPlayer& player, int iPoints);
 
-	///<summary>`spawns`: the unit is created on the plot through the one creation step, and has had its turn.
-	/// NULL when it could not be created.</summary>
-	static CvUnit* spawn(CvPlayer& player, int eUnit, const CvPlot& plot);
+	///<summary>`spawns` and a granted unit: created on the plot through the one creation step, with the given AI
+	/// (-1 = its default), an exile moved off the plot it surfaced on, and its turn spent. Nothing about the unit
+	/// is checked: whether it appears is the trigger's question, never the spawn's. NULL when creation failed.</summary>
+	static CvUnit* spawn(CvPlayer& receiver, int eUnit, int eUnitAI, const CvPlot& plot);
+
+	///<summary>`heal: "full"`: up to N damaged units of the city's team on its plot, picked at random off the
+	/// synchronized stream, set to full health. Answers how many were healed.</summary>
+	static int healFull(CvCity& city, int iCount);
+
+	///<summary>`promote`: the unit takes the promotion when it does not hold it and the promotion system allows it
+	/// (canAcquirePromotion, Promote | ForFree). False when it did not take it.</summary>
+	static bool promote(CvUnit& unit, int ePromotion);
 
 	///<summary>`revolution` (shorter unrest): the city's occupation timer runs down by up to N turns, never past
 	/// zero. Answers how many turns it ran down.</summary>

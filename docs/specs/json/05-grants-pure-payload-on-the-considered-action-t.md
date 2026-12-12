@@ -29,7 +29,7 @@
 >     "action": { "destroy": { "building": "random" } } },              // WHAT IT DOES if successful
 >   { "trigger": "onTurn",
 >     "chance": { "value": 5, "per": { "type": "PROPERTY_CRIME", "scope": "city" } },
->     "action": { "grant": { "units": ["UNIT_PROPERTY_CRIMINAL"] } } }
+>     "action": { "spawns": { "unit": "UNIT_PROPERTY_CRIMINAL", "unitAI": "UNITAI_BARB_CRIMINAL" } } }
 > ]
 > ```
 >
@@ -198,6 +198,9 @@
   > source arms different unit classes differently from a SINGLE entry (a Riding School's `mounted` promotion
   > beside an unconditional one). The gate is the legacy `<FreePromotionCondition>`, mapped onto the `IS_<TAG>`
   > predicate (§3.5), and it reads the UNIT being promoted.
+  > ⚖ **WHETHER THE UNIT CAN TAKE IT IS THE PROMOTION SYSTEM'S, ON EVERY PLANE.** One applier, `CvVerbs::promote`,
+  > skips a promotion the unit already holds and asks `canAcquirePromotion(Promote | ForFree)`, whether the
+  > promotion comes from this relation, an outcome or an event.
   > ⛔ **A reader that takes only the bare string does not degrade to "ungated" — it drops the conditioned entry
   > WHOLE, so the promotion reaches NOBODY.** That is the silent shape to watch for on every §3.9 list: the
   > unconditional authorings keep working, so the feature looks alive while every targeted one is missing.

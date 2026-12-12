@@ -247,25 +247,24 @@ static int tr_promoteFromEntries(CvCity* pCity, CvUnit* pUnit, const CvInfo* j)
 	ec.target = CASC_TARGET_UNIT;
 	CvCascadeEvalFlags kFlags;
 
+	// The relation names the unit: this unit, present in the city. Each promotion's own gate reads it through the
+	// same ctx the entry condition does (`ec.unit`), so an IS_<TAG> filter answers about the unit being promoted.
+	CvActionContext context;
+	context.player = &GET_PLAYER(pCity->getOwner());
+	context.city = pCity;
+	context.plot = pCity->plot();
+	context.unit = pUnit;
+	context.evalCtx = &ec;
+
 	int n = 0;
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->action.promotePromotions.empty()) continue;
+		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY) continue;
 		if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
-		for (size_t k = 0; k < pEntry->action.promotePromotions.size(); ++k)
-		{
-			const CvTriggerPromotion* pPromotion = pEntry->action.promotePromotions[k];
-			// The per-promotion gate: WHICH UNITS this source can deal with. It reads the unit through the same
-			// ctx the entry condition does (`ec.unit`, set above), so an IS_<TAG> filter answers about the unit
-			// being promoted rather than about the city.
-			if (pPromotion->enabled != NULL && !cascadeEvalCondition(pPromotion->enabled, ec, kFlags)) continue;
-			const PromotionTypes ePromotion = (PromotionTypes)pPromotion->promotionId;
-			if (pUnit->isHasPromotion(ePromotion)) continue;
-			if (!pUnit->canAcquirePromotion(ePromotion, PromotionRequirements::Promote | PromotionRequirements::ForFree)) continue;
-			pUnit->setHasPromotion(ePromotion, true);
-			++n;
-		}
+		CvActionReport report;
+		CvVerbs::apply(pEntry->action, context, report);
+		n += (int)report.promoted.size();
 	}
 	return n;
 }
@@ -739,26 +738,6 @@ static void tr_resolvePlayerInit(int iPlayer)
 // trained unit also ends at, so it is owed identically and nothing downstream can tell the difference -- only the
 // production debit is skipped.
 
-// The full-heal provision -- heal up to iCount damaged own-team units on the city plot, chosen at random.
-// ⛔ The selection shuffles on CvGame::SorenRand, the SYNCHRONIZED stream, so how many values are consumed here
-// is shared save state (docs/reference/engine.md §THE SYNCHRONIZED RNG IS SHARED SAVE STATE). Changing the shuffle is a deliberate change to every
-// client's sequence, never a refactor -- and that, not "the legacy body did it", is why the draw stays as it is.
-static int tr_applyFullHeal(CvCity* pCity, int iCount)
-{
-	UnitVector damagedUnits;
-	algo::push_back(damagedUnits,
-		pCity->plot()->units() | filtered(CvUnit::fn::getTeam() == pCity->getTeam() && CvUnit::fn::getDamage() > 0));
-	algo::random_shuffle(damagedUnits, CvGame::SorenRand("Unit Full Heals"));
-	const int iMax = std::min<int>(iCount, (int)damagedUnits.size());
-	int iHealed = 0;
-	foreach_(CvUnit* pUnit, damagedUnits | sliced(0, iMax))
-	{
-		pUnit->setDamage(0, pCity->getOwner(), false);
-		++iHealed;
-	}
-	return iHealed;
-}
-
 // The property-scaled unit spawn -- the city's current
 // property value, halved, is the per-10000 chance; PROPERTY index 0 (crime) additionally backs off by the plot's
 // criminal count and bails once criminals reach half the population. A NEGATIVE-weight property spawns for the
@@ -788,40 +767,28 @@ static int tr_triggerChance10000(const CvCity* pCity, const CvTriggerEntry* pEnt
 	return std::max(0, iValue) / 2;
 }
 
-// PLACE one spawned unit. The odds were already decided by the caller (above); this only performs the action.
-// The spawn OWNER is the property's sign: a negative-weight property (crime, disease) spawns hostile for the
-// BARBARIAN player, a positive one -- and a flat-chance entry, which has no property to ask -- for the city owner.
-static int tr_applySpawn(CvCity* pCity, int iChancePerProperty, int iSpawnUnit)
+// WHO RECEIVES the units an entry spawns: a negative-weight property (crime, disease) the entry's odds read is
+// hostile, so its units are the BARBARIAN player's; a positive one -- and an entry with no property -- spawns for
+// the city owner. The receiver is the owner (triggers.md, one step creates a unit).
+static bool tr_spawnsHostile(const CvTriggerEntry* pEntry)
 {
-	const PropertyTypes eProperty = (PropertyTypes)iChancePerProperty;
-	const bool bPositiveProperty =
-		(eProperty >= 0 && eProperty < GC.getNumPropertyInfos()) ? (GC.getPropertyInfo(eProperty).getAIWeight() >= 0) : true;
+	const PropertyTypes eProperty = (PropertyTypes)pEntry->chancePerTypeId;
+	return eProperty >= 0 && eProperty < GC.getNumPropertyInfos() && GC.getPropertyInfo(eProperty).getAIWeight() < 0;
+}
 
-	const UnitTypes eUnit = (UnitTypes)iSpawnUnit;
-	// A TRIGGER spawn places the unit -- the queue's offer (and its `allowed` cap) is not the question here.
-	if (!EnablerKernel::requiresMetForPlayer(GET_PLAYER(pCity->getOwner()), EDGEB_UNITS, (int)eUnit)) return -1;
-
-	const PlayerTypes eSpawnOwner = bPositiveProperty ? pCity->getOwner() : (PlayerTypes)BARBARIAN_PLAYER;
-	CvUnit* pUnit = GET_PLAYER(eSpawnOwner).createUnit(eUnit, pCity->getX(), pCity->getY(), UNITAI_BARB_CRIMINAL);
-	if (pUnit == NULL) return -1;
-
-	// The two PLACEMENT rules a spawn carries of its own: an excile cannot remain in the city it surfaced in,
-	// and a spawned unit has already had its turn. Both are this payload's business, not creation's.
-	if (pUnit->isExcile()) pUnit->jumpToNearestValidPlot(false);
-	pUnit->finishMoves();
-
-	if (!GET_PLAYER(pCity->getOwner()).isModderOption(MODDEROPTION_IGNORE_DISABLED_ALERTS))
-	{
-		AddDLLMessage(
-			pCity->getOwner(), false, GC.getEVENT_MESSAGE_TIME(),
-			gDLL->getText(bPositiveProperty ? "TXT_KEY_CITY_PROPERTY_SPAWN_FRIENDLY" : "TXT_KEY_CITY_PROPERTY_SPAWN_BARB",
-				GC.getUnitInfo(eUnit).getDescription(), pCity->getNameKey()),
-			NULL, MESSAGE_TYPE_MINOR_EVENT, GC.getUnitInfo(eUnit).getButton(),
-			bPositiveProperty ? GC.getCOLOR_HIGHLIGHT_TEXT() : GC.getCOLOR_WARNING_TEXT(),
-			pCity->getX(), pCity->getY(), true, true
-		);
-	}
-	return (int)eUnit;
+// The city owner hears of a unit an entry spawned in the city.
+static void tr_spawnMessage(const CvCity* pCity, const CvUnit* pUnit, bool bHostile)
+{
+	if (GET_PLAYER(pCity->getOwner()).isModderOption(MODDEROPTION_IGNORE_DISABLED_ALERTS)) return;
+	const CvUnitInfo& kInfo = pUnit->getUnitInfo();
+	AddDLLMessage(
+		pCity->getOwner(), false, GC.getEVENT_MESSAGE_TIME(),
+		gDLL->getText(bHostile ? "TXT_KEY_CITY_PROPERTY_SPAWN_BARB" : "TXT_KEY_CITY_PROPERTY_SPAWN_FRIENDLY",
+			kInfo.getDescription(), pCity->getNameKey()),
+		NULL, MESSAGE_TYPE_MINOR_EVENT, kInfo.getButton(),
+		bHostile ? GC.getCOLOR_WARNING_TEXT() : GC.getCOLOR_HIGHLIGHT_TEXT(),
+		pCity->getX(), pCity->getY(), true, true
+	);
 }
 
 // ⚖ THE FEATURE DIES AS ITS CITY GROWS -- the `destroy: self` action, whose one live carrier is a FEATURE.
@@ -860,11 +827,19 @@ static void tr_resolveFeatureDestroy(int iOwner, int iCity)
 	EnablerKernel::wireOperatingBuildings(pCity, ec);
 	const CvCascadeEvalFlags kFlags;
 
+	CvActionContext context;
+	context.player = &GET_PLAYER((PlayerTypes)iOwner);
+	context.city = pCity;
+	context.plot = pPlot;
+	context.evalCtx = &ec;
+	context.selfFeature = pPlot;   // the feature on the city's own plot is the carrier, `self`
+
 	const std::vector<CvTriggerEntry*>& entries = pTriggers->entries();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (!pEntry->action.destroySelf)
+		// the state-conditioned entries -- asked when the city's population changes; an `on*` happening is not this one
+		if (!pEntry->happening.empty())
 		{
 			continue;
 		}
@@ -873,15 +848,20 @@ static void tr_resolveFeatureDestroy(int iOwner, int iCity)
 		{
 			continue;
 		}
-		pPlot->setFeatureType(NO_FEATURE);
-		return;   // the subject is gone -- a second entry has nothing left to act on
+		CvActionReport report;
+		CvVerbs::apply(pEntry->action, context, report);
+		if (pPlot->getFeatureType() == NO_FEATURE)
+		{
+			return;   // the subject is gone -- a second entry has nothing left to act on
+		}
 	}
 }
 
+// The `onTurn` plane of a city's active buildings: each entry whose condition holds rolls its odds, when it authors
+// any, and its action applies through the one dispatch every plane shares (json §1).
 static void tr_applyCityPerTurn(CvCity* pCity)
 {
-	const CvInfo* pAny = NULL;
-	const CvPlayer& player = GET_PLAYER(pCity->getOwner());
+	CvPlayer& player = GET_PLAYER(pCity->getOwner());
 	// the contexts ARE the eval state (contexts.md): city/plot + player/team through the fill seams, never a
 	// hand-assembled raw-pointer ctx beside them
 	CvCascadeEvalCtx ec;
@@ -892,13 +872,15 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 
 	const OperatingBuildings& ob = EnablerKernel::operatingBuildings(pCity);
 	const int iTurn = GC.getGame().getGameTurn();
-	int iFullHeal = 0, iSpawned = -1, iSpawnCount = 0;
+	int iHealed = 0;
+	int iSpawned = -1;
+	int iSpawnCount = 0;
 
 	for (std::set<int>::const_iterator it = ob.active.begin(); it != ob.active.end(); ++it)
 	{
-		pAny = InfoRepo<CvBuildingInfo>::get().get(*it);
-		if (pAny == NULL || pAny->getTriggers() == NULL) continue;
-		const std::vector<CvTriggerEntry*>& entries = pAny->getTriggers()->entries();
+		const CvInfo* pBuilding = InfoRepo<CvBuildingInfo>::get().get(*it);
+		if (pBuilding == NULL || pBuilding->getTriggers() == NULL) continue;
+		const std::vector<CvTriggerEntry*>& entries = pBuilding->getTriggers()->entries();
 		for (size_t i = 0; i < entries.size(); ++i)
 		{
 			const CvTriggerEntry* pEntry = entries[i];
@@ -909,34 +891,37 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 			if (pEntry->happeningInterval > 1 && (iTurn % pEntry->happeningInterval) != 0) continue;
 			// The per-entry state condition, through the ONE evaluator (docs/architecture/patterns.md §DRY (single implementation)).
 			if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
-
-			if (pEntry->action.healFull) { iFullHeal += (pEntry->action.healCount > 0 ? pEntry->action.healCount : 1); continue; }
-			if (pEntry->action.healUnitCombatId >= 0) continue;   // the heal-RATE term -- the modifier plane's, not a grant
-			if (pEntry->action.grant != NULL)
+			if (pEntry->action.healUnitCombatId >= 0) continue;   // the heal RATE -- the modifier plane's, not an action
+			// THE TRIGGER'S ODDS (json.md §5): rolled once per entry, only when the entry authors any -- an entry with
+			// no `chance` fires whenever its condition holds
+			if (pEntry->chanceValue > 0 || pEntry->chancePerTypeId >= 0)
 			{
-				const std::vector<int>* pSpawnUnits = pEntry->action.grant->list(tr_keyUnits);
-				if (pSpawnUnits != NULL && !pSpawnUnits->empty())
-				{
-					// ONE roll per ENTRY -- the odds belong to the trigger (json.md §5), not to each unit --
-					// and then the action places EVERY unit the entry grants. ⛔ Taking only [0] silently
-					// dropped the rest of an authored list, which no compiler or runtime could have caught.
-					const int iChance = tr_triggerChance10000(pCity, pEntry);
-					if (iChance > 0 && GC.getGame().getSorenRandNum(10000, "Trigger Spawn Check") < iChance)
-					{
-						for (size_t u = 0; u < pSpawnUnits->size(); ++u)
-						{
-							const int iUnit = tr_applySpawn(pCity, pEntry->chancePerTypeId, (*pSpawnUnits)[u]);
-							if (iUnit >= 0) { iSpawned = iUnit; ++iSpawnCount; }
-						}
-					}
-				}
+				const int iChance = tr_triggerChance10000(pCity, pEntry);
+				if (iChance <= 0 || GC.getGame().getSorenRandNum(10000, "Trigger Spawn Check") >= iChance) continue;
 			}
 
+			const bool bHostile = tr_spawnsHostile(pEntry);
+			CvActionContext context;
+			context.player = &player;
+			context.city = pCity;
+			context.plot = pCity->plot();
+			context.evalCtx = &ec;
+			if (bHostile)
+			{
+				context.unitReceiver = &GET_PLAYER((PlayerTypes)BARBARIAN_PLAYER);
+			}
+			CvActionReport report;
+			CvVerbs::apply(pEntry->action, context, report);
+			iHealed += report.healed;
+			for (size_t u = 0; u < report.spawned.size(); ++u)
+			{
+				iSpawned = (int)report.spawned[u].first->getUnitType();
+				++iSpawnCount;
+				tr_spawnMessage(pCity, report.spawned[u].first, bHostile);
+			}
 		}
-
 	}
 
-	const int iHealed = (iFullHeal > 0) ? tr_applyFullHeal(pCity, iFullHeal) : 0;
 	if (iSpawnCount > 0 || iHealed > 0)
 	{
 		// The SPAWNED field is added ONLY when a unit actually landed: a sentinel -1 through the SFT_UNIT index
@@ -1213,7 +1198,7 @@ static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, con
 	CvActionReport report;
 	CvVerbs::apply(kAction, context, report);
 	kApplied.iBuildings += report.buildings;
-	kApplied.iUnits += report.units + (int)report.spawned.size();
+	kApplied.iUnits += (int)report.spawned.size();
 	kApplied.iPlaced += (int)(report.placedBonuses.size() + report.placedFeatures.size() + report.placedImprovements.size())
 		+ (report.terraformed ? 1 : 0);
 	kApplied.iAmounts += (int)report.amounts.size();

@@ -100,9 +100,10 @@ private:
 class CvTriggerSpawn
 {
 public:
-	CvTriggerSpawn() : unit(-1), toCity(NULL), toCapital(false), anywhere(NULL) {}
+	CvTriggerSpawn() : unit(-1), unitAI(-1), toCity(NULL), toCapital(false), anywhere(NULL) {}
 	~CvTriggerSpawn() { delete toCity; delete anywhere; }
 	int unit;               // the UNIT_ FK id
+	int unitAI;             // the UNITAI_ FK id the unit is given; -1 = the unit's own default
 	CvCondition* toCity;    // owned; NULL = not to the city, an empty group = always
 	bool toCapital;
 	CvCondition* anywhere;  // owned; NULL = not anywhere

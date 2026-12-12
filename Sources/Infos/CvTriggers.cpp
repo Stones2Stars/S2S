@@ -469,6 +469,10 @@ static void triggersParseSpawn(CvTriggerAction* pAction, const picojson::value& 
 		{
 			pSpawn->unit = jsonResolveId(it->second.get<std::string>());
 		}
+		else if (it->first == "unitAI" && it->second.is<std::string>())
+		{
+			pSpawn->unitAI = jsonResolveId(it->second.get<std::string>());
+		}
 		else if (it->first == "toCity")
 		{
 			delete pSpawn->toCity;

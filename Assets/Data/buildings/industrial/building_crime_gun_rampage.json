@@ -85,11 +85,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_GUNFIGHTER"
-     ]
-    }
+    "spawns": { "unit": "UNIT_GUNFIGHTER", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

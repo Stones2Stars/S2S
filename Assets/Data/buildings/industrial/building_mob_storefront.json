@@ -119,11 +119,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_MOBSTER_CAR"
-     ]
-    }
+    "spawns": { "unit": "UNIT_MOBSTER_CAR", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

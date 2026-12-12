@@ -25,14 +25,52 @@ bool CvVerbs::research(CvPlayer& player, int iPoints)
 	return true;
 }
 
-CvUnit* CvVerbs::spawn(CvPlayer& player, int eUnit, const CvPlot& plot)
+CvUnit* CvVerbs::spawn(CvPlayer& receiver, int eUnit, int eUnitAI, const CvPlot& plot)
 {
-	CvUnit* pUnit = player.createUnit((UnitTypes)eUnit, plot.getX(), plot.getY(), GC.getUnitInfo((UnitTypes)eUnit).getDefaultUnitAI());
-	if (pUnit != NULL)
+	const UnitAITypes eAI = (eUnitAI >= 0) ? (UnitAITypes)eUnitAI : (UnitAITypes)GC.getUnitInfo((UnitTypes)eUnit).getDefaultUnitAI();
+	CvUnit* pUnit = receiver.createUnit((UnitTypes)eUnit, plot.getX(), plot.getY(), eAI);
+	if (pUnit == NULL)
 	{
-		pUnit->finishMoves();
+		return NULL;
 	}
+	// the two things a spawn owes of its own (triggers.md, one step creates a unit): an exile cannot stay where it
+	// surfaced, and a spawned unit has had its turn
+	if (pUnit->isExcile())
+	{
+		pUnit->jumpToNearestValidPlot(false);
+	}
+	pUnit->finishMoves();
 	return pUnit;
+}
+
+int CvVerbs::healFull(CvCity& city, int iCount)
+{
+	// ⛔ The pick shuffles on the SYNCHRONIZED stream, so how many values it consumes is shared state
+	// (docs/reference/engine.md, the synchronized RNG): one shuffle per action that heals.
+	UnitVector damagedUnits;
+	algo::push_back(damagedUnits,
+		city.plot()->units() | filtered(CvUnit::fn::getTeam() == city.getTeam() && CvUnit::fn::getDamage() > 0));
+	algo::random_shuffle(damagedUnits, CvGame::SorenRand("Unit Full Heals"));
+	const int iMax = std::min<int>(iCount, (int)damagedUnits.size());
+	int iHealed = 0;
+	foreach_(CvUnit* pUnit, damagedUnits | sliced(0, iMax))
+	{
+		pUnit->setDamage(0, city.getOwner(), false);
+		++iHealed;
+	}
+	return iHealed;
+}
+
+bool CvVerbs::promote(CvUnit& unit, int ePromotion)
+{
+	const PromotionTypes eKind = (PromotionTypes)ePromotion;
+	if (unit.isHasPromotion(eKind)
+	|| !unit.canAcquirePromotion(eKind, PromotionRequirements::Promote | PromotionRequirements::ForFree))
+	{
+		return false;
+	}
+	unit.setHasPromotion(eKind, true);
+	return true;
 }
 
 int CvVerbs::reduceOccupation(CvCity& city, int iTurns)
@@ -409,9 +447,11 @@ static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvAc
 			else if (iBucket == iKeyUnits && iId >= 0)
 			{
 				const CvPlot* pPlot = context.city != NULL ? context.city->plot() : context.plot;
-				if (pPlot != NULL && context.player->createUnit((UnitTypes)iId, pPlot->getX(), pPlot->getY()) != NULL)
+				CvPlayer& receiver = context.unitReceiver != NULL ? *context.unitReceiver : *context.player;
+				CvUnit* pUnit = (pPlot != NULL) ? CvVerbs::spawn(receiver, iId, -1, *pPlot) : NULL;
+				if (pUnit != NULL)
 				{
-					++report.units;
+					report.spawned.push_back(std::make_pair(pUnit, context.city != NULL));
 				}
 				else
 				{
@@ -514,18 +554,18 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 	}
 	CvPlayer& player = *context.player;
 
-	// promote -- the acting unit takes each promotion whose gate holds; `units: present` is the city relation's
+	// promote -- the unit in context takes each promotion whose gate holds. The caller names the unit: the acting
+	// unit of an outcome, or each unit present for the city relation (`units: present`).
 	for (size_t i = 0; i < action.promotePromotions.size(); ++i)
 	{
-		if (!action.promoteUnits.empty() || context.unit == NULL)
+		if (context.unit == NULL)
 		{
 			++report.unapplied;
 			continue;
 		}
 		const CvTriggerPromotion& kPromotion = *action.promotePromotions[i];
-		if (vb_holds(kPromotion.enabled, context))
+		if (vb_holds(kPromotion.enabled, context) && promote(*context.unit, kPromotion.promotionId))
 		{
-			context.unit->setHasPromotion((PromotionTypes)kPromotion.promotionId, true);
 			report.promoted.push_back(kPromotion.promotionId);
 		}
 	}
@@ -549,7 +589,8 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 		{
 			pPlot = randomPlotWhere(kSpawn.anywhere, player, context.unit);
 		}
-		CvUnit* pUnit = (pPlot != NULL) ? spawn(player, kSpawn.unit, *pPlot) : NULL;
+		CvPlayer& receiver = context.unitReceiver != NULL ? *context.unitReceiver : player;
+		CvUnit* pUnit = (pPlot != NULL) ? spawn(receiver, kSpawn.unit, kSpawn.unitAI, *pPlot) : NULL;
 		if (pUnit == NULL)
 		{
 			++report.unapplied;
@@ -604,17 +645,39 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 		}
 	}
 
-	// what the parse could not read, and the verbs no plane applies here yet: the subject's own removal, healing,
-	// a property delta
-	report.unapplied += action.unreadVerbs;
+	// `destroy: self` -- the carrier's own removal, where the caller names a feature as the carrier
 	if (action.destroySelf)
 	{
-		++report.unapplied;
+		if (context.selfFeature != NULL && context.selfFeature->getFeatureType() != NO_FEATURE)
+		{
+			context.selfFeature->setFeatureType(NO_FEATURE);
+			report.destroyedSelf = true;
+		}
+		else
+		{
+			++report.unapplied;
+		}
 	}
-	if (action.heal != 0 || action.healFull)
+
+	// `heal: "full"` on the city's plot; a heal RATE is a modifier, never applied here
+	if (action.healFull)
+	{
+		if (context.city != NULL)
+		{
+			report.healed += healFull(*context.city, action.healCount > 0 ? action.healCount : 1);
+		}
+		else
+		{
+			++report.unapplied;
+		}
+	}
+	else if (action.heal != 0)
 	{
 		++report.unapplied;
 	}
+
+	// what the parse could not read, and a property delta, which the property bridge applies at load
+	report.unapplied += action.unreadVerbs;
 	if (action.propertyId >= 0)
 	{
 		++report.unapplied;
