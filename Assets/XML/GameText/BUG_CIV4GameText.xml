@@ -3794,6 +3794,26 @@
 		<Polish>Uwzgl&#234;dnij czas</Polish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_CORE__EVENTDEBUGPAGE_TEXT</Tag>
+		<English>Events Debug Page</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPT_CORE__EVENTDEBUGPAGE_HOVER</Tag>
+		<English>When checked, the options screen shows an Events page that sets any event off for you. It always shows in debug mode. Takes effect the next time the options screen opens.</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPTTAB_EVENTS</Tag>
+		<English>Events</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPTBUTTON_EVENTSSETOFF</Tag>
+		<English>Set off</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_BUG_OPTBUTTON_EVENTSSETOFF_HOVER</Tag>
+		<English>Sets the chosen event off for you. The game picks where it happens among the places its conditions hold; if they hold nowhere, nothing happens.</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_BUG_OPT_CORE__SCREENLOGLEVEL_HOVER</Tag>
 		<English>Selects which logging messages get printed to the screen. Each level includes messages of all levels below it.</English>
 		<French>Sélectionne les messages de log qui seront affichés à l'écran. Chaque niveau inclut les messages des niveaux en dessous.</French>

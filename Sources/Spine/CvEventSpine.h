@@ -81,7 +81,9 @@ enum SpineFieldType
 	// would trade a given item, so it IS the reason an existing deal stops being acceptable -- rendered by name
 	// because "denial=7" is unreadable and the whole point of the fact is the reason.
 	// ⚠ NO_DENIAL is -1, i.e. "it did not refuse", which renders as "none" rather than as an out-of-range "?".
-	SFT_DENIAL
+	SFT_DENIAL,
+	// An EVENT_ entity (EventTypes -> GC.getEventInfo).
+	SFT_EVENT
 };
 
 //	Field identities are DOMAIN-LOCAL (owner 2026-06-18): each migrated domain defines its OWN field-tag enum + a
@@ -805,6 +807,10 @@ enum SpineDomainEvent
 	SEVT_CIVIC_ADOPTED              = 182,  // iType = Civic, iC = adopting player (the revolution pulse)
 	SEVT_PLAYER_INIT                = 183,  // iType = iC = player -- game start
 	SEVT_NAME_CHANGE                = 184,  // iType = NameChangeKind, iA = owner, iB = entity id
+	// An EVENT was SET OFF for a player -- by hand (the debug page, WorldBuilder) or by another trigger's `fires`
+	// (docs/specs/triggers.md). It names the event and the player only: WHERE it happens is the trigger engine's to
+	// find. iType = Event, iC = player.
+	SEVT_EVENT_SET_OFF              = 185,
 
 	// ⛔ ONE TRADED ITEM TAKING EFFECT BETWEEN TWO EMPIRES -- iType = TradeableItems, iA = the item's data (a
 	// BONUS for TRADE_RESOURCES, a tech/city/unit id otherwise), iB = from-player, iC = to-player. The deal id
@@ -1180,6 +1186,7 @@ void emitReligionFounded(int iPlayer, int iReligion, int iSlotReligion, int iCit
 // A civic was adopted (the revolution pulse). iOldCivic = the one it displaced (-1 = an empty slot).
 void emitCivicAdopted(int iPlayer, int iCivic, int iOldCivic);
 void emitPlayerInit(int iPlayer);
+void emitEventSetOff(int iPlayer, int iEvent);
 
 // The load-lifecycle bracket (event-spine.md the load-RESEED): emit STARTED before the save read begins, FINISHED
 // after it completes. Result-producers (grants) suppress between them; the cache-build consumer stays load-active.

@@ -86,17 +86,6 @@ data is what is ported:
   its city, religion, corporation, building — and is the saved store for a choice awaiting its pick and for a
   quest's context, keyed by its `EVENT_` id.
 
-## Firing an event by hand
-- A debug page in the BUG options menu lists every `EVENT_` and fires the chosen one for the active player. It lives
-  in the BUG menu because that is where it is easy to reach, and shows only when a BUG option turns it on or the game
-  is in debug mode. It sets the event off as a `fires` does, through a
-  network message the engine applies; Python only lists the events and sends the pick
-  ([data fetching and choice, never gameplay](../architecture/patterns/06-the-python-read-boundary-one.md#the-four-words)).
-- WorldBuilder keeps an event screen: `WBEventScreen.py` lists the `EVENT_` entities and fires through the same
-  network message.
-- `EventTriggerScreen.py` and its debug hotkey (`CvEventManager.py`, `KB_E`) are deleted with the XML event
-  infos they list.
-
 ## What the trigger engine must apply
 An event's values are the existing channels and families, and its verbs are the one verb vocabulary shared with
 the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)): nothing
@@ -145,10 +134,11 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Ending another event or quest.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
-- The trigger engine applies the parsed `fires`, and offers and applies the parsed `choices`, showing their
+- The trigger engine applies a `fires` with a `delay`, and offers and applies the parsed `choices`, showing their
   `text` and `announcement` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
-- The event engine picks the context an event pops in — the plot, its city, a unit there, the counterpart — and
-  each effect lands on the object of its own scope in it ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The event engine's context search reaches a plot, a unit there and the counterpart beside the player's cities,
+  and each effect lands on the object of its own scope in the context it picks
+  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The plot context of a city's vicinity walk binds each plot, and the plot atoms answer about it ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md):
   target-relative). Today `HAS_TERRAIN`, `HAS_FEATURE` and `HAS_IMPROVEMENT` read a bound plot only when a unit is
   bound, and the `TERRAIN_` / `FEATURE_` / `IMPROVEMENT_` / `ROUTE_` atoms always scan the city's radius.

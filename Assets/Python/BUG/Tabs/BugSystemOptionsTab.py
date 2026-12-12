@@ -37,6 +37,7 @@ class BugSystemOptionsTab(BugOptionsTab.BugOptionsTab):
 		self.addTextDropdown(screen, left, left, "Core__ScreenLogLevel")
 		self.addTextDropdown(screen, center, center, "Core__FileLogLevel")
 		self.addCheckbox(screen, right, "Core__LogTime")
+		self.addCheckbox(screen, column, "Core__EventDebugPage")
 
 		screen.attachHSeparator(column, column + "Sep3")
 		items = BugConfigTracker.combine()

@@ -39,7 +39,6 @@ class Forgetful:
 			["Era", "C2C_ERA_"],
 			["Espionage", "ESPIONAGEMISSION_"],
 			["Event", "EVENT_"],
-			["EventTrigger", "EVENTTRIGGER_"],
 			["Feature", "FEATURE_"],
 			["GameOption", "GAMEOPTION_"],
 			["GameSpeed", "GAMESPEED_"],

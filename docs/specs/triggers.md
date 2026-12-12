@@ -136,6 +136,12 @@ by chance, or because something else happened, is a trigger, so there is one way
 list fires several. Which party a fired trigger happens to is the engine's, as every context is
 ([the data never targets](#choices-fires-and-quests)): the conditions say what the parties have to be, and a `fires`
 never names one.
+⚖ **SETTING AN EVENT OFF BY HAND IS A `fires` FROM OUTSIDE THE DATA.** The Events page of the BUG options (shown
+when `Core__EventDebugPage` is on or the game is in debug mode) and WorldBuilder's event screen list the `EVENT_`
+entities and send the pick as a network message; it announces the same spine fact a `fires` does
+(`SEVT_EVENT_SET_OFF`, the event and the player), and the trigger engine finds the context and applies the event
+exactly as it would one set off by data. Neither screen picks a context: an event whose conditions hold nowhere
+for that player does not happen, and its `[TRIGGERS/event]` line says so (`contexts=0`).
 
 ⛔ **THE DATA NEVER TARGETS. THE ENGINE DECIDES WHAT EVENT POPS, AND WHERE.** A trigger's condition is evaluated
 in contexts like every other condition ([the eval contexts](../cascade/12-eval-ctx-and-counts.md)), and the engine

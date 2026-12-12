@@ -120,6 +120,11 @@ void CvMessageControl::sendLaunch(PlayerTypes ePlayer, VictoryTypes eVictory)
 	gDLL->sendMessageData(new CvNetLaunchSpaceship(ePlayer, eVictory));
 }
 
+void CvMessageControl::sendSetOffEvent(PlayerTypes ePlayer, EventTypes eEvent)
+{
+	gDLL->sendMessageData(new CvNetSetOffEvent(ePlayer, eEvent));
+}
+
 void CvMessageControl::sendJoinGroup(int iUnitID, int iHeadID)
 {
 	if (NO_PLAYER != GC.getGame().getActivePlayer())

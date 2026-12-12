@@ -8,6 +8,7 @@
 #include "AI/CvGameAI.h"
 #include "Defines/CvGlobals.h"
 #include "CvMessageData.h"
+#include "Spine/CvEventSpine.h"     // emitEventSetOff -- a hand-fired event announces itself, the trigger engine applies it
 #include "AI/CvPlayerAI.h"
 #include "Infrastructure/CvPython.h"
 #include "Engine/CvSelectionGroup.h"
@@ -51,6 +52,8 @@ CvMessageData* CvMessageData::createMessage(GameMessageTypes eType)
 		return new CvNetFoundReligion();
 	case GAMEMESSAGE_LAUNCH_SPACESHIP:
 		return new CvNetLaunchSpaceship();
+	case GAMEMESSAGE_EVENT_TRIGGERED:
+		return new CvNetSetOffEvent();
 	case GAMEMESSAGE_JOIN_GROUP:
 		return new CvNetJoinGroup();
 	case GAMEMESSAGE_PUSH_MISSION:
@@ -763,6 +766,39 @@ void CvNetLaunchSpaceship::SetFromBuffer(FDataStreamBase* pStream)
 {
 	pStream->Read((int*)&m_ePlayer);
 	pStream->Read((int*)&m_eVictory);
+}
+
+CvNetSetOffEvent::CvNetSetOffEvent(PlayerTypes ePlayer, EventTypes eEvent) : CvMessageData(GAMEMESSAGE_EVENT_TRIGGERED),
+	m_ePlayer(ePlayer),
+	m_eEvent(eEvent)
+{
+}
+
+void CvNetSetOffEvent::Debug(char* szAddendum)
+{
+	sprintf(szAddendum, "Event set off by hand");
+}
+
+void CvNetSetOffEvent::Execute()
+{
+	CvSyncedScope syncedScope;
+	if (m_ePlayer > NO_PLAYER && m_ePlayer < MAX_PLAYERS && GET_PLAYER(m_ePlayer).isAlive()
+	&&  m_eEvent > NO_EVENT && m_eEvent < GC.getNumEventInfos())
+	{
+		emitEventSetOff((int)m_ePlayer, (int)m_eEvent);
+	}
+}
+
+void CvNetSetOffEvent::PutInBuffer(FDataStreamBase* pStream)
+{
+	pStream->Write(m_ePlayer);
+	pStream->Write(m_eEvent);
+}
+
+void CvNetSetOffEvent::SetFromBuffer(FDataStreamBase* pStream)
+{
+	pStream->Read((int*)&m_ePlayer);
+	pStream->Read((int*)&m_eEvent);
 }
 
 CvNetJoinGroup::CvNetJoinGroup() : CvMessageData(GAMEMESSAGE_JOIN_GROUP), m_ePlayer(NO_PLAYER), m_iUnitID(-1), m_iHeadID(-1)

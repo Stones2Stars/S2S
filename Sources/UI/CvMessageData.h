@@ -244,6 +244,20 @@ private:
 	VictoryTypes m_eVictory;
 };
 
+// Sets an event off for a player by hand (the debug page, WorldBuilder): the engine finds where it happens.
+class CvNetSetOffEvent : public CvMessageData
+{
+public:
+	CvNetSetOffEvent(PlayerTypes ePlayer = NO_PLAYER, EventTypes eEvent = NO_EVENT);
+	virtual void Debug(char* szAddendum);
+	virtual void Execute();
+	virtual void PutInBuffer(FDataStreamBase* pStream);
+	virtual void SetFromBuffer(FDataStreamBase* pStream);
+private:
+	PlayerTypes m_ePlayer;
+	EventTypes m_eEvent;
+};
+
 class CvNetJoinGroup : public CvMessageData
 {
 public:

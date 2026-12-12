@@ -19,6 +19,7 @@
 #include "Infos/CvCivilizationInfo.h" // InfoRepo<CvCivilizationInfo> (game-start civ grants)
 #include "Infos/CvEraInfo.h"      // InfoRepo<CvEraInfo> (game-start era grants)
 #include "Infos/CvHandicapInfo.h" // InfoRepo<CvHandicapInfo> (game-start handicap grants)
+#include "Infos/CvEventInfo.h"    // InfoRepo<CvEventInfo> (an event set off)
 #include "AI/CvPlayerAI.h"        // GET_PLAYER -- the player's civ/era/handicap for the game-start resolve
 #include "AI/CvTeamAI.h"          // GET_TEAM -- the obsolete-building guard on a granted placement
 #include "Engine/CvGame.h"        // GC.getGame().getStartEra() -- the era the game-start grants key on
@@ -38,7 +39,7 @@
 #include <vector>
 
 // ===================== [GRANTS] spine domain (logging.md §4: logging is a spine CONSUMER) =====================
-enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA };
+enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT };
 enum GrFld
 {
 	TF_PLAYER = 1, TF_BUILDING, TF_UNIT, TF_TECH, TF_RELIGION, TF_CIVIC,
@@ -54,7 +55,9 @@ enum GrFld
 	TF_APPLIED,                                              // 1 = the machine ran the FIRST-BUILD apply (NOT a claim about every grant on the line)
 	TF_MATMISMATCH,                                          // 1 = a mapFrom-materialized getter disagrees with its composed grants read
 	TF_ERA, TF_SPECIALISTS,                                  // the era-advance apply: which era, and how many specialists LANDED
-	TF_TRAIT                                                 // the trait half of the free-promotion relation
+	TF_TRAIT,                                                // the trait half of the free-promotion relation
+	TF_EVENT, TF_CONTEXTS, TF_UNITS, TF_FIRED, TF_CHOICES,   // an event set off: where it could happen, and what landed
+	TF_UNAPPLIED                                             // verbs the event carries that the engine does not apply yet
 };
 static const char* tr_prefix(int evt)
 {
@@ -69,6 +72,7 @@ static const char* tr_prefix(int evt)
 	case TRE_REPEAT:   return "[TRIGGERS/repeat]";
 	case TRE_FOUND:    return "[TRIGGERS/cityFounded]";
 	case TRE_ERA:      return "[TRIGGERS/era]";
+	case TRE_EVENT:    return "[TRIGGERS/event]";
 	default:           return "[GRANTS]";
 	}
 }
@@ -109,6 +113,12 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_ERA:            return "era";
 	case TF_SPECIALISTS:    return "specialists";
 	case TF_TRAIT:          *peType = SFT_TRAIT;    return "trait";
+	case TF_EVENT:          *peType = SFT_EVENT;    return "event";
+	case TF_CONTEXTS:       return "contexts";
+	case TF_UNITS:          return "units";
+	case TF_FIRED:          return "fired";
+	case TF_CHOICES:        return "choices";
+	case TF_UNAPPLIED:      return "unapplied";
 	default:                return NULL;
 	}
 }
@@ -1162,6 +1172,160 @@ static void tr_resolveCapitalChanged(int iOwner, int iCity)
 		.addI(TF_PLAYER, iOwner).addI(TF_CITY, iCity).addI(TF_BUILDING, s_iCapitalBuilding));
 }
 
+// ===================== EVENTS -- set off by hand or by a `fires` (docs/specs/triggers.md) =====================
+
+// What one event's action did where it landed, for its diagnostic line.
+struct TrEventApplied
+{
+	int iBuildings;
+	int iUnits;
+	int iFired;
+	int iUnapplied;
+	TrEventApplied() : iBuildings(0), iUnits(0), iFired(0), iUnapplied(0) {}
+};
+
+// An event's `grant` lands on the object of its own scope in the context (triggers.md): a building in the event's
+// city (or every city, for an `empire` entry), a unit on the city's plot. A bucket or pulse the engine does not
+// place yet is COUNTED, so the line says what the event carried and did not land.
+static void tr_applyEventGrant(const CvGrants* pGrant, CvPlayer& player, CvCity* pCity, TrEventApplied& kApplied)
+{
+	const CvCascadeEvalFlags kFlags;
+	const std::map<int, std::vector<int> >& buckets = pGrant->lists();
+	for (std::map<int, std::vector<int> >::const_iterator bucketIt = buckets.begin(); bucketIt != buckets.end(); ++bucketIt)
+	{
+		const int iBucket = bucketIt->first;
+		const std::vector<int>& ids = bucketIt->second;
+		for (size_t i = 0; i < ids.size(); ++i)
+		{
+			if (iBucket == tr_keyBuildings && ids[i] >= 0)
+			{
+				const CvCondition* pEnabled = pGrant->listCond(iBucket, i);
+				if (pGrant->listScope(iBucket, i) == tr_keyScopeEmpire)
+				{
+					foreach_(CvCity* pLoopCity, player.cities())
+					{
+						kApplied.iBuildings += tr_placeGrantedBuilding(pLoopCity, player, ids[i], pEnabled, kFlags);
+					}
+				}
+				else
+				{
+					kApplied.iBuildings += tr_placeGrantedBuilding(pCity, player, ids[i], pEnabled, kFlags);
+				}
+			}
+			else if (iBucket == tr_keyUnits && ids[i] >= 0)
+			{
+				if (player.createUnit((UnitTypes)ids[i], pCity->getX(), pCity->getY()) != NULL)
+				{
+					++kApplied.iUnits;
+				}
+			}
+			else
+			{
+				++kApplied.iUnapplied;
+			}
+		}
+	}
+	kApplied.iUnapplied += pGrant->pulseCount();
+}
+
+// `fires` sets another event off for the same player, now, through the same fact a hand fire announces. A delayed
+// fire is not applied yet and counts as unapplied; its odds are drawn here, off the synchronized stream.
+static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, TrEventApplied& kApplied)
+{
+	for (size_t i = 0; i < kAction.fires.size(); ++i)
+	{
+		const CvTriggerFire& kFire = kAction.fires[i];
+		if (kFire.delay > 0)
+		{
+			++kApplied.iUnapplied;
+			continue;
+		}
+		if (kFire.chance > 0 && GC.getGame().getSorenRandNum(10000, "Event Fires Chance") >= kFire.chance)
+		{
+			continue;
+		}
+		++kApplied.iFired;
+		emitEventSetOff(iPlayer, kFire.eventId);
+	}
+}
+
+// A `fires` chain is followed synchronously, so an event that sets itself off (directly or round a loop) would
+// never return; the chain stops at this depth and the line that hits it says so.
+static const int TR_EVENT_MAX_DEPTH = 16;
+static int s_iEventDepth = 0;
+
+// THE EVENT FIRES (triggers.md, how an event is chosen, step 4): the data never targets, so the engine finds the
+// contexts its condition holds in -- each of the player's cities, with the player -- and picks ONE off the
+// synchronized stream. Its action applies there; an event offering `choices` waits on the player's pick, which is
+// not applied yet, so it is reported and nothing lands.
+static void tr_setOffEvent(int iPlayer, int iEvent)
+{
+	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
+	if (pEvent == NULL || pEvent->getTriggers() == NULL) return;
+
+	const std::vector<CvTriggerEntry*>& entries = pEvent->getTriggers()->entries();
+	for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
+	{
+		const CvTriggerEntry* pEntry = entries[iEntry];
+		const CvCascadeEvalFlags kFlags;
+		std::vector<CvCity*> aContexts;
+		foreach_(CvCity* pLoopCity, player.cities())
+		{
+			if (pEntry->condition != NULL)
+			{
+				CvCascadeEvalCtx ec;
+				pLoopCity->getCityContext().fillEvalCtx(ec);
+				player.getEmpireContext().fillEvalCtx(ec);
+				EnablerKernel::wireOperatingBuildings(pLoopCity, ec);
+				if (!cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+			}
+			aContexts.push_back(pLoopCity);
+		}
+
+		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
+		ev.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, iEvent).addI(TF_CONTEXTS, (int)aContexts.size());
+		if (aContexts.empty())
+		{
+			eventSpine().emit(ev);
+			continue;
+		}
+		const int iPick = (aContexts.size() == 1) ? 0 : GC.getGame().getSorenRandNum((int)aContexts.size(), "Event Context");
+		CvCity* pCity = aContexts[iPick];
+		ev.addI(TF_CITY, pCity->getID());
+
+		TrEventApplied kApplied;
+		if (!pEntry->choices.empty())
+		{
+			ev.addI(TF_CHOICES, (int)pEntry->choices.size());
+		}
+		else if (s_iEventDepth >= TR_EVENT_MAX_DEPTH)
+		{
+			ev.addI(TF_SUPPRESSED, 1);
+		}
+		else
+		{
+			const CvTriggerAction& kAction = pEntry->action;
+			if (kAction.grant != NULL)
+			{
+				tr_applyEventGrant(kAction.grant, player, pCity, kApplied);
+			}
+			if (kAction.destroySelf || !kAction.promotePromotions.empty() || kAction.heal != 0 || kAction.healFull
+			||  kAction.propertyId >= 0)
+			{
+				++kApplied.iUnapplied;
+			}
+			++s_iEventDepth;
+			tr_applyEventFires(kAction, iPlayer, kApplied);
+			--s_iEventDepth;
+		}
+		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits)
+		  .addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
+		eventSpine().emit(ev);
+	}
+}
+
 void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 {
 	if (e.eKind != EVENTKIND_DOMAIN) return;
@@ -1248,6 +1412,7 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	// the perf/observability fact, not a grant trigger. Legacy ran the per-turn spawn inside CvCity::doTurn within
 	// CvPlayer::doTurn, so the player boundary is the ordering-faithful grain.
 	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); } break;
+	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType); break;
 	// The city GREW -- its own plot's feature may have a population threshold it has now crossed.
 	// iC = owner, iSrcLoc = city. Withheld during the save read like every other apply: the saved plot already
 	// carries whatever feature it should, and mutating the map mid-stream is not this machine's business.

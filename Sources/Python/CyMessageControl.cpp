@@ -25,6 +25,11 @@ void CyMessageControl::sendEmpireSplit(int /*PlayerTypes*/ ePlayer, int iAreaId)
 	CvMessageControl::getInstance().sendEmpireSplit((PlayerTypes) ePlayer, iAreaId);
 }
 
+void CyMessageControl::sendSetOffEvent(int /*PlayerTypes*/ ePlayer, int /*EventTypes*/ eEvent)
+{
+	CvMessageControl::getInstance().sendSetOffEvent((PlayerTypes)ePlayer, (EventTypes)eEvent);
+}
+
 void CyMessageControl::sendResearch(int eTech, bool bShift)
 {
 	CvMessageControl::getInstance().sendResearch((TechTypes)eTech, -1, bShift);
@@ -85,6 +90,7 @@ void CyMessageControl::pythonPublish()
 		.def("sendAdvancedStartAction", &CyMessageControl::sendAdvancedStartAction)
 		.def("sendModNetMessage", &CyMessageControl::sendModNetMessage)
 		.def("sendEmpireSplit", &CyMessageControl::sendEmpireSplit)
+		.def("sendSetOffEvent", &CyMessageControl::sendSetOffEvent)
 		.def("GetFirstBadConnection", &CyMessageControl::GetFirstBadConnection)
 		.def("GetConnState", &CyMessageControl::GetConnState)
 	;
