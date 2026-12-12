@@ -64,6 +64,7 @@ private:
 	bool launchKickedPopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchVassalDemandTributePopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchVassalGrantTributePopup(CvPopup* pPopup, CvPopupInfo &info);
+	bool launchEventPopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchFreeColonyPopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchLaunchPopup(CvPopup* pPopup, CvPopupInfo &info);
 	bool launchFoundReligionPopup(CvPopup* pPopup, CvPopupInfo &info);

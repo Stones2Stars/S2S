@@ -498,6 +498,8 @@ struct EventTriggeredData
 	CvWString m_szText;
 	CvWString m_szGlobalText;
 	bool m_bExpired;
+	// Which of the event's `triggers` entries fired -- the one whose `choices` await the player's pick.
+	int m_iEntry;
 
 	EventTriggeredData()
 		: m_iId(0)
@@ -514,6 +516,7 @@ struct EventTriggeredData
 		, m_eCorporation(NO_CORPORATION)
 		, m_eBuilding(NO_BUILDING)
 		, m_bExpired(false)
+		, m_iEntry(0)
 	{}
 
 	int getID() const;

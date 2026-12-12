@@ -6,6 +6,7 @@
 #include "CvGameCoreDLL.h"
 #include "Engine/CvArea.h"
 #include "UI/CvArtFileMgr.h"
+#include "Triggers/CvTriggerEngine.h"   // the choice popup's reads of a fired event's record
 #include "CvBuildingInfo.h"
 #include "Engine/CvCity.h"
 #include "CvDLLButtonPopup.h"
@@ -686,6 +687,15 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 
 			break;
 		}
+		// A fired event's choice popup: the button is the choice's INDEX, sent back with the record it answers.
+		case BUTTONPOPUP_EVENT:
+		{
+			if (pPopupReturn->getButtonClicked() >= 0)
+			{
+				CvMessageControl::getInstance().sendEventChoice(GC.getGame().getActivePlayer(), info.getData1(), pPopupReturn->getButtonClicked());
+			}
+			break;
+		}
 		case BUTTONPOPUP_FREE_COLONY:
 		{
 			if (pPopupReturn->getButtonClicked() > 0)
@@ -1066,6 +1076,10 @@ bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 		case BUTTONPOPUP_VASSAL_GRANT_TRIBUTE:
 		{
 			return launchVassalGrantTributePopup(pPopup, info);
+		}
+		case BUTTONPOPUP_EVENT:
+		{
+			return launchEventPopup(pPopup, info);
 		}
 		case BUTTONPOPUP_FREE_COLONY:
 		{
@@ -2313,6 +2327,53 @@ bool CvDLLButtonPopup::launchVassalGrantTributePopup(CvPopup* pPopup, CvPopupInf
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_VASSAL_GRANT_TRIBUTE_NO"), NULL, 1, WIDGET_GENERAL);
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
 
+	return true;
+}
+
+// A fired event's choices (docs/specs/triggers.md): the event's text and one button per choice, its index the button
+// id. A choice the context does not offer shows greyed. There is no way to close the popup while a choice is offered.
+bool CvDLLButtonPopup::launchEventPopup(CvPopup* pPopup, CvPopupInfo &info)
+{
+	const CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
+	const EventTriggeredData* pRecord = kActivePlayer.getEventTriggered(info.getData1());
+	if (pRecord == NULL)
+	{
+		return false;
+	}
+
+	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, triggerEventText(*pRecord));
+
+	bool bOffered = false;
+	const int iChoices = triggerEventChoiceCount(*pRecord);
+	for (int iChoice = 0; iChoice < iChoices; ++iChoice)
+	{
+		CvWString szChoice = triggerEventChoiceText(*pRecord, iChoice);
+		if (szChoice.empty())
+		{
+			szChoice = CvWString::format(L"%d", iChoice + 1);
+		}
+		if (triggerEventChoiceOffered(*pRecord, iChoice))
+		{
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, szChoice, NULL, iChoice, WIDGET_CHOOSE_EVENT, iChoice, info.getData1());
+			bOffered = true;
+		}
+		else
+		{
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, szChoice, ARTFILEMGR.getInterfaceArtInfo("INTERFACE_EVENT_UNAVAILABLE_BULLET")->getPath(), -1, WIDGET_CHOOSE_EVENT, iChoice, info.getData1(), false);
+		}
+	}
+	if (!bOffered)
+	{
+		return false;
+	}
+
+	const CvPlot* pPlot = GC.getMap().plot(pRecord->m_iPlotX, pRecord->m_iPlotY);
+	if (pPlot != NULL && pPlot->isInViewport())
+	{
+		gDLL->getInterfaceIFace()->lookAt(pPlot->getPoint(), CAMERALOOKAT_NORMAL);
+	}
+
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
 	return true;
 }
 

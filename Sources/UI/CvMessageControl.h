@@ -23,6 +23,7 @@ public:
 	void sendFoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, ReligionTypes eSlotReligion);
 	DllExport void sendLaunch(PlayerTypes ePlayer, VictoryTypes eVictory);
 	void sendSetOffEvent(PlayerTypes ePlayer, EventTypes eEvent);
+	void sendEventChoice(PlayerTypes ePlayer, int iRecord, int iChoice);
 	DllExport void sendJoinGroup(int iUnitID, int iHeadID);
 	void sendPushMission(int iUnitID, MissionTypes eMission, int iData1, int iData2, int iFlags, bool bShift);
 	void sendAutoMission(int iUnitID);

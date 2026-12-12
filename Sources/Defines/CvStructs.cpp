@@ -102,6 +102,7 @@ void EventTriggeredData::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "EventTriggeredData",REMAPPED_CLASS_TYPE_BUILDINGS,(int*)&m_eBuilding);
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData",m_szText);
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData",m_szGlobalText);
+	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iEntry);
 
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
@@ -130,6 +131,7 @@ void EventTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_BUILDINGS, m_eBuilding);
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szText);
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szGlobalText);
+	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iEntry);
 
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }

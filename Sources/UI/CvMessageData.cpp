@@ -54,6 +54,8 @@ CvMessageData* CvMessageData::createMessage(GameMessageTypes eType)
 		return new CvNetLaunchSpaceship();
 	case GAMEMESSAGE_EVENT_TRIGGERED:
 		return new CvNetSetOffEvent();
+	case GAMEMESSAGE_EVENT_CHOICE:
+		return new CvNetEventChoice();
 	case GAMEMESSAGE_JOIN_GROUP:
 		return new CvNetJoinGroup();
 	case GAMEMESSAGE_PUSH_MISSION:
@@ -799,6 +801,46 @@ void CvNetSetOffEvent::SetFromBuffer(FDataStreamBase* pStream)
 {
 	pStream->Read((int*)&m_ePlayer);
 	pStream->Read((int*)&m_eEvent);
+}
+
+CvNetEventChoice::CvNetEventChoice(PlayerTypes ePlayer, int iRecord, int iChoice) : CvMessageData(GAMEMESSAGE_EVENT_CHOICE),
+	m_ePlayer(ePlayer),
+	m_iRecord(iRecord),
+	m_iChoice(iChoice)
+{
+}
+
+void CvNetEventChoice::Debug(char* szAddendum)
+{
+	sprintf(szAddendum, "Event choice picked");
+}
+
+void CvNetEventChoice::Execute()
+{
+	CvSyncedScope syncedScope;
+	if (m_ePlayer <= NO_PLAYER || m_ePlayer >= MAX_PLAYERS)
+	{
+		return;
+	}
+	const EventTriggeredData* pRecord = GET_PLAYER(m_ePlayer).getEventTriggered(m_iRecord);
+	if (pRecord != NULL)
+	{
+		emitEventChoiceMade((int)m_ePlayer, (int)pRecord->m_eEvent, m_iRecord, m_iChoice);
+	}
+}
+
+void CvNetEventChoice::PutInBuffer(FDataStreamBase* pStream)
+{
+	pStream->Write(m_ePlayer);
+	pStream->Write(m_iRecord);
+	pStream->Write(m_iChoice);
+}
+
+void CvNetEventChoice::SetFromBuffer(FDataStreamBase* pStream)
+{
+	pStream->Read((int*)&m_ePlayer);
+	pStream->Read(&m_iRecord);
+	pStream->Read(&m_iChoice);
 }
 
 CvNetJoinGroup::CvNetJoinGroup() : CvMessageData(GAMEMESSAGE_JOIN_GROUP), m_ePlayer(NO_PLAYER), m_iUnitID(-1), m_iHeadID(-1)

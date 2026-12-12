@@ -20,6 +20,7 @@
 #include "Infos/CvEraInfo.h"      // InfoRepo<CvEraInfo> (game-start era grants)
 #include "Infos/CvHandicapInfo.h" // InfoRepo<CvHandicapInfo> (game-start handicap grants)
 #include "Infos/CvEventInfo.h"    // InfoRepo<CvEventInfo> (an event set off)
+#include "CvPopupInfo.h"          // the choice popup a fired event puts up for a human
 #include "AI/CvPlayerAI.h"        // GET_PLAYER -- the player's civ/era/handicap for the game-start resolve
 #include "AI/CvTeamAI.h"          // GET_TEAM -- the obsolete-building guard on a granted placement
 #include "Engine/CvGame.h"        // GC.getGame().getStartEra() -- the era the game-start grants key on
@@ -58,7 +59,8 @@ enum GrFld
 	TF_TRAIT,                                                // the trait half of the free-promotion relation
 	TF_EVENT, TF_CONTEXTS, TF_UNITS, TF_FIRED, TF_CHOICES,   // an event set off: where it could happen, and what landed
 	TF_UNAPPLIED,                                            // verbs the event carries that the engine does not apply yet
-	TF_PLOT                                                  // the plot an event picked to happen on
+	TF_PLOT,                                                 // the plot an event picked to happen on
+	TF_CHOICE, TF_EXPIRED                                    // the pick among an event's choices; 1 = it went unanswered
 };
 static const char* tr_prefix(int evt)
 {
@@ -121,6 +123,8 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_CHOICES:        return "choices";
 	case TF_UNAPPLIED:      return "unapplied";
 	case TF_PLOT:           return "plot";
+	case TF_CHOICE:         return "choice";
+	case TF_EXPIRED:        return "expired";
 	default:                return NULL;
 	}
 }
@@ -1257,6 +1261,10 @@ static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, TrEv
 static const int TR_EVENT_MAX_DEPTH = 16;
 static int s_iEventDepth = 0;
 
+// An unanswered choice expires this many turns after its event fired (triggers.md: a safety net for a pick that
+// never arrives -- the popup offers no way to close it while an option is available).
+static const int TR_EVENT_CHOICE_TURNS = 2;
+
 // One place an event can happen: a city of the player and a plot of that city's vicinity, tested together.
 struct TrEventContext
 {
@@ -1264,10 +1272,70 @@ struct TrEventContext
 	const CvPlot* pPlot;
 };
 
+// The evaluation for one context of an event: the city's and the player's contexts, the operating set, and the plot
+// bound as the evaluation's target.
+static void tr_fillEventCtx(const CvPlayer& player, const CvCity* pCity, const CvPlot* pPlot, CvCascadeEvalCtx& ec)
+{
+	pCity->getCityContext().fillEvalCtx(ec);
+	player.getEmpireContext().fillEvalCtx(ec);
+	EnablerKernel::wireOperatingBuildings(pCity, ec);
+	ec.target = CASC_TARGET_PLOT;
+	ec.plotContext = &pPlot->getPlotContext();
+}
+
+// One action of an event, applied where it fired.
+static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, CvCity* pCity, TrEventApplied& kApplied)
+{
+	if (kAction.grant != NULL)
+	{
+		tr_applyEventGrant(kAction.grant, GET_PLAYER((PlayerTypes)iPlayer), pCity, kApplied);
+	}
+	if (kAction.destroySelf || !kAction.promotePromotions.empty() || kAction.heal != 0 || kAction.healFull
+	||  kAction.propertyId >= 0)
+	{
+		++kApplied.iUnapplied;
+	}
+	++s_iEventDepth;
+	tr_applyEventFires(kAction, iPlayer, kApplied);
+	--s_iEventDepth;
+}
+
+// Whether a choice is offered in a context: its own `enabled` / `disabled` precondition (triggers.md, what a choice
+// offers). Whether its action can land is not asked yet.
+static bool tr_eventChoiceOffered(const CvTriggerChoice& kChoice, const CvCascadeEvalCtx& ec)
+{
+	const CvCascadeEvalFlags kFlags;
+	if (kChoice.enabled != NULL && !cascadeEvalCondition(kChoice.enabled, ec, kFlags)) return false;
+	if (kChoice.disabled != NULL && cascadeEvalCondition(kChoice.disabled, ec, kFlags)) return false;
+	return true;
+}
+
+// The record's event entry, or NULL when the record names nothing the loaded data still has.
+static const CvTriggerEntry* tr_recordEntry(const EventTriggeredData& kRecord)
+{
+	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get((int)kRecord.m_eEvent);
+	if (pEvent == NULL || pEvent->getTriggers() == NULL) return NULL;
+	const std::vector<CvTriggerEntry*>& entries = pEvent->getTriggers()->entries();
+	if (kRecord.m_iEntry < 0 || kRecord.m_iEntry >= (int)entries.size()) return NULL;
+	return entries[kRecord.m_iEntry];
+}
+
+// The record's context, or false when its city or plot is gone.
+static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, CvCity** ppCity)
+{
+	const CvPlayer& player = GET_PLAYER(kRecord.m_ePlayer);
+	CvCity* pCity = player.getCity(kRecord.m_iCityId);
+	const CvPlot* pPlot = GC.getMap().plot(kRecord.m_iPlotX, kRecord.m_iPlotY);
+	if (pCity == NULL || pPlot == NULL) return false;
+	tr_fillEventCtx(player, pCity, pPlot, ec);
+	if (ppCity != NULL) *ppCity = pCity;
+	return true;
+}
+
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
-// the contexts the event's condition holds in -- each city of the player with each plot of its vicinity, the plot
-// bound as the evaluation's target -- and picks ONE off the synchronized stream. Its action applies there; an event
-// offering `choices` waits on the player's pick, which is not applied yet, so it is reported and nothing lands.
+// the contexts the event's condition holds in -- each city of the player with each plot of its vicinity -- and picks
+// ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
+// fired and waits on the player's pick, which a human answers in the choice popup.
 static void tr_setOffEvent(int iPlayer, int iEvent)
 {
 	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
@@ -1283,14 +1351,10 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 		std::vector<TrEventContext> aContexts;
 		foreach_(CvCity* pLoopCity, player.cities())
 		{
-			CvCascadeEvalCtx ec;
-			pLoopCity->getCityContext().fillEvalCtx(ec);
-			player.getEmpireContext().fillEvalCtx(ec);
-			EnablerKernel::wireOperatingBuildings(pLoopCity, ec);
-			ec.target = CASC_TARGET_PLOT;
 			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
 			{
-				ec.plotContext = &pLoopPlot->getPlotContext();
+				CvCascadeEvalCtx ec;
+				tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
 				if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
 				TrEventContext kContext;
 				kContext.pCity = pLoopCity;
@@ -1314,7 +1378,21 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 		TrEventApplied kApplied;
 		if (!pEntry->choices.empty())
 		{
+			EventTriggeredData* pRecord = player.addEventTriggered();
+			pRecord->m_eEvent = (EventTypes)iEvent;
+			pRecord->m_iEntry = (int)iEntry;
+			pRecord->m_iTurn = GC.getGame().getGameTurn();
+			pRecord->m_ePlayer = (PlayerTypes)iPlayer;
+			pRecord->m_iCityId = pCity->getID();
+			pRecord->m_iPlotX = pPlot->getX();
+			pRecord->m_iPlotY = pPlot->getY();
 			ev.addI(TF_CHOICES, (int)pEntry->choices.size());
+			// A human answers in the popup; the AI's pick waits on its valuation (event-port.md), so its record
+			// stands until it expires.
+			if (player.isHumanPlayer())
+			{
+				player.addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, pRecord->getID()));
+			}
 		}
 		else if (s_iEventDepth >= TR_EVENT_MAX_DEPTH)
 		{
@@ -1322,24 +1400,124 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 		}
 		else
 		{
-			const CvTriggerAction& kAction = pEntry->action;
-			if (kAction.grant != NULL)
-			{
-				tr_applyEventGrant(kAction.grant, player, pCity, kApplied);
-			}
-			if (kAction.destroySelf || !kAction.promotePromotions.empty() || kAction.heal != 0 || kAction.healFull
-			||  kAction.propertyId >= 0)
-			{
-				++kApplied.iUnapplied;
-			}
-			++s_iEventDepth;
-			tr_applyEventFires(kAction, iPlayer, kApplied);
-			--s_iEventDepth;
+			tr_applyEventAction(pEntry->action, iPlayer, pCity, kApplied);
 		}
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits)
 		  .addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
 		eventSpine().emit(ev);
 	}
+}
+
+// THE PICK (triggers.md: the pick travels as the choice's INDEX and is checked against the list before it applies).
+// The chosen action applies in the context the event fired in, and the record goes.
+static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
+{
+	if (iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	const EventTriggeredData* pRecord = player.getEventTriggered(iRecord);
+	if (pRecord == NULL) return;
+
+	CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
+	ev.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, (int)pRecord->m_eEvent).addI(TF_CHOICE, iChoice);
+
+	const CvTriggerEntry* pEntry = tr_recordEntry(*pRecord);
+	CvCascadeEvalCtx ec;
+	CvCity* pCity = NULL;
+	TrEventApplied kApplied;
+	if (pEntry != NULL && iChoice >= 0 && iChoice < (int)pEntry->choices.size()
+	&&  tr_recordCtx(*pRecord, ec, &pCity) && tr_eventChoiceOffered(*pEntry->choices[iChoice], ec))
+	{
+		ev.addI(TF_CITY, pCity->getID());
+		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, pCity, kApplied);
+		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits)
+		  .addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
+	}
+	else
+	{
+		ev.addI(TF_SUPPRESSED, 1);   // a pick the list does not offer, or a context that no longer stands: nothing applies
+	}
+	player.deleteEventTriggered(iRecord);
+	eventSpine().emit(ev);
+}
+
+// The safety net: a record whose choice went unanswered for TR_EVENT_CHOICE_TURNS turns goes, unapplied.
+static void tr_expireEventChoices(int iPlayer)
+{
+	if (iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	const int iTurn = GC.getGame().getGameTurn();
+	std::vector<int> aExpired;
+	int iIter = 0;
+	for (const EventTriggeredData* pRecord = player.firstEventTriggered(&iIter); pRecord != NULL; pRecord = player.nextEventTriggered(&iIter))
+	{
+		if (iTurn - pRecord->m_iTurn >= TR_EVENT_CHOICE_TURNS)
+		{
+			aExpired.push_back(pRecord->getID());
+		}
+	}
+	for (size_t i = 0; i < aExpired.size(); ++i)
+	{
+		const EventTriggeredData* pRecord = player.getEventTriggered(aExpired[i]);
+		eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1)
+			.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, (int)pRecord->m_eEvent).addI(TF_EXPIRED, 1));
+		player.deleteEventTriggered(aExpired[i]);
+	}
+}
+
+// ===================== the choice popup's reads (CvDLLButtonPopup) =====================
+
+// One of a list of texts whose condition holds in the record's context, drawn at random off the ASYNC stream: the
+// draw only decides what is shown (triggers.md). Empty when none holds.
+static CvWString tr_eventTextOf(const std::vector<CvTriggerText*>& texts, const CvCascadeEvalCtx& ec)
+{
+	const CvCascadeEvalFlags kFlags;
+	std::vector<const CvTriggerText*> aHolding;
+	for (size_t i = 0; i < texts.size(); ++i)
+	{
+		const CvTriggerText* pText = texts[i];
+		if (pText->enabled != NULL && !cascadeEvalCondition(pText->enabled, ec, kFlags)) continue;
+		if (pText->disabled != NULL && cascadeEvalCondition(pText->disabled, ec, kFlags)) continue;
+		aHolding.push_back(pText);
+	}
+	if (aHolding.empty()) return CvWString();
+	const int iPick = (aHolding.size() == 1) ? 0 : GC.getASyncRand().get((unsigned short)aHolding.size(), "Event text");
+	return gDLL->getText(aHolding[iPick]->key.c_str());
+}
+
+CvWString triggerEventText(const EventTriggeredData& kRecord)
+{
+	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
+	CvCascadeEvalCtx ec;
+	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, NULL)) return CvWString();
+	return tr_eventTextOf(pEntry->text, ec);
+}
+
+int triggerEventChoiceCount(const EventTriggeredData& kRecord)
+{
+	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
+	return (pEntry != NULL) ? (int)pEntry->choices.size() : 0;
+}
+
+CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice)
+{
+	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
+	CvCascadeEvalCtx ec;
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, NULL))
+	{
+		return CvWString();
+	}
+	return tr_eventTextOf(pEntry->choices[iChoice]->text, ec);
+}
+
+bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
+{
+	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
+	CvCascadeEvalCtx ec;
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, NULL))
+	{
+		return false;
+	}
+	return tr_eventChoiceOffered(*pEntry->choices[iChoice], ec);
 }
 
 void CvTriggerEngine::onEvent(const CvSpineEvent& e)
@@ -1427,8 +1605,9 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	// The per-turn provisions (increment 5). PLAYER-scoped only -- the GAME-scope boundary carries iC = -1 and is
 	// the perf/observability fact, not a grant trigger. Legacy ran the per-turn spawn inside CvCity::doTurn within
 	// CvPlayer::doTurn, so the player boundary is the ordering-faithful grain.
-	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); } break;
+	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); } break;
 	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType); break;
+	case SEVT_EVENT_CHOICE_MADE: tr_applyEventChoice(e.iC, e.iA, e.iB); break;
 	// The city GREW -- its own plot's feature may have a population threshold it has now crossed.
 	// iC = owner, iSrcLoc = city. Withheld during the save read like every other apply: the saved plot already
 	// carries whatever feature it should, and mutating the map mid-stream is not this machine's business.

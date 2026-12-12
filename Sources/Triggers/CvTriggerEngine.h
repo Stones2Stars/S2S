@@ -31,4 +31,12 @@ public:
 //	Register the trigger consumer + its [TRIGGERS] spine domain (idempotent). Called from spineRegisterConsumers.
 void triggerRegisterConsumer();
 
+//	The choice popup's reads of a fired event's record: the text the player reads, and each choice's line and whether
+//	it is offered there. The popup only shows them; the pick goes back as a message and the engine applies it.
+struct EventTriggeredData;
+CvWString triggerEventText(const EventTriggeredData& kRecord);
+int triggerEventChoiceCount(const EventTriggeredData& kRecord);
+CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice);
+bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice);
+
 #endif // CV_TRIGGER_ENGINE_H

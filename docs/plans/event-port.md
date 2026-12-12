@@ -137,8 +137,13 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Ending another event or quest.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
-- The trigger engine applies a `fires` with a `delay`, and offers and applies the parsed `choices`, showing their
-  `text` and `announcement` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The trigger engine applies a `fires` with a `delay`, shows an event's and a choice's `announcement` to the other
+  players, and offers a choice only where its action can land beside its own `enabled` / `disabled`
+  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The AI answers a fired event's `choices`, valuing each by what its action does; until it does, an AI's choice
+  stands unanswered until it expires.
+- An event's and a choice's help text is generated from the action and shown beside its `text`, in the choice
+  popup and its buttons' hover (`WIDGET_CHOOSE_EVENT`).
 - The event engine's context search reaches a unit on the plot and the counterpart beside the city and the plot of
   its vicinity, the plots outside the vicinity the condition describes (`{ "BORDERS": "self" }`), and the
   per-turn random pick; each effect lands on the object of its own scope in the context it picks

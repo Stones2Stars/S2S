@@ -393,8 +393,8 @@ enum SpineDomainField
 	//	surface is not verifiable (validation.md). BEFORE is the pre-combat snapshot updateCombat takes just
 	//	ahead of resolveCombat, so BEFORE == AFTER on a win means the winner took none.
 	SPF_WINNER_DAMAGE_BEFORE, SPF_WINNER_DAMAGE_AFTER, SPF_WINNER_MAX_HP,
-	// the event set off
-	SPF_EVENT,
+	// the event set off, and the pick among its choices
+	SPF_EVENT, SPF_CHOICE,
 	// the traded-item fact: WHAT moved and BETWEEN WHOM, plus the deal it belonged to (correlation only, so a
 	// reader can see several items ending together because one agreement was cancelled).
 	// ⚠ SPF_TRADE_DATA is SFT_INT deliberately: it is a BONUS only for TRADE_RESOURCES and a tech / city / unit
@@ -595,6 +595,7 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_CIVIC_ADOPTED:                    return "[SPINE/EMPIRE] civicAdopted";
 	case SEVT_PLAYER_INIT:                      return "[SPINE/EMPIRE] playerInit";
 	case SEVT_EVENT_SET_OFF:                    return "[SPINE/EMPIRE] eventSetOff";
+	case SEVT_EVENT_CHOICE_MADE:                return "[SPINE/EMPIRE] eventChoiceMade";
 	case SEVT_NAME_CHANGE:                      return "[SPINE/GAME] nameChange";
 	case SEVT_CITY_BUILDING_PROCESSED:          return "[SPINE/CITY] cityBuildingProcessed";
 	case SEVT_LOAD_PIPELINE:                    return "[SPINE/GAME] loadPipeline";
@@ -673,6 +674,7 @@ static const char* spineDomainFieldInfo(int iFieldTag, SpineFieldType* peType)
 	case SPF_WINNER_DAMAGE_AFTER:  *peType = SFT_INT; return "winnerDmgAfter";
 	case SPF_WINNER_MAX_HP:        *peType = SFT_INT; return "winnerMaxHP";
 	case SPF_EVENT:       *peType = SFT_EVENT;       return "event";
+	case SPF_CHOICE:      *peType = SFT_INT;         return "choice";
 	case SPF_TRADE_ITEM:  *peType = SFT_INT;         return "item";
 	case SPF_TRADE_DATA:  *peType = SFT_INT;         return "data";
 	case SPF_FROM_PLAYER: *peType = SFT_PLAYER;      return "fromPlayer";
@@ -2299,6 +2301,14 @@ void emitEventSetOff(int iPlayer, int iEvent)
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EVENT_SET_OFF, iEvent, 0, 0, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
 	e.addI(SPF_EVENT, iEvent).addI(SPF_OWNER, iPlayer);
+	eventSpine().emit(e);
+}
+
+void emitEventChoiceMade(int iPlayer, int iEvent, int iRecord, int iChoice)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EVENT_CHOICE_MADE, iEvent, iRecord, iChoice, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_EVENT, iEvent).addI(SPF_OWNER, iPlayer).addI(SPF_ENTITY_ID, iRecord).addI(SPF_CHOICE, iChoice);
 	eventSpine().emit(e);
 }
 

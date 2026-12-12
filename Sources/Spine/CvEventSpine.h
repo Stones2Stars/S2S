@@ -811,6 +811,9 @@ enum SpineDomainEvent
 	// (docs/specs/triggers.md). It names the event and the player only: WHERE it happens is the trigger engine's to
 	// find. iType = Event, iC = player.
 	SEVT_EVENT_SET_OFF              = 185,
+	// A player PICKED one of a fired event's choices. The pick is the choice's INDEX in the event's list, and the
+	// record names the event and the context it fired in. iType = Event, iA = the record, iB = the choice, iC = player.
+	SEVT_EVENT_CHOICE_MADE          = 186,
 
 	// ⛔ ONE TRADED ITEM TAKING EFFECT BETWEEN TWO EMPIRES -- iType = TradeableItems, iA = the item's data (a
 	// BONUS for TRADE_RESOURCES, a tech/city/unit id otherwise), iB = from-player, iC = to-player. The deal id
@@ -1187,6 +1190,7 @@ void emitReligionFounded(int iPlayer, int iReligion, int iSlotReligion, int iCit
 void emitCivicAdopted(int iPlayer, int iCivic, int iOldCivic);
 void emitPlayerInit(int iPlayer);
 void emitEventSetOff(int iPlayer, int iEvent);
+void emitEventChoiceMade(int iPlayer, int iEvent, int iRecord, int iChoice);
 
 // The load-lifecycle bracket (event-spine.md the load-RESEED): emit STARTED before the save read begins, FINISHED
 // after it completes. Result-producers (grants) suppress between them; the cache-build consumer stays load-active.
