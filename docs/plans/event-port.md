@@ -76,6 +76,9 @@ data is what is ported:
 - Every `isHuman()` branch in the event Python is authored as it stands, with `IS_HUMAN`
   ([a predicate, never a field](../specs/triggers.md#an-event--event_namejson)); whether a branch keeps its
   human/AI difference is a data decision made afterwards.
+- Each event's conditions are checked against what the event is about, the tech window above all: the legacy
+  obsolete-tech lists came across as they were and often fit nothing in the event. Sports League stops at
+  Satellites or Ecology while a national sports league is a modern thing.
 
 ## The event entity
 - Delete the legacy event XML (`Assets/XML/Events/CIV4EventInfos.xml`, `CIV4EventTriggerInfos.xml` and the
@@ -136,12 +139,10 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   [ … ] }`.
 - The trigger engine applies a `fires` with a `delay`, and offers and applies the parsed `choices`, showing their
   `text` and `announcement` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
-- The event engine's context search reaches a plot, a unit there and the counterpart beside the player's cities,
-  and each effect lands on the object of its own scope in the context it picks
+- The event engine's context search reaches a unit on the plot and the counterpart beside the city and the plot of
+  its vicinity, the plots outside the vicinity the condition describes (`{ "BORDERS": "self" }`), and the
+  per-turn random pick; each effect lands on the object of its own scope in the context it picks
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
-- The plot context of a city's vicinity walk binds each plot, and the plot atoms answer about it ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md):
-  target-relative). Today `HAS_TERRAIN`, `HAS_FEATURE` and `HAS_IMPROVEMENT` read a bound plot only when a unit is
-  bound, and the `TERRAIN_` / `FEATURE_` / `IMPROVEMENT_` / `ROUTE_` atoms always scan the city's radius.
 - The player's count of each event's occurrences, saved on the player, and the tally's `EVENT_` domain that
   reads it ([tally.md §5](../specs/tally.md#5-domain-coverage)); `m_triggersFired` is its `min: 1` case and goes.
   The saved record of the events that have occurred (`m_mapEventsOccured`) is that count's store, so an old save's

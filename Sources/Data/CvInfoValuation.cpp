@@ -452,6 +452,7 @@ void InfoValuation::fillEvalCtxAtPlot(const CvPlot& plot, CvCascadeEvalCtx& eval
 	//	set. The CITY fill is deliberately not used: it would overwrite the PLOT silo with the city centre's,
 	//	and this walk is anchored on THIS plot, so only the city half is taken.
 	evalCtx.plotContext = &plot.getPlotContext();
+	evalCtx.target = CASC_TARGET_PLOT;
 	const PlayerTypes eOwner = plot.getOwner();
 	if (eOwner != NO_PLAYER)
 	{

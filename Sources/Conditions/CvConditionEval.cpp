@@ -219,7 +219,19 @@ static bool ev_present(const CvCascadeEvalCtx& ctx, const CvCondition* a)
 		const CvPlot* pCityPlot = cityContext->cityPlot();
 		return pCityPlot == NULL || pCityPlot->isMapCategoryType((MapCategoryTypes)id);
 	}
-	// plot-substrate vicinity scans (owned, culture-grown radius)
+	// plot-substrate atoms are plot predicates, so target-relative (json §3.4/§3.5): a PLOT or UNIT target asks
+	// about the bound plot itself
+	const PlotContext* plotContext = ctx.plotContext;
+	if (ctx.target != CASC_TARGET_CITY && plotContext != NULL)
+	{
+		if (en_starts(t, "FEATURE_"))     return plotContext->hasFeature(a->id);
+		if (t == "TERRAIN_PEAK")          return plotContext->hasPeak();
+		if (t == "TERRAIN_HILL")          return plotContext->hasHills();
+		if (en_starts(t, "TERRAIN_"))     return plotContext->hasTerrain(a->id);
+		if (en_starts(t, "IMPROVEMENT_")) return plotContext->hasImprovement(a->id);
+		if (en_starts(t, "ROUTE_"))       return plotContext->hasRoute(a->id);
+	}
+	// a CITY target: the vicinity scans (owned, culture-grown radius)
 	if (en_starts(t, "FEATURE_"))     return ev_cityPlotHas(cityContext, evp_feature, a);
 	if (t == "TERRAIN_PEAK")          return ev_cityPlotHas(cityContext, evp_peak, a);
 	if (t == "TERRAIN_HILL")          return ev_cityPlotHas(cityContext, evp_hill, a);
@@ -511,16 +523,16 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	// every city fed by a provider building (the AQUEDUCT/WATER_TOWER chain -- the worked-plot yield collapse).
 	case CASC_PRED_HAS_FRESHWATER:  return (plotContext != NULL && plotContext->hasFreshWater())
 	                                     || (cityContext != NULL && cityContext->hasFreshWaterAccess());
-	// ⚖ TARGET-RELATIVE (json §3.5): a UNIT target asks about the tile it stands on -- an outcome gate, a
-	// promotion gate -- while a city target keeps the worked-radius reading. City evaluations bind their own tile
-	// as plotContext, so the bound plot alone cannot tell the two apart; the unit slot does.
-	case CASC_PRED_HAS_TERRAIN:     if (ctx.unit != NULL && plotContext != NULL) return plotContext->hasTerrain(pr->id);
+	// ⚖ TARGET-RELATIVE (json §3.5): a PLOT or UNIT target asks about the bound plot -- the plot itself, the tile
+	// the unit stands on -- while a city target keeps the worked-radius reading. A city evaluation binds its own
+	// tile as plotContext, so the bound plot alone cannot tell them apart; the ctx's target does.
+	case CASC_PRED_HAS_TERRAIN:     if (ctx.target != CASC_TARGET_CITY && plotContext != NULL) return plotContext->hasTerrain(pr->id);
 	                                return ev_cityPlotHas(cityContext, evp_workedTerrain, pr);
-	case CASC_PRED_HAS_FEATURE:     if (ctx.unit != NULL && plotContext != NULL)
+	case CASC_PRED_HAS_FEATURE:     if (ctx.target != CASC_TARGET_CITY && plotContext != NULL)
 	                                    return pr->id < 0 ? plotContext->hasFeatureAny() : plotContext->hasFeature(pr->id);
 	                                return pr->id < 0 ? ev_cityPlotHas(cityContext, evp_workedFeatureAny, pr)
 	                                                   : ev_cityPlotHas(cityContext, evp_workedFeature, pr);
-	case CASC_PRED_HAS_IMPROVEMENT: if (ctx.unit != NULL && plotContext != NULL) return plotContext->hasImprovement(pr->id);
+	case CASC_PRED_HAS_IMPROVEMENT: if (ctx.target != CASC_TARGET_CITY && plotContext != NULL) return plotContext->hasImprovement(pr->id);
 	                                return ev_cityPlotHas(cityContext, evp_workedImprovement, pr);
 	case CASC_PRED_CAN_FOUND:       return ctx.unit != NULL && plotContext != NULL
 	                                     && GET_PLAYER(ctx.unit->getOwner()).canFound(plotContext->x(), plotContext->y());

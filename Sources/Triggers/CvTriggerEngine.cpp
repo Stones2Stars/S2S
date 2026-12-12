@@ -57,7 +57,8 @@ enum GrFld
 	TF_ERA, TF_SPECIALISTS,                                  // the era-advance apply: which era, and how many specialists LANDED
 	TF_TRAIT,                                                // the trait half of the free-promotion relation
 	TF_EVENT, TF_CONTEXTS, TF_UNITS, TF_FIRED, TF_CHOICES,   // an event set off: where it could happen, and what landed
-	TF_UNAPPLIED                                             // verbs the event carries that the engine does not apply yet
+	TF_UNAPPLIED,                                            // verbs the event carries that the engine does not apply yet
+	TF_PLOT                                                  // the plot an event picked to happen on
 };
 static const char* tr_prefix(int evt)
 {
@@ -119,6 +120,7 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_FIRED:          return "fired";
 	case TF_CHOICES:        return "choices";
 	case TF_UNAPPLIED:      return "unapplied";
+	case TF_PLOT:           return "plot";
 	default:                return NULL;
 	}
 }
@@ -239,6 +241,7 @@ static int tr_promoteFromEntries(CvCity* pCity, CvUnit* pUnit, const CvInfo* j)
 	// question evaluates against nothing and quietly answers false.
 	EnablerKernel::wireOperatingBuildings(pCity, ec);
 	ec.unit = pUnit;                                  // the entry's condition may ask about the unit being promoted
+	ec.target = CASC_TARGET_UNIT;
 	CvCascadeEvalFlags kFlags;
 
 	int n = 0;
@@ -1254,10 +1257,17 @@ static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, TrEv
 static const int TR_EVENT_MAX_DEPTH = 16;
 static int s_iEventDepth = 0;
 
-// THE EVENT FIRES (triggers.md, how an event is chosen, step 4): the data never targets, so the engine finds the
-// contexts its condition holds in -- each of the player's cities, with the player -- and picks ONE off the
-// synchronized stream. Its action applies there; an event offering `choices` waits on the player's pick, which is
-// not applied yet, so it is reported and nothing lands.
+// One place an event can happen: a city of the player and a plot of that city's vicinity, tested together.
+struct TrEventContext
+{
+	CvCity* pCity;
+	const CvPlot* pPlot;
+};
+
+// THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
+// the contexts the event's condition holds in -- each city of the player with each plot of its vicinity, the plot
+// bound as the evaluation's target -- and picks ONE off the synchronized stream. Its action applies there; an event
+// offering `choices` waits on the player's pick, which is not applied yet, so it is reported and nothing lands.
 static void tr_setOffEvent(int iPlayer, int iEvent)
 {
 	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
@@ -1270,18 +1280,23 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 	{
 		const CvTriggerEntry* pEntry = entries[iEntry];
 		const CvCascadeEvalFlags kFlags;
-		std::vector<CvCity*> aContexts;
+		std::vector<TrEventContext> aContexts;
 		foreach_(CvCity* pLoopCity, player.cities())
 		{
-			if (pEntry->condition != NULL)
+			CvCascadeEvalCtx ec;
+			pLoopCity->getCityContext().fillEvalCtx(ec);
+			player.getEmpireContext().fillEvalCtx(ec);
+			EnablerKernel::wireOperatingBuildings(pLoopCity, ec);
+			ec.target = CASC_TARGET_PLOT;
+			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
 			{
-				CvCascadeEvalCtx ec;
-				pLoopCity->getCityContext().fillEvalCtx(ec);
-				player.getEmpireContext().fillEvalCtx(ec);
-				EnablerKernel::wireOperatingBuildings(pLoopCity, ec);
-				if (!cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+				ec.plotContext = &pLoopPlot->getPlotContext();
+				if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+				TrEventContext kContext;
+				kContext.pCity = pLoopCity;
+				kContext.pPlot = pLoopPlot;
+				aContexts.push_back(kContext);
 			}
-			aContexts.push_back(pLoopCity);
 		}
 
 		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
@@ -1292,8 +1307,9 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 			continue;
 		}
 		const int iPick = (aContexts.size() == 1) ? 0 : GC.getGame().getSorenRandNum((int)aContexts.size(), "Event Context");
-		CvCity* pCity = aContexts[iPick];
-		ev.addI(TF_CITY, pCity->getID());
+		CvCity* pCity = aContexts[iPick].pCity;
+		const CvPlot* pPlot = aContexts[iPick].pPlot;
+		ev.addI(TF_CITY, pCity->getID()).addI(TF_PLOT, GC.getMap().plotNum(pPlot->getX(), pPlot->getY()));
 
 		TrEventApplied kApplied;
 		if (!pEntry->choices.empty())

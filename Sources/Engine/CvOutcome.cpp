@@ -51,6 +51,7 @@ namespace
 			ctx.empireContext = &GET_PLAYER(kUnit.getOwner()).getEmpireContext();
 		}
 		ctx.unit = &kUnit;
+		ctx.target = CASC_TARGET_UNIT;
 	}
 
 	bool oc_gateHolds(const CvCondition* pCondition, const CvUnit& kUnit, const CvPlot* pPlot)

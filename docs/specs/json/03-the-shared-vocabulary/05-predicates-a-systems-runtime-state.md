@@ -152,9 +152,11 @@ counterpart: a trade route its partner, an event the other player it involves.
   `{latitude:{min,max}}` · `{existedFor:{min:N}}` (GAME YEARS since built -- what the player has always been told: *"doubles in 1000 years"*. The city stores the build YEAR (`getGameTurnYear`) and every authored threshold is a year count; a turn's year is derived, never stored ([engine.md](../../../reference/engine.md)), so nothing needs converting) ·
   `{HAS_COAST:{minArea:N}}` (the city is adjacent to a water body of **≥ N tiles**; a bare `HAS_COAST` is coastal at
   the default threshold, so an entity needing a *larger* sea body carries the size here).
-- **⚖ `HAS_TERRAIN` / `HAS_FEATURE` / `HAS_IMPROVEMENT` ARE TARGET-RELATIVE.** A **unit** target (an outcome or
-  promotion gate) asks about the **tile the unit stands on**; a **city** target asks about its worked radius. The unit
-  is what separates the two — a city evaluation binds its own tile as the plot, so the bound plot alone cannot.
+- **⚖ `HAS_TERRAIN` / `HAS_FEATURE` / `HAS_IMPROVEMENT` ARE TARGET-RELATIVE, and so are the bare
+  `TERRAIN_` / `FEATURE_` / `IMPROVEMENT_` / `ROUTE_` atoms.** A **plot** target (a plot deposit, the plot an event
+  happens on) asks about **that plot**; a **unit** target (an outcome or promotion gate) asks about the **tile the
+  unit stands on**; a **city** target asks about its worked radius. The evaluation names its target — a city
+  evaluation binds its own tile as the plot, so the bound plot alone cannot tell them apart.
   `{HAS_BONUS: B}` is always the plot's own bonus.
 - **membership sugar** `{ terrain|feature|improvement: [TYPE,…] }` = an `any` of the matching `HAS_*` predicate, so
   it is target-relative exactly as above. ⚠ `{ bonus: [TYPE,…] }` is **not** the plot's bonus: it is the city

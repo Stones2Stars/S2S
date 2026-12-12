@@ -16757,6 +16757,7 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, boo
 		}
 		CvCascadeEvalCtx promoCtx;
 		promoCtx.unit = this;
+		promoCtx.target = CASC_TARGET_UNIT;
 		promoCtx.empireContext = &GET_PLAYER(getOwner()).getEmpireContext();
 		const CvPlot* pUnitPlot = plot();
 		if (pUnitPlot != NULL)
@@ -22633,6 +22634,7 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 	{
 		CvCascadeEvalCtx keepCtx;
 		keepCtx.unit = this;
+		keepCtx.target = CASC_TARGET_UNIT;
 		keepCtx.empireContext = &GET_PLAYER(getOwner()).getEmpireContext();
 		const CvPlot* pUnitPlot = plot();
 		if (pUnitPlot != NULL)

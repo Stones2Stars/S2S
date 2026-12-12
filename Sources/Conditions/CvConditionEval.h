@@ -62,6 +62,16 @@ struct CvCascadeHypothetical
 // predicates; `unit` for unit-scope (the deliberate FUTURE context scope -- unit reads stay raw until it
 // exists). A predicate whose context is NULL here is treated as not-present (false) -- the cascade asks a city
 // question only at a city scope.
+///<summary>What an evaluation is ABOUT, which a target-relative plot predicate answers for (json §3.5): a CITY
+/// target asks about its worked radius; a PLOT or a UNIT target asks about the plot bound in plotContext (the plot
+/// itself, or the tile the unit stands on). Set by whoever binds the context; a city evaluation is the default.</summary>
+enum CvCascTarget
+{
+	CASC_TARGET_CITY = 0,
+	CASC_TARGET_PLOT,
+	CASC_TARGET_UNIT
+};
+
 struct CvCascadeEvalCtx
 {
 	// ⛔ THE CTX CARRIES CONTEXTS, NOT GAME OBJECTS (owner, [contexts.md]). Each scope's context is the isolated
@@ -135,7 +145,8 @@ struct CvCascadeEvalCtx
 	// The AS-IF-HELD hypothetical (above) -- NULL on every ordinary evaluation, so the normal path pays one
 	// null test. Set ONLY by a caller asking a what-if, and never stored anywhere.
 	const CvCascadeHypothetical* hypothetical;
-	CvCascadeEvalCtx() : cityContext(NULL), empireContext(NULL), plotContext(NULL), unit(NULL), plotGroup(NULL), waivedPrereqBuildings(NULL), activeBuildings(NULL), obsoleteBuildings(NULL), vicinityProvidedBonuses(NULL), buildingAtomsPresence(false), religion(-1), sourceBuilding(-1), civic(-1), counterpart(NULL), hypothetical(NULL) {}
+	CvCascTarget target;
+	CvCascadeEvalCtx() : cityContext(NULL), empireContext(NULL), plotContext(NULL), unit(NULL), plotGroup(NULL), waivedPrereqBuildings(NULL), activeBuildings(NULL), obsoleteBuildings(NULL), vicinityProvidedBonuses(NULL), buildingAtomsPresence(false), religion(-1), sourceBuilding(-1), civic(-1), counterpart(NULL), hypothetical(NULL), target(CASC_TARGET_CITY) {}
 };
 
 // Evaluator flags (StoneBase's init-only props). For a `requires.build` gate set strictStateReligionForBuild=true.

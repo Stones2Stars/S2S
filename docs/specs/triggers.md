@@ -113,9 +113,9 @@ response.
   drawn at random. That covers both variants and text that changes with the era. The draw decides only what is
   shown, so it never comes off the synchronized stream.
 
-⚖ **AT MOST ONE RANDOMLY OCCURRING EVENT PER PLAYER PER TURN.** Every event that could occur at random for a
-player this turn is a candidate; the engine picks ONE by its authored weight, off the synchronized stream, and the
-others do not fire. An event set off by something — a `fires`, a happening — is not random and is not a
+⚖ **AT MOST ONE RANDOMLY OCCURRING EVENT PER PLAYER PER TURN.** Every event that authors a `weight` is a
+candidate; the engine picks ONE by its weight, off the synchronized stream, and the others do not fire
+([how an event is chosen](#an-event--event_namejson)). An event set off by something — a `fires`, a happening — is not random and is not a
 candidate.
 - **Fire, disease, revolution and their kin are not random events at all**: they are conditional triggers on the
   entity's ordinary state ([not every legacy event is an event](#-the-scope-rule--what-the-machine-is-for)), and
@@ -246,18 +246,25 @@ player-scoped turn event like the rest of the per-turn work
 ([the spine is its only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)):
 1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
    era's `eventChance`, never on the game's first turn. If it misses, no event is chosen.
-2. **Which events can?** The contexts are the ones the event's condition needs: the player, its cities and units,
-   the plots it owns or borders, and, when the condition names a counterpart, that counterpart and its cities.
-   Every event whose `trigger` holds in one of its contexts is a candidate. Finding that context is the
-   engine's search: the condition describes a usable plot (`{ "BORDERS": "self" }` and `"!IS_OWNED"` for one just
-   outside the borders, [json §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), and an
-   event for which the engine finds none is not a candidate this turn.
-3. **Which one?** ONE candidate, picked by weight off the synchronized stream
-   ([at most one per player per turn](#choices-fires-and-quests)), by its `weight`; the `per` scaler on it
+2. **Which event?** ONE, picked by its `weight` off the synchronized stream among the events that author one
+   ([at most one per player per turn](#choices-fires-and-quests)); the `per` scaler on it
    ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the
    more of something the player has.
+3. **Where?** The engine searches that event's contexts — the ones its condition needs: the player, its cities
+   and units, the plots it owns or borders, and, when the condition names a counterpart, that counterpart and its
+   cities — and picks one its `trigger` holds in. The condition describes a usable plot (`{ "BORDERS": "self" }`
+   and `"!IS_OWNED"` for one just outside the borders,
+   [json §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)). **If it holds nowhere,
+   nothing happens this turn**: no other event is drawn in its place, and `eventChance` is what tunes how often
+   events land.
 4. **It fires** in the context the engine picks, and its action applies there — through the player's pick when it
    offers `choices`.
+
+⚖ **ONE WAY DECIDES EVERY EVENT AND WHERE IT HAPPENS: the event first, then where.** An event set off by hand or by
+a `fires` takes steps 3 and 4 exactly as the random pick does. Only the drawn event's contexts are searched, never
+every event's, and the search tests a whole context — a city and a plot of its vicinity together — rather than
+fixing one part before testing the rest. The legacy event engine's order (every trigger's context first, then the
+pick) is not a reference.
 
 ## A new civilization — `newCivilization`
 
