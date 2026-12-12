@@ -66,7 +66,7 @@
      {
       "requires": { "outcome": "OUTCOME_ENTERTAIN_CITY_EXALTED" },
       "chance": 30,
-      "promotes": "PROMOTION_EXPERIENCED_ARTIST",
+      "promote": { "promotions": [ "PROMOTION_EXPERIENCED_ARTIST" ] },
       "revolution": 3,
       "grant": { "culture": { "city": { "flat": 6 } } }
      }

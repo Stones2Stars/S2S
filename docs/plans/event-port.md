@@ -94,15 +94,18 @@ An event's values are the existing channels and families, and its verbs are the 
 the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)): nothing
 here is new vocabulary. What is missing is the trigger engine APPLYING them, which today covers `grant`
 (buildings, civics, culture, techs, units, golden age, population, promotions, revolution, specialists, starting
-gold), `destroy`, `promote`, `heal` and property deltas.
+gold, and the amounts gold, research, food, production, culture and population), `places`, `terraform`,
+`spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal` and property
+deltas.
 - Giving something is a `grant`, landing on the object of its own scope in the context
-  ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). Channels the engine does not
-  apply yet: gold (including a random range), food, experience, tech progress, a bonus, espionage points with
-  another player, inflation, unit support. Attitude is not a grant: it is the `attitude` action below.
+  ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
+  yet: experience, a bonus, espionage points with another player (they need the counterpart), unit support, and an
+  amount authored as a percent or on a plural target. Attitude is not a grant: it is the `attitude` action below.
 - The modifiers an event adds ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)): a
   yield on a plot or on one building, happiness and health in a city.
-- The outcome verbs on a plot: `places`, `terraform`, and `destroy` on a bonus, feature, improvement or route.
-- Timed effects, `<family>: { "duration": N }` on `happiness`, `hurryAnger`, `occupationTime` and `anarchy`
+- `destroy` on a bonus, feature, improvement or route.
+- Timed effects, `<family>: { "duration": N }` on `hurryAnger`, `occupationTime` and `anarchy`, and timed happiness
+  in every city (`happiness: { "empire": { "cities": { "duration": N } } }`)
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); immobile turns are
   `grant.status.paralyze`. Legacy hurry anger N is `"hurryAnger": { "duration": 10×N }` (`HURRY_ANGER_DIVISOR`).
 - `research` lands on the research in progress; `{ "percent": N }` is N percent of its cost.
@@ -120,8 +123,6 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
   so `destroy: self` on an event that pops on a unit disbands it.
 - The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
-- The condition parser registers the bare `HAS_IMPROVEMENT` and `HAS_BONUS` beside `HAS_FEATURE`
-  (`CvJsonConditionParse.cpp`).
 - The engine picks a religion or a corporation for an event that is about one, into the eval context's source
   slots, and the counterpart for which a `counterpart` node holds
   ([json §3.4](../specs/json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)).
@@ -135,9 +136,10 @@ gold), `destroy`, `promote`, `heal` and property deltas.
   as its own record — the amount, the turns left and the reason — never folded into the AI memory counts. The
   diplomacy list shows the reason beside the amount, and the record ends when its turns run out.
 - Ending another event or quest.
-- Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
-  [ … ] }`.
-- A `fires` with a `delay`; the `announcement`; a choice offered only where its action can land
+- The per-turn building pass (`tr_applyCityPerTurn`: the pooled full heal, the property-signed spawn owner), the
+  feature `destroy: self` and the unit-entered promotion relation apply their actions through `CvVerbs::apply`, as
+  events and outcomes do; today each still dispatches the action's verbs itself.
+- A `fires` with a `delay`; the `announcement`
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The AI's pick among a fired event's `choices` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - An event's help text generated from its action ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)).
@@ -155,9 +157,8 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
   is that civilization, and `TAG_` as a count atom read through the per-tag tally (`countUnitsWithTag`).
-- `spawns` reads `count`, `unitAI` and `promotions`, and a list of entries
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); today `CvOutcome::mapFrom` reads
-  one object. It takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude`
+- `spawns` reads `count`, `unitAI` and `promotions`
+  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)), and takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude`
   does.
 - A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the
   empire can train, or the building whose requirements hold where it lands, carrying those tags
@@ -165,7 +166,7 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - An action's plot address (`"on": "plot", "relation": "near", "distance": N`) applies to every verb in it, not
   only to property pulses, and its `count` (exactly), `min` (at least) and `max` (up to) let the engine choose how
   many of the plots ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)); `collateral` applies as a
-  one-shot, and `destroy`, `places` and `terraform` take entry lists with `enabled`
+  one-shot, and `destroy` takes entry lists with `enabled`
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md); the volcanoes).
 - The grant channel `noNukes` (`"grant": { "noNukes": true }`, the UN vote's effect name), applied as a permanent
   ban on the world's no-nukes count, as the legacy event's `changeNoNukesCount(1)` did (Overwhelm).
@@ -185,8 +186,6 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.
-- The condition parser registers `IS_HUMAN`, `{ "IS_OWNED": "self" }` and `{ "HAS_RELIGION": "religion" }`
-  ([json §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)).
 - The other player an event involves fills the counterpart slot ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)),
   so `IS_FOREIGN` answers for `PREDICATE_MET_AT_PEACE` unchanged, and `HAS_MET`,
   `IS_AT_WAR` and `SHARES_BORDER` read the same slot.

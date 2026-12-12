@@ -28,17 +28,58 @@ const char* const TRIGGER_UNIT_ENTERED_CITY = "onUnitEnteredCity";
 CvTriggerAction::CvTriggerAction()
 	: destroySelf(false), grant(NULL),
 	  heal(0), healFull(false), healUnitCombatId(-1), healCount(0),
-	  propertyId(-1), propertyAmount(0), spatialDistance(0)
+	  propertyId(-1), propertyAmount(0), spatialDistance(0),
+	  placesAny(false), found(false), consumes(false), reduceOccupation(0), happinessTurns(0), unreadVerbs(0)
 {
 }
 
 CvTriggerAction::~CvTriggerAction()
 {
+	clear();
+}
+
+void CvTriggerAction::clear()
+{
 	delete grant;
+	grant = NULL;
 	for (size_t i = 0; i < promotePromotions.size(); ++i)
 	{
 		delete promotePromotions[i];
 	}
+	promotePromotions.clear();
+	promoteUnits.clear();
+	for (size_t i = 0; i < spawns.size(); ++i)
+	{
+		delete spawns[i];
+	}
+	spawns.clear();
+	destroySelf = false;
+	heal = 0;
+	healFull = false;
+	healUnitCombatId = -1;
+	healCount = 0;
+	propertyId = -1;
+	propertyAmount = 0;
+	spatialOn.clear();
+	spatialRelation.clear();
+	spatialDistance = 0;
+	fires.clear();
+	for (size_t i = 0; i < places.size(); ++i)
+	{
+		delete places[i];
+	}
+	places.clear();
+	placesAny = false;
+	for (size_t i = 0; i < terraforms.size(); ++i)
+	{
+		delete terraforms[i];
+	}
+	terraforms.clear();
+	found = false;
+	consumes = false;
+	reduceOccupation = 0;
+	happinessTurns = 0;
+	unreadVerbs = 0;
 }
 
 static void triggersDeleteTexts(std::vector<CvTriggerText*>& texts)
@@ -342,10 +383,214 @@ static void triggersParseFire(CvTriggerAction* pAction, const picojson::value& v
 	pAction->fires.push_back(kFire);
 }
 
-// ONE verb key of an action (json.md §5, the open registry). Answers false for a key no verb owns, so the
-// caller -- an entry's `action` or one of its `choices` -- reports it.
-static bool triggersParseActionKey(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val)
+// One placed thing: an id, or `{ "<idKey>": id, "enabled": {...} }`. A `places` id names its own kind; a
+// `terraform` entry is a terrain. False when the entry was dropped (reported).
+static bool triggersParsePlace(std::vector<CvTriggerPlace*>& out, const picojson::value& v, const char* szVerb,
+	const char* szIdKey, bool bTerrain)
 {
+	const picojson::value* pId = &v;
+	const picojson::value* pEnabled = NULL;
+	if (v.is<picojson::object>())
+	{
+		const picojson::object& o = v.get<picojson::object>();
+		pId = NULL;
+		for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+		{
+			if (it->first == szIdKey)          pId = &it->second;
+			else if (it->first == "enabled")   pEnabled = &it->second;
+			else                               jsonNoteUnconsumed(szVerb, it->first);
+		}
+	}
+	if (pId == NULL || !pId->is<std::string>())
+	{
+		jsonNoteUnconsumed(szVerb, "entryNotAnId");
+		return false;
+	}
+	const std::string& szId = pId->get<std::string>();
+	CvTriggerPlaceKind eKind;
+	if (bTerrain)                                       eKind = TRIGGER_PLACE_TERRAIN;
+	else if (szId.compare(0, 6, "BONUS_") == 0)         eKind = TRIGGER_PLACE_BONUS;
+	else if (szId.compare(0, 8, "FEATURE_") == 0)       eKind = TRIGGER_PLACE_FEATURE;
+	else if (szId.compare(0, 12, "IMPROVEMENT_") == 0)  eKind = TRIGGER_PLACE_IMPROVEMENT;
+	else
+	{
+		jsonNoteUnconsumed(szVerb, szId);
+		return false;
+	}
+	const int iId = jsonResolveId(szId);
+	if (iId < 0)
+	{
+		return false;
+	}
+	CvTriggerPlace* pPlace = new CvTriggerPlace(eKind, iId);
+	if (pEnabled != NULL)
+	{
+		pPlace->enabled = cascadeParseCondition(*pEnabled);
+	}
+	out.push_back(pPlace);
+	return true;
+}
+
+// One entry or a list of them. Answers how many were dropped.
+static int triggersParsePlaces(std::vector<CvTriggerPlace*>& out, const picojson::value& v, const char* szVerb,
+	const char* szIdKey, bool bTerrain)
+{
+	if (!v.is<picojson::array>())
+	{
+		return triggersParsePlace(out, v, szVerb, szIdKey, bTerrain) ? 0 : 1;
+	}
+	int iDropped = 0;
+	const picojson::array& list = v.get<picojson::array>();
+	for (size_t i = 0; i < list.size(); ++i)
+	{
+		if (!triggersParsePlace(out, list[i], szVerb, szIdKey, bTerrain))
+		{
+			++iDropped;
+		}
+	}
+	return iDropped;
+}
+
+// One `spawns` entry. A key the action does not hold yet drops the whole spawn, reported, rather than spawning
+// something other than what was authored; that counts as an unread verb.
+static void triggersParseSpawn(CvTriggerAction* pAction, const picojson::value& v)
+{
+	if (!v.is<picojson::object>())
+	{
+		jsonNoteUnconsumed("triggers.action.spawns", "entryNotAnObject");
+		++pAction->unreadVerbs;
+		return;
+	}
+	CvTriggerSpawn* pSpawn = new CvTriggerSpawn();
+	const picojson::object& o = v.get<picojson::object>();
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		if (it->first == "unit" && it->second.is<std::string>())
+		{
+			pSpawn->unit = jsonResolveId(it->second.get<std::string>());
+		}
+		else if (it->first == "toCity")
+		{
+			delete pSpawn->toCity;
+			// a bare true is the empty AND group, which holds by construction
+			pSpawn->toCity = it->second.is<bool>() ? (it->second.get<bool>() ? new CvCondition() : NULL)
+			                                       : cascadeParseCondition(it->second);
+		}
+		else if (it->first == "toCapital" && it->second.is<bool>())
+		{
+			pSpawn->toCapital = it->second.get<bool>();
+		}
+		else if (it->first == "anywhere")
+		{
+			delete pSpawn->anywhere;
+			pSpawn->anywhere = cascadeParseCondition(it->second);
+		}
+		else
+		{
+			jsonNoteUnconsumed("triggers.action.spawns", it->first);
+			delete pSpawn;
+			++pAction->unreadVerbs;
+			return;
+		}
+	}
+	if (pSpawn->unit < 0)
+	{
+		delete pSpawn;
+		++pAction->unreadVerbs;
+		return;
+	}
+	pAction->spawns.push_back(pSpawn);
+}
+
+static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val);
+
+// ONE verb key of an action (json.md §5, the open registry). Answers false for a key no verb owns, so the
+// caller -- an entry's `action`, one of its `choices`, a unit's outcome -- reports it; the action counts it unread.
+bool triggersParseActionKey(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val)
+{
+	if (triggersParseVerb(pAction, szKey, val))
+	{
+		return true;
+	}
+	++pAction->unreadVerbs;
+	return false;
+}
+
+static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val)
+{
+	if (szKey == "places")
+	{
+		// `{ "any": [...] }` places one of them, the engine's choice
+		const bool bAny = val.is<picojson::object>() && val.get<picojson::object>().count("any") != 0;
+		pAction->unreadVerbs += triggersParsePlaces(pAction->places,
+			bAny ? val.get<picojson::object>().find("any")->second : val, "triggers.action.places", "value", false);
+		pAction->placesAny = bAny;
+		return true;
+	}
+	if (szKey == "spawns")
+	{
+		if (val.is<picojson::array>())
+		{
+			const picojson::array& list = val.get<picojson::array>();
+			for (size_t i = 0; i < list.size(); ++i)
+			{
+				triggersParseSpawn(pAction, list[i]);
+			}
+		}
+		else
+		{
+			triggersParseSpawn(pAction, val);
+		}
+		return true;
+	}
+	if (szKey == "terraform")
+	{
+		pAction->unreadVerbs += triggersParsePlaces(pAction->terraforms, val, "triggers.action.terraform", "terrain", true);
+		return true;
+	}
+	if (szKey == "found" && val.is<bool>())
+	{
+		pAction->found = val.get<bool>();
+		return true;
+	}
+	if (szKey == "consumes" && val.is<bool>())
+	{
+		pAction->consumes = val.get<bool>();
+		return true;
+	}
+	if (szKey == "revolution" && val.is<double>())
+	{
+		pAction->reduceOccupation = (int)val.get<double>();
+		return true;
+	}
+	if (szKey == "happiness" && val.is<picojson::object>())
+	{
+		// The city's timed happy turns; any other leaf the action does not hold yet is reported by its path.
+		const picojson::object& scopes = val.get<picojson::object>();
+		for (picojson::object::const_iterator scopeIt = scopes.begin(); scopeIt != scopes.end(); ++scopeIt)
+		{
+			if (scopeIt->first != "city" || !scopeIt->second.is<picojson::object>())
+			{
+				jsonNoteUnconsumed("triggers.action.happiness", scopeIt->first);
+				++pAction->unreadVerbs;
+				continue;
+			}
+			const picojson::object& leaves = scopeIt->second.get<picojson::object>();
+			for (picojson::object::const_iterator leafIt = leaves.begin(); leafIt != leaves.end(); ++leafIt)
+			{
+				if (leafIt->first == "duration" && leafIt->second.is<double>())
+				{
+					pAction->happinessTurns = (int)leafIt->second.get<double>();
+				}
+				else
+				{
+					jsonNoteUnconsumed("triggers.action.happiness.city", leafIt->first);
+					++pAction->unreadVerbs;
+				}
+			}
+		}
+		return true;
+	}
 	if (szKey == "promote" && val.is<picojson::object>())
 	{
 		const picojson::object& promoteObj = val.get<picojson::object>();

@@ -69,6 +69,7 @@ public:
 	const std::vector<CvModEntry*>& amounts() const { return m_amounts.entries(); }
 	int amountChannel(size_t i) const { return (i < m_amountChannels.size()) ? m_amountChannels[i] : -1; }
 	bool flag(int iFlagKey) const { return m_flags.count(iFlagKey) != 0; }
+	int flagCount() const { return (int)m_flags.size(); }
 	int amountCount() const { return (int)m_amounts.entries().size(); }   // census read
 	void clearParsed();   // frees the owned entries + resets (the dtor body; the clear-first half of the section re-map)
 

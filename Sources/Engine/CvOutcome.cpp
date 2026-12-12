@@ -67,41 +67,6 @@ namespace
 		return cascadeEvalCondition(pCondition, ctx, kFlags);
 	}
 
-	///<summary>
-	/// A uniformly random map plot on which the condition holds for this unit, or NULL when none does. One draw on
-	/// the synchronized stream, taken only when there is a choice to make.
-	///</summary>
-	const CvPlot* oc_randomPlotWhere(const CvCondition* pCondition, const CvUnit& kUnit)
-	{
-		const CvMap& kMap = GC.getMap();
-		int iMatching = 0;
-		for (int iPlot = 0; iPlot < kMap.numPlots(); iPlot++)
-		{
-			if (oc_gateHolds(pCondition, kUnit, kMap.plotByIndex(iPlot)))
-			{
-				iMatching++;
-			}
-		}
-		if (iMatching == 0)
-		{
-			return NULL;
-		}
-		int iChosen = iMatching > 1 ? GC.getGame().getSorenRandNum(iMatching, "Outcome spawn anywhere") : 0;
-		for (int iPlot = 0; iPlot < kMap.numPlots(); iPlot++)
-		{
-			const CvPlot* pPlot = kMap.plotByIndex(iPlot);
-			if (oc_gateHolds(pCondition, kUnit, pPlot))
-			{
-				if (iChosen == 0)
-				{
-					return pPlot;
-				}
-				iChosen--;
-			}
-		}
-		return NULL;
-	}
-
 	//	A numeric outcome payload: a plain int, or the {base, random} pair the curator emits for a rolled
 	//	amount -- Plus(Constant, Random), which is exactly what the legacy expression tree held.
 	const IntExpr* oc_intExpr(const picojson::object& o, const char* szKey)
@@ -197,24 +162,11 @@ namespace
 	}
 }
 
-CvOutcome::CvOutcome(): m_eUnitType(NO_UNIT),
+CvOutcome::CvOutcome(): m_eType(NO_OUTCOME),
 						m_iChance(NULL),
-						m_eType(NO_OUTCOME),
-						m_ePromotionType(NO_PROMOTION),
-						m_iGPP(0),
-						m_eGPUnitType(NO_UNIT),
-						m_eBonusType(NO_BONUS),
-						m_bUnitToCity(NULL),
-						m_pPlotCondition(NULL),
-						m_pUnitCondition(NULL),
-						m_bKill(false),
 						m_iChancePerPop(0),
-						m_iHappinessTimer(0),
-						m_iReduceAnarchyLength(NULL),
-						m_pSpawnAnywhere(NULL),
-						m_eTerraformTerrain(NO_TERRAIN),
-						m_bUnitToCapital(false),
-						m_bFound(false)
+						m_pPlotCondition(NULL),
+						m_pUnitCondition(NULL)
 {
 }
 
@@ -222,16 +174,9 @@ CvOutcome::~CvOutcome()
 {
 	PROFILE_EXTRA_FUNC();
 	GC.removeDelayedResolution((int*)&m_eType);
-	GC.removeDelayedResolution((int*)&m_eUnitType);
-	GC.removeDelayedResolution((int*)&m_ePromotionType);
-	GC.removeDelayedResolution((int*)&m_eBonusType);
-	GC.removeDelayedResolution((int*)&m_eGPUnitType);
 	SAFE_DELETE(m_iChance);
-	SAFE_DELETE(m_bUnitToCity);
-	SAFE_DELETE(m_iReduceAnarchyLength);
 	SAFE_DELETE(m_pPlotCondition);
 	SAFE_DELETE(m_pUnitCondition);
-	SAFE_DELETE(m_pSpawnAnywhere);
 }
 
 OutcomeTypes CvOutcome::getType() const
@@ -241,36 +186,33 @@ OutcomeTypes CvOutcome::getType() const
 
 UnitTypes CvOutcome::getUnitType() const
 {
-	return m_eUnitType;
+	return spawn() != NULL ? (UnitTypes)spawn()->unit : NO_UNIT;
 }
 
 bool CvOutcome::getUnitToCity(const CvUnit& kUnit) const
 {
-	if (m_bUnitToCity)
+	if (spawnToCity() != NULL)
 	{
-		return oc_gateHolds(m_bUnitToCity, kUnit, kUnit.plot());
+		return oc_gateHolds(spawnToCity(), kUnit, kUnit.plot());
 	}
 	return false;
 }
 
 PromotionTypes CvOutcome::getPromotionType() const
 {
-	return m_ePromotionType;
+	return m_action.promotePromotions.empty() ? NO_PROMOTION : (PromotionTypes)m_action.promotePromotions[0]->promotionId;
 }
 
 BonusTypes CvOutcome::getBonusType() const
 {
-	return m_eBonusType;
-}
-
-UnitTypes CvOutcome::getGPUnitType() const
-{
-	return m_eGPUnitType;
-}
-
-int CvOutcome::getGPP() const
-{
-	return m_iGPP;
+	for (size_t i = 0; i < m_action.places.size(); ++i)
+	{
+		if (m_action.places[i]->kind == TRIGGER_PLACE_BONUS)
+		{
+			return (BonusTypes)m_action.places[i]->id;
+		}
+	}
+	return NO_BONUS;
 }
 
 const CvProperties* CvOutcome::getProperties() const
@@ -280,16 +222,12 @@ const CvProperties* CvOutcome::getProperties() const
 
 int CvOutcome::getHappinessTimer() const
 {
-	return m_iHappinessTimer;
+	return m_action.happinessTurns;
 }
 
-int CvOutcome::getReduceAnarchyLength(const CvUnit &kUnit) const
+int CvOutcome::getReduceAnarchyLength(const CvUnit&) const
 {
-	if (m_iReduceAnarchyLength)
-	{
-		return m_iReduceAnarchyLength->evaluate(kUnit.getGameObject());
-	}
-	return 0;
+	return m_action.reduceOccupation;
 }
 
 int CvOutcome::getChancePerPop() const
@@ -299,7 +237,7 @@ int CvOutcome::getChancePerPop() const
 
 bool CvOutcome::isKill() const
 {
-	return m_bKill;
+	return m_action.consumes;
 }
 
 int CvOutcome::getChance(const CvUnit &kUnit, int iDefeatedCaptureResistance) const
@@ -379,26 +317,10 @@ bool CvOutcome::isPossibleSomewhere(const CvUnit& kUnit) const
 		}
 	}
 
-	// Removed because outcome has its own prereq and obsolete tech
-	/*if (m_ePromotionType != NO_PROMOTION)
+	const BonusTypes eBonus = getBonusType();
+	if (eBonus != NO_BONUS)
 	{
-		CvPromotionInfo& kPromotion = GC.getPromotionInfo(m_ePromotionType);
-		if (!kTeam.isHasTech(kPromotion.getTechPrereq()))
-		{
-			return false;
-		}
-		if (kPromotion.getObsoleteTech() != NO_TECH)
-		{
-			if (kTeam.isHasTech(kPromotion.getObsoleteTech()))
-			{
-				return false;
-			}
-		}
-	}*/
-
-	if (m_eBonusType != NO_BONUS)
-	{
-		const CvBonusInfo& kBonus = GC.getBonusInfo(m_eBonusType);
+		const CvBonusInfo& kBonus = GC.getBonusInfo(eBonus);
 		if (!kTeam.isHasTech((TechTypes)kBonus.getTechReveal()))
 		{
 			return false;
@@ -538,26 +460,10 @@ bool CvOutcome::isPossibleInPlot(const CvUnit& kUnit, const CvPlot& kPlot, bool 
 		}
 	}
 
-	// Removed because outcome has its own prereq and obsolete tech
-	/*if (m_ePromotionType != NO_PROMOTION)
+	const BonusTypes eBonus = getBonusType();
+	if (eBonus != NO_BONUS)
 	{
-		CvPromotionInfo& kPromotion = GC.getPromotionInfo(m_ePromotionType);
-		if (!kTeam.isHasTech(kPromotion.getTechPrereq()))
-		{
-			return false;
-		}
-		if (kPromotion.getObsoleteTech() != NO_TECH)
-		{
-			if (kTeam.isHasTech(kPromotion.getObsoleteTech()))
-			{
-				return false;
-			}
-		}
-	}*/
-
-	if (m_eBonusType != NO_BONUS)
-	{
-		const CvBonusInfo& kBonus = GC.getBonusInfo(m_eBonusType);
+		const CvBonusInfo& kBonus = GC.getBonusInfo(eBonus);
 		if (!kTeam.isHasTech((TechTypes)kBonus.getTechReveal()))
 		{
 			return false;
@@ -592,7 +498,7 @@ bool CvOutcome::isPossibleInPlot(const CvUnit& kUnit, const CvPlot& kPlot, bool 
 			}
 		}
 
-		const int iCount = algo::count_if(kPlot.adjacent(), CvPlot::fn::getBonusType(NO_TEAM) == m_eBonusType);
+		const int iCount = algo::count_if(kPlot.adjacent(), CvPlot::fn::getBonusType(NO_TEAM) == eBonus);
 
 		if (!(iCount == 0 || (iCount == 1 && kPlot.isWater())))
 		{
@@ -639,26 +545,10 @@ bool CvOutcome::isPossible(const CvPlayerAI& kPlayer) const
 		}
 	}
 
-	// Removed because outcome has its own prereq and obsolete tech
-	/*if (m_ePromotionType != NO_PROMOTION)
+	const BonusTypes eBonus = getBonusType();
+	if (eBonus != NO_BONUS)
 	{
-		CvPromotionInfo& kPromotion = GC.getPromotionInfo(m_ePromotionType);
-		if (!kTeam.isHasTech(kPromotion.getTechPrereq()))
-		{
-			return false;
-		}
-		if (kPromotion.getObsoleteTech() != NO_TECH)
-		{
-			if (kTeam.isHasTech(kPromotion.getObsoleteTech()))
-			{
-				return false;
-			}
-		}
-	}*/
-
-	if (m_eBonusType != NO_BONUS)
-	{
-		const CvBonusInfo& kBonus = GC.getBonusInfo(m_eBonusType);
+		const CvBonusInfo& kBonus = GC.getBonusInfo(eBonus);
 		if (!kTeam.isHasTech((TechTypes)kBonus.getTechReveal()))
 		{
 			return false;
@@ -708,141 +598,81 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 
 	bool bFirst = true;
 
-	if (m_ePromotionType > NO_PROMOTION)
-	{
-		kUnit.setHasPromotion(m_ePromotionType, true);
-		bFirst = false;
-		szBuffer.append(GC.getPromotionInfo(m_ePromotionType).getDescription());
-	}
-
-	const bool bUnitToCity =
+	// The engine sends a subdued animal or an idea to the city when the teleport-awards option is on.
+	const bool bForcedToCity =
 	(
-		getUnitToCity(kUnit)
-		||
-		m_eUnitType > NO_UNIT
-		&&
-		GC.getGame().isOption(GAMEOPTION_ANIMAL_TELEPORT_AWARDS)
+		getUnitType() > NO_UNIT
+		&& GC.getGame().isOption(GAMEOPTION_ANIMAL_TELEPORT_AWARDS)
 		&& (
-			GC.getUnitInfo(m_eUnitType).hasCombatClass(GC.getUNITCOMBAT_SUBDUED())
+			GC.getUnitInfo(getUnitType()).hasCombatClass(GC.getUNITCOMBAT_SUBDUED())
 			||
-			GC.getUnitInfo(m_eUnitType).hasCombatClass(GC.getUNITCOMBAT_IDEA())
+			GC.getUnitInfo(getUnitType()).hasCombatClass(GC.getUNITCOMBAT_IDEA())
 		)
 	);
+	const bool bUnitToCity = getUnitType() > NO_UNIT && (bForcedToCity || getUnitToCity(kUnit));
 
-	const CvPlot* pSpawnPlot = kUnit.plot();
-	if (m_bUnitToCapital && kPlayer.getCapitalCity() != NULL)
-	{
-		pSpawnPlot = kPlayer.getCapitalCity()->plot();
-	}
-	else if (m_pSpawnAnywhere != NULL)
-	{
-		pSpawnPlot = oc_randomPlotWhere(m_pSpawnAnywhere, kUnit);
-	}
-	if (m_eUnitType > NO_UNIT && !bUnitToCity && pSpawnPlot != NULL)
-	{
-		CvUnit* pUnit = CvVerbs::spawn(kPlayer, m_eUnitType, *pSpawnPlot);
-
-		if (pUnit)
-		{
-			if (pUnit->AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL && (kUnit.AI_getUnitAIType() == UNITAI_HUNTER || kUnit.getGroup()->getAutomateType() == AUTOMATE_HUNT))
-			{
-				pUnit->joinGroup(kUnit.getGroup());
-			}
-		}
-		else FErrorMsg("pUnit is expected to be assigned a valid unit object");
-
-		if (!bFirst)
-		{
-			szBuffer.append(L", ");
-		}
-		else bFirst = false;
-
-		szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
-	}
-
-	// The one-shot amounts land through the one applier (json §5): a city channel on the nearest city, gold and
-	// research on the player, espionage against the defeated unit's team.
+	// The city verbs land on the nearest own city (a coastal one where the outcome says so).
 	CvCity* pCity = NULL;
-	if (m_grant.amountCount() > 0 || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT) || m_iHappinessTimer || m_iReduceAnarchyLength)
+	if (grantAmountCount() > 0 || bUnitToCity || m_action.happinessTurns != 0 || m_action.reduceOccupation > 0)
 	{
 		pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, true, bToCoastalCity);
 		if (!pCity)
 			pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, false, bToCoastalCity);
 	}
-	if (m_grant.amountCount() > 0)
+
+	CvCascadeEvalCtx ctx;
+	oc_fillCtx(kUnit, kUnit.plot(), ctx);
+	CvActionContext context;
+	context.player = &kPlayer;
+	context.city = pCity;
+	context.plot = kUnit.plot();
+	context.unit = &kUnit;
+	context.counterpartTeam = (eDefeatedUnitPlayer != NO_PLAYER) ? (int)GET_PLAYER(eDefeatedUnitPlayer).getTeam() : (int)NO_TEAM;
+	context.evalCtx = &ctx;
+	context.spawnToCity = bForcedToCity;
+	CvActionReport report;
+	CvVerbs::apply(m_action, context, report);
+
+	for (size_t i = 0; i < report.promoted.size(); ++i)
 	{
-		CvCascadeEvalCtx ctx;
-		oc_fillCtx(kUnit, kUnit.plot(), ctx);
-		const int eCounterpartTeam = (eDefeatedUnitPlayer != NO_PLAYER) ? (int)GET_PLAYER(eDefeatedUnitPlayer).getTeam() : (int)NO_TEAM;
-		std::vector<std::pair<int, int> > applied;
-		CvVerbs::handOver(m_grant, kPlayer, pCity, eCounterpartTeam, ctx, applied);
-		for (size_t i = 0; i < applied.size(); ++i)
+		if (!bFirst)
 		{
-			if (!bFirst)
-			{
-				szBuffer.append(L", ");
-			}
-			else bFirst = false;
-			oc_appendAmount(szBuffer, applied[i].first, applied[i].second, applied[i].second);
+			szBuffer.append(L", ");
 		}
+		else bFirst = false;
+		szBuffer.append(GC.getPromotionInfo((PromotionTypes)report.promoted[i]).getDescription());
 	}
 
-	if (pCity != NULL && (m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT) || m_iHappinessTimer || m_iReduceAnarchyLength))
+	for (size_t i = 0; i < report.spawned.size(); ++i)
 	{
+		if (report.spawned[i].second)
 		{
-			if (!bFirst)
-			{
-				szBuffer.append(L", ");
-			}
-			else bFirst = false;
-
-			if (m_iGPP)
-			{
-				CvVerbs::greatPeople(*pCity, m_iGPP, m_eGPUnitType);
-				CvWString szTemp;
-				szTemp.Format(L" %d%c", m_iGPP, gDLL->getSymbolID(GREAT_PEOPLE_CHAR));
-				szBuffer.append(szTemp);
-			}
-
-			if (!m_Properties.isEmpty())
-			{
-				pCity->getProperties()->addProperties(&m_Properties);
-				m_Properties.buildCompactChangesString(szBuffer);
-			}
-
-			if (m_iHappinessTimer)
-			{
-				pCity->changeHappinessTimer(m_iHappinessTimer);
-				szBuffer.append(L" ");
-				szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", GC.getTEMP_HAPPY(), m_iHappinessTimer));
-			}
-
-			const int iReduce = CvVerbs::reduceOccupation(*pCity, getReduceAnarchyLength(kUnit));
-			if (iReduce)
-			{
-				szBuffer.append(L" ");
-				szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_LESS_ANARCHY", iReduce));
-			}
-
-			if (bUnitToCity && m_eUnitType > NO_UNIT)
-			{
-				if (CvVerbs::spawn(kPlayer, m_eUnitType, *pCity->plot()) == NULL)
-				{
-					FErrorMsg("pUnit is expected to be assigned a valid unit object");
-				}
-
-				szBuffer.append(L" ");
-				szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
-			}
-
-			szBuffer.append(L" ");
-			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TO"));
-			szBuffer.append(" ");
-			szBuffer.append(pCity->getName());
+			continue;   // in the city -- reported with the city below
 		}
+		CvUnit* pUnit = report.spawned[i].first;
+		if (pUnit->AI_getUnitAIType() == UNITAI_SUBDUED_ANIMAL && (kUnit.AI_getUnitAIType() == UNITAI_HUNTER || kUnit.getGroup()->getAutomateType() == AUTOMATE_HUNT))
+		{
+			pUnit->joinGroup(kUnit.getGroup());
+		}
+		if (!bFirst)
+		{
+			szBuffer.append(L", ");
+		}
+		else bFirst = false;
+		szBuffer.append(pUnit->getUnitInfo().getDescription());
 	}
 
-	if (m_eBonusType != NO_BONUS && CvVerbs::placeBonus(*kUnit.plot(), m_eBonusType))
+	for (size_t i = 0; i < report.amounts.size(); ++i)
+	{
+		if (!bFirst)
+		{
+			szBuffer.append(L", ");
+		}
+		else bFirst = false;
+		oc_appendAmount(szBuffer, report.amounts[i].first, report.amounts[i].second, report.amounts[i].second);
+	}
+
+	if (pCity != NULL)
 	{
 		if (!bFirst)
 		{
@@ -850,10 +680,46 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		}
 		else bFirst = false;
 
-		szBuffer.append(GC.getBonusInfo(m_eBonusType).getDescription());
+		if (!m_Properties.isEmpty())
+		{
+			pCity->getProperties()->addProperties(&m_Properties);
+			m_Properties.buildCompactChangesString(szBuffer);
+		}
+		if (report.happinessTurns != 0)
+		{
+			szBuffer.append(L" ");
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", GC.getTEMP_HAPPY(), report.happinessTurns));
+		}
+		if (report.occupationReduced)
+		{
+			szBuffer.append(L" ");
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_LESS_ANARCHY", report.occupationReduced));
+		}
+		for (size_t i = 0; i < report.spawned.size(); ++i)
+		{
+			if (report.spawned[i].second)
+			{
+				szBuffer.append(L" ");
+				szBuffer.append(report.spawned[i].first->getUnitInfo().getDescription());
+			}
+		}
+		szBuffer.append(L" ");
+		szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TO"));
+		szBuffer.append(" ");
+		szBuffer.append(pCity->getName());
 	}
 
-	if (m_bKill)
+	for (size_t i = 0; i < report.placedBonuses.size(); ++i)
+	{
+		if (!bFirst)
+		{
+			szBuffer.append(L", ");
+		}
+		else bFirst = false;
+		szBuffer.append(GC.getBonusInfo((BonusTypes)report.placedBonuses[i]).getDescription());
+	}
+
+	if (m_action.consumes)
 	{
 		if (!bFirst)
 		{
@@ -877,17 +743,8 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		Cy::call("CvOutcomeInterface", m_szPythonCallback, Cy::Args() << &kUnit << eDefeatedUnitPlayer << eDefeatedUnitType);
 	}
 
-	if (m_eTerraformTerrain != NO_TERRAIN)
-	{
-		kUnit.plot()->setTerrainType(m_eTerraformTerrain, true, true);
-	}
-
-	if (m_bFound)
-	{
-		kPlayer.found(kUnit.getX(), kUnit.getY(), &kUnit);
-	}
-
-	if (m_bKill)
+	// `consumes` is the caller's: the acting unit is spent only once everything else is done with it
+	if (m_action.consumes)
 	{
 		kUnit.kill(true);
 	}
@@ -908,28 +765,30 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 	const bool bToCoastalCity = GC.getOutcomeInfo(getType()).hasPlacement(OUTCOME_PLACEMENT_COASTAL_CITY);
 	//CvUnitInfo* pUnitInfo = &kUnit.getUnitInfo();
 
-	if (m_ePromotionType > NO_PROMOTION)
+	for (size_t i = 0; i < m_action.promotePromotions.size(); ++i)
 	{
-		iValue += kPlayer.AI_promotionValue(m_ePromotionType, kUnit.getUnitType(), &kUnit, kUnit.AI_getUnitAIType());
+		iValue += kPlayer.AI_promotionValue((PromotionTypes)m_action.promotePromotions[i]->promotionId, kUnit.getUnitType(), &kUnit, kUnit.AI_getUnitAIType());
 	}
 
-	if (m_eUnitType > NO_UNIT)
+	for (size_t i = 0; i < m_action.spawns.size(); ++i)
 	{
-		iValue += kPlayer.AI_unitValue(m_eUnitType, GC.getUnitInfo(m_eUnitType).getDefaultUnitAI(), kPlot.area());
+		const UnitTypes eSpawn = (UnitTypes)m_action.spawns[i]->unit;
+		iValue += kPlayer.AI_unitValue(eSpawn, GC.getUnitInfo(eSpawn).getDefaultUnitAI(), kPlot.area());
 	}
 
 	// The amounts the outcome would hand over, expected (a range's middle -- a valuation never draws)
 	int aiYield[NUM_YIELD_TYPES] = { 0 };
 	int aiCommerce[NUM_COMMERCE_TYPES] = { 0 };
 	int iPopulation = 0;
+	if (m_action.grant != NULL)
 	{
 		CvCascadeEvalCtx ctx;
 		oc_fillCtx(kUnit, &kPlot, ctx);
-		const std::vector<CvModEntry*>& amounts = m_grant.amounts();
+		const std::vector<CvModEntry*>& amounts = m_action.grant->amounts();
 		for (size_t i = 0; i < amounts.size(); ++i)
 		{
 			const int iAmount = CvVerbs::expectedAmount(*amounts[i], ctx) / 100;
-			const int iChannel = m_grant.amountChannel(i);
+			const int iChannel = m_action.grant->amountChannel(i);
 			if (oc_channelYield(iChannel) != NO_YIELD)
 			{
 				aiYield[oc_channelYield(iChannel)] += iAmount;
@@ -946,7 +805,7 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 	}
 
 	// We go the easy way and use AI_yieldValue for all the yields and commerces despite that city multipliers do not apply for some
-	if (aiYield[YIELD_PRODUCTION] || aiYield[YIELD_FOOD] || aiYield[YIELD_COMMERCE] || aiCommerce[COMMERCE_GOLD] || aiCommerce[COMMERCE_RESEARCH] || aiCommerce[COMMERCE_CULTURE] || aiCommerce[COMMERCE_ESPIONAGE] || m_iGPP)
+	if (aiYield[YIELD_PRODUCTION] || aiYield[YIELD_FOOD] || aiYield[YIELD_COMMERCE] || aiCommerce[COMMERCE_GOLD] || aiCommerce[COMMERCE_RESEARCH] || aiCommerce[COMMERCE_CULTURE] || aiCommerce[COMMERCE_ESPIONAGE])
 	{
 		// short circuit plot city as this method will be called for city plots most of the time
 		CvCityAI* pCity = static_cast<CvCityAI*>(kPlot.getPlotCity());
@@ -969,17 +828,11 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 				iValue += pCity->AI_yieldValue(aiYields, aiCommerces, false, false);
 			}
 
-			if (m_iGPP)
-			{
-				// Currently there is no use of that feature so go the easy way. If it is used more, code similar to AI_specialistValue should be used
-				iValue += m_iGPP * 4;
-			}
-
-			if (m_iHappinessTimer)
+			if (m_action.happinessTurns)
 			{
 				if (pCity->netHappiness(1) < 0)
 				{
-					iValue += m_iHappinessTimer * 10;
+					iValue += m_action.happinessTurns * 10;
 				}
 			}
 
@@ -1003,30 +856,17 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 }
 
 
-//	ONE outcomes.kill[] / outcomes.actions[] entry -> this outcome. The verb-per-payload vocabulary of
-//	[json.md] par.8 (mission-outcome-system.md). Idempotent by contract: every member is fully redefined, owned
-//	expressions freed first.
+//	ONE outcomes.kill[] / outcomes.actions[] entry -> this outcome: its TRIGGER half (which outcome, the odds, the
+//	gates, the named callback) read here, and every other key a verb of its ACTION, read by the one verb parser every
+//	plane shares (json §1). Idempotent by contract: every member is fully redefined, owned expressions freed first.
 void CvOutcome::mapFrom(const picojson::value& v)
 {
 	SAFE_DELETE(m_iChance);
-	SAFE_DELETE(m_bUnitToCity);
-	SAFE_DELETE(m_iReduceAnarchyLength);
 	SAFE_DELETE(m_pPlotCondition);
 	SAFE_DELETE(m_pUnitCondition);
-	SAFE_DELETE(m_pSpawnAnywhere);
-	m_grant.clearParsed();
+	m_action.clear();
 	m_eType = NO_OUTCOME;
-	m_eTerraformTerrain = NO_TERRAIN;
-	m_bUnitToCapital = false;
-	m_bFound = false;
-	m_eUnitType = NO_UNIT;
-	m_ePromotionType = NO_PROMOTION;
-	m_eBonusType = NO_BONUS;
-	m_eGPUnitType = NO_UNIT;
-	m_iGPP = 0;
 	m_iChancePerPop = 0;
-	m_iHappinessTimer = 0;
-	m_bKill = false;
 	m_szPythonCallback.clear();
 
 	if (!v.is<picojson::object>())
@@ -1038,9 +878,11 @@ void CvOutcome::mapFrom(const picojson::value& v)
 	//	`requires` is the GATE: the OUTCOME_* id (identity + replace tier) plus the plot/unit condition trees,
 	//	which parse through the ONE human->data boundary into typed nodes.
 	const picojson::object* pRequires = jsonChildObj(o, "requires");
+	std::string szOutcome = "outcome";
 	if (pRequires != NULL)
 	{
 		m_eType = static_cast<OutcomeTypes>(jsonIdFk(*pRequires, "outcome"));
+		jsonIdStr(*pRequires, "outcome", szOutcome);
 
 		picojson::object::const_iterator itGate = pRequires->find("plot");
 		if (itGate != pRequires->end())
@@ -1054,90 +896,38 @@ void CvOutcome::mapFrom(const picojson::value& v)
 		}
 	}
 
-	m_iChance = oc_intExpr(o, "chance");
-	m_iChancePerPop = jsonIdInt(o, "chancePerPop");
-	m_bKill = jsonIdBool(o, "consumes");
-	m_iReduceAnarchyLength = oc_intExpr(o, "revolution");
-	m_ePromotionType = static_cast<PromotionTypes>(jsonIdFk(o, "promotes"));
-	m_eBonusType = static_cast<BonusTypes>(jsonIdFk(o, "places"));
-	m_bFound = jsonIdBool(o, "found");
-
-	const picojson::object* pTerraform = jsonChildObj(o, "terraform");
-	if (pTerraform != NULL)
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
-		m_eTerraformTerrain = static_cast<TerrainTypes>(jsonIdFk(*pTerraform, "terrain"));
-	}
-
-	//	`spawns` -- the unit, and WHERE it arrives: on the acting unit's plot by default; in a CITY (`toCity`,
-	//	a bare true or a condition such as a tech requirement); in the CAPITAL (`toCapital`); or on a random
-	//	map plot where a condition holds (`anywhere`).
-	const picojson::object* pSpawns = jsonChildObj(o, "spawns");
-	if (pSpawns != NULL)
-	{
-		m_eUnitType = static_cast<UnitTypes>(jsonIdFk(*pSpawns, "unit"));
-		m_bUnitToCapital = jsonIdBool(*pSpawns, "toCapital");
-
-		picojson::object::const_iterator itAnywhere = pSpawns->find("anywhere");
-		if (itAnywhere != pSpawns->end())
+		if (it->first == "requires" || it->first == "mission")
 		{
-			m_pSpawnAnywhere = cascadeParseCondition(itAnywhere->second);
+			continue;   // `mission` is the carrier's, on an action whose lone outcome is inlined onto it
 		}
-
-		picojson::object::const_iterator itToCity = pSpawns->find("toCity");
-		if (itToCity != pSpawns->end())
+		if (it->first == "chance")
 		{
-			if (itToCity->second.is<bool>())
+			m_iChance = oc_intExpr(o, "chance");
+		}
+		else if (it->first == "chancePerPop")
+		{
+			m_iChancePerPop = jsonIdInt(o, "chancePerPop");
+		}
+		else if (it->first == "python" && it->second.is<picojson::object>())
+		{
+			//	A named callback into CvOutcomeInterface. JSON carries no logic, so an inline `code` body is refused
+			//	(mission-outcome-system.md) and surfaces on the load census rather than running.
+			const picojson::object& kPython = it->second.get<picojson::object>();
+			std::string szValue;
+			if (jsonIdStr(kPython, "callback", szValue))
 			{
-				// an UNCONDITIONAL to-city: the empty AND group, which holds by construction
-				m_bUnitToCity = itToCity->second.get<bool>() ? new CvCondition() : NULL;
+				m_szPythonCallback = szValue.c_str();
 			}
-			else
+			if (kPython.find("code") != kPython.end())
 			{
-				m_bUnitToCity = cascadeParseCondition(itToCity->second);
+				jsonNoteUnconsumed(szOutcome, "python.code");
 			}
 		}
-	}
-
-	const picojson::object* pGreatPeople = jsonChildObj(o, "greatPeople");
-	if (pGreatPeople != NULL)
-	{
-		m_iGPP = jsonIdInt(*pGreatPeople, "points");
-		m_eGPUnitType = static_cast<UnitTypes>(jsonIdFk(*pGreatPeople, "unit"));
-	}
-
-	//	a TIMED happiness pulse on the city -- `duration` is the turns it lasts, not a magnitude.
-	const picojson::object* pHappiness = jsonChildObj(o, "happiness");
-	const picojson::object* pHappinessCity = (pHappiness != NULL) ? jsonChildObj(*pHappiness, "city") : NULL;
-	if (pHappinessCity != NULL)
-	{
-		m_iHappinessTimer = jsonIdInt(*pHappinessCity, "duration");
-	}
-
-	//	What the outcome hands over once -- the one grant payload (json §5), parsed as every grant is.
-	picojson::object::const_iterator itGrant = o.find("grant");
-	if (itGrant != o.end())
-	{
-		m_grant.parse(itGrant->second);
-	}
-
-	//	A named callback into CvOutcomeInterface. JSON carries no logic, so an inline `code` body is refused
-	//	(mission-outcome-system.md) and surfaces on the load census rather than running.
-	const picojson::object* pPython = jsonChildObj(o, "python");
-	if (pPython != NULL)
-	{
-		std::string szValue;
-		if (jsonIdStr(*pPython, "callback", szValue))
+		else if (!triggersParseActionKey(&m_action, it->first, it->second))
 		{
-			m_szPythonCallback = szValue.c_str();
-		}
-		if (pPython->find("code") != pPython->end())
-		{
-			std::string szOutcome;
-			if (pRequires == NULL || !jsonIdStr(*pRequires, "outcome", szOutcome))
-			{
-				szOutcome = "outcome";
-			}
-			jsonNoteUnconsumed(szOutcome, "python.code");
+			jsonNoteUnconsumed(szOutcome, it->first);   // a key no verb owns -> the census, never silent
 		}
 	}
 }
@@ -1153,21 +943,21 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 
 	bool bFirst = true;
 
-	if (m_ePromotionType > NO_PROMOTION)
+	if (getPromotionType() > NO_PROMOTION)
 	{
-		szBuffer.append(GC.getPromotionInfo(m_ePromotionType).getDescription());
+		szBuffer.append(GC.getPromotionInfo(getPromotionType()).getDescription());
 		bFirst = false;
 	}
 
 	bool bUnitToCity = getUnitToCity(kUnit);
 	if (GC.getGame().isOption(GAMEOPTION_ANIMAL_TELEPORT_AWARDS) &&
-		m_eUnitType > NO_UNIT &&
-		(GC.getUnitInfo(m_eUnitType).hasCombatClass(GC.getUNITCOMBAT_SUBDUED()) ||
-		GC.getUnitInfo(m_eUnitType).hasCombatClass(GC.getUNITCOMBAT_IDEA())))
+		getUnitType() > NO_UNIT &&
+		(GC.getUnitInfo(getUnitType()).hasCombatClass(GC.getUNITCOMBAT_SUBDUED()) ||
+		GC.getUnitInfo(getUnitType()).hasCombatClass(GC.getUNITCOMBAT_IDEA())))
 	{
 		bUnitToCity = true;
 	}
-	if (m_eUnitType > NO_UNIT && !bUnitToCity)
+	if (getUnitType() > NO_UNIT && !bUnitToCity)
 	{
 		if (!bFirst)
 		{
@@ -1177,12 +967,13 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		{
 			bFirst = false;
 		}
-		szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
+		szBuffer.append(GC.getUnitInfo(getUnitType()).getDescription());
 	}
 
 	// What the outcome hands over once: each amount with its channel's glyph, a range as min-max.
 	bool bCityAmounts = false;
-	const std::vector<CvModEntry*>& amounts = m_grant.amounts();
+	const std::vector<CvModEntry*> noAmounts;
+	const std::vector<CvModEntry*>& amounts = m_action.grant != NULL ? m_action.grant->amounts() : noAmounts;
 	for (size_t i = 0; i < amounts.size(); ++i)
 	{
 		const CvModEntry& kAmount = *amounts[i];
@@ -1194,43 +985,37 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		{
 			bFirst = false;
 		}
-		oc_appendAmount(szBuffer, m_grant.amountChannel(i), kAmount.value / 100,
+		oc_appendAmount(szBuffer, m_action.grant->amountChannel(i), kAmount.value / 100,
 			(kAmount.hasRange ? kAmount.rangeMax : kAmount.value) / 100);
-		bCityAmounts = bCityAmounts || oc_landsOnCity(m_grant.amountChannel(i));
+		bCityAmounts = bCityAmounts || oc_landsOnCity(m_action.grant->amountChannel(i));
 	}
 
-	if (bCityAmounts || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT))
+	if (bCityAmounts || (bUnitToCity && getUnitType() > NO_UNIT) || m_action.happinessTurns != 0 || m_action.reduceOccupation > 0)
 	{
-		if (m_iGPP)
-		{
-			CvWString szTemp;
-			szTemp.Format(L" %d%c", m_iGPP, gDLL->getSymbolID(GREAT_PEOPLE_CHAR));
-			szBuffer.append(szTemp);
-		}
-
 		if (!m_Properties.isEmpty())
 		{
 			m_Properties.buildCompactChangesString(szBuffer);
 		}
 
-		if (m_iHappinessTimer)
+		if (m_action.happinessTurns != 0)
 		{
 			const int iHappy = GC.getTEMP_HAPPY();
 			szBuffer.append(L" ");
-			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", iHappy, m_iHappinessTimer));
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", iHappy, m_action.happinessTurns));
 		}
 
-		if (m_iReduceAnarchyLength)
+		if (m_action.reduceOccupation > 0)
 		{
-			szBuffer.append(L" -");
-			m_iReduceAnarchyLength->buildDisplayString(szBuffer);
+			CvWString szTemp;
+			szTemp.Format(L" -%d", m_action.reduceOccupation);
+			szBuffer.append(szTemp);
 			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_LESS_ANARCHY_DISPLAY"));
 		}
 
-		if (bUnitToCity && m_eUnitType > NO_UNIT)
+		if (bUnitToCity && getUnitType() > NO_UNIT)
 		{
 			szBuffer.append(L" ");
-			szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
+			szBuffer.append(GC.getUnitInfo(getUnitType()).getDescription());
 		}
 
 		if (bToCoastalCity)
@@ -1245,7 +1030,7 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		}
 	}
 
-	if (m_eBonusType != NO_BONUS)
+	if (getBonusType() != NO_BONUS)
 	{
 		if (!bFirst)
 		{
@@ -1255,10 +1040,10 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		{
 			bFirst = false;
 		}
-		szBuffer.append(GC.getBonusInfo(m_eBonusType).getDescription());
+		szBuffer.append(GC.getBonusInfo(getBonusType()).getDescription());
 	}
 
-	if (m_bKill)
+	if (m_action.consumes)
 	{
 		if (!bFirst)
 		{
@@ -1271,7 +1056,7 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_KILLS_UNIT"));
 	}
 
-	if (m_eTerraformTerrain != NO_TERRAIN)
+	if (terraformTerrain() != NO_TERRAIN)
 	{
 		if (!bFirst)
 		{
@@ -1281,10 +1066,10 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		{
 			bFirst = false;
 		}
-		szBuffer.append(GC.getTerrainInfo(m_eTerraformTerrain).getDescription());
+		szBuffer.append(GC.getTerrainInfo(terraformTerrain()).getDescription());
 	}
 
-	if (m_bFound)
+	if (m_action.found)
 	{
 		if (!bFirst)
 		{
@@ -1305,24 +1090,25 @@ void CvOutcome::getCheckSum(uint32_t& iSum) const
 	PROFILE_EXTRA_FUNC();
 	CheckSum(iSum, m_eType);
 	m_iChance->getCheckSum(iSum);
-	CheckSum(iSum, m_eUnitType);
-	CheckSum(iSum, m_ePromotionType);
-	CheckSum(iSum, m_eBonusType);
-	CheckSum(iSum, m_iGPP);
-	CheckSum(iSum, m_eGPUnitType);
-	const std::vector<CvModEntry*>& amounts = m_grant.amounts();
-	for (size_t i = 0; i < amounts.size(); ++i)
+	CheckSum(iSum, m_iChancePerPop);
+	CheckSum(iSum, getUnitType());
+	CheckSum(iSum, getPromotionType());
+	CheckSum(iSum, getBonusType());
+	if (m_action.grant != NULL)
 	{
-		CheckSum(iSum, amounts[i]->value);
-		CheckSum(iSum, amounts[i]->rangeMax);
+		const std::vector<CvModEntry*>& amounts = m_action.grant->amounts();
+		for (size_t i = 0; i < amounts.size(); ++i)
+		{
+			CheckSum(iSum, amounts[i]->value);
+			CheckSum(iSum, amounts[i]->rangeMax);
+		}
 	}
-	CheckSum(iSum, m_iHappinessTimer);
-	if (m_iReduceAnarchyLength)
-		m_iReduceAnarchyLength->getCheckSum(iSum);
+	CheckSum(iSum, m_action.happinessTurns);
+	CheckSum(iSum, m_action.reduceOccupation);
 	m_Properties.getCheckSum(iSum);
 	CheckSumC(iSum, m_szPythonCallback);
-	CheckSum(iSum, m_bKill);
-	CheckSum(iSum, m_bFound);
-	CheckSum(iSum, m_bUnitToCapital);
-	CheckSum(iSum, m_eTerraformTerrain);
+	CheckSum(iSum, m_action.consumes);
+	CheckSum(iSum, m_action.found);
+	CheckSum(iSum, spawnToCapital());
+	CheckSum(iSum, terraformTerrain());
 }

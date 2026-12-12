@@ -61,7 +61,8 @@ enum GrFld
 	TF_EVENT, TF_CONTEXTS, TF_UNITS, TF_FIRED, TF_CHOICES,   // an event set off: where it could happen, and what landed
 	TF_UNAPPLIED,                                            // verbs the event carries that the engine does not apply yet
 	TF_PLOT,                                                 // the plot an event picked to happen on
-	TF_CHOICE, TF_EXPIRED                                    // the pick among an event's choices; 1 = it went unanswered
+	TF_CHOICE, TF_EXPIRED,                                   // the pick among an event's choices; 1 = it went unanswered
+	TF_PLACED, TF_AMOUNTS                                    // an event's plot things set, and its grant amounts handed over
 };
 static const char* tr_prefix(int evt)
 {
@@ -126,6 +127,8 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_PLOT:           return "plot";
 	case TF_CHOICE:         return "choice";
 	case TF_EXPIRED:        return "expired";
+	case TF_PLACED:         return "placed";
+	case TF_AMOUNTS:        return "amounts";
 	default:                return NULL;
 	}
 }
@@ -337,28 +340,6 @@ static int tr_promoteCityUnits(CvCity* pCity, const CvInfo* j)
 // live -- `grants.techs` (the legacy getFreeSpecialTech branch) has ZERO authorings across all 5,180 buildings, so
 // that branch was dead code and is not ported.
 //
-// The per-RECEIVER placement of a granted building. The entry's condition is evaluated against the city
-// RECEIVING it, never the granting one (json §8's per-receiver rule): a gate like IS_CAPITAL means the
-// RECEIVER's capital-ness, so evaluating it once at the source would strand the grant wherever it was authored.
-// The eval ctx is built only when there IS a condition -- the overwhelmingly common entry is unconditional.
-static int tr_placeGrantedBuilding(CvCity* pCity, CvPlayer& player, int iBuilding,
-	const CvCondition* pEnabled, const CvCascadeEvalFlags& kFlags)
-{
-	// ⚠ WHERE it may stand is the building's OWN `requires.build`, evaluated by the ONE placement gate
-	// (EnablerKernel::canPlaceBuilding -- docs/architecture/patterns.md §DRY (single implementation)): the
-	// coastal/river/terrain/map-category clauses the legacy placement gate re-derived by hand are exactly that
-	// condition, authored. A grant changes the LIFETIME of the provision and skips the production cost; it does
-	// not change whether the receiver can hold the thing at all. The entry's own `enabled` rides the same ctx.
-	// ⛔ It is NOT the enabler's queue verdict: that answers "may this city QUEUE it", which a grant bypasses by
-	// construction (triggers.md -- the only divergence from normal creation is the cost step).
-	if (!EnablerKernel::canPlaceBuilding(pCity, iBuilding, pEnabled, kFlags))
-	{
-		return 0;
-	}
-	pCity->changeHasBuilding((BuildingTypes)iBuilding, true);
-	return 1;
-}
-
 // THE FREE BUILDING -- the ONE placement both legs share (docs/architecture/patterns.md §DRY (single implementation)). A grant hands the
 // building OVER and the receiving city genuinely HAS it, which is load-bearing rather than cosmetic: the
 // authored data gates on holding these targets in over a thousand `requires` atoms, so a shape delivering only
@@ -395,12 +376,12 @@ static int tr_grantBuildingsFrom(const CvInfo* j, CvCity* pSourceCity, CvPlayer&
 		{
 			foreach_(CvCity* pLoopCity, player.cities())
 			{
-				nPlaced += tr_placeGrantedBuilding(pLoopCity, player, iBuilding, pEnabled, kFlags);
+				nPlaced += CvVerbs::placeGrantedBuilding(pLoopCity, iBuilding, pEnabled, kFlags);
 			}
 		}
 		else
 		{
-			nPlaced += tr_placeGrantedBuilding(pSourceCity, player, iBuilding, pEnabled, kFlags);
+			nPlaced += CvVerbs::placeGrantedBuilding(pSourceCity, iBuilding, pEnabled, kFlags);
 		}
 	}
 	return nPlaced;
@@ -1112,7 +1093,7 @@ static int tr_foldOwnerGrantedBuildings(int iOwner, int iCity)
 			{
 				continue;
 			}
-			nPlaced += tr_placeGrantedBuilding(pCity, player, (*pList)[i],
+			nPlaced += CvVerbs::placeGrantedBuilding(pCity, (*pList)[i],
 				jSource->consideredGrants()->listCond(tr_keyBuildings, i), kFlags);
 		}
 	}
@@ -1159,54 +1140,12 @@ struct TrEventApplied
 {
 	int iBuildings;
 	int iUnits;
+	int iPlaced;
+	int iAmounts;
 	int iFired;
 	int iUnapplied;
-	TrEventApplied() : iBuildings(0), iUnits(0), iFired(0), iUnapplied(0) {}
+	TrEventApplied() : iBuildings(0), iUnits(0), iPlaced(0), iAmounts(0), iFired(0), iUnapplied(0) {}
 };
-
-// An event's `grant` lands on the object of its own scope in the context (triggers.md): a building in the event's
-// city (or every city, for an `empire` entry), a unit on the city's plot. A bucket or pulse the engine does not
-// place yet is COUNTED, so the line says what the event carried and did not land.
-static void tr_applyEventGrant(const CvGrants* pGrant, CvPlayer& player, CvCity* pCity, TrEventApplied& kApplied)
-{
-	const CvCascadeEvalFlags kFlags;
-	const std::map<int, std::vector<int> >& buckets = pGrant->lists();
-	for (std::map<int, std::vector<int> >::const_iterator bucketIt = buckets.begin(); bucketIt != buckets.end(); ++bucketIt)
-	{
-		const int iBucket = bucketIt->first;
-		const std::vector<int>& ids = bucketIt->second;
-		for (size_t i = 0; i < ids.size(); ++i)
-		{
-			if (iBucket == tr_keyBuildings && ids[i] >= 0)
-			{
-				const CvCondition* pEnabled = pGrant->listCond(iBucket, i);
-				if (pGrant->listScope(iBucket, i) == tr_keyScopeEmpire)
-				{
-					foreach_(CvCity* pLoopCity, player.cities())
-					{
-						kApplied.iBuildings += tr_placeGrantedBuilding(pLoopCity, player, ids[i], pEnabled, kFlags);
-					}
-				}
-				else
-				{
-					kApplied.iBuildings += tr_placeGrantedBuilding(pCity, player, ids[i], pEnabled, kFlags);
-				}
-			}
-			else if (iBucket == tr_keyUnits && ids[i] >= 0)
-			{
-				if (player.createUnit((UnitTypes)ids[i], pCity->getX(), pCity->getY()) != NULL)
-				{
-					++kApplied.iUnits;
-				}
-			}
-			else
-			{
-				++kApplied.iUnapplied;
-			}
-		}
-	}
-	kApplied.iUnapplied += pGrant->amountCount();
-}
 
 // `fires` sets another event off for the same player, now, through the same fact a hand fire announces. A delayed
 // fire is not applied yet and counts as unapplied; its odds are drawn here, off the synchronized stream.
@@ -1256,31 +1195,65 @@ static void tr_fillEventCtx(const CvPlayer& player, const CvCity* pCity, const C
 	ec.plotContext = &pPlot->getPlotContext();
 }
 
-// One action of an event, applied where it fired.
-static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, CvCity* pCity, TrEventApplied& kApplied)
+// Where an event's action lands: the player, the city and the plot it happens in, asked in its evaluation.
+static CvActionContext tr_eventActionCtx(int iPlayer, CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
 {
-	if (kAction.grant != NULL)
+	CvActionContext context;
+	context.player = &GET_PLAYER((PlayerTypes)iPlayer);
+	context.city = pCity;
+	context.plot = GC.getMap().plot(pPlot->getX(), pPlot->getY());
+	context.evalCtx = &ec;
+	return context;
+}
+
+// One action of an event, applied where it fired, through the one action dispatch every plane shares (json §1).
+static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, const CvActionContext& context,
+	TrEventApplied& kApplied)
+{
+	CvActionReport report;
+	CvVerbs::apply(kAction, context, report);
+	kApplied.iBuildings += report.buildings;
+	kApplied.iUnits += report.units + (int)report.spawned.size();
+	kApplied.iPlaced += (int)(report.placedBonuses.size() + report.placedFeatures.size() + report.placedImprovements.size())
+		+ (report.terraformed ? 1 : 0);
+	kApplied.iAmounts += (int)report.amounts.size();
+	kApplied.iUnapplied += report.unapplied;
+	if (kAction.consumes)
 	{
-		tr_applyEventGrant(kAction.grant, GET_PLAYER((PlayerTypes)iPlayer), pCity, kApplied);
-	}
-	if (kAction.destroySelf || !kAction.promotePromotions.empty() || kAction.heal != 0 || kAction.healFull
-	||  kAction.propertyId >= 0)
-	{
-		++kApplied.iUnapplied;
+		++kApplied.iUnapplied;   // an event has no acting unit to spend
 	}
 	++s_iEventDepth;
 	tr_applyEventFires(kAction, iPlayer, kApplied);
 	--s_iEventDepth;
 }
 
-// Whether a choice is offered in a context: its own `enabled` / `disabled` precondition (triggers.md, what a choice
-// offers). Whether its action can land is not asked yet.
-static bool tr_eventChoiceOffered(const CvTriggerChoice& kChoice, const CvCascadeEvalCtx& ec)
+// Whether a choice is offered in a context (triggers.md, what a choice offers): its own `enabled` / `disabled`
+// precondition holds there, and its action can land there.
+static bool tr_eventChoiceOffered(const CvTriggerChoice& kChoice, const CvActionContext& context)
 {
 	const CvCascadeEvalFlags kFlags;
+	const CvCascadeEvalCtx& ec = *context.evalCtx;
 	if (kChoice.enabled != NULL && !cascadeEvalCondition(kChoice.enabled, ec, kFlags)) return false;
 	if (kChoice.disabled != NULL && cascadeEvalCondition(kChoice.disabled, ec, kFlags)) return false;
-	return true;
+	return CvVerbs::canLand(kChoice.action, context);
+}
+
+// Whether an event can happen in a context it holds in: its action can land there, or, when it offers choices, at
+// least one of them is offered there (triggers.md: the engine finds a context where it can land).
+static bool tr_eventLands(const CvTriggerEntry& kEntry, const CvActionContext& context)
+{
+	if (kEntry.choices.empty())
+	{
+		return CvVerbs::canLand(kEntry.action, context);
+	}
+	for (size_t i = 0; i < kEntry.choices.size(); ++i)
+	{
+		if (tr_eventChoiceOffered(*kEntry.choices[i], context))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 // The record's event entry, or NULL when the record names nothing the loaded data still has.
@@ -1294,7 +1267,7 @@ static const CvTriggerEntry* tr_recordEntry(const EventTriggeredData& kRecord)
 }
 
 // The record's context, or false when its city or plot is gone.
-static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, CvCity** ppCity)
+static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, CvCity** ppCity, const CvPlot** ppPlot)
 {
 	const CvPlayer& player = GET_PLAYER(kRecord.m_ePlayer);
 	CvCity* pCity = player.getCity(kRecord.m_iCityId);
@@ -1302,12 +1275,13 @@ static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec
 	if (pCity == NULL || pPlot == NULL) return false;
 	tr_fillEventCtx(player, pCity, pPlot, ec);
 	if (ppCity != NULL) *ppCity = pCity;
+	if (ppPlot != NULL) *ppPlot = pPlot;
 	return true;
 }
 
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
-// the contexts the event's condition holds in -- each city of the player with each plot of its vicinity -- and picks
-// ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
+// the contexts the event's condition holds in and its action can land in -- each city of the player with each plot
+// of its vicinity -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
 // fired and waits on the player's pick, which a human answers in the choice popup.
 static void tr_setOffEvent(int iPlayer, int iEvent)
 {
@@ -1329,6 +1303,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 				CvCascadeEvalCtx ec;
 				tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
 				if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+				if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, pLoopCity, pLoopPlot, ec))) continue;
 				TrEventContext kContext;
 				kContext.pCity = pLoopCity;
 				kContext.pPlot = pLoopPlot;
@@ -1373,10 +1348,12 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 		}
 		else
 		{
-			tr_applyEventAction(pEntry->action, iPlayer, pCity, kApplied);
+			CvCascadeEvalCtx ec;
+			tr_fillEventCtx(player, pCity, pPlot, ec);
+			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, pCity, pPlot, ec), kApplied);
 		}
-		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits)
-		  .addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
+		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
+		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
 		eventSpine().emit(ev);
 	}
 }
@@ -1396,14 +1373,18 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	const CvTriggerEntry* pEntry = tr_recordEntry(*pRecord);
 	CvCascadeEvalCtx ec;
 	CvCity* pCity = NULL;
+	const CvPlot* pPlot = NULL;
 	TrEventApplied kApplied;
+	// The pick is checked again where it lands: a choice that can no longer land there is not applied, and the
+	// line says so rather than claiming it applied.
 	if (pEntry != NULL && iChoice >= 0 && iChoice < (int)pEntry->choices.size()
-	&&  tr_recordCtx(*pRecord, ec, &pCity) && tr_eventChoiceOffered(*pEntry->choices[iChoice], ec))
+	&&  tr_recordCtx(*pRecord, ec, &pCity, &pPlot)
+	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, pCity, pPlot, ec)))
 	{
 		ev.addI(TF_CITY, pCity->getID());
-		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, pCity, kApplied);
-		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits)
-		  .addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
+		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, tr_eventActionCtx(iPlayer, pCity, pPlot, ec), kApplied);
+		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
+		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
 	}
 	else
 	{
@@ -1461,7 +1442,7 @@ CvWString triggerEventText(const EventTriggeredData& kRecord)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, NULL)) return CvWString();
+	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, NULL, NULL)) return CvWString();
 	return tr_eventTextOf(pEntry->text, ec);
 }
 
@@ -1475,7 +1456,7 @@ CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, NULL))
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, NULL, NULL))
 	{
 		return CvWString();
 	}
@@ -1486,11 +1467,13 @@ bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, NULL))
+	CvCity* pCity = NULL;
+	const CvPlot* pPlot = NULL;
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, &pPlot))
 	{
 		return false;
 	}
-	return tr_eventChoiceOffered(*pEntry->choices[iChoice], ec);
+	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, pCity, pPlot, ec));
 }
 
 void CvTriggerEngine::onEvent(const CvSpineEvent& e)

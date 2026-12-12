@@ -7,8 +7,12 @@
 #include "Engine/CvUnit.h"
 #include "CvUnitInfo.h"
 #include "CvGrants.h"
-#include "Conditions/CvConditionEval.h"   // CvCascadeEvalCtx
+#include "CvTriggers.h"                   // CvTriggerAction -- the one action object
+#include "Engine/CvMap.h"                 // the map walk of a spawn's `anywhere`
+#include "Conditions/CvConditionEval.h"   // CvCascadeEvalCtx + the ONE evaluator
 #include "Data/CvDepositRead.h"           // MMKernel -- applies / audienceOk / perScale
+#include "Data/CvInfoValuation.h"         // fillEvalCtxAtPlot -- a plot-bound evaluation
+#include "Enabler/CvEnablerKernel.h"      // canPlaceBuilding -- the one placement gate
 
 bool CvVerbs::research(CvPlayer& player, int iPoints)
 {
@@ -41,18 +45,24 @@ int CvVerbs::reduceOccupation(CvCity& city, int iTurns)
 	return std::max(iReduce, 0);
 }
 
-void CvVerbs::greatPeople(CvCity& city, int iPoints, int eGreatPerson)
+bool CvVerbs::canPlaceBonus(const CvPlot& plot, int eBonus)
 {
-	city.changeGreatPeopleProgress(iPoints);
-	if (eGreatPerson > NO_UNIT)
-	{
-		city.changeGreatPeopleUnitProgress((UnitTypes)eGreatPerson, iPoints);
-	}
+	return plot.getBonusType(NO_TEAM) == NO_BONUS && plot.canHaveBonus((BonusTypes)eBonus);
+}
+
+bool CvVerbs::canPlaceFeature(const CvPlot& plot, int eFeature)
+{
+	return plot.canHaveFeature((FeatureTypes)eFeature);
+}
+
+bool CvVerbs::canPlaceImprovement(const CvPlot& plot, int eImprovement)
+{
+	return plot.canHaveImprovement((ImprovementTypes)eImprovement, plot.getTeam());
 }
 
 bool CvVerbs::placeBonus(CvPlot& plot, int eBonus)
 {
-	if (plot.getBonusType(NO_TEAM) != NO_BONUS || !plot.canHaveBonus((BonusTypes)eBonus))
+	if (!canPlaceBonus(plot, eBonus))
 	{
 		return false;
 	}
@@ -62,7 +72,7 @@ bool CvVerbs::placeBonus(CvPlot& plot, int eBonus)
 
 bool CvVerbs::placeFeature(CvPlot& plot, int eFeature)
 {
-	if (!plot.canHaveFeature((FeatureTypes)eFeature))
+	if (!canPlaceFeature(plot, eFeature))
 	{
 		return false;
 	}
@@ -72,7 +82,7 @@ bool CvVerbs::placeFeature(CvPlot& plot, int eFeature)
 
 bool CvVerbs::placeImprovement(CvPlot& plot, int eImprovement)
 {
-	if (!plot.canHaveImprovement((ImprovementTypes)eImprovement, plot.getTeam()))
+	if (!canPlaceImprovement(plot, eImprovement))
 	{
 		return false;
 	}
@@ -221,4 +231,392 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, in
 		}
 	}
 	return iUnlanded;
+}
+
+int CvVerbs::placeGrantedBuilding(CvCity* pCity, int eBuilding, const CvCondition* pEnabled, const CvCascadeEvalFlags& kFlags)
+{
+	// WHERE it may stand is the building's OWN `requires.build`, evaluated by the ONE placement gate; a grant changes
+	// the lifetime of the provision and skips the production cost, never whether the receiver can hold it.
+	if (pCity == NULL || !EnablerKernel::canPlaceBuilding(pCity, eBuilding, pEnabled, kFlags))
+	{
+		return 0;
+	}
+	pCity->changeHasBuilding((BuildingTypes)eBuilding, true);
+	return 1;
+}
+
+// The evaluation for a condition asked about one map plot, for this player and acting unit.
+static void vb_fillPlotCtx(const CvPlayer& player, const CvUnit* pUnit, const CvPlot& plot, CvCascadeEvalCtx& ctx)
+{
+	InfoValuation::fillEvalCtxAtPlot(plot, ctx);
+	ctx.empireContext = &player.getEmpireContext();
+	if (pUnit != NULL)
+	{
+		ctx.unit = pUnit;
+		ctx.target = CASC_TARGET_UNIT;
+	}
+}
+
+static bool vb_holdsAt(const CvCondition* pCondition, const CvPlayer& player, const CvUnit* pUnit, const CvPlot& plot)
+{
+	CvCascadeEvalCtx ctx;
+	vb_fillPlotCtx(player, pUnit, plot, ctx);
+	static const CvCascadeEvalFlags kFlags;
+	return cascadeEvalCondition(pCondition, ctx, kFlags);
+}
+
+CvPlot* CvVerbs::randomPlotWhere(const CvCondition* pCondition, const CvPlayer& player, const CvUnit* pUnit)
+{
+	const CvMap& kMap = GC.getMap();
+	int iMatching = 0;
+	for (int iPlot = 0; iPlot < kMap.numPlots(); iPlot++)
+	{
+		if (vb_holdsAt(pCondition, player, pUnit, *kMap.plotByIndex(iPlot)))
+		{
+			iMatching++;
+		}
+	}
+	if (iMatching == 0)
+	{
+		return NULL;
+	}
+	int iChosen = iMatching > 1 ? GC.getGame().getSorenRandNum(iMatching, "Outcome spawn anywhere") : 0;
+	for (int iPlot = 0; iPlot < kMap.numPlots(); iPlot++)
+	{
+		CvPlot* pPlot = kMap.plotByIndex(iPlot);
+		if (vb_holdsAt(pCondition, player, pUnit, *pPlot))
+		{
+			if (iChosen == 0)
+			{
+				return pPlot;
+			}
+			iChosen--;
+		}
+	}
+	return NULL;
+}
+
+// A verb's own condition, asked in the action's evaluation. No evaluation in hand -> it cannot be asked, so it does
+// not hold.
+static bool vb_holds(const CvCondition* pCondition, const CvActionContext& context)
+{
+	if (pCondition == NULL)
+	{
+		return true;
+	}
+	static const CvCascadeEvalFlags kFlags;
+	return context.evalCtx != NULL && cascadeEvalCondition(pCondition, *context.evalCtx, kFlags);
+}
+
+// One placed thing onto the plot through its applier; whether the plot can hold it is the applier's rule alone.
+static bool vb_place(CvPlot& plot, const CvTriggerPlace& place, CvActionReport& report)
+{
+	switch (place.kind)
+	{
+	case TRIGGER_PLACE_BONUS:
+		if (!CvVerbs::placeBonus(plot, place.id)) return false;
+		report.placedBonuses.push_back(place.id);
+		return true;
+	case TRIGGER_PLACE_FEATURE:
+		if (!CvVerbs::placeFeature(plot, place.id)) return false;
+		report.placedFeatures.push_back(place.id);
+		return true;
+	case TRIGGER_PLACE_IMPROVEMENT:
+		if (!CvVerbs::placeImprovement(plot, place.id)) return false;
+		report.placedImprovements.push_back(place.id);
+		return true;
+	case TRIGGER_PLACE_TERRAIN:
+		plot.setTerrainType((TerrainTypes)place.id, true, true);
+		report.terraformed = true;
+		return true;
+	}
+	return false;
+}
+
+// Every entry whose condition holds is placed; with bAny, the first that lands counting from a drawn start.
+static void vb_placeAll(const std::vector<CvTriggerPlace*>& places, bool bAny, const CvActionContext& context,
+	CvActionReport& report)
+{
+	if (places.empty())
+	{
+		return;
+	}
+	if (context.plot == NULL)
+	{
+		report.unapplied += bAny ? 1 : (int)places.size();
+		return;
+	}
+	const int iCount = (int)places.size();
+	const int iStart = (bAny && iCount > 1) ? GC.getGame().getSorenRandNum(iCount, "Places any") : 0;
+	for (int i = 0; i < iCount; ++i)
+	{
+		const CvTriggerPlace& place = *places[(iStart + i) % iCount];
+		if (!vb_holds(place.enabled, context))
+		{
+			continue;   // a condition that does not hold is the entry not applying, never a failure
+		}
+		if (vb_place(*context.plot, place, report))
+		{
+			if (bAny)
+			{
+				return;
+			}
+		}
+		else if (!bAny)
+		{
+			++report.unapplied;
+		}
+	}
+	if (bAny)
+	{
+		++report.unapplied;
+	}
+}
+
+// The grant verb: its lists placed, its amounts handed over, everything else counted.
+static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvActionReport& report)
+{
+	static const int iKeyBuildings = CvGrants::key("buildings");
+	static const int iKeyUnits     = CvGrants::key("units");
+	static const int iKeyEmpire    = CvGrants::key("empire");
+	const CvCascadeEvalFlags kFlags;
+	const std::map<int, std::vector<int> >& buckets = grant.lists();
+	for (std::map<int, std::vector<int> >::const_iterator bucketIt = buckets.begin(); bucketIt != buckets.end(); ++bucketIt)
+	{
+		const int iBucket = bucketIt->first;
+		for (size_t i = 0; i < bucketIt->second.size(); ++i)
+		{
+			const int iId = bucketIt->second[i];
+			if (iBucket == iKeyBuildings && iId >= 0)
+			{
+				const CvCondition* pEnabled = grant.listCond(iBucket, i);
+				if (grant.listScope(iBucket, i) == iKeyEmpire)
+				{
+					foreach_(CvCity* pLoopCity, context.player->cities())
+					{
+						report.buildings += CvVerbs::placeGrantedBuilding(pLoopCity, iId, pEnabled, kFlags);
+					}
+				}
+				else if (context.city != NULL)
+				{
+					report.buildings += CvVerbs::placeGrantedBuilding(context.city, iId, pEnabled, kFlags);
+				}
+				else
+				{
+					++report.unapplied;
+				}
+			}
+			else if (iBucket == iKeyUnits && iId >= 0)
+			{
+				const CvPlot* pPlot = context.city != NULL ? context.city->plot() : context.plot;
+				if (pPlot != NULL && context.player->createUnit((UnitTypes)iId, pPlot->getX(), pPlot->getY()) != NULL)
+				{
+					++report.units;
+				}
+				else
+				{
+					++report.unapplied;
+				}
+			}
+			else
+			{
+				++report.unapplied;
+			}
+		}
+	}
+	report.unapplied += grant.flagCount();
+	if (grant.amountCount() > 0)
+	{
+		if (context.evalCtx != NULL)
+		{
+			report.unapplied += CvVerbs::handOver(grant, *context.player, context.city, context.counterpartTeam,
+				*context.evalCtx, report.amounts);
+		}
+		else
+		{
+			report.unapplied += grant.amountCount();
+		}
+	}
+}
+
+// Whether one placed thing can land on the plot -- the query its applier itself asks.
+static bool vb_canPlace(const CvPlot& plot, const CvTriggerPlace& place)
+{
+	switch (place.kind)
+	{
+	case TRIGGER_PLACE_BONUS:       return CvVerbs::canPlaceBonus(plot, place.id);
+	case TRIGGER_PLACE_FEATURE:     return CvVerbs::canPlaceFeature(plot, place.id);
+	case TRIGGER_PLACE_IMPROVEMENT: return CvVerbs::canPlaceImprovement(plot, place.id);
+	case TRIGGER_PLACE_TERRAIN:     return true;
+	}
+	return false;
+}
+
+// Every entry whose condition holds can land; with bAny, at least one of them. An entry whose condition does not
+// hold is the entry not applying, never a refusal.
+static bool vb_canPlaceAll(const std::vector<CvTriggerPlace*>& places, bool bAny, const CvActionContext& context)
+{
+	bool bAnyHolding = false;
+	for (size_t i = 0; i < places.size(); ++i)
+	{
+		if (!vb_holds(places[i]->enabled, context))
+		{
+			continue;
+		}
+		bAnyHolding = true;
+		const bool bLands = context.plot != NULL && vb_canPlace(*context.plot, *places[i]);
+		if (bAny && bLands)
+		{
+			return true;
+		}
+		if (!bAny && !bLands)
+		{
+			return false;
+		}
+	}
+	return !bAny || !bAnyHolding;
+}
+
+bool CvVerbs::canLand(const CvTriggerAction& action, const CvActionContext& context)
+{
+	if (!vb_canPlaceAll(action.places, action.placesAny, context))
+	{
+		return false;
+	}
+	if (action.grant != NULL)
+	{
+		static const int iKeyBuildings = CvGrants::key("buildings");
+		static const int iKeyEmpire    = CvGrants::key("empire");
+		const std::vector<int>* pBuildings = action.grant->list(iKeyBuildings);
+		const CvCascadeEvalFlags kFlags;
+		for (size_t i = 0; pBuildings != NULL && i < pBuildings->size(); ++i)
+		{
+			// a city-scoped building lands in the context's city; an `empire` one lands wherever it can
+			if (action.grant->listScope(iKeyBuildings, i) == iKeyEmpire)
+			{
+				continue;
+			}
+			if (context.city == NULL
+			|| !EnablerKernel::canPlaceBuilding(context.city, (*pBuildings)[i], action.grant->listCond(iKeyBuildings, i), kFlags))
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& context, CvActionReport& report)
+{
+	if (context.player == NULL)
+	{
+		return;
+	}
+	CvPlayer& player = *context.player;
+
+	// promote -- the acting unit takes each promotion whose gate holds; `units: present` is the city relation's
+	for (size_t i = 0; i < action.promotePromotions.size(); ++i)
+	{
+		if (!action.promoteUnits.empty() || context.unit == NULL)
+		{
+			++report.unapplied;
+			continue;
+		}
+		const CvTriggerPromotion& kPromotion = *action.promotePromotions[i];
+		if (vb_holds(kPromotion.enabled, context))
+		{
+			context.unit->setHasPromotion((PromotionTypes)kPromotion.promotionId, true);
+			report.promoted.push_back(kPromotion.promotionId);
+		}
+	}
+
+	// spawns -- on the action's plot, or the capital, or a random plot where `anywhere` holds; in the city when
+	// `toCity` holds (or the engine sends every spawn there)
+	for (size_t i = 0; i < action.spawns.size(); ++i)
+	{
+		const CvTriggerSpawn& kSpawn = *action.spawns[i];
+		const bool bToCity = context.spawnToCity || (kSpawn.toCity != NULL && vb_holds(kSpawn.toCity, context));
+		CvPlot* pPlot = context.plot;
+		if (bToCity)
+		{
+			pPlot = context.city != NULL ? context.city->plot() : NULL;
+		}
+		else if (kSpawn.toCapital && player.getCapitalCity() != NULL)
+		{
+			pPlot = player.getCapitalCity()->plot();
+		}
+		else if (kSpawn.anywhere != NULL)
+		{
+			pPlot = randomPlotWhere(kSpawn.anywhere, player, context.unit);
+		}
+		CvUnit* pUnit = (pPlot != NULL) ? spawn(player, kSpawn.unit, *pPlot) : NULL;
+		if (pUnit == NULL)
+		{
+			++report.unapplied;
+			continue;
+		}
+		report.spawned.push_back(std::make_pair(pUnit, bToCity));
+	}
+
+	if (action.grant != NULL)
+	{
+		vb_grant(*action.grant, context, report);
+	}
+
+	// the city verbs
+	if (action.reduceOccupation > 0)
+	{
+		if (context.city != NULL)
+		{
+			report.occupationReduced = reduceOccupation(*context.city, action.reduceOccupation);
+		}
+		else
+		{
+			++report.unapplied;
+		}
+	}
+	if (action.happinessTurns != 0)
+	{
+		if (context.city != NULL)
+		{
+			context.city->changeHappinessTimer(action.happinessTurns);
+			report.happinessTurns = action.happinessTurns;
+		}
+		else
+		{
+			++report.unapplied;
+		}
+	}
+
+	// the plot verbs
+	vb_placeAll(action.terraforms, false, context, report);
+	vb_placeAll(action.places, action.placesAny, context, report);
+	if (action.found)
+	{
+		if (context.plot != NULL)
+		{
+			player.found(context.plot->getX(), context.plot->getY(), context.unit);
+			report.founded = true;
+		}
+		else
+		{
+			++report.unapplied;
+		}
+	}
+
+	// what the parse could not read, and the verbs no plane applies here yet: the subject's own removal, healing,
+	// a property delta
+	report.unapplied += action.unreadVerbs;
+	if (action.destroySelf)
+	{
+		++report.unapplied;
+	}
+	if (action.heal != 0 || action.healFull)
+	{
+		++report.unapplied;
+	}
+	if (action.propertyId >= 0)
+	{
+		++report.unapplied;
+	}
 }

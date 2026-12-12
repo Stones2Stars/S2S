@@ -11,7 +11,8 @@
 #ifndef CV_OUTCOME_H
 #define CV_OUTCOME_H
 
-#include "CvGrants.h"   // the outcome's one-shot amounts -- the one grant payload (json §5)
+#include "CvTriggers.h"   // CvTriggerAction -- the ONE action object every plane holds (json §1)
+#include "CvGrants.h"     // the action's grant payload
 
 class CvPlayerAI;
 class CvPlot;
@@ -33,8 +34,6 @@ public:
 	UnitTypes getUnitType() const;
 	bool getUnitToCity(const CvUnit& kUnit) const;
 	PromotionTypes getPromotionType() const;
-	int getGPP() const;
-	UnitTypes getGPUnitType() const;
 	BonusTypes getBonusType() const;
 	const CvProperties* getProperties() const;
 	int getHappinessTimer() const;
@@ -59,29 +58,24 @@ public:
 	void getCheckSum(uint32_t& iSum) const;
 
 protected:
+	// The outcome's own spawn, read off its action (an outcome authors one).
+	const CvTriggerSpawn* spawn() const { return m_action.spawns.empty() ? NULL : m_action.spawns[0]; }
+	const CvCondition* spawnToCity() const { return spawn() != NULL ? spawn()->toCity : NULL; }
+	bool spawnToCapital() const { return spawn() != NULL && spawn()->toCapital; }
+	TerrainTypes terraformTerrain() const { return m_action.terraforms.empty() ? NO_TERRAIN : (TerrainTypes)m_action.terraforms[0]->id; }
+	int grantAmountCount() const { return m_action.grant != NULL ? m_action.grant->amountCount() : 0; }
+
+	// The TRIGGER half -- which outcome, its odds, its gates. Typed CONDITION trees evaluated by the ONE evaluator
+	// (cascadeEvalCondition), never a BoolExpr round-trip (mission-outcome-system.md).
 	OutcomeTypes m_eType;
 	const IntExpr* m_iChance;
 	int m_iChancePerPop;
-	CvGrants m_grant;   // what the outcome hands over once: gold, food, culture, population, ...
-	UnitTypes m_eUnitType;
-	// The gates are typed CONDITION trees evaluated by the ONE evaluator (cascadeEvalCondition) -- never a
-	// BoolExpr round-trip (docs/architecture/patterns.md §DRY (single implementation), mission-outcome-system.md).
-	const CvCondition* m_bUnitToCity;
-	PromotionTypes m_ePromotionType;
-	BonusTypes m_eBonusType;
-	int m_iGPP;
-	UnitTypes m_eGPUnitType;
-	CvProperties m_Properties;
-	int m_iHappinessTimer;
-	const IntExpr* m_iReduceAnarchyLength;
 	const CvCondition* m_pPlotCondition;
 	const CvCondition* m_pUnitCondition;
+	CvProperties m_Properties;
 	CvString m_szPythonCallback;
-	bool m_bKill;
-	const CvCondition* m_pSpawnAnywhere;
-	TerrainTypes m_eTerraformTerrain;
-	bool m_bUnitToCapital;
-	bool m_bFound;
+	// The ACTION half -- the one action object every plane holds, parsed by the one verb parser (json §1).
+	CvTriggerAction m_action;
 };
 
 #endif

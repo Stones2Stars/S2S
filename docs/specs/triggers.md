@@ -74,12 +74,14 @@ OUT of the machine. Their C++ apply helpers (`receiveGoody`, `doEspionageMission
 a Python-driven system — do NOT read those as gaps to close; re-flagging them as "unmigrated grants" is a
 rediscovery loop. They move only if the Python boundary moves.
 
-⛔ **THE OUTCOME SYSTEM KEEPS ITS OWN DISPATCH.** The `outcomes.kill[]`/`actions[]` rolls are their OWN system: the
-`CvOutcome`/`CvOutcomeMission`/`CvOutcomeList` classes pick and execute an outcome, fed from JSON via `mapFrom`
-([mission-outcome-system.md](../reference/mission-outcome-system.md)) — do not fold that dispatch into this machine.
-⚖ What an outcome hands over once is its `grant`, the same payload as every other, and it is applied by the same
-verb appliers ([json.md §1](json/01-the-big-picture.md)); the dispatch is the outcome system's, the vocabulary and
-the appliers are the language's.
+⛔ **THE OUTCOME SYSTEM KEEPS ITS OWN ROLL.** The `outcomes.kill[]`/`actions[]` rolls are their OWN system: the
+`CvOutcome`/`CvOutcomeMission`/`CvOutcomeList` classes pick an outcome, fed from JSON via `mapFrom`
+([mission-outcome-system.md](../reference/mission-outcome-system.md)) — do not fold that pick into this machine.
+⚖ What the picked outcome DOES is an action, the same object every plane holds (`CvTriggerAction`): its verbs are
+read by the one verb parser (`triggersParseActionKey`) and applied by the one dispatch (`CvVerbs::apply`)
+([json.md §1](json/01-the-big-picture.md)). The roll is the outcome system's; the action, its parse and its
+dispatch are the language's. A verb an action carries that cannot land where it is applied, or that the parse could
+not read, is counted unapplied, so no plane's report claims more than happened.
 
 ⛔ **THE MACHINE REPLACES LEGACY — IT NEVER WIDENS IT.** The goal is a FULL replacement and a **vast reduction of
 endpoints**: many scattered apply sites collapse into one. So a change that *widens a legacy apply path to
@@ -161,7 +163,8 @@ the unit, a bonus on the plot. An effect on every object of a kind takes its plu
 (`spread`) acts on the one in context unless it names one.
 - **What an effect itself requires is the engine's to check, never the data's.** A placed bonus needs a plot that
   can hold it; the engine finds one where it can land, and the data names only the bonus
-  (`"places": "BONUS_COPPER_ORE"`).
+  (`"places": "BONUS_COPPER_ORE"`). ⛔ Data is data and the engine handles it: whatever rules the engine keeps about
+  where something can land are never restated as a condition in the data, so they can change without touching it.
 - **`self` is the object the event happens on** — the unit, the city, the plot, or the player when it happens to
   the empire as a whole. An event that pops on a unit and disbands it authors `"destroy": "self"`.
 - **A second party is the counterpart.** When it answers, the choice is an event the first party's option `fires`:
@@ -258,7 +261,10 @@ player-scoped turn event like the rest of the per-turn work
    more of something the player has.
 3. **Where?** The engine searches that event's contexts — the ones its condition needs: the player, its cities
    and units, the plots it owns or borders, and, when the condition names a counterpart, that counterpart and its
-   cities — and picks one its `trigger` holds in. The condition describes a usable plot (`{ "BORDERS": "self" }`
+   cities — and picks one its `trigger` holds in and its action can land in: each verb with a rule about where it
+   lands (a placed bonus, feature or improvement; a granted building in the city) is asked that rule there, through
+   the same query its applier obeys, and an event offering `choices` needs at least one choice offered there. A
+   choice is asked again when it is picked, and a pick that can no longer land is not applied. The condition describes a usable plot (`{ "BORDERS": "self" }`
    and `"!IS_OWNED"` for one just outside the borders,
    [json §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)). **If it holds nowhere,
    nothing happens this turn**: no other event is drawn in its place, and `eventChance` is what tunes how often

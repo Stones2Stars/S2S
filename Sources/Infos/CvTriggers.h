@@ -71,6 +71,46 @@ private:
 	CvTriggerText& operator=(const CvTriggerText&);
 };
 
+///<summary>What one placed thing is: a bonus, a feature or an improvement (`places`, json §8), or a terrain
+/// (`terraform`). An id resolves within its own registry, so the kind travels beside it.</summary>
+enum CvTriggerPlaceKind
+{
+	TRIGGER_PLACE_BONUS,
+	TRIGGER_PLACE_FEATURE,
+	TRIGGER_PLACE_IMPROVEMENT,
+	TRIGGER_PLACE_TERRAIN
+};
+
+///<summary>One thing an action places on its plot, while its condition holds.</summary>
+class CvTriggerPlace
+{
+public:
+	CvTriggerPlace(CvTriggerPlaceKind eKind, int iId) : kind(eKind), id(iId), enabled(NULL) {}
+	~CvTriggerPlace() { delete enabled; }
+	CvTriggerPlaceKind kind;
+	int id;
+	CvCondition* enabled;   // owned; NULL = always
+private:
+	CvTriggerPlace(const CvTriggerPlace&);              // noncopyable -- owns its condition
+	CvTriggerPlace& operator=(const CvTriggerPlace&);
+};
+
+///<summary>One `spawns` entry (json §8): the unit, and where it arrives -- the action's plot by default, the city
+/// (`toCity`, always or while a condition holds), the capital, or a random map plot where `anywhere` holds.</summary>
+class CvTriggerSpawn
+{
+public:
+	CvTriggerSpawn() : unit(-1), toCity(NULL), toCapital(false), anywhere(NULL) {}
+	~CvTriggerSpawn() { delete toCity; delete anywhere; }
+	int unit;               // the UNIT_ FK id
+	CvCondition* toCity;    // owned; NULL = not to the city, an empty group = always
+	bool toCapital;
+	CvCondition* anywhere;  // owned; NULL = not anywhere
+private:
+	CvTriggerSpawn(const CvTriggerSpawn&);              // noncopyable -- owns its conditions
+	CvTriggerSpawn& operator=(const CvTriggerSpawn&);
+};
+
 ///<summary>
 /// One trigger an action sets off (`fires`, triggers.md): the EVENT_ it names, after `delay` turns, with `chance`
 /// percent odds.
@@ -113,9 +153,25 @@ public:
 	int spatialDistance;           // distance -- the radius for "near"
 	// --- fires (the triggers this action sets off) ---
 	std::vector<CvTriggerFire> fires;
+	// --- the plot verbs (json §8) ---
+	std::vector<CvTriggerPlace*> places;      // owned; `places`: each lands, or with placesAny one of them
+	bool placesAny;
+	std::vector<CvTriggerPlace*> terraforms;  // owned; `terraform`: the terrain each entry sets
+	bool found;                               // `found`: a city on the plot
+	// --- the unit verbs ---
+	std::vector<CvTriggerSpawn*> spawns;      // owned
+	bool consumes;                            // `consumes`: the acting unit is spent
+	// --- the city verbs ---
+	int reduceOccupation;                     // `revolution`: turns of unrest run down
+	int happinessTurns;                       // `happiness: { city: { duration: N } }`: happy turns
+	// --- what the parse could not read: authored, reported to the load census, and counted unapplied wherever
+	// the action lands, so its line never claims more than happened ---
+	int unreadVerbs;
 
 	CvTriggerAction();
 	~CvTriggerAction();
+	///<summary>Back to no verbs, its owned parts freed -- the clear-first half of a re-map.</summary>
+	void clear();
 
 private:
 	CvTriggerAction(const CvTriggerAction&);            // noncopyable -- owns the promotions + the nested grant
@@ -213,5 +269,9 @@ private:
 	CvTriggers(const CvTriggers&);            // noncopyable -- owns its entries
 	CvTriggers& operator=(const CvTriggers&);
 };
+
+///<summary>The ONE verb parser (json §1): one action verb into the action, for every plane that authors one -- a
+/// trigger's action, an event's choice, a unit's outcome. False when the key is no verb, so the caller reports it.</summary>
+bool triggersParseActionKey(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val);
 
 #endif // CV_TRIGGERS_H

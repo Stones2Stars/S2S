@@ -198,11 +198,11 @@ restricts nothing and is one. The question is whose property it is, never who is
   > neither moves nor fights to get there, is kept off other units by its placement. Warring units that share a plot
   > anyway coexist until one moves off; that is accepted, never a defect to build around · **`places`** a bonus, a feature or an improvement on the plot (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one; a list places each, `[ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ]`), or one of
   > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice ·
-  > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot · **`promote`** `{promotions}` ·
+  > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot (a list sets each entry whose `enabled` holds, as a `places` entry may carry its own `enabled`) · **`promote`** `{promotions}` ·
   > **`fires`** a trigger · **`consumes`** the unit · **`grant`** what the outcome hands over once, the §5 grant
   > payload with each amount a full §6 address (`"grant": { "food": { "city": { "flat": { "min": 10, "max": 19 } } },
-  > "gold": { "empire": { "flat": 5 } } }`), handed over by the same applier every plane calls · `greatPeople`/
-  > `revolution`, `PROPERTY_*`;
+  > "gold": { "empire": { "flat": 5 } } }`), handed over by the same applier every plane calls ·
+  > `revolution` (occupation turns run down), `PROPERTY_*`;
   > `collateral` `{ damage, limit, maxUnits? }` as a one-shot damages the units on the plot it lands on as a siege
   > unit's or a nuke's collateral does — `damage` percent, never past `limit`, all units when `maxUnits` is absent;
   > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { <scope>: { "duration": N } }`**, N turns, landing on
