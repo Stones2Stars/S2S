@@ -972,7 +972,6 @@ void CvGame::uninit()
 
 	m_aPlotExtraYields.clear();
 	m_mapVoteSourceReligions.clear();
-	m_aeInactiveTriggers.clear();
 
 
 	if ( CvPlayerAI::areStaticsInitialized() )
@@ -8817,20 +8816,15 @@ void CvGame::read(FDataStreamBase* pStream)
 		}
 	}
 
+	// Drain: the per-game event switch is not ported (event-port.md). An old save's list is read and discarded;
+	// a new save writes no count, so it reads 0.
 	{
 		unsigned int iSize = 0;
-		m_aeInactiveTriggers.clear();
-		iSize = 0;
 		WRAPPER_READ_DECORATED(wrapper,"CvGame",&iSize,"InactiveTriggersCount");
 		for (unsigned int i = 0; i < iSize; ++i)
 		{
 			int iTrigger = -1;
 			WRAPPER_READ_CLASS_ENUM_DECORATED_ALLOW_MISSING(wrapper, "CvGame", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, &iTrigger, "InactiveTrigger");
-
-			if (iTrigger > -1)
-			{
-				m_aeInactiveTriggers.push_back((EventTriggerTypes)iTrigger);
-			}
 		}
 	}
 
@@ -9037,12 +9031,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	{
 		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_VOTE_SOURCES, it->first, "VoteSourceReligionMapSource");
 		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_RELIGIONS, it->second, "VoteSourceReligionMapReligion");
-	}
-
-	WRAPPER_WRITE_DECORATED(wrapper, "CvGame", m_aeInactiveTriggers.size(), "InactiveTriggersCount");
-	foreach_(const EventTriggerTypes eTrigger, m_aeInactiveTriggers)
-	{
-		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, eTrigger, "InactiveTrigger");
 	}
 
 	m_Properties.writeWrapper(pStream);
@@ -9905,21 +9893,9 @@ void CvGame::doVoteSelection()
 	}
 }
 
-bool CvGame::isEventActive(EventTriggerTypes eTrigger) const
-{
-	return algo::none_of_equal(m_aeInactiveTriggers, eTrigger);
-}
-
+// The EXE calls this at game start; the per-game event switch it ran is not ported (event-port.md), so it does nothing.
 void CvGame::initEvents()
 {
-	PROFILE_EXTRA_FUNC();
-	for (int iTrigger = 0; iTrigger < GC.getNumEventTriggerInfos(); ++iTrigger)
-	{
-		if (isOption(GAMEOPTION_NO_EVENTS) || getSorenRandNum(100, "Event Active?") >= GC.getEventTriggerInfo((EventTriggerTypes)iTrigger).getPercentGamesActive())
-		{
-			m_aeInactiveTriggers.push_back((EventTriggerTypes)iTrigger);
-		}
-	}
 }
 
 bool CvGame::isCivEverActive(CivilizationTypes eCivilization) const

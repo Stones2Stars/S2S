@@ -51,8 +51,6 @@ CvMessageData* CvMessageData::createMessage(GameMessageTypes eType)
 		return new CvNetFoundReligion();
 	case GAMEMESSAGE_LAUNCH_SPACESHIP:
 		return new CvNetLaunchSpaceship();
-	case GAMEMESSAGE_EVENT_TRIGGERED:
-		return new CvNetEventTriggered();
 	case GAMEMESSAGE_JOIN_GROUP:
 		return new CvNetJoinGroup();
 	case GAMEMESSAGE_PUSH_MISSION:
@@ -765,41 +763,6 @@ void CvNetLaunchSpaceship::SetFromBuffer(FDataStreamBase* pStream)
 {
 	pStream->Read((int*)&m_ePlayer);
 	pStream->Read((int*)&m_eVictory);
-}
-
-CvNetEventTriggered::CvNetEventTriggered(PlayerTypes ePlayer, EventTypes eEvent, int iEventTriggeredId) : CvMessageData(GAMEMESSAGE_EVENT_TRIGGERED),
-	m_ePlayer(ePlayer),
-	m_eEvent(eEvent),
-	m_iEventTriggeredId(iEventTriggeredId)
-{
-}
-
-void CvNetEventTriggered::Debug(char* szAddendum)
-{
-	sprintf(szAddendum, "Non-simultaneous event trigger notification");
-}
-
-void CvNetEventTriggered::Execute()
-{
-	CvSyncedScope syncedScope;
-	if (m_ePlayer != NO_PLAYER)
-	{
-		GET_PLAYER(m_ePlayer).applyEvent(m_eEvent, m_iEventTriggeredId);
-	}
-}
-
-void CvNetEventTriggered::PutInBuffer(FDataStreamBase* pStream)
-{
-	pStream->Write(m_ePlayer);
-	pStream->Write(m_eEvent);
-	pStream->Write(m_iEventTriggeredId);
-}
-
-void CvNetEventTriggered::SetFromBuffer(FDataStreamBase* pStream)
-{
-	pStream->Read((int*)&m_ePlayer);
-	pStream->Read((int*)&m_eEvent);
-	pStream->Read((int*)&m_iEventTriggeredId);
 }
 
 CvNetJoinGroup::CvNetJoinGroup() : CvMessageData(GAMEMESSAGE_JOIN_GROUP), m_ePlayer(NO_PLAYER), m_iUnitID(-1), m_iHeadID(-1)

@@ -2461,17 +2461,6 @@ CvVictoryInfo& cvInternalGlobals::getVictoryInfo(VictoryTypes eVictoryNum) const
 	return infoArrayAt(m_paVictoryInfo, eVictoryNum, "m_paVictoryInfo");
 }
 
-int cvInternalGlobals::getNumEventTriggerInfos() const
-{
-	return (int)m_paEventTriggerInfo.size();
-}
-
-CvEventTriggerInfo& cvInternalGlobals::getEventTriggerInfo(EventTriggerTypes eEventTrigger) const
-{
-	FASSERT_BOUNDS(0, GC.getNumEventTriggerInfos(), eEventTrigger);
-	return infoArrayAt(m_paEventTriggerInfo, eEventTrigger, "m_paEventTriggerInfo");
-}
-
 int cvInternalGlobals::getNumEventInfos() const
 {
 	return (int)m_paEventInfo.size();

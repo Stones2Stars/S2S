@@ -38,7 +38,6 @@ class CvArea;
 class CvCityBreakdown;
 struct DemographicStanding;
 class CvDiploParameters;
-class CvEventTriggerInfo;
 class CvPlot;
 class CvPopupInfo;
 class CvTaggedSaveFormatWrapper;
@@ -67,8 +66,6 @@ typedef std::list<CvPopupInfo*> CvPopupQueue;
 typedef std::list<CvDiploParameters*> CvDiploQueue;
 typedef stdext::hash_map<int, int64_t> CvTurnScoreMap;
 typedef stdext::hash_map<EventTypes, EventTriggeredData> CvEventMap;
-typedef std::vector< std::pair<UnitCombatTypes, PromotionTypes> > UnitCombatPromotionArray;
-typedef std::vector< std::pair<UnitTypes, PromotionTypes> > UnitPromotionArray;
 typedef std::vector< std::pair<CivilizationTypes, LeaderHeadTypes> > CivLeaderArray;
 typedef std::vector<TechTypes> techPath;
 
@@ -1278,9 +1275,6 @@ public:
 	EventTriggeredData* getEventTriggered(int iID) const;
 	EventTriggeredData* addEventTriggered();
 	void deleteEventTriggered(int iID);
-	EventTriggeredData* initTriggeredData(EventTriggerTypes eEventTrigger, bool bFire = false, int iCityId = -1, int iPlotX = INVALID_PLOT_COORD, int iPlotY = INVALID_PLOT_COORD, PlayerTypes eOtherPlayer = NO_PLAYER, int iOtherPlayerCityId = -1, ReligionTypes eReligion = NO_RELIGION, CorporationTypes eCorporation = NO_CORPORATION, int iUnitId = -1, BuildingTypes eBuilding = NO_BUILDING);
-	int getEventTriggerWeight(EventTriggerTypes eTrigger) const;
-	bool isEventTriggerPossible(EventTriggerTypes eTrigger, bool bIgnoreActive = false) const;
 
 	DllExport void addMessage(const CvTalkingHeadMessage& message);
 	void showMissedMessages();
@@ -1319,26 +1313,8 @@ public:
 	void setSmtpHost(const char* szHost);
 
 	const EventTriggeredData* getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents = false) const;
-	bool isTriggerFired(EventTriggerTypes eEventTrigger) const;
-	void setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered, bool bOthers = true);
-	void resetEventOccured(EventTypes eEvent, bool bAnnounce = true);
-	void setTriggerFired(const EventTriggeredData& kTriggeredData, bool bOthers = true, bool bAnnounce = true);
-	void resetTriggerFired(EventTriggerTypes eEventTrigger);
-	void trigger(EventTriggerTypes eEventTrigger);
-	void trigger(const EventTriggeredData& kData);
-	void applyEvent(EventTypes eEvent, int iTriggeredId, bool bUpdateTrigger = true);
-	bool canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const;
-	TechTypes getBestEventTech(EventTypes eEvent, PlayerTypes eOtherPlayer) const;
-	int getEventCost(EventTypes eEvent, PlayerTypes eOtherPlayer, bool bRandom) const;
-	bool canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer, ReligionTypes eReligion) const;
-	const EventTriggeredData* getEventCountdown(EventTypes eEvent) const;
-	void setEventCountdown(EventTypes eEvent, const EventTriggeredData& kEventTriggered);
-	void resetEventCountdown(EventTypes eEvent);
-
-	bool isFreePromotion(UnitCombatTypes eUnitCombat, PromotionTypes ePromotion) const;
-	void setFreePromotion(UnitCombatTypes eUnitCombat, PromotionTypes ePromotion, bool bFree);
-	bool isFreePromotion(UnitTypes eUnit, PromotionTypes ePromotion) const;
-	void setFreePromotion(UnitTypes eUnit, PromotionTypes ePromotion, bool bFree);
+	void setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered);
+	void resetEventOccured(EventTypes eEvent);
 
 	PlayerVoteTypes getVote(int iId) const;
 	void setVote(int iId, PlayerVoteTypes ePlayerVote);
@@ -1672,7 +1648,6 @@ public:
 	virtual int AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) const = 0;
 	virtual void AI_changeMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2, int iChange) = 0;
 	virtual void AI_doCommerce() = 0;
-	virtual EventTypes AI_chooseEvent(int iTriggeredId, int* pValue = NULL) const = 0;
 	virtual void AI_launch(VictoryTypes eVictory) = 0;
 	virtual void AI_doAdvancedStart(bool bNoExit = false) = 0;
 	virtual void AI_updateBonusValue() = 0;
@@ -1833,8 +1808,6 @@ protected:
 	bool* m_pabResearchingTech;
 	bool* m_pabLoyalMember;
 
-	std::vector<EventTriggerTypes> m_triggersFired;
-
 	CivicTypes* m_paeCivics;
 
 	CLinkList<TechTypes> m_researchQueue;
@@ -1853,9 +1826,6 @@ protected:
 
 	FFreeListTrashArray<EventTriggeredData> m_eventsTriggered;
 	CvEventMap m_mapEventsOccured;
-	CvEventMap m_mapEventCountdown;
-	UnitCombatPromotionArray m_aFreeUnitCombatPromotions;
-	UnitPromotionArray m_aFreeUnitPromotions;
 
 	std::vector< std::pair<int, PlayerVoteTypes> > m_aVote;
 
@@ -1903,15 +1873,7 @@ protected:
 	void doResearch();
 	void doEspionagePoints();
 	void doWarnings();
-	void doEvents();
 
-	bool checkExpireEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const;
-	void expireEvent(EventTypes eEvent, EventTriggeredData& kTriggeredData, bool bFail);
-	bool isValidTriggerReligion(const CvEventTriggerInfo& kTrigger, const CvCity* pCity, ReligionTypes eReligion) const;
-	bool isValidTriggerCorporation(const CvEventTriggerInfo& kTrigger, const CvCity* pCity, CorporationTypes eCorporation) const;
-	CvCity* pickTriggerCity(EventTriggerTypes eTrigger) const;
-	CvUnit* pickTriggerUnit(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const;
-	bool isValidEventTech(TechTypes eTech, EventTypes eEvent, PlayerTypes eOtherPlayer) const;
 
 	int calculatePlotRouteYieldDifference(const CvPlot* pPlot, const RouteTypes eRoute, YieldTypes eYield) const;
 	RouteTypes getBestRouteInternal(const CvPlot* pPlot, bool bConnect, const CvUnit* pBuilder, BuildTypes* eBestRouteBuild = NULL) const;

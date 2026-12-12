@@ -16953,7 +16953,7 @@ bool CvUnit::isPromotionValid(PromotionTypes ePromotion, bool bFree, bool bKeepC
 		}
 	}
 	// Very few reasons to deny a unit promotions that are specifically set to be a free for it.
-	if (m_pUnitInfo->grantsPromotion(ePromotion) || GET_PLAYER(getOwner()).isFreePromotion(getUnitType(), ePromotion))
+	if (m_pUnitInfo->grantsPromotion(ePromotion))
 	{
 		return true;
 	}
@@ -20253,130 +20253,6 @@ void CvUnit::getDefenderCombatValues(const CvUnit& kDefender, const CvPlot* pPlo
 	iTheirDamage = m.iDamageToDefender;
 }
 
-int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const
-{
-	PROFILE_EXTRA_FUNC();
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-	if (kTrigger.getNumUnits() <= 0)
-	{
-		return MIN_INT;
-	}
-
-	if (isDead())
-	{
-		return MIN_INT;
-	}
-
-	if (kTrigger.getNumUnitsRequired() > 0)
-	{
-		bool bFoundValid = false;
-		for (int i = 0; i < kTrigger.getNumUnitsRequired(); ++i)
-		{
-			if (getUnitType() == kTrigger.getUnitRequired(i))
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return MIN_INT;
-		}
-	}
-
-	if (bCheckPlot && plot() && kTrigger.isUnitsOnPlot())
-	{
-		if (!plot()->canTrigger(eTrigger, getOwner()))
-		{
-			return MIN_INT;
-		}
-	}
-
-	int iValue = 0;
-
-	if (0 == getDamage() && kTrigger.getUnitDamagedWeight() > 0)
-	{
-		return MIN_INT;
-	}
-
-	//	Call out to Python last as its the most expensive part of the calcuation
-	//	and we'll often have decided the trigger is inapplicable before this
-	if (!CvString(kTrigger.getPythonCanDoUnit()).empty())
-	{
-		if (!Cy::call<bool>(PYRandomEventModule, kTrigger.getPythonCanDoUnit(), Cy::Args()
-			<< eTrigger
-			<< getOwner()
-			<< getID()))
-		{
-			return MIN_INT;
-		}
-	}
-
-	iValue += getDamage() * kTrigger.getUnitDamagedWeight();
-
-	iValue += getExperience() * kTrigger.getUnitExperienceWeight();
-
-	if (NULL != pPlot)
-	{
-		iValue += plotDistance(getX(), getY(), pPlot->getX(), pPlot->getY()) * kTrigger.getUnitDistanceWeight();
-	}
-
-	return iValue;
-}
-
-bool CvUnit::canApplyEvent(EventTypes eEvent) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (0 != kEvent.getUnitExperience())
-	{
-		if (!canAcquirePromotionAny())
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-void CvUnit::applyEvent(EventTypes eEvent)
-{
-	if (!canApplyEvent(eEvent))
-	{
-		return;
-	}
-
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (0 != kEvent.getUnitExperience())
-	{
-		setDamage(0);
-		changeExperience(kEvent.getUnitExperience());
-	}
-
-
-	if (kEvent.getUnitImmobileTurns() > 0)
-	{
-		changeStatus(STATUS_PARALYZED, kEvent.getUnitImmobileTurns());
-
-
-		CvWString szText = gDLL->getText("TXT_KEY_EVENT_UNIT_IMMOBILE", getNameKey(), kEvent.getUnitImmobileTurns());
-		AddDLLMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_UNITGIFTED", MESSAGE_TYPE_INFO, getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_UNIT_TEXT"), getX(), getY(), true, true);
-	}
-
-	CvWString szNameKey(kEvent.getUnitNameKey());
-
-	if (!szNameKey.empty())
-	{
-		setName(gDLL->getText(kEvent.getUnitNameKey()));
-	}
-
-	if (kEvent.isDisbandUnit())
-	{
-		kill(false, NO_PLAYER, true);
-	}
-}
-
 const CvArtInfoUnit* CvUnit::getArtInfo(int i, EraTypes eEra) const
 {
 	return m_pUnitInfo->getArtInfo(i, eEra, (UnitArtStyleTypes) GC.getCivilizationInfo(getCivilizationType()).getUnitArtStyleType());
@@ -22637,8 +22513,6 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 		||
 		isPromotionFree(ePromotion)
 		||
-		GET_PLAYER(getOwner()).isFreePromotion(getUnitCombatType(), ePromotion)
-		||
 		promo.isZeroesXP()
 		||
 		promo.isForOffset()
@@ -23106,31 +22980,11 @@ void CvUnit::doSetUnitCombats()
 void CvUnit::setFreePromotion(PromotionTypes ePromotion, bool bAdding, TraitTypes eTrait)
 {
 	PROFILE_EXTRA_FUNC();
-	const CvPlayer& pPlayer = GET_PLAYER(getOwner());
 
-	if (bAdding && !isHasPromotion(ePromotion))
+	if (bAdding && !isHasPromotion(ePromotion) && m_pUnitInfo->grantsPromotion((int)ePromotion))
 	{
-		if (m_pUnitInfo->grantsPromotion((int)ePromotion)
-		|| (NO_UNIT != getUnitType() && pPlayer.isFreePromotion(getUnitType(), ePromotion)))
-		{
-			setHasPromotion(ePromotion, true, true);
-			return;
-		}
-
-		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
-		{
-			if (it->second.m_bHasUnitCombat)
-			{
-				// The player free-promotion registry STAYS: it is written only by applyEvent, i.e. genuine
-				// one-shot event state, which is out of the payload plane's scope entirely
-				// (legacy-grant-apply-sites.md par.4 -- the three legs of this function have three lifetimes).
-				if (pPlayer.isFreePromotion(it->first, ePromotion))
-				{
-					setHasPromotion(ePromotion, true, true);
-					return;
-				}
-			}
-		}
+		setHasPromotion(ePromotion, true, true);
+		return;
 	}
 	// The TRAIT legs are gone from both halves: a free promotion is a TRIGGER/GRANT payload (owner), so the
 	// curated traits author `onUnitEnteredCity` -> `action.promote`, each entry carrying its own

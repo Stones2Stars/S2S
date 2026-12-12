@@ -417,11 +417,6 @@ public:
 	python::list groups() const;
 	int getNumSelectionGroups() const;
 
-	void trigger(/*EventTriggerTypes*/int eEventTrigger);
-	const EventTriggeredData* getEventOccured(int /*EventTypes*/ eEvent) const;
-	void resetEventOccured(/*EventTypes*/ int eEvent);
-	EventTriggeredData* getEventTriggered(int iID) const;
-	EventTriggeredData* initTriggeredData(int eEventTrigger, bool bFire, int iCityId, int iPlotX, int iPlotY, int eOtherPlayer, int iOtherPlayerCityId, int eReligion, int eCorporation, int iUnitId, int eBuilding);
 
 	void AI_updateFoundValues(bool bStartingLoc);
 	bool AI_isFinancialTrouble() const;

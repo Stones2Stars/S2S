@@ -22,7 +22,6 @@ public:
 	void sendEmpireSplit(PlayerTypes ePlayer, int iAreaId);
 	void sendFoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, ReligionTypes eSlotReligion);
 	DllExport void sendLaunch(PlayerTypes ePlayer, VictoryTypes eVictory);
-	void sendEventTriggered(PlayerTypes ePlayer, EventTypes eEvent, int iEventTriggeredId);
 	DllExport void sendJoinGroup(int iUnitID, int iHeadID);
 	void sendPushMission(int iUnitID, MissionTypes eMission, int iData1, int iData2, int iFlags, bool bShift);
 	void sendAutoMission(int iUnitID);

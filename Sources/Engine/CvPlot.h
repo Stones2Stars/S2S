@@ -1009,9 +1009,6 @@ public:
 	CvString getScriptData() const;
 	void setScriptData(const char* szNewValue);
 
-	bool canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer) const;
-	bool canApplyEvent(EventTypes eEvent) const;
-	void applyEvent(EventTypes eEvent);
 
 	bool canTrain(UnitTypes eUnit, bool bTestVisible) const;
 

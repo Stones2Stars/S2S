@@ -54,7 +54,7 @@
      "outcome": "OUTCOME_LAWYER_LITIGATION"
     },
     "chance": 100,
-    "triggers": "EVENTTRIGGER_LAWYER_LITIGATION"
+    "purge": "corporation"
    },
    {
     "mission": "MISSION_REMOVE_WV_SLAVERY",

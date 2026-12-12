@@ -898,8 +898,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	LoadGlobalClassInfo(GC.m_paMPOptionInfos, "CIV4MPOptionInfos", "GameInfo", L"/Civ4MPOptionInfos/MPOptionInfos/MPOptionInfo", false);
 	LoadGlobalClassInfo(GC.m_paForceControlInfos, "CIV4ForceControlInfos", "GameInfo", L"/Civ4ForceControlInfos/ForceControlInfos/ForceControlInfo", false);
 
-	LoadGlobalClassInfo(GC.m_paEventInfo, "CIV4EventInfos", "Events", L"/Civ4EventInfos/EventInfos/EventInfo", false);
-	LoadGlobalClassInfo(GC.m_paEventTriggerInfo, "CIV4EventTriggerInfos", "Events", L"/Civ4EventTriggerInfos/EventTriggerInfos/EventTriggerInfo", false);
+	LoadGlobalClassInfoJson(GC.m_paEventInfo, "events");
 	OutputDebugString("Base load complete\n");
 
 	// Parse-then-link: uniform pass that resolves every info's deferred FK columns now that the whole
@@ -911,16 +910,6 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	GC.resolveDelayedResolution();
 	OutputDebugString("Delayed resolution resolved\n");
 
-	// PASS 3 is XML three-pass machinery, so it runs for the ONE type still authored in XML. Every other type
-	// here is JSON-fed and inherits the base, which asserts "Override this" -- a legacy load pass reaching a
-	// replaced info (AGENTS.md §Build And Test (no XML-into-game for replaced infos)), and it aborted the premenu load outright rather than degrading.
-	// EVENTs are a permanent carve-out and stay XML (naming.md), so this loop is the whole of what pass 3 means
-	// now; the JSON types resolve their cross-references in readJson's own FK/reverse pass instead.
-	for (int i=0; i < GC.getNumEventInfos(); ++i)
-	{
-		GC.getEventInfo((EventTypes)i).readPass3();
-	}
-	OutputDebugString("Pass3 processing complete\n");
 
 	// add types to global var system
 	for (int i = 0; i < GC.getNumCursorInfos(); ++i)

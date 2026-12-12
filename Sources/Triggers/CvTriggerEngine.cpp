@@ -517,9 +517,7 @@ static void tr_resolveBuilding(int iBuilding, int iPlayer, int iCity)
 		.addI(TF_GOLDENAGE, nGoldenAge).addI(TF_POPULATION, nPop));
 }
 
-// The unit's OWN `grants.promotions`, handed to the created INSTANCE. This is the ONLY leg of the legacy
-// CvUnit::setFreePromotion that is a grant: the player free-promotion registry is written solely by
-// CvPlayer::applyEvent (random events -- out of scope). See grant-apply-sites.md §4.
+// The unit's OWN `grants.promotions`, handed to the created INSTANCE.
 static void tr_resolveUnit(int iUnit, int iPlayer, int iUnitId)
 {
 	const CvInfo* j = InfoRepo<CvUnitInfo>::get().get(iUnit);

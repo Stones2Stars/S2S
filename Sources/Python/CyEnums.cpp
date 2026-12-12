@@ -190,7 +190,6 @@ void CyEnums::pythonPublish()
 		.value("PYLIST_PREREQ_OR_TECHS",  PYLIST_PREREQ_OR_TECHS)
 		.value("PYLIST_QUALIFIED_UNITCOMBATS",    PYLIST_QUALIFIED_UNITCOMBATS)
 		.value("PYLIST_DISQUALIFIED_UNITCOMBATS", PYLIST_DISQUALIFIED_UNITCOMBATS)
-		.value("PYLIST_PREREQ_EVENTS",    PYLIST_PREREQ_EVENTS)
 		.value("PYLIST_TRADE_PROVIDING_IMPROVEMENTS", PYLIST_TRADE_PROVIDING_IMPROVEMENTS)
 	;
 
@@ -2846,8 +2845,6 @@ void CyEnums::pythonPublish()
 	;
 
 	python::enum_<EventTypes>("EventTypes").value("NO_EVENT", NO_EVENT);
-
-	python::enum_<EventTriggerTypes>("EventTriggerTypes").value("NO_EVENTTRIGGER", NO_EVENTTRIGGER);
 
 	python::enum_<EspionageMissionTypes>("EspionageMissionTypes").value("NO_ESPIONAGEMISSION", NO_ESPIONAGEMISSION);
 

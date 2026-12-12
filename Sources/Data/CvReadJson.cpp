@@ -45,6 +45,7 @@
 #include "CvBonusClassInfo.h"
 #include "CvFoldTargetInfo.h"
 #include "CvPredicateInfo.h"
+#include "CvEventInfo.h"
 #include "CvInfos.h"               // the umbrella -- the remaining RJ_REPO_TYPES complete types with no own header
 #include "Data/CvReversePass.h"        // reversePassRun/reversePassCounts -- the ONE general reverse pass (docs/cascade.md §1 (reverse lookups are populated once, at load))
 #include "Enabler/CvEnablerKernel.h"   // EnablerKernel::clearCompiledIndexes -- the operate index compiles from the infos this re-map frees
@@ -276,7 +277,8 @@ static void rj_find(const std::string& dir, std::vector<std::string>& out)
 	X("WORLDSIZE_",     CvWorldInfo)          \
 	X("FOLDTARGET_",    CvFoldTargetInfo)    \
 	X("PREDICATE_",     CvPredicateInfo)     \
-	X("PROPERTY_",      CvPropertyInfo)
+	X("PROPERTY_",      CvPropertyInfo)      \
+	X("EVENT_",         CvEventInfo)
 
 // get-or-create the entity's CvInfo (the reader calls mapFrom on it); NULL for types with no repo home.
 static CvInfo* rj_jsonEdit(const std::string& t, int id)

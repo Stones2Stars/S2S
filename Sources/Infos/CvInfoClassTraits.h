@@ -34,7 +34,6 @@
 	MACRO_FUNC(CvMPOptionInfo, MP_OPTION_INFO, MultiplayerOptionTypes) \
 	MACRO_FUNC(CvUnitAIInfo, UNIT_AI_INFO, UnitAITypes) \
 	MACRO_FUNC(CvEventInfo, EVENT_INFO, EventTypes) \
-	MACRO_FUNC(CvEventTriggerInfo, EVENT_TRIGGER_INFO, EventTriggerTypes) \
 	MACRO_FUNC(CvGameSpeedInfo, GAME_SPEED_INFO, GameSpeedTypes) \
 	MACRO_FUNC(CvPropertyInfo, PROPERTy_INFO, PropertyTypes) \
 	MACRO_FUNC(CvPromotionLineInfo, PROMOTION_LINE_INFO, PromotionLineTypes) \

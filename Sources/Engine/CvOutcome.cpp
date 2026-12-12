@@ -136,7 +136,6 @@ CvOutcome::CvOutcome(): m_eUnitType(NO_UNIT),
 						m_eGPUnitType(NO_UNIT),
 						m_eBonusType(NO_BONUS),
 						m_bUnitToCity(NULL),
-						m_eEventTrigger(NO_EVENTTRIGGER),
 						m_pPlotCondition(NULL),
 						m_pUnitCondition(NULL),
 						m_bKill(false),
@@ -169,7 +168,6 @@ CvOutcome::~CvOutcome()
 	GC.removeDelayedResolution((int*)&m_ePromotionType);
 	GC.removeDelayedResolution((int*)&m_eBonusType);
 	GC.removeDelayedResolution((int*)&m_eGPUnitType);
-	GC.removeDelayedResolution((int*)&m_eEventTrigger);
 	SAFE_DELETE(m_iChance);
 	SAFE_DELETE(m_bUnitToCity);
 	SAFE_DELETE(m_iReduceAnarchyLength);
@@ -276,11 +274,6 @@ int CvOutcome::getReduceAnarchyLength(const CvUnit &kUnit) const
 		return m_iReduceAnarchyLength->evaluate(kUnit.getGameObject());
 	}
 	return 0;
-}
-
-EventTriggerTypes CvOutcome::getEventTrigger() const
-{
-	return m_eEventTrigger;
 }
 
 int CvOutcome::getChancePerPop() const
@@ -400,14 +393,6 @@ bool CvOutcome::isPossibleSomewhere(const CvUnit& kUnit) const
 			{
 				return false;
 			}
-		}
-	}
-
-	if (m_eEventTrigger != NO_EVENTTRIGGER)
-	{
-		if (!GET_PLAYER(kUnit.getOwner()).isEventTriggerPossible(m_eEventTrigger, true))
-		{
-			return false;
 		}
 	}
 
@@ -599,30 +584,6 @@ bool CvOutcome::isPossibleInPlot(const CvUnit& kUnit, const CvPlot& kPlot, bool 
 		}
 	}
 
-	if (m_eEventTrigger != NO_EVENTTRIGGER)
-	{
-		const CvPlayer& kOwner = GET_PLAYER(kUnit.getOwner());
-		const CvEventTriggerInfo& kTriggerInfo = GC.getEventTriggerInfo(m_eEventTrigger);
-		if (!kOwner.isEventTriggerPossible(m_eEventTrigger, true))
-		{
-			return false;
-		}
-
-		if (kTriggerInfo.isPickCity())
-		{
-			const CvCity* pCity = kPlot.getPlotCity();
-			if (pCity && !pCity->isEventTriggerPossible(m_eEventTrigger))
-			{
-				return false;
-			}
-		}
-
-		if (!kPlot.canTrigger(m_eEventTrigger, kUnit.getOwner()))
-		{
-			return false;
-		}
-	}
-
 	if (!oc_gateHolds(m_pPlotCondition, kUnit, &kPlot))
 	{
 		return false;
@@ -692,14 +653,6 @@ bool CvOutcome::isPossible(const CvPlayerAI& kPlayer) const
 			{
 				return false;
 			}
-		}
-	}
-
-	if (m_eEventTrigger != NO_EVENTTRIGGER)
-	{
-		if (!kPlayer.isEventTriggerPossible(m_eEventTrigger, true))
-		{
-			return false;
 		}
 	}
 
@@ -997,36 +950,12 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_KILLS_UNIT"));
 	}
 
-	if (m_eEventTrigger != NO_EVENTTRIGGER)
-	{
-		if (!bFirst)
-		{
-			szBuffer.append(L", ");
-		}
-		else bFirst = false;
-
-		szBuffer.append(GC.getEventTriggerInfo(m_eEventTrigger).getDescription());
-	}
-
 	szBuffer.append(L" )");
 
 	if (!bNothing)
 	{
 
 		AddDLLMessage(kUnit.getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer.getCString(), NULL, MESSAGE_TYPE_INFO, pUnitInfo->getButton(), NO_COLOR, kUnit.getX(), kUnit.getY(), true, true);
-	}
-
-	if (m_eEventTrigger != NO_EVENTTRIGGER)
-	{
-		const CvEventTriggerInfo& kTriggerInfo = GC.getEventTriggerInfo(m_eEventTrigger);
-		if (kTriggerInfo.isPickCity() && (kUnit.plot()->getPlotCity() != NULL))
-		{
-			kPlayer.initTriggeredData(m_eEventTrigger, true, kUnit.plot()->getPlotCity()->getID());
-		}
-		else
-		{
-			kPlayer.initTriggeredData(m_eEventTrigger, true, -1, kUnit.getX(), kUnit.getY());
-		}
 	}
 
 	if (!m_szPythonCallback.empty())
@@ -1068,29 +997,6 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 	if (m_ePromotionType > NO_PROMOTION)
 	{
 		iValue += kPlayer.AI_promotionValue(m_ePromotionType, kUnit.getUnitType(), &kUnit, kUnit.AI_getUnitAIType());
-	}
-
-	if ( m_eEventTrigger != NO_EVENTTRIGGER )
-	{
-		int iTempValue;
-		EventTriggeredData* pTriggerData;
-
-		const CvEventTriggerInfo& kTriggerInfo = GC.getEventTriggerInfo(m_eEventTrigger);
-		if (kTriggerInfo.isPickCity() && (kPlot.getPlotCity() != NULL))
-		{
-			pTriggerData = kPlayer.initTriggeredData(m_eEventTrigger, false, kPlot.getPlotCity()->getID());
-		}
-		else
-		{
-			pTriggerData = kPlayer.initTriggeredData(m_eEventTrigger, false, -1, kPlot.getX(), kPlot.getY());
-		}
-
-		if ( NO_EVENT != kPlayer.AI_chooseEvent(pTriggerData->getID(), &iTempValue) )
-		{
-			iValue += iTempValue;
-		}
-
-		kPlayer.deleteEventTriggered(pTriggerData->getID());
 	}
 
 	if (m_eUnitType > NO_UNIT)
@@ -1197,7 +1103,6 @@ void CvOutcome::mapFrom(const picojson::value& v)
 	m_ePromotionType = NO_PROMOTION;
 	m_eBonusType = NO_BONUS;
 	m_eGPUnitType = NO_UNIT;
-	m_eEventTrigger = NO_EVENTTRIGGER;
 	m_iGPP = 0;
 	m_iChancePerPop = 0;
 	m_iHappinessTimer = 0;
@@ -1237,7 +1142,6 @@ void CvOutcome::mapFrom(const picojson::value& v)
 	m_iReduceAnarchyLength = oc_intExpr(o, "revolution");
 	m_ePromotionType = static_cast<PromotionTypes>(jsonIdFk(o, "promotes"));
 	m_eBonusType = static_cast<BonusTypes>(jsonIdFk(o, "places"));
-	m_eEventTrigger = static_cast<EventTriggerTypes>(jsonIdFk(o, "triggers"));
 	m_bFound = jsonIdBool(o, "found");
 
 	const picojson::object* pTerraform = jsonChildObj(o, "terraform");
@@ -1379,8 +1283,6 @@ void CvOutcome::copyNonDefaults(CvOutcome* pOutcome)
 		m_iReduceAnarchyLength = pOutcome->m_iReduceAnarchyLength;
 		pOutcome->m_iReduceAnarchyLength = NULL;
 	}
-
-	GC.copyNonDefaultDelayedResolution((int*)&m_eEventTrigger,(int*)&(pOutcome->m_eEventTrigger));
 
 	bool bDefault = true;
 	for (int i=0; i<NUM_YIELD_TYPES; i++)
@@ -1647,19 +1549,6 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 			bFirst = false;
 		}
 		szBuffer.append(GC.getBonusInfo(m_eBonusType).getDescription());
-	}
-
-	if (m_eEventTrigger != NO_EVENTTRIGGER)
-	{
-		if (!bFirst)
-		{
-			szBuffer.append(L", ");
-		}
-		else
-		{
-			bFirst = false;
-		}
-		szBuffer.append(GC.getEventTriggerInfo(m_eEventTrigger).getDescription());
 	}
 
 	if (m_bKill)

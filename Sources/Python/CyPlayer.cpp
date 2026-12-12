@@ -1654,31 +1654,6 @@ int CyPlayer::getNumSelectionGroups() const
 	return m_pPlayer->getNumSelectionGroups();
 }
 
-void CyPlayer::trigger(/*EventTriggerTypes*/int eEventTrigger)
-{
-	m_pPlayer->trigger((EventTriggerTypes)eEventTrigger);
-}
-
-const EventTriggeredData* CyPlayer::getEventOccured(int /*EventTypes*/ eEvent) const
-{
-	return m_pPlayer->getEventOccured((EventTypes)eEvent);
-}
-
-void CyPlayer::resetEventOccured(int /*EventTypes*/ eEvent)
-{
-	m_pPlayer->resetEventOccured((EventTypes)eEvent);
-}
-
-EventTriggeredData* CyPlayer::getEventTriggered(int iID) const
-{
-	return m_pPlayer->getEventTriggered(iID);
-}
-
-EventTriggeredData* CyPlayer::initTriggeredData(int /*EventTriggerTypes*/ eEventTrigger, bool bFire, int iCityId, int iPlotX, int iPlotY, int /*PlayerTypes*/ eOtherPlayer, int iOtherPlayerCityId, int /*ReligionTypes*/ eReligion, int /*CorporationTypes*/ eCorporation, int iUnitId, int /*BuildingTypes*/ eBuilding)
-{
-	return m_pPlayer->initTriggeredData((EventTriggerTypes)eEventTrigger, bFire, iCityId, iPlotX, iPlotY, (PlayerTypes)eOtherPlayer, iOtherPlayerCityId, (ReligionTypes)eReligion, (CorporationTypes)eCorporation, iUnitId, (BuildingTypes)eBuilding);
-}
-
 void CyPlayer::AI_updateFoundValues(bool bStartingLoc)
 {
 	//	Koshling - found values are now calculated on demand, so clearing them

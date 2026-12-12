@@ -483,7 +483,7 @@ struct TradeData
 struct EventTriggeredData
 {
 	int m_iId;
-	EventTriggerTypes m_eTrigger;
+	EventTypes m_eEvent;
 	int m_iTurn;
 	PlayerTypes m_ePlayer;
 	int m_iCityId;
@@ -501,7 +501,7 @@ struct EventTriggeredData
 
 	EventTriggeredData()
 		: m_iId(0)
-		, m_eTrigger(NO_EVENTTRIGGER)
+		, m_eEvent(NO_EVENT)
 		, m_iTurn(0)
 		, m_ePlayer(NO_PLAYER)
 		, m_iCityId(0)

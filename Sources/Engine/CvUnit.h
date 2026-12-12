@@ -1358,9 +1358,6 @@ public:
 	bool canRangeStrikeAt(const CvPlot* pPlot, int iX, int iY) const;
 	bool rangeStrike(int iX, int iY);
 
-	int getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const;
-	bool canApplyEvent(EventTypes eEvent) const;
-	void applyEvent(EventTypes eEvent);
 
 
 	// --- UNIT STATUS (json.md §8; the enum + the model: Engine/CvStatus.h) ---
@@ -2215,7 +2212,6 @@ public:
 		DECLARE_MAP_FUNCTOR_CONST_2(CvUnit, bool, canUpgrade, UnitTypes, bool);
 
 		DECLARE_MAP_FUNCTOR_CONST_3(CvUnit, bool, canEnterArea, TeamTypes, const CvArea*, bool);
-		DECLARE_MAP_FUNCTOR_CONST_3(CvUnit, int, getTriggerValue, EventTriggerTypes /*eTrigger*/, const CvPlot* /*pPlot*/, bool /*bCheckPlot*/);
 	};
 };
 

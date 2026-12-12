@@ -38,8 +38,6 @@
 #include "CvBonusInfo.h"              // getBonusInfo(...) reads (ditto)
 #include "CvImprovementInfo.h"        // getImprovementInfo(...) reads (ditto)
 #include "CvPromotionInfo.h"          // getPromotionInfo(...) reads (ditto)
-#include "Infos/CvEventTriggerInfo.h" // getEventTriggerInfo(...) reads (ditto)
-#include "Infos/CvEventInfo.h"        // getEventInfo(...) reads (ditto)
 #include "Infos/CvColorInfo.h"        // getColorInfo(...) reads (ditto)
 #include "Infos/CvVictoryInfo.h"      // getVictoryInfo(...) reads (ditto)
 #include "CvPromotionLineInfo.h"      // getPromotionLineInfo(...) reads (ditto)
@@ -688,30 +686,6 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 
 			break;
 		}
-		case BUTTONPOPUP_EVENT:
-		{
-			if (pPopupReturn->getButtonClicked() == GC.getNumEventInfos())
-			{
-				CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
-				EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(info.getData1());
-				if (pTriggeredData)
-				{
-					CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
-					if (pCity)
-					{
-						gDLL->getInterfaceIFace()->selectCity(pCity, true);
-					}
-				}
-
-				CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_EVENT, info.getData1());
-				gDLL->getInterfaceIFace()->addPopup(pInfo, GC.getGame().getActivePlayer(), false, true);
-			}
-			else if (-1 != pPopupReturn->getButtonClicked())
-			{
-				CvMessageControl::getInstance().sendEventTriggered(GC.getGame().getActivePlayer(), (EventTypes)pPopupReturn->getButtonClicked(), info.getData1());
-			}
-			break;
-		}
 		case BUTTONPOPUP_FREE_COLONY:
 		{
 			if (pPopupReturn->getButtonClicked() > 0)
@@ -1092,10 +1066,6 @@ bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 		case BUTTONPOPUP_VASSAL_GRANT_TRIBUTE:
 		{
 			return launchVassalGrantTributePopup(pPopup, info);
-		}
-		case BUTTONPOPUP_EVENT:
-		{
-			return launchEventPopup(pPopup, info);
 		}
 		case BUTTONPOPUP_FREE_COLONY:
 		{
@@ -2342,74 +2312,6 @@ bool CvDLLButtonPopup::launchVassalGrantTributePopup(CvPopup* pPopup, CvPopupInf
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_VASSAL_GRANT_TRIBUTE_YES"), NULL, 0, WIDGET_GENERAL);
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_VASSAL_GRANT_TRIBUTE_NO"), NULL, 1, WIDGET_GENERAL);
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
-
-	return true;
-}
-
-bool CvDLLButtonPopup::launchEventPopup(CvPopup* pPopup, CvPopupInfo &info)
-{
-	PROFILE_EXTRA_FUNC();
-	CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
-	EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(info.getData1());
-	if (NULL == pTriggeredData)
-	{
-		return false;
-	}
-
-	if (pTriggeredData->m_eTrigger == NO_EVENTTRIGGER)
-	{
-		return false;
-	}
-
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(pTriggeredData->m_eTrigger);
-
-	if (kTrigger.getEventArt())
-	{
-		gDLL->getInterfaceIFace()->popupAddDDS(pPopup, kTrigger.getEventArt());
-	}
-
-	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, pTriggeredData->m_szText);
-
-	bool bEventAvailable = false;
-	for (int i = 0; i < kTrigger.getNumEvents(); i++)
-	{
-		if (GET_PLAYER(GC.getGame().getActivePlayer()).canDoEvent((EventTypes)kTrigger.getEvent(i), *pTriggeredData))
-		{
-			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, GC.getEventInfo((EventTypes)kTrigger.getEvent(i)).getDescription(), GC.getEventInfo((EventTypes)kTrigger.getEvent(i)).getButton(), kTrigger.getEvent(i), WIDGET_CHOOSE_EVENT, kTrigger.getEvent(i), info.getData1());
-			bEventAvailable = true;
-		}
-		else
-		{
-			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, GC.getEventInfo((EventTypes)kTrigger.getEvent(i)).getDescription(), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_EVENT_UNAVAILABLE_BULLET")->getPath(), -1, WIDGET_CHOOSE_EVENT, kTrigger.getEvent(i), info.getData1(), false);
-		}
-	}
-
-	if (!bEventAvailable)
-	{
-		return false;
-	}
-
-	if (kTrigger.isPickCity())
-	{
-		const CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
-		FAssert(pCity);
-		if (pCity)
-		{
-			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_EXAMINE_CITY").c_str(), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), GC.getNumEventInfos(), WIDGET_GENERAL, -1, -1);
-		}
-	}
-
-	if (kTrigger.isShowPlot())
-	{
-		const CvPlot* pPlot = GC.getMap().plot(pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY);
-		if (pPlot && pPlot->isInViewport())
-		{
-			gDLL->getEngineIFace()->addColoredPlot(pPlot->getViewportX(), pPlot->getViewportY(), GC.getColorInfo(GC.getCOLOR_WARNING_TEXT()).getColor(), PLOT_STYLE_CIRCLE, PLOT_LANDSCAPE_LAYER_RECOMMENDED_PLOTS);
-			gDLL->getInterfaceIFace()->lookAt(pPlot->getPoint(), CAMERALOOKAT_NORMAL);
-		}
-	}
-
-	gDLL->getInterfaceIFace()->popupLaunch(pPopup, !bEventAvailable, POPUPSTATE_IMMEDIATE);
 
 	return true;
 }

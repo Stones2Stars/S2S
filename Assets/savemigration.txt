@@ -2456,3 +2456,5 @@ TYPE::SPECIALBUILDING_WORLD_BANK -> TYPE::BUILDINGGROUP_WORLD_BANK
 | The per-player group count and in-production arrays were removed unread: the group count sums the building tally over its members.
 CvPlayer::m_paiBuildingGroupCount         (int array, per building group)
 CvPlayer::m_paiBuildingGroupMaking        (int array, per building group)
+| A fired event's record is keyed by its event: an old record named its trigger, so it loads with no event and drops.
+EventTriggeredData::m_eTrigger             (event trigger enum)

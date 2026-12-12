@@ -12,7 +12,6 @@
 
 class CvArea;
 class CvCity;
-class CvEventTriggerInfo;
 class CvSelectionGroup;
 class CvUnitSelectionCriteria;
 class CvArmy;
@@ -435,7 +434,6 @@ public:
 
 	void AI_doCommerce();
 
-	EventTypes AI_chooseEvent(int iTriggeredId, int* pValue = NULL) const;
 	virtual void AI_launch(VictoryTypes eVictory);
 
 	int AI_getCultureVictoryStage() const;
@@ -795,7 +793,6 @@ protected:
 	int AI_getHealthWeight(int iHealth, int iExtraPop) const;
 
 	void AI_convertUnitAITypesForCrush();
-	int AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const;
 
 	void AI_doEnemyUnitData();
 	void AI_invalidateCloseBordersAttitudeCache();

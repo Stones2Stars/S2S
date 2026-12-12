@@ -244,20 +244,6 @@ private:
 	VictoryTypes m_eVictory;
 };
 
-class CvNetEventTriggered : public CvMessageData
-{
-public:
-	CvNetEventTriggered(PlayerTypes ePlayer = NO_PLAYER, EventTypes eEvent = NO_EVENT, int iEventTriggeredId = -1);
-	virtual void Debug(char* szAddendum);
-	virtual void Execute();
-	virtual void PutInBuffer(FDataStreamBase* pStream);
-	virtual void SetFromBuffer(FDataStreamBase* pStream);
-private:
-	PlayerTypes m_ePlayer;
-	EventTypes m_eEvent;
-	int m_iEventTriggeredId;
-};
-
 class CvNetJoinGroup : public CvMessageData
 {
 public:

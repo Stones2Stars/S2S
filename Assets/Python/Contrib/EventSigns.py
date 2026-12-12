@@ -10,7 +10,6 @@
 from CvPythonExtensions import *
 import BugUtil
 import CvUtil
-import CvRandomEventInterface
 import SdToolKit
 
 # Bug Options
@@ -179,22 +178,6 @@ def placeLandmark(pPlot, sEventType, iFood, iProd, iComm, bIsSign, iSignOwner):
 				addSign(pPlot, iPlayer, sCaption)
 
 	else: addSign(pPlot, iSignOwner, sCaption)
-
-	return True
-
-def applyLandmarkFromEvent(argsList):
-	""" Generic event callback function to place signs/landmarks when event changes plot yields """
-	iEvent = argsList[0]
-	kTriggeredData = argsList[1]
-
-	iFood = INFO.getEventPlotExtraYield(iEvent, YieldTypes.YIELD_FOOD)
-	iProd = INFO.getEventPlotExtraYield(iEvent, YieldTypes.YIELD_PRODUCTION)
-	iComm = INFO.getEventPlotExtraYield(iEvent, YieldTypes.YIELD_COMMERCE)
-
-	if iFood != 0 or iProd != 0 or iComm != 0:
-		pPlot = MAP.plot(kTriggeredData.iPlotX, kTriggeredData.iPlotY)
-		if pPlot:
-			placeLandmark(pPlot, INFO.getType("EVENT_", iEvent), iFood, iProd, iComm, True, -1)
 
 	return True
 
@@ -500,50 +483,3 @@ class EventSignsEventHandler:
 		if g_bForceUpdate:
 			gSavedSigns.processSigns(g_bShowSigns)
 			g_bForceUpdate = False
-
-
-## Random Event Callbacks
-
-# This is the only current event which has a pre-defined callback since it may change the
-# yields of more than one plot. So in this function we will essentially duplicate what the
-# generic landmark event processor does where necessary here. Additions marked with "EventSigns" comments.
-
-def applySaltpeter(argsList):
-	kTriggeredData = argsList[1]
-
-	CyPlot = MAP.plot(kTriggeredData.iPlotX, kTriggeredData.iPlotY)
-	if not CyPlot:
-		return
-	iPlayer = kTriggeredData.ePlayer
-
-	iEvent = argsList[0]
-	iFood = INFO.getEventPlotExtraYield(iEvent, YieldTypes.YIELD_FOOD)
-	iProd = INFO.getEventPlotExtraYield(iEvent, YieldTypes.YIELD_PRODUCTION)
-	iComm = INFO.getEventPlotExtraYield(iEvent, YieldTypes.YIELD_COMMERCE)
-	sEventType = INFO.getType("EVENT_", iEvent)
-
-	# Add landmark for initial plot, if there is still a yield change
-	placeLandmark(CyPlot, sEventType, iFood, iProd, iComm, True, -1)
-
-	iForest = GC.getInfoTypeForString("FEATURE_FOREST")
-
-	listPlots = []
-	for plotX in MAP.plots():
-		if (plotX.getOwner() == iPlayer and plotX.getFeatureType() == iForest and plotX.isHills()):
-			iDistance = plotDistance(kTriggeredData.iPlotX, kTriggeredData.iPlotY, plotX.getX(), plotX.getY())
-			if iDistance > 0:
-				listPlots.append((iDistance, plotX))
-
-	listPlots.sort()
-
-	iCount = CvRandomEventInterface.getSaltpeterNumExtraPlots()
-	for plot in listPlots:
-		if not iCount:
-			break
-		iCount -= 1
-		plot[1].setExtraYield(YieldTypes.YIELD_COMMERCE, 2)
-		szTxt = TRNSLTR.getText("TXT_KEY_EVENT_SALTPETER_DISCOVERED",())
-		CvUtil.sendMessage(szTxt, iPlayer, GC.getDefineINT("EVENT_MESSAGE_TIME"), "", -1, plot[1].getX(), plot[1].getY(), True, True, 0, "", False)
-		# Add landmark for other plots too.
-		placeLandmark(plot[1], sEventType, iFood, iProd, iComm, True, -1)
-

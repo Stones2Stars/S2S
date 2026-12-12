@@ -94,7 +94,6 @@
 #include "CvMPOptionInfo.h"
 #include "CvForceControlInfo.h"
 #include "CvGraphicOptionInfo.h"
-#include "CvEventTriggerInfo.h"
 #include "CvEventInfo.h"
 #include "CvEspionageMissionInfo.h"
 #include "CvUnitArtStyleTypeInfo.h"

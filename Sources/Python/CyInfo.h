@@ -136,11 +136,6 @@ enum PyIdListSlot
 	                                   // promotion's own lists plus its LINE's ([CvPromotionInfo.h] names them
 	                                   // the pedia caches). So this publishes a computed answer rather than
 	                                   // asking Python to re-fold a rung against its ladder per render.
-	PYLIST_PREREQ_EVENTS,              // EVENTTRIGGER_ -> the events a trigger requires to have already fired.
-	                                   // ⚠ EVENT_ / EVENTTRIGGER_ are the #425 PERMANENT carve-out (events stay
-	                                   // Python and are due a ground-up rework), so this is a KEEP-WORKING read
-	                                   // and nothing more -- it rides the existing generic slot plane beside its
-	                                   // prereq siblings rather than earning the type its own accessor.
 	// BONUS_ -> the IMPROVEMENTS that make this resource tradeable when built on it. The bonus's OWN reverse
 	// list, landed at load, so "what do I build here" is a fetch rather than a sweep of every improvement
 	// asking each whether it trades this one (docs/cascade.md §1 (reverse lookups are populated once, at load)).
@@ -486,15 +481,6 @@ public:
 	// than the thing ([patterns.md]).
 	int getFeatureGrowthProbability(int iFeatureId) const;
 	int getFeatureDisappearanceProbability(int iFeatureId) const;
-	// An EVENT's authored per-yield plot change -- what the event does to the plot it fires on. Named for the
-	// same reason as its neighbours above: it belongs to ONE registry, and the sign-placing consumer asks for
-	// exactly this. ⚠ EVENT_ is an XML-only registry ([naming.md]) reached through the xml-only half of the
-	// prefix plane, not the JSON repo table.
-	int getEventPlotExtraYield(int iEventId, int iYield) const;
-	// An EVENT's authored FOOD pulse -- the amount it adds to each affected city. Same registry and the same
-	// xml-only reach as its neighbour above; events are a PERMANENT carve-out (they stay Python), so this
-	// serves the existing handler rather than modelling anything.
-	int getEventFood(int iEventId) const;
 	// A CIVILIZATION's OWN authored lists -- the leaderheads that may lead it, and its city-name pool.
 	// ⚑ These are the civ's own data, so the read hands the list over. Asking every leaderhead whether it
 	// belongs to this civ is the own-data inversion the reverse-view rule names, and it is what these replace.

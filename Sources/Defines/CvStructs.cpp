@@ -79,10 +79,10 @@ void EventTriggeredData::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iId);
 	// ⛔ ALLOW-MISSING, PAIRED WITH A DROP — neither half works alone (save.md §7). This enum is the record's
-	// IDENTITY, so a hard read makes an EVENTTRIGGER Type UNDELETABLE (removing one refused the whole save), while
+	// IDENTITY, so a hard read makes an EVENT Type UNDELETABLE (removing one refused the whole save), while
 	// allow-missing on its own would register a live object pointing at nothing. The record's own read() cannot
 	// drop itself, so the owner sweeps it after the array streams (CvPlayer::read).
-	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, (int*)&m_eTrigger);
+	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENTS, (int*)&m_eEvent);
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iTurn);
 	WRAPPER_READ(wrapper, "EventTriggeredData",(int*)&m_ePlayer);
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iCityId);
@@ -115,7 +115,7 @@ void EventTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_OBJECT_START(wrapper);
 
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iId);
-	WRAPPER_WRITE_CLASS_ENUM(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, m_eTrigger);
+	WRAPPER_WRITE_CLASS_ENUM(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENTS, m_eEvent);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iTurn);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_ePlayer);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iCityId);

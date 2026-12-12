@@ -75,6 +75,7 @@ class CvProjectInfo; class CvHeritageInfo; class CvPromotionLineInfo;
 class CvCivilizationInfo; class CvEraInfo; class CvHandicapInfo; class CvGameSpeedInfo; class CvBuildingGroupInfo;
 class CvPropertyInfo; class CvLeaderHeadInfo; class CvSpecialUnitInfo; class CvVictoryInfo; class CvVoteInfo;
 class CvHurryInfo; class CvBonusClassInfo; class CvWorldInfo; class CvFoldTargetInfo; class CvPredicateInfo;
+class CvEventInfo;
 
 //	A custom NONCONTINUABLE exception code (customer bit + error severity), so an unloaded read is distinguishable
 //	in Exceptions.log and in the minidump from a genuine ACCESS_VIOLATION -- the whole point being that this one
@@ -146,6 +147,7 @@ template <> struct RepoPayload<CvHurryInfo>        { typedef CvHurryInfo        
 template <> struct RepoPayload<CvBonusClassInfo>   { typedef CvBonusClassInfo       type; };
 template <> struct RepoPayload<CvFoldTargetInfo>   { typedef CvFoldTargetInfo       type; };
 template <> struct RepoPayload<CvPredicateInfo>    { typedef CvPredicateInfo        type; };
+template <> struct RepoPayload<CvEventInfo>        { typedef CvEventInfo            type; };
 template <> struct RepoPayload<CvWorldInfo>        { typedef CvWorldInfo            type; };
 
 template <class TTag>

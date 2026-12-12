@@ -3564,11 +3564,6 @@ enum EventTypes
 	NO_EVENT = -1,
 };
 
-enum EventTriggerTypes
-{
-	NO_EVENTTRIGGER = -1,
-};
-
 enum EspionageMissionTypes
 {
 	NO_ESPIONAGEMISSION = -1,

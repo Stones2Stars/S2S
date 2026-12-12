@@ -523,7 +523,6 @@ protected:
 	std::vector<PlotExtraYield> m_aPlotExtraYields;
 	// !SAVEBREAK
 	stdext::hash_map<VoteSourceTypes, ReligionTypes> m_mapVoteSourceReligions;
-	std::vector<EventTriggerTypes> m_aeInactiveTriggers;
 
 	int m_iNumCultureVictoryCities;
 	int m_eCultureVictoryCultureLevel;
@@ -841,7 +840,6 @@ public:
 	ReligionTypes getVoteSourceReligion(VoteSourceTypes eVoteSource) const;
 	void setVoteSourceReligion(VoteSourceTypes eVoteSource, ReligionTypes eReligion, bool bAnnounce = false);
 
-	bool isEventActive(EventTriggerTypes eTrigger) const;
 	DllExport void initEvents();
 
 	bool isCivEverActive(CivilizationTypes eCivilization) const;

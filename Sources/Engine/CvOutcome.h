@@ -40,7 +40,6 @@ public:
 	int getHappinessTimer() const;
 	int getPopulationBoost() const;
 	int getReduceAnarchyLength(const CvUnit& kUnit) const;
-	EventTriggerTypes getEventTrigger() const;
 	int getChancePerPop() const;
 	bool isKill() const;
 
@@ -79,7 +78,6 @@ protected:
 	int m_iHappinessTimer;
 	int m_iPopulationBoost;
 	const IntExpr* m_iReduceAnarchyLength;
-	EventTriggerTypes m_eEventTrigger;
 	const CvCondition* m_pPlotCondition;
 	const CvCondition* m_pUnitCondition;
 	CvString m_szPythonCallback;
