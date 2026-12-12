@@ -380,21 +380,21 @@ The engine invokes Python functions **named in XML**. Measured over `Assets/XML/
 | `<PythonCanDoUnit>` | 3 | 3 |
 | **Total** | **1,052** | **467** |
 
-Resolution against every `def` in `Assets/Python`: **all 467 resolve** — the entry graph is closed, so every
-callback the engine can name from XML has a definition to land on. Host files:
-`EntryPoints/CvRandomEventInterface.py` **399** · `EntryPoints/CvOutcomeInterface.py` **67** ·
-`Contrib/EventSigns.py` 2.
+The legacy event XML (`Assets/XML/Events/`, `Assets/Modules/zWIP/ExtraDiplomacy/`) holds 400 of those names, and
+nothing loads it: events are JSON on the trigger plane ([triggers.md](../specs/triggers.md)), the Python those
+callbacks named is deleted, and the files go with the rest of the event port
+([event-port.md](../plans/event-port.md)). The **67 live callbacks** are the outcome plane's, every one resolving
+in `EntryPoints/CvOutcomeInterface.py`.
 ⚠ `<PythonName>` (99 declarations / 44 names) is **not** a callback tag — it names map/build display entries, so
 it is excluded here and its names are not expected to resolve to a `def`.
 
-Also int-keyed dispatch: **`CvEventManager.py:180` `self.Events = {…}`** maps engine popup IDs to Python
-functions (`beginEvent`/`applyEvent` at `:214`/`:227`, with `OverrideEventApply` at `:234`), and the commented
-`EventHandlerMap` string-dispatch at `:94-207`.
+Also int-keyed dispatch: **`CvEventManager.py:190` `self.Events = {…}`** maps engine popup IDs to Python
+functions (`beginEvent`/`applyEvent` at `:224`/`:237`, with `OverrideEventApply` at `:188`), and the
+`EventHandlerMap` string-dispatch at `:104`.
 
-**Why this matters:** these 467 functions are where `EntryPoints/`'s 3,622 engine call sites *live*. The reads
-inside them ARE counted by this census — but **which of them run, and when, is decided by XML**, so no static
-analysis of the Python tree can tell you the live subset. Any "these reads are dead" claim about
-`CvRandomEventInterface.py` is unprovable from the Python side alone.
+**Why this matters:** these functions are where `EntryPoints/`'s engine call sites *live*. The reads inside them
+ARE counted by this census — but **which of them run, and when, is decided by XML**, so no static analysis of the
+Python tree can tell you the live subset.
 
 ### 2.5 Structural blind spots (no dynamic trick required)
 
@@ -470,19 +470,15 @@ ruling that revolution data is untouched until the Revolution rework owns it, th
 **stage 4 must not drop these fields while wiring the library**, and the Revolution rework — not stage 4 — decides
 their final shape.
 
-### 3.2 Random events (`CvRandomEventInterface.py` + `CvOutcomeInterface.py`)
+### 3.2 Outcomes (`CvOutcomeInterface.py`)
 
-**466 of the 467 XML-declared callbacks live here** (§2.4). It is the most *balanced* consumer in the tree,
-exercising all five kinds heavily.
+**The 67 live XML-declared callbacks** (§2.4): the outcome plane's Python outcomes, availability checks and help.
+Random events are not Python's: they are JSON on the trigger plane, and Python only lists them and hands the
+player's pick to the engine ([triggers.md](../specs/triggers.md)).
 
-Needs served: **per-entity payloads** for the entity an event names (unit, building, bonus, improvement, tech,
-religion, corporation), the **event/trigger types** (`getEventInfo`, `getEventTriggerInfo`, `getPrereqEvent` —
-no pedia page), live state on the target, availability verdicts for `canDo*`, and the
-mutation boundary for `do*`.
-
-**⚑ Flag:** `CvEventInfo` / `CvEventTriggerInfo` are bound (27 and 14 `.def`s) and read 22 times from Python,
-but have **no pedia page**, so pedia-driven work would not serve them at all. They also carry the
-`<PythonCallback>` strings themselves — i.e. the info type *contains* the dispatch graph.
+Needs served: **per-entity payloads** for the unit and plot an outcome acts on, live state on the target,
+availability verdicts for the `canDo*` checks, and the mutation boundary for the outcome effects — which are
+gameplay to port into the engine ([data fetching and choice, never gameplay](../architecture/patterns/06-the-python-read-boundary-one.md#the-four-words)).
 
 ### 3.3 Others that are effectively Python-authoritative
 

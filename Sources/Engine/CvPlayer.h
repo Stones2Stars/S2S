@@ -1648,6 +1648,9 @@ public:
 	virtual int AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) const = 0;
 	virtual void AI_changeMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2, int iChange) = 0;
 	virtual void AI_doCommerce() = 0;
+	// ⛔ The closed EXE calls this class's virtuals by POSITION, so this slot stays, inert: removing it shifts every
+	// virtual below it, and a load then calls write() where it meant read() (docs/reference/engine.md).
+	virtual EventTypes AI_chooseEvent(int iTriggeredId, int* pValue = NULL) const = 0;
 	virtual void AI_launch(VictoryTypes eVictory) = 0;
 	virtual void AI_doAdvancedStart(bool bNoExit = false) = 0;
 	virtual void AI_updateBonusValue() = 0;

@@ -71,6 +71,18 @@ today, and it is known to be EXE-bound only because a comment recorded it. Treat
 widgets, interface modes, control and mission types — as ordinal-bound until shown otherwise, and prefer adding
 at the END over inserting anywhere.
 
+## ⛔ AN EXE-BOUND CLASS'S VIRTUAL SLOT IS AN ABI OBLIGATION — never remove a virtual above one
+
+The same obligation as an enum ordinal, one level up. The EXE calls the virtuals of the classes it holds
+(`CvPlayer`, `CvCity`, `CvUnit`, `CvPlot`, `CvGame`, `CvTeam`, …) **by their POSITION in the vtable**, never by name, so
+removing a virtual declaration shifts every virtual declared after it, and the EXE's call lands on a different
+function. The export test above cannot see it: a virtual call uses no export. ⇒ **A dead virtual's slot stays,
+inert,** with its signature unchanged, and the derived class answers it with nothing; a new virtual goes at the END.
+⚑ The worked case: removing `CvPlayer::AI_chooseEvent` (a pure virtual) with the event machinery moved
+`CvPlayerAI::write` into the slot the EXE calls as `read`, so every save load wrote to the read stream
+(`ERR: Not a writable stream` in `app.log`), the EXE threw, and the game exited during the load, crashing in the
+teardown. Nothing reached `SaveRead.log`, which is why it read as a save-migration fault and was not one.
+
 ## Save / load
 
 The name-keyed save format, the soft-add / soft-remove rules, the `Assets/savemigration.txt` drain, the two kinds of

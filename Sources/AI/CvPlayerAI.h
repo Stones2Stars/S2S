@@ -434,6 +434,7 @@ public:
 
 	void AI_doCommerce();
 
+	EventTypes AI_chooseEvent(int /*iTriggeredId*/, int* /*pValue*/ = NULL) const { return NO_EVENT; }   // the inert EXE-bound slot (CvPlayer.h)
 	virtual void AI_launch(VictoryTypes eVictory);
 
 	int AI_getCultureVictoryStage() const;
