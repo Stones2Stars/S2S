@@ -567,6 +567,53 @@ namespace
 	}
 }
 
+void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascScope eScope, std::vector<CvModEntry*>& out)
+{
+	if (leaf.is<double>())   // a bare, always-on value
+	{
+		out.push_back(mod_makeBareEntry(mod_valueForUnit(leaf.get<double>(), eUnit), eUnit, eScope));
+	}
+	else if (leaf.is<picojson::object>())   // a single `{value, unit?, per?, enabled?, disabled?, ai?}` entry (§3.9)
+	{
+		CvModEntry* pSingle = mod_parseEntryObject(leaf.get<picojson::object>(), eUnit, eScope);
+		if (pSingle != NULL)
+		{
+			out.push_back(pSingle);
+		}
+		CvModEntry* pAiSibling = mod_parseEntryAiSibling(leaf.get<picojson::object>(), eUnit, eScope);
+		if (pAiSibling != NULL)
+		{
+			out.push_back(pAiSibling);
+		}
+	}
+	else if (leaf.is<picojson::array>())
+	{
+		const picojson::array& entryList = leaf.get<picojson::array>();
+		for (size_t i = 0; i < entryList.size(); ++i)
+		{
+			if (entryList[i].is<double>())   // a bare number in a list = an always-on entry
+			{
+				out.push_back(mod_makeBareEntry(mod_valueForUnit(entryList[i].get<double>(), eUnit), eUnit, eScope));
+				continue;
+			}
+			if (!entryList[i].is<picojson::object>())
+			{
+				continue;
+			}
+			CvModEntry* pListed = mod_parseEntryObject(entryList[i].get<picojson::object>(), eUnit, eScope);
+			if (pListed != NULL)
+			{
+				out.push_back(pListed);
+			}
+			CvModEntry* pListedAiSibling = mod_parseEntryAiSibling(entryList[i].get<picojson::object>(), eUnit, eScope);
+			if (pListedAiSibling != NULL)
+			{
+				out.push_back(pListedAiSibling);
+			}
+		}
+	}
+}
+
 // Route a point-foldable entry into its AUDIENCE's slot table (json §3.9 `ai`: the aiOnly twin tables keep the
 // human point sums audience-clean; sum's explicit bIncludeAiOnly adds the twin back for an AI-player read).
 void CvModifiers::foldPointEntry(const CvModEntry* pEntry)
@@ -593,11 +640,7 @@ void CvModifiers::parseLeaf(const std::vector<std::string>& segments, const pico
 	mod_decodeLeaf(segments, decode);
 
 	const size_t iFirst = m_entries.size();
-	if (leaf.is<double>())   // a bare, always-on value
-	{
-		m_entries.push_back(mod_makeBareEntry(mod_valueForUnit(leaf.get<double>(), eUnit), eUnit, decode.scope));
-	}
-	else if (leaf.is<bool>())
+	if (leaf.is<bool>())
 	{
 		// a §8 keyed-container MEMBERSHIP flag (the combat targets/unitTargets/defenders {UNITCOMBAT_X: true}
 		// maps -- json §8: keyed targeting/immunity rides the combat family): compiles as a TARGETED entry
@@ -610,44 +653,9 @@ void CvModifiers::parseLeaf(const std::vector<std::string>& segments, const pico
 			m_entries.push_back(mod_makeBareEntry(mod_valueForUnit(1, eUnit), eUnit, decode.scope));
 		}
 	}
-	else if (leaf.is<picojson::object>())   // a single `{value, unit?, per?, enabled?, disabled?, ai?}` entry (§3.9)
+	else
 	{
-		CvModEntry* pSingle = mod_parseEntryObject(leaf.get<picojson::object>(), eUnit, decode.scope);
-		if (pSingle != NULL)
-		{
-			m_entries.push_back(pSingle);
-		}
-		CvModEntry* pAiSibling = mod_parseEntryAiSibling(leaf.get<picojson::object>(), eUnit, decode.scope);
-		if (pAiSibling != NULL)
-		{
-			m_entries.push_back(pAiSibling);
-		}
-	}
-	else if (leaf.is<picojson::array>())
-	{
-		const picojson::array& entryList = leaf.get<picojson::array>();
-		for (size_t i = 0; i < entryList.size(); ++i)
-		{
-			if (entryList[i].is<double>())   // a bare number in a list = an always-on entry
-			{
-				m_entries.push_back(mod_makeBareEntry(mod_valueForUnit(entryList[i].get<double>(), eUnit), eUnit, decode.scope));
-				continue;
-			}
-			if (!entryList[i].is<picojson::object>())
-			{
-				continue;
-			}
-			CvModEntry* pListed = mod_parseEntryObject(entryList[i].get<picojson::object>(), eUnit, decode.scope);
-			if (pListed != NULL)
-			{
-				m_entries.push_back(pListed);
-			}
-			CvModEntry* pListedAiSibling = mod_parseEntryAiSibling(entryList[i].get<picojson::object>(), eUnit, decode.scope);
-			if (pListedAiSibling != NULL)
-			{
-				m_entries.push_back(pListedAiSibling);
-			}
-		}
+		jsonParseEntryLeaf(leaf, eUnit, decode.scope, m_entries);
 	}
 	for (size_t i = iFirst; i < m_entries.size(); ++i)
 	{

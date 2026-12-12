@@ -145,10 +145,8 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Ending another event or quest.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
-- `fires` (set off another trigger): the trigger engine applies it.
-- An event's trigger reads `weight` (its share of the pick), never `chance`.
-- The trigger parser (`CvTriggers.cpp`) reads `choices`, `text` and `announcement`
-  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The trigger engine applies the parsed `fires`, and offers and applies the parsed `choices`, showing their
+  `text` and `announcement` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The event engine picks the context an event pops in — the plot, its city, a unit there, the counterpart — and
   each effect lands on the object of its own scope in it ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The plot context of a city's vicinity walk binds each plot, and the plot atoms answer about it ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md):

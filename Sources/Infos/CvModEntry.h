@@ -47,6 +47,9 @@ class CvModEntry;
 // The ONE §3.7 `per` count-scaler parser ({type|anyOf, each?} or a bare type string) -> the entry's per fields.
 // Shared: the modifier entries AND a trigger entry's `chance.per` both parse through it.
 void jsonParsePer(CvModEntry* entry, const picojson::value& v);
+// The ONE §3.9 leaf parser: a bare number, one entry object (with its `ai` sibling), or a list of either ->
+// compiled entries appended to `out`, which owns them. Shared: a modifier leaf and a trigger's `weight`.
+void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascScope eScope, std::vector<CvModEntry*>& out);
 
 // One compiled §3.9 modifier entry. Owns its enabled/disabled/unit-qualifier condition trees. Noncopyable.
 class CvModEntry

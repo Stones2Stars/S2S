@@ -20,9 +20,7 @@
 
 namespace picojson { class value; }
 class CvGrants;
-
-// One `triggers` entry. Exactly ONE action verb group is live per entry (the authored §5 shapes:
-// promote / grant / heal / property delta).
+class CvModEntry;
 
 // The FREE-PROMOTION happening, in ONE place because three sites string-match it and a typo in any of them
 // silently grants nothing. It is the unit ENTERING the city: the applier is targeted propagation off
@@ -54,6 +52,97 @@ private:
 	CvTriggerPromotion& operator=(const CvTriggerPromotion&);
 };
 
+///<summary>
+/// One text an entry or a choice shows (triggers.md § Choices, fires and quests): a TXT key, gated by its own
+/// optional condition. `text` and `announcement` each hold a list of these; one whose gate holds is shown.
+///</summary>
+class CvTriggerText
+{
+public:
+	explicit CvTriggerText(const std::string& szKey) : key(szKey), enabled(NULL), disabled(NULL) {}
+	~CvTriggerText() { delete enabled; delete disabled; }
+
+	std::string key;         // the TXT key
+	CvCondition* enabled;    // owned; NULL = always
+	CvCondition* disabled;   // owned; NULL = never suppressed
+
+private:
+	CvTriggerText(const CvTriggerText&);              // noncopyable -- owns the conditions
+	CvTriggerText& operator=(const CvTriggerText&);
+};
+
+///<summary>
+/// One trigger an action sets off (`fires`, triggers.md): the EVENT_ it names, after `delay` turns, with `chance`
+/// percent odds.
+///</summary>
+struct CvTriggerFire
+{
+	int eventId;   // the EVENT_ FK id
+	int delay;     // turns (0 = now)
+	int chance;    // percent ×100 (0 = always)
+};
+
+///<summary>
+/// The verbs one action carries (json.md §5, the open verb registry). An entry's `action` is one; each of its
+/// `choices` is another.
+///</summary>
+class CvTriggerAction
+{
+public:
+	// --- destroy (the trigger's own SUBJECT is removed) ---
+	// The subject is the entity the trigger is authored on, implicit exactly as a `grants` happening is
+	// (json.md §5), so "self" needs no target vocabulary. Live carrier: a FEATURE dying as its city grows past
+	// the authored population -- the containment chain is ordinary (a city knows its plot, the plot carries the
+	// feature), so the feature reads the city's POPULATION fact and goes.
+	bool destroySelf;
+	// --- promote (units in scope gain promotions) ---
+	std::vector<CvTriggerPromotion*> promotePromotions;   // owned; promote.promotions, each with its gate
+	std::string promoteUnits;             // promote.units target selector ("present")
+	// --- grant (the §5 payload vocabulary nested whole) ---
+	CvGrants* grant;           // owned (NULL = none)
+	// --- heal ---
+	int heal;                   // heal: N (×100; 0 = none)
+	bool healFull;                 // heal: "full"
+	int healUnitCombatId;          // unitCombat FK -- the healed class (-1 = any)
+	int healCount;                 // count -- the full-heal unit cap (raw count)
+	// --- property delta (+ the #429 spatial intent the distribution reads) ---
+	int propertyId;                // PROPERTY_* FK (-1 = none)
+	int propertyAmount;         // its per-fire amount (×100, signed)
+	std::string spatialOn;         // on ("plot" / "" = the emitting object)
+	std::string spatialRelation;   // relation ("near" / "same" / "")
+	int spatialDistance;           // distance -- the radius for "near"
+	// --- fires (the triggers this action sets off) ---
+	std::vector<CvTriggerFire> fires;
+
+	CvTriggerAction();
+	~CvTriggerAction();
+
+private:
+	CvTriggerAction(const CvTriggerAction&);            // noncopyable -- owns the promotions + the nested grant
+	CvTriggerAction& operator=(const CvTriggerAction&);
+};
+
+///<summary>
+/// One of an entry's `choices` (triggers.md): an ordinary action the player picks, with its own text and an
+/// optional true precondition. The pick travels as the choice's INDEX in its entry's list.
+///</summary>
+class CvTriggerChoice
+{
+public:
+	std::vector<CvTriggerText*> text;           // owned
+	std::vector<CvTriggerText*> announcement;   // owned
+	CvCondition* enabled;                       // owned; NULL = offered whenever its action can land
+	CvCondition* disabled;                      // owned; NULL = never withheld
+	CvTriggerAction action;
+
+	CvTriggerChoice() : enabled(NULL), disabled(NULL) {}
+	~CvTriggerChoice();
+
+private:
+	CvTriggerChoice(const CvTriggerChoice&);            // noncopyable -- owns its texts, conditions and action
+	CvTriggerChoice& operator=(const CvTriggerChoice&);
+};
+
 class CvTriggerEntry
 {
 public:
@@ -75,34 +164,21 @@ public:
 	int chancePerEach;             // the per quantum (default 1)
 	int chancePerScope;            // the AUTHORED per scope (a CvCascScope value; -1 = the entry's own scope)
 	std::vector<int> chancePerAnyOf;   // per.anyOf summed-count FK ids (json §3.7)
-	// --- action: destroy (the trigger's own SUBJECT is removed) ---
-	// The subject is the entity the trigger is authored on, implicit exactly as a `grants` happening is
-	// (json.md §5), so "self" needs no target vocabulary. Live carrier: a FEATURE dying as its city grows past
-	// the authored population -- the containment chain is ordinary (a city knows its plot, the plot carries the
-	// feature), so the feature reads the city's POPULATION fact and goes.
-	bool destroySelf;
-	// --- action: promote (units in scope gain promotions) ---
-	std::vector<CvTriggerPromotion*> promotePromotions;   // owned; action.promote.promotions, each with its gate
-	std::string promoteUnits;             // action.promote.units target selector ("present")
-	// --- action: grant (the §5 payload vocabulary nested whole) ---
-	CvGrants* grant;           // owned (NULL = none)
-	// --- action: heal ---
-	int heal;                   // action.heal: N (×100; 0 = none)
-	bool healFull;                 // action.heal: "full"
-	int healUnitCombatId;          // action.unitCombat FK -- the healed class (-1 = any)
-	int healCount;                 // action.count -- the full-heal unit cap (raw count)
-	// --- action: property delta (+ the #429 spatial intent the distribution reads) ---
-	int propertyId;                // action.PROPERTY_* FK (-1 = none)
-	int propertyAmount;         // its per-fire amount (×100, signed)
-	std::string spatialOn;         // action.on ("plot" / "" = the emitting object)
-	std::string spatialRelation;   // action.relation ("near" / "same" / "")
-	int spatialDistance;           // action.distance -- the radius for "near"
+	// --- weight: an event's share of the one random pick (triggers.md § An event); empty = never a random
+	// candidate. §3.9 entries, so a share can scale by `per` and an entry can be gated. Owned. ---
+	std::vector<CvModEntry*> weight;
+	// --- text: what the moment says to the player it happens to; announcement: what everyone else reads ---
+	std::vector<CvTriggerText*> text;           // owned
+	std::vector<CvTriggerText*> announcement;   // owned
+	// --- action: what it does when it fires; or the `choices` the player picks one of ---
+	CvTriggerAction action;
+	std::vector<CvTriggerChoice*> choices;      // owned
 
 	CvTriggerEntry();
 	~CvTriggerEntry();
 
 private:
-	CvTriggerEntry(const CvTriggerEntry&);            // noncopyable -- owns the condition + the nested grant
+	CvTriggerEntry(const CvTriggerEntry&);            // noncopyable -- owns its condition, texts, action and choices
 	CvTriggerEntry& operator=(const CvTriggerEntry&);
 };
 

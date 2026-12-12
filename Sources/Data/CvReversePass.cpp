@@ -354,13 +354,13 @@ namespace
 					continue;
 				}
 				rp_relatedConditionWalk(pTrigger->condition, eSourceBucket, iSourceId);
-				for (size_t iPromotion = 0; iPromotion < pTrigger->promotePromotions.size(); ++iPromotion)
+				for (size_t iPromotion = 0; iPromotion < pTrigger->action.promotePromotions.size(); ++iPromotion)
 				{
-					const CvTriggerPromotion* pPromotion = pTrigger->promotePromotions[iPromotion];
+					const CvTriggerPromotion* pPromotion = pTrigger->action.promotePromotions[iPromotion];
 					rp_landRelated(rp_infoForBucket(EDGEB_PROMOTIONS, pPromotion->promotionId), eSourceBucket, iSourceId);
 					rp_relatedConditionWalk(pPromotion->enabled, eSourceBucket, iSourceId);
 				}
-				rp_relatedFromGrants(pTrigger->grant, eSourceBucket, iSourceId);
+				rp_relatedFromGrants(pTrigger->action.grant, eSourceBucket, iSourceId);
 				// healUnitCombatId / propertyId reference kinds outside the bucket vocabulary that also compose
 				// no CvEdges -- nothing to land, by construction.
 			}

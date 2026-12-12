@@ -315,10 +315,10 @@ void CvInfo::triggerPromotions(std::vector<int>& outAlways, std::vector<int>& ou
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->promotePromotions.empty()) continue;
-		for (size_t k = 0; k < pEntry->promotePromotions.size(); ++k)
+		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->action.promotePromotions.empty()) continue;
+		for (size_t k = 0; k < pEntry->action.promotePromotions.size(); ++k)
 		{
-			const CvTriggerPromotion* pPromotion = pEntry->promotePromotions[k];
+			const CvTriggerPromotion* pPromotion = pEntry->action.promotePromotions[k];
 			// EITHER gate makes it conditional: the entry's own condition, or the promotion's unit filter. The
 			// second is the usual one -- a source hands its promotion to one unit class and not the rest.
 			const bool bConditional = (pEntry->condition != NULL) || (pPromotion->enabled != NULL);
@@ -336,7 +336,7 @@ bool CvInfo::hasTriggerFullHeal() const
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		// healCount is the unit cap; healFull is what makes it the set-to-100% shape rather than an amount.
-		if (entries[i]->healFull && entries[i]->healCount > 0) return true;
+		if (entries[i]->action.healFull && entries[i]->action.healCount > 0) return true;
 	}
 	return false;
 }
@@ -348,7 +348,7 @@ bool CvInfo::hasTriggerPromotions() const
 	const std::vector<CvTriggerEntry*>& entries = pTriggers->entries();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		if (entries[i]->happening == TRIGGER_UNIT_ENTERED_CITY && !entries[i]->promotePromotions.empty()) return true;
+		if (entries[i]->happening == TRIGGER_UNIT_ENTERED_CITY && !entries[i]->action.promotePromotions.empty()) return true;
 	}
 	return false;
 }

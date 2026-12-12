@@ -6,6 +6,8 @@
 //	  { "trigger": "onTurn",    "action": { "heal": "full", "count": 1 } }
 //	  { "trigger": "onTurn",    "action": { "PROPERTY_X": -3, "on": "plot", "relation": "near", "distance": 1 } }
 //	  { "trigger": "onTurn",    "chance": { "per": "PROPERTY_CRIME" }, "action": { "grant": { "units": [...] } } }
+//	  { "trigger": <condition>, "weight": 25, "text": "TXT_KEY_X", "announcement": "TXT_KEY_Y",
+//	    "action": { "choices": [ { "text": "TXT_KEY_Z", "grant": {...}, "fires": "EVENT_W" }, ... ] } }
 //	plus the spec'd trigger forms not yet authored (json.md §5): the {"on<Happening>": N} every-N-turns token
 //	and a §3 state-condition trigger (the fire-band exemplar). Chance is a number or {value?, per?} -- the
 //	authored per-only form carries no `value`. An unrecognized entry or action key surfaces via the unconsumed
@@ -16,29 +18,64 @@
 #include "CvTriggers.h"
 #include "CvGrants.h"           // the nested action.grant payload (the §5 vocabulary whole)
 #include "CvJsonConditionParse.h"   // cascadeParseCondition -- the ONE condition boundary
-#include "CvModEntry.h"         // jsonParsePer -- the ONE §3.7 `per` parser (chance.per)
+#include "CvModEntry.h"         // jsonParsePer / jsonParseEntryLeaf -- the ONE §3.7 / §3.9 parsers
 #include "CvJsonParse.h"            // jsonResolveId / jsonX100 / jsonNoteUnconsumed
 #include <ctype.h>
 
 // The ONE spelling of the free-promotion happening (CvTriggers.h states what it means).
 const char* const TRIGGER_UNIT_ENTERED_CITY = "onUnitEnteredCity";
 
-CvTriggerEntry::CvTriggerEntry()
-	: consideredAction(false), happeningInterval(1), condition(NULL),
-	  chanceValue(0), chancePerTypeId(-1), chancePerEach(1), chancePerScope(-1),
-	  grant(NULL), destroySelf(false),
+CvTriggerAction::CvTriggerAction()
+	: destroySelf(false), grant(NULL),
 	  heal(0), healFull(false), healUnitCombatId(-1), healCount(0),
 	  propertyId(-1), propertyAmount(0), spatialDistance(0)
+{
+}
+
+CvTriggerAction::~CvTriggerAction()
+{
+	delete grant;
+	for (size_t i = 0; i < promotePromotions.size(); ++i)
+	{
+		delete promotePromotions[i];
+	}
+}
+
+static void triggersDeleteTexts(std::vector<CvTriggerText*>& texts)
+{
+	for (size_t i = 0; i < texts.size(); ++i)
+	{
+		delete texts[i];
+	}
+	texts.clear();
+}
+
+CvTriggerChoice::~CvTriggerChoice()
+{
+	triggersDeleteTexts(text);
+	triggersDeleteTexts(announcement);
+	delete enabled;
+	delete disabled;
+}
+
+CvTriggerEntry::CvTriggerEntry()
+	: consideredAction(false), happeningInterval(1), condition(NULL),
+	  chanceValue(0), chancePerTypeId(-1), chancePerEach(1), chancePerScope(-1)
 {
 }
 
 CvTriggerEntry::~CvTriggerEntry()
 {
 	delete condition;
-	delete grant;
-	for (size_t i = 0; i < promotePromotions.size(); ++i)
+	for (size_t i = 0; i < weight.size(); ++i)
 	{
-		delete promotePromotions[i];
+		delete weight[i];
+	}
+	triggersDeleteTexts(text);
+	triggersDeleteTexts(announcement);
+	for (size_t i = 0; i < choices.size(); ++i)
+	{
+		delete choices[i];
 	}
 }
 
@@ -63,7 +100,7 @@ const CvGrants* CvTriggers::consideredGrant() const
 	{
 		return NULL;
 	}
-	return m_entries[m_iConsidered]->grant;
+	return m_entries[m_iConsidered]->action.grant;
 }
 
 // The `grants` AUTHORING shape -> ONE entry in the same list (json.md §5, the degenerate trigger): the happening
@@ -73,8 +110,8 @@ void CvTriggers::parseGrants(const picojson::value& v)
 {
 	CvTriggerEntry* pEntry = new CvTriggerEntry();
 	pEntry->consideredAction = true;
-	pEntry->grant = new CvGrants();
-	pEntry->grant->parse(v);
+	pEntry->action.grant = new CvGrants();
+	pEntry->action.grant->parse(v);
 	m_iConsidered = (int)m_entries.size();
 	m_entries.push_back(pEntry);
 }
@@ -149,11 +186,65 @@ static void triggersParseChance(CvTriggerEntry* pEntry, const picojson::value& v
 	}
 }
 
-// ONE entry of `action.promote.promotions`, in either authored form: a bare "PROMOTION_X", or the §3.9
-// conditioned entry {"promotion": "PROMOTION_X", "enabled": <condition>} whose gate says WHICH UNITS the source
-// can deal with. Reading only the bare form is not a narrower feature -- it drops the conditioned entry whole,
-// so a targeted promotion reaches NOBODY (the sibling failure CvGrants' list already had to fix).
-static void triggersParsePromotion(CvTriggerEntry* pEntry, const picojson::value& v)
+// `text` / `announcement` -- one TXT key, or a list of entries, each a key or {value: <key>, enabled?, disabled?}
+// (triggers.md: one of the entries whose condition holds is shown).
+static void triggersParseTexts(std::vector<CvTriggerText*>& texts, const picojson::value& v, const char* szWhere)
+{
+	if (v.is<std::string>())
+	{
+		texts.push_back(new CvTriggerText(v.get<std::string>()));
+		return;
+	}
+	if (!v.is<picojson::array>())
+	{
+		jsonNoteUnconsumed(szWhere, "textNotAStringOrList");   // never silent
+		return;
+	}
+	const picojson::array& entries = v.get<picojson::array>();
+	for (size_t i = 0; i < entries.size(); ++i)
+	{
+		if (entries[i].is<std::string>())
+		{
+			texts.push_back(new CvTriggerText(entries[i].get<std::string>()));
+			continue;
+		}
+		if (!entries[i].is<picojson::object>())
+		{
+			jsonNoteUnconsumed(szWhere, "textEntryNotAStringOrObject");
+			continue;
+		}
+		const picojson::object& entryObj = entries[i].get<picojson::object>();
+		picojson::object::const_iterator valueIt = entryObj.find("value");
+		if (valueIt == entryObj.end() || !valueIt->second.is<std::string>())
+		{
+			jsonNoteUnconsumed(szWhere, "textEntryWithoutValue");
+			continue;
+		}
+		CvTriggerText* pText = new CvTriggerText(valueIt->second.get<std::string>());
+		for (picojson::object::const_iterator it = entryObj.begin(); it != entryObj.end(); ++it)
+		{
+			if (it->first == "enabled")
+			{
+				pText->enabled = cascadeParseCondition(it->second);
+			}
+			else if (it->first == "disabled")
+			{
+				pText->disabled = cascadeParseCondition(it->second);
+			}
+			else if (it->first != "value")
+			{
+				jsonNoteUnconsumed(szWhere, it->first);
+			}
+		}
+		texts.push_back(pText);
+	}
+}
+
+// ONE entry of `promote.promotions`, in either authored form: a bare "PROMOTION_X", or the §3.9 conditioned entry
+// {"promotion": "PROMOTION_X", "enabled": <condition>} whose gate says WHICH UNITS the source can deal with.
+// Reading only the bare form is not a narrower feature -- it drops the conditioned entry whole, so a targeted
+// promotion reaches NOBODY (the sibling failure CvGrants' list already had to fix).
+static void triggersParsePromotion(CvTriggerAction* pAction, const picojson::value& v)
 {
 	std::string szPromotion;
 	const picojson::value* pEnabled = NULL;
@@ -202,11 +293,194 @@ static void triggersParsePromotion(CvTriggerEntry* pEntry, const picojson::value
 	{
 		pPromotion->enabled = cascadeParseCondition(*pEnabled);
 	}
-	pEntry->promotePromotions.push_back(pPromotion);
+	pAction->promotePromotions.push_back(pPromotion);
 }
 
-// `action` -- the verb object (an OPEN registry; json.md §5). The authored verbs parse to typed fields; an
-// unrecognized verb key is recorded, never silently dropped.
+// ONE `fires` entry: "EVENT_X", or {value: "EVENT_X", delay?, chance?} (triggers.md).
+static void triggersParseFire(CvTriggerAction* pAction, const picojson::value& v)
+{
+	std::string szEvent;
+	int iDelay = 0;
+	int iChance = 0;
+	if (v.is<std::string>())
+	{
+		szEvent = v.get<std::string>();
+	}
+	else if (v.is<picojson::object>())
+	{
+		const picojson::object& entryObj = v.get<picojson::object>();
+		for (picojson::object::const_iterator it = entryObj.begin(); it != entryObj.end(); ++it)
+		{
+			if (it->first == "value" && it->second.is<std::string>())
+			{
+				szEvent = it->second.get<std::string>();
+			}
+			else if (it->first == "delay" && it->second.is<double>())
+			{
+				iDelay = (int)it->second.get<double>();
+			}
+			else if (it->first == "chance" && it->second.is<double>())
+			{
+				iChance = jsonX100(it->second.get<double>());
+			}
+			else
+			{
+				jsonNoteUnconsumed("triggers.action.fires", it->first);
+			}
+		}
+	}
+	const int iEvent = szEvent.empty() ? -1 : jsonResolveId(szEvent);
+	if (iEvent < 0)
+	{
+		jsonNoteUnconsumed("triggers.action.fires", szEvent.empty() ? "eventMissing" : szEvent);
+		return;
+	}
+	CvTriggerFire kFire;
+	kFire.eventId = iEvent;
+	kFire.delay = iDelay;
+	kFire.chance = iChance;
+	pAction->fires.push_back(kFire);
+}
+
+// ONE verb key of an action (json.md §5, the open registry). Answers false for a key no verb owns, so the
+// caller -- an entry's `action` or one of its `choices` -- reports it.
+static bool triggersParseActionKey(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val)
+{
+	if (szKey == "promote" && val.is<picojson::object>())
+	{
+		const picojson::object& promoteObj = val.get<picojson::object>();
+		picojson::object::const_iterator promosIt = promoteObj.find("promotions");
+		if (promosIt != promoteObj.end() && promosIt->second.is<picojson::array>())
+		{
+			const picojson::array& promos = promosIt->second.get<picojson::array>();
+			for (size_t i = 0; i < promos.size(); ++i)
+			{
+				triggersParsePromotion(pAction, promos[i]);
+			}
+		}
+		picojson::object::const_iterator unitsIt = promoteObj.find("units");
+		if (unitsIt != promoteObj.end() && unitsIt->second.is<std::string>())
+		{
+			pAction->promoteUnits = unitsIt->second.get<std::string>();
+		}
+		return true;
+	}
+	if (szKey == "grant")
+	{
+		delete pAction->grant;
+		pAction->grant = new CvGrants();
+		pAction->grant->parse(val);   // the §5 payload vocabulary nested whole
+		return true;
+	}
+	if (szKey == "heal")
+	{
+		if (val.is<std::string>() && val.get<std::string>() == "full")
+		{
+			pAction->healFull = true;
+		}
+		else if (val.is<double>())
+		{
+			pAction->heal = jsonX100(val.get<double>());
+		}
+		return true;
+	}
+	if (szKey == "unitCombat" && val.is<std::string>())
+	{
+		pAction->healUnitCombatId = jsonResolveId(val.get<std::string>());
+		return true;
+	}
+	if (szKey == "count" && val.is<double>())
+	{
+		pAction->healCount = (int)val.get<double>();
+		return true;
+	}
+	if (szKey == "destroy" && val.is<std::string>())
+	{
+		// "self" is the only string subject: the action's subject is the entity the entry is authored on.
+		pAction->destroySelf = (val.get<std::string>() == "self");
+		if (!pAction->destroySelf)
+		{
+			jsonNoteUnconsumed("triggers.action.destroy", val.get<std::string>());
+		}
+		return true;
+	}
+	if (szKey == "on" && val.is<std::string>())
+	{
+		pAction->spatialOn = val.get<std::string>();
+		return true;
+	}
+	if (szKey == "relation" && val.is<std::string>())
+	{
+		pAction->spatialRelation = val.get<std::string>();
+		return true;
+	}
+	if (szKey == "distance" && val.is<double>())
+	{
+		pAction->spatialDistance = (int)val.get<double>();
+		return true;
+	}
+	if (szKey == "fires")
+	{
+		if (val.is<picojson::array>())
+		{
+			const picojson::array& fires = val.get<picojson::array>();
+			for (size_t i = 0; i < fires.size(); ++i)
+			{
+				triggersParseFire(pAction, fires[i]);
+			}
+		}
+		else
+		{
+			triggersParseFire(pAction, val);
+		}
+		return true;
+	}
+	if (szKey.compare(0, 9, "PROPERTY_") == 0 && val.is<double>())
+	{
+		pAction->propertyId = jsonResolveId(szKey);
+		pAction->propertyAmount = jsonX100(val.get<double>());
+		return true;
+	}
+	return false;
+}
+
+// ONE of an entry's `choices`: its own text, announcement and precondition beside the verbs of its action.
+static void triggersParseChoice(CvTriggerEntry* pEntry, const picojson::value& v)
+{
+	if (!v.is<picojson::object>())
+	{
+		jsonNoteUnconsumed("triggers.action.choices", "choiceNotAnObject");   // a malformed choice is DROPPED -- say so
+		return;
+	}
+	CvTriggerChoice* pChoice = new CvTriggerChoice();
+	const picojson::object& o = v.get<picojson::object>();
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		if (it->first == "text")
+		{
+			triggersParseTexts(pChoice->text, it->second, "triggers.action.choices.text");
+		}
+		else if (it->first == "announcement")
+		{
+			triggersParseTexts(pChoice->announcement, it->second, "triggers.action.choices.announcement");
+		}
+		else if (it->first == "enabled")
+		{
+			pChoice->enabled = cascadeParseCondition(it->second);
+		}
+		else if (it->first == "disabled")
+		{
+			pChoice->disabled = cascadeParseCondition(it->second);
+		}
+		else if (!triggersParseActionKey(&pChoice->action, it->first, it->second))
+		{
+			jsonNoteUnconsumed("triggers.action.choices", it->first);   // an unknown verb -> the census, never silent
+		}
+	}
+	pEntry->choices.push_back(pChoice);
+}
+
+// `action` -- the verb object (an OPEN registry; json.md §5), or the `choices` the player picks one of.
 static void triggersParseAction(CvTriggerEntry* pEntry, const picojson::value& v)
 {
 	if (!v.is<picojson::object>())
@@ -216,80 +490,22 @@ static void triggersParseAction(CvTriggerEntry* pEntry, const picojson::value& v
 	const picojson::object& o = v.get<picojson::object>();
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
-		const std::string& szKey = it->first;
-		const picojson::value& val = it->second;
-		if (szKey == "promote" && val.is<picojson::object>())
+		if (it->first == "choices")
 		{
-			const picojson::object& promoteObj = val.get<picojson::object>();
-			picojson::object::const_iterator promosIt = promoteObj.find("promotions");
-			if (promosIt != promoteObj.end() && promosIt->second.is<picojson::array>())
+			if (!it->second.is<picojson::array>())
 			{
-				const picojson::array& promos = promosIt->second.get<picojson::array>();
-				for (size_t i = 0; i < promos.size(); ++i)
-				{
-					triggersParsePromotion(pEntry, promos[i]);
-				}
+				jsonNoteUnconsumed("triggers.action.choices", "choicesNotAList");
+				continue;
 			}
-			picojson::object::const_iterator unitsIt = promoteObj.find("units");
-			if (unitsIt != promoteObj.end() && unitsIt->second.is<std::string>())
+			const picojson::array& choices = it->second.get<picojson::array>();
+			for (size_t i = 0; i < choices.size(); ++i)
 			{
-				pEntry->promoteUnits = unitsIt->second.get<std::string>();
+				triggersParseChoice(pEntry, choices[i]);
 			}
 		}
-		else if (szKey == "grant")
+		else if (!triggersParseActionKey(&pEntry->action, it->first, it->second))
 		{
-			delete pEntry->grant;
-			pEntry->grant = new CvGrants();
-			pEntry->grant->parse(val);   // the §5 payload vocabulary nested whole
-		}
-		else if (szKey == "heal")
-		{
-			if (val.is<std::string>() && val.get<std::string>() == "full")
-			{
-				pEntry->healFull = true;
-			}
-			else if (val.is<double>())
-			{
-				pEntry->heal = jsonX100(val.get<double>());
-			}
-		}
-		else if (szKey == "unitCombat" && val.is<std::string>())
-		{
-			pEntry->healUnitCombatId = jsonResolveId(val.get<std::string>());
-		}
-		else if (szKey == "count" && val.is<double>())
-		{
-			pEntry->healCount = (int)val.get<double>();
-		}
-		else if (szKey == "destroy" && val.is<std::string>())
-		{
-			// "self" is the only subject: the action's subject is the entity the entry is authored on.
-			pEntry->destroySelf = (val.get<std::string>() == "self");
-			if (!pEntry->destroySelf)
-			{
-				jsonNoteUnconsumed("triggers.action.destroy", val.get<std::string>());
-			}
-		}
-		else if (szKey == "on" && val.is<std::string>())
-		{
-			pEntry->spatialOn = val.get<std::string>();
-		}
-		else if (szKey == "relation" && val.is<std::string>())
-		{
-			pEntry->spatialRelation = val.get<std::string>();
-		}
-		else if (szKey == "distance" && val.is<double>())
-		{
-			pEntry->spatialDistance = (int)val.get<double>();
-		}
-		else if (szKey.compare(0, 9, "PROPERTY_") == 0 && val.is<double>())
-		{
-			pEntry->propertyId = jsonResolveId(szKey);
-			pEntry->propertyAmount = jsonX100(val.get<double>());
-		}
-		else
-		{
-			jsonNoteUnconsumed("triggers.action", szKey);   // an unknown verb -> the census, never silent
+			jsonNoteUnconsumed("triggers.action", it->first);   // an unknown verb -> the census, never silent
 		}
 	}
 }
@@ -319,6 +535,18 @@ void CvTriggers::parse(const picojson::value& v)
 			else if (it->first == "chance")
 			{
 				triggersParseChance(pEntry, it->second);
+			}
+			else if (it->first == "weight")
+			{
+				jsonParseEntryLeaf(it->second, CASC_UNIT_FLAT, CASC_SCOPE_EMPIRE, pEntry->weight);
+			}
+			else if (it->first == "text")
+			{
+				triggersParseTexts(pEntry->text, it->second, "triggers.text");
+			}
+			else if (it->first == "announcement")
+			{
+				triggersParseTexts(pEntry->announcement, it->second, "triggers.announcement");
 			}
 			else if (it->first == "action")
 			{

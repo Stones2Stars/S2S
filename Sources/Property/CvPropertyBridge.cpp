@@ -231,20 +231,20 @@ void CascadePropertyBridge::bridgePulses(const CvTriggers* pTriggers, CvProperty
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (pEntry->propertyId < 0) continue;
+		if (pEntry->action.propertyId < 0) continue;
 		// plain per-turn pulses only -- a chance-rolled, interval>1, or non-turn entry is not a constant
 		// source (none authored on features/improvements); fail closed.
-		if (pEntry->happening != "onTurn" || pEntry->happeningInterval != 1) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->propertyId, "pulseNotPerTurnConstant")); continue; }
-		if (pEntry->chanceValue != 0 || pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty()) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->propertyId, "pulseChanceRolled")); continue; }
+		if (pEntry->happening != "onTurn" || pEntry->happeningInterval != 1) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->action.propertyId, "pulseNotPerTurnConstant")); continue; }
+		if (pEntry->chanceValue != 0 || pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty()) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->action.propertyId, "pulseChanceRolled")); continue; }
 		const BoolExpr* pActive = NULL;
 		if (pEntry->condition != NULL)
 		{
 			pActive = condToBoolExpr(pEntry->condition);
-			if (pActive == NULL) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->propertyId, "pulseConditionUntranslatable")); continue; }
+			if (pActive == NULL) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->action.propertyId, "pulseConditionUntranslatable")); continue; }
 		}
-		const GameObjectTypes eObj = (pEntry->spatialOn == "plot") ? GAMEOBJECT_PLOT : GAMEOBJECT_CITY;
-		const RelationTypes eRel = (pEntry->spatialRelation == "near") ? RELATION_NEAR
-			: (pEntry->spatialRelation == "same" || pEntry->spatialRelation == "samePlot") ? RELATION_SAME_PLOT : NO_RELATION;
-		kTarget.addConstantSource((PropertyTypes)pEntry->propertyId, pEntry->propertyAmount / 100, eObj, eRel, pEntry->spatialDistance, pActive);
+		const GameObjectTypes eObj = (pEntry->action.spatialOn == "plot") ? GAMEOBJECT_PLOT : GAMEOBJECT_CITY;
+		const RelationTypes eRel = (pEntry->action.spatialRelation == "near") ? RELATION_NEAR
+			: (pEntry->action.spatialRelation == "same" || pEntry->action.spatialRelation == "samePlot") ? RELATION_SAME_PLOT : NO_RELATION;
+		kTarget.addConstantSource((PropertyTypes)pEntry->action.propertyId, pEntry->action.propertyAmount / 100, eObj, eRel, pEntry->action.spatialDistance, pActive);
 	}
 }

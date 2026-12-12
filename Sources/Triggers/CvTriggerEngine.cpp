@@ -181,7 +181,7 @@ static int tr_promoteEntryCount(const CvInfo* j)   // `triggers` promote entries
 	int iCount = 0;
 	for (size_t i = 0; i < pTriggers->entries().size(); ++i)
 	{
-		if (!pTriggers->entries()[i]->promotePromotions.empty()) ++iCount;
+		if (!pTriggers->entries()[i]->action.promotePromotions.empty()) ++iCount;
 	}
 	return iCount;
 }
@@ -235,11 +235,11 @@ static int tr_promoteFromEntries(CvCity* pCity, CvUnit* pUnit, const CvInfo* j)
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->promotePromotions.empty()) continue;
+		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->action.promotePromotions.empty()) continue;
 		if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
-		for (size_t k = 0; k < pEntry->promotePromotions.size(); ++k)
+		for (size_t k = 0; k < pEntry->action.promotePromotions.size(); ++k)
 		{
-			const CvTriggerPromotion* pPromotion = pEntry->promotePromotions[k];
+			const CvTriggerPromotion* pPromotion = pEntry->action.promotePromotions[k];
 			// The per-promotion gate: WHICH UNITS this source can deal with. It reads the unit through the same
 			// ctx the entry condition does (`ec.unit`, set above), so an IS_<TAG> filter answers about the unit
 			// being promoted rather than about the city.
@@ -656,8 +656,8 @@ static void tr_resolveEraChanged(int iPlayer)
 		{
 			const CvTriggerEntry* pEntry = entries[iEntry];
 			if (pEntry->happening != "onEraChanged") continue;
-			if (pEntry->grant == NULL) continue;
-			const std::vector<int>* pSpecialists = pEntry->grant->list(tr_keySpecialists);
+			if (pEntry->action.grant == NULL) continue;
+			const std::vector<int>* pSpecialists = pEntry->action.grant->list(tr_keySpecialists);
 			if (pSpecialists == NULL || pSpecialists->empty()) continue;
 			// Every city of the empire, matching the legacy apply's own fan.
 			foreach_(CvCity* pCity, player.cities())
@@ -870,7 +870,7 @@ static void tr_resolveFeatureDestroy(int iOwner, int iCity)
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (!pEntry->destroySelf)
+		if (!pEntry->action.destroySelf)
 		{
 			continue;
 		}
@@ -916,11 +916,11 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 			// The per-entry state condition, through the ONE evaluator (docs/architecture/patterns.md §DRY (single implementation)).
 			if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
 
-			if (pEntry->healFull) { iFullHeal += (pEntry->healCount > 0 ? pEntry->healCount : 1); continue; }
-			if (pEntry->healUnitCombatId >= 0) continue;   // the heal-RATE term -- the modifier plane's, not a grant
-			if (pEntry->grant != NULL)
+			if (pEntry->action.healFull) { iFullHeal += (pEntry->action.healCount > 0 ? pEntry->action.healCount : 1); continue; }
+			if (pEntry->action.healUnitCombatId >= 0) continue;   // the heal-RATE term -- the modifier plane's, not a grant
+			if (pEntry->action.grant != NULL)
 			{
-				const std::vector<int>* pSpawnUnits = pEntry->grant->list(tr_keyUnits);
+				const std::vector<int>* pSpawnUnits = pEntry->action.grant->list(tr_keyUnits);
 				if (pSpawnUnits != NULL && !pSpawnUnits->empty())
 				{
 					// ONE roll per ENTRY -- the odds belong to the trigger (json.md §5), not to each unit --
