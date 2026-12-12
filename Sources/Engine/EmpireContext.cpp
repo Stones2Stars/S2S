@@ -10,6 +10,7 @@
 #include "Data/CvDepositRead.h"         // MMKernel::traitData -- the active-set (simple/complex) trait resolver
 #include "CvClassificationRegistry.h"   // count(CLSD_POLICY) -- the minted POLICY id space
 #include "CvClassificationBlock.h"            // CLSD_POLICY + hasId (the O(1) policy bitset)
+#include "Enabler/CvEnablerKernel.h"     // requiresMetForPlayer -- the CAN_TRAIN verdict
 
 // --- forwarding accessors: read the bound player / its team; no stored copy (owner: don't duplicate available
 // state). These are the HAVE-axis reads of the empire scope (contexts.md) -- the evaluator's atoms and the
@@ -53,6 +54,27 @@ int  EmpireContext::teamId() const
 bool EmpireContext::isHuman() const
 {
 	return m_player != NULL && m_player->isHuman();
+}
+bool EmpireContext::isAtWar() const
+{
+	return m_player != NULL && GET_TEAM(m_player->getTeam()).isAtWar();
+}
+bool EmpireContext::isAtWarWith(int eTeam) const
+{
+	return m_player != NULL && eTeam >= 0 && GET_TEAM(m_player->getTeam()).isAtWar((TeamTypes)eTeam);
+}
+bool EmpireContext::hasMet(int eTeam) const
+{
+	return m_player != NULL && eTeam >= 0 && GET_TEAM(m_player->getTeam()).isHasMet((TeamTypes)eTeam);
+}
+bool EmpireContext::sharesBorderWith(int eTeam) const
+{
+	return m_player != NULL && eTeam >= 0 && eTeam != (int)m_player->getTeam()
+		&& GET_TEAM(m_player->getTeam()).AI_hasAdjacentLandPlots((TeamTypes)eTeam);
+}
+bool EmpireContext::canTrain(int eUnit) const
+{
+	return m_player != NULL && eUnit >= 0 && EnablerKernel::requiresMetForPlayer(*m_player, EDGEB_UNITS, eUnit);
 }
 int  EmpireContext::teamProjectCount(int eProject) const
 {

@@ -574,6 +574,8 @@ bool PlotContext::hasTerrain(int eTerrain) const         { return m_plot != NULL
 int  PlotContext::terrainId() const                      { return m_plot != NULL ? (int)m_plot->getTerrainType() : -1; }
 bool PlotContext::hasImprovement(int eImprovement) const { return m_plot != NULL && (int)m_plot->getImprovementType() == eImprovement; }
 bool PlotContext::hasRoute(int eRoute) const             { return m_plot != NULL && (int)m_plot->getRouteType() == eRoute; }
+bool PlotContext::hasRouteAny() const                     { return m_plot != NULL && m_plot->getRouteType() != NO_ROUTE; }
+bool PlotContext::bordersPlayer(int ePlayer) const        { return m_plot != NULL && ePlayer >= 0 && m_plot->isAdjacentPlayer((PlayerTypes)ePlayer); }
 bool PlotContext::hasBonus(int eBonus, int eTeam) const  { return m_plot != NULL && (int)m_plot->getBonusType((TeamTypes)eTeam) == eBonus; }
 bool PlotContext::isCity() const         { return m_plot != NULL && m_plot->isCity(); }
 int  PlotContext::owner() const          { return m_plot != NULL ? (int)m_plot->getOwner() : (int)NO_PLAYER; }

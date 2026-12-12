@@ -556,6 +556,22 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart->playerId() != empireContext->playerId();
 	case CASC_PRED_SHARES_CIVIC:
 		return ctx.counterpart != NULL && ctx.civic >= 0 && ctx.counterpart->hasCivic(ctx.civic);
+	// Bare IS_AT_WAR asks the empire in context about anyone; {IS_AT_WAR: self} asks the counterpart about self.
+	case CASC_PRED_IS_AT_WAR:
+		if (pr->scope != CASC_SCOPE_SELF) return empireContext != NULL && empireContext->isAtWar();
+		return ctx.counterpart != NULL && empireContext != NULL && ctx.counterpart->isAtWarWith(empireContext->teamId());
+	case CASC_PRED_HAS_MET:
+		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart != NULL && empireContext != NULL
+		    && ctx.counterpart->hasMet(empireContext->teamId());
+	case CASC_PRED_SHARES_BORDER:
+		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart != NULL && empireContext != NULL
+		    && ctx.counterpart->sharesBorderWith(empireContext->teamId());
+	case CASC_PRED_BORDERS:
+		return pr->scope == CASC_SCOPE_SELF && plotContext != NULL && empireContext != NULL
+		    && plotContext->bordersPlayer(empireContext->playerId());
+	case CASC_PRED_IS_HUMAN:              return empireContext != NULL && empireContext->isHuman();
+	case CASC_PRED_CAN_TRAIN:             return empireContext != NULL && pr->id >= 0 && empireContext->canTrain(pr->id);
+	case CASC_PRED_HAS_ROUTE:             return plotContext != NULL && plotContext->hasRouteAny();
 	// Both predicates below read the CITY's own verdict through the context's forwards, and neither is a
 	// self-containment violation to re-flag.
 	// ⚖ isPowered resolves CvCity::isPowered -- the ONE definition of "powered" (a live grantor supplies it AND no

@@ -189,6 +189,8 @@ public:
 	int terrainId() const;
 	bool hasImprovement(int eImprovement) const; // {HAS_IMPROVEMENT: I}
 	bool hasRoute(int eRoute) const;             // the plot carries this route (the route-prereq vicinity scan)
+	bool hasRouteAny() const;                    // HAS_ROUTE -- the plot carries any route
+	bool bordersPlayer(int ePlayer) const;       // {BORDERS: self} -- CvPlot::isAdjacentPlayer: a neighbour is ePlayer's
 	bool hasBonus(int eBonus, int eTeam) const;  // {HAS_BONUS: B} (a plot bonus is revealed per team, so it cannot be one stored verdict)
 	// The city-PRESENCE read stays FORWARDED -- CvPlot answers it O(1), so the STORES-vs-FORWARDS split keeps it
 	// here rather than as a stored bit. Its mutation announces SEVT_PLOT_CITY_ADDED / _REMOVED, so a reader that

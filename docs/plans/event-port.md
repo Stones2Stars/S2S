@@ -95,19 +95,19 @@ the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstags
 here is new vocabulary. What is missing is the trigger engine APPLYING them, which today covers `grant`
 (buildings, civics, culture, techs, units, golden age, population, promotions, revolution, specialists, starting
 gold), `destroy`, `promote`, `heal` and property deltas.
-- Giving something is a `grant`, landing on the object of its own scope in the context, and what an event leaves
-  behind is one too
+- Giving something is a `grant`, landing on the object of its own scope in the context
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). Channels the engine does not
-  apply yet: gold (including a random range), food, experience, tech progress, a bonus, happiness and health in a
-  city, a yield on a plot or on one building, espionage points with another player, inflation, unit support.
-  Attitude is not a grant: it is the `attitude` action below.
+  apply yet: gold (including a random range), food, experience, tech progress, a bonus, espionage points with
+  another player, inflation, unit support. Attitude is not a grant: it is the `attitude` action below.
+- The modifiers an event adds ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)): a
+  yield on a plot or on one building, happiness and health in a city.
 - The outcome verbs on a plot: `places`, `terraform`, and `destroy` on a bonus, feature, improvement or route.
 - Timed effects, `<family>: { "duration": N }` on `happiness`, `hurryAnger`, `occupationTime` and `anarchy`
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); immobile turns are
   `grant.status.paralyze`. Legacy hurry anger N is `"hurryAnger": { "duration": 10×N }` (`HURRY_ANGER_DIVISOR`).
 - `research` lands on the research in progress; `{ "percent": N }` is N percent of its cost.
-- `gift` (resources to the counterpart, as a deal through the existing deal code) and `spread` (the religion or
-  corporation in context into a city, through the missionary's spread) ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
+- `spread` (the religion or corporation in context into a city, through the missionary's spread)
+  ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
 - `purge` through `CvUnit::performInquisition`'s removal, generalized to take a religion or a corporation, so the
   inquisitor and the lawyer's outcome share it; `doEventLawyer` is deleted with the event Python.
 - The outcome plane reads the effect verbs it carries (`purge` on the lawyer's outcome), and the great person's
@@ -120,7 +120,7 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
   so `destroy: self` on an event that pops on a unit disbands it.
 - The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
-- The condition parser registers the bare `HAS_IMPROVEMENT`, `HAS_BONUS` and `HAS_ROUTE` beside `HAS_FEATURE`
+- The condition parser registers the bare `HAS_IMPROVEMENT` and `HAS_BONUS` beside `HAS_FEATURE`
   (`CvJsonConditionParse.cpp`).
 - The engine picks a religion or a corporation for an event that is about one, into the eval context's source
   slots, and the counterpart for which a `counterpart` node holds
@@ -137,17 +137,13 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Ending another event or quest.
 - Replace the outcome's `promotes` key (14 data uses, read by `CvOutcome.cpp`) with `promote: { "promotions":
   [ … ] }`.
-- The trigger engine applies a `fires` with a `delay`, shows an event's and a choice's `announcement` to the other
-  players, and offers a choice only where its action can land beside its own `enabled` / `disabled`
+- A `fires` with a `delay`; the `announcement`; a choice offered only where its action can land
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
-- The AI answers a fired event's `choices`, valuing each by what its action does; until it does, an AI's choice
-  stands unanswered until it expires.
-- An event's and a choice's help text is generated from the action and shown beside its `text`, in the choice
-  popup and its buttons' hover (`WIDGET_CHOOSE_EVENT`).
-- The event engine's context search reaches a unit on the plot and the counterpart beside the city and the plot of
-  its vicinity, the plots outside the vicinity the condition describes (`{ "BORDERS": "self" }`), and the
-  per-turn random pick; each effect lands on the object of its own scope in the context it picks
-  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- The AI's pick among a fired event's `choices` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- An event's help text generated from its action ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)).
+- The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity
+  ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
+- The per-turn random pick ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
 - The player's count of each event's occurrences, saved on the player, and the tally's `EVENT_` domain that
   reads it ([tally.md §5](../specs/tally.md#5-domain-coverage)); `m_triggersFired` is its `min: 1` case and goes.
   The saved record of the events that have occurred (`m_mapEventsOccured`) is that count's store, so an old save's
@@ -178,10 +174,7 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Conditions use the existing vocabulary ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)):
   latitude, corporation headquarters (`IS_HEADQUARTERS`), plot owner (`IS_OWNED`) and another player or team
   (`IS_FOREIGN`, `{ "IS_FOREIGN": "team" }`) are registry entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
-  `foldTargets` set like `IS_WATER`. The registry gains only what has no entry: `IS_HUMAN`, and the relations to another
-  player — `{ "IS_AT_WAR": "self" }`, `{ "HAS_MET": "self" }`, `{ "SHARES_BORDER": "self" }`, asked between the
-  counterpart and `self` (a shared state religion is composed from `IS_STATE_RELIGION`, never a predicate), the empire's
-  `{ "CAN_TRAIN": "UNIT_X" }`, and the plot's `{ "BORDERS": "self" }` ([json §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)). Bare, `IS_AT_WAR` is at war with anyone, as bare `IS_HOLY_CITY` is any religion's holy city. The gold accumulated is the `TREASURY` token
+  `foldTargets` set like `IS_WATER`. The gold accumulated is the `TREASURY` token
   ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), and the default player count the
   `DEFAULT_PLAYER_COUNT` world token beside `TARGET_NUM_CITIES`, read from the world size's own
   `defaultPlayerCount`, and the world size's scale the `WORLD_SIZE_MULTIPLIER` token, read from its
@@ -192,8 +185,7 @@ gold), `destroy`, `promote`, `heal` and property deltas.
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.
-- The condition parser registers `IS_HUMAN`, the relations, `{ "IS_OWNED": "self" }` and
-  `{ "HAS_RELIGION": "religion" }`
+- The condition parser registers `IS_HUMAN`, `{ "IS_OWNED": "self" }` and `{ "HAS_RELIGION": "religion" }`
   ([json §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)).
 - The other player an event involves fills the counterpart slot ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)),
   so `IS_FOREIGN` answers for `PREDICATE_MET_AT_PEACE` unchanged, and `HAS_MET`,

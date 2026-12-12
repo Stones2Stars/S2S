@@ -86,7 +86,8 @@ counterpart: a trade route its partner, an event the other player it involves.
     — it can't be built while nukes are forbidden.
   - **city / player:** `IS_CAPITAL` · `IS_GOVERNMENT_CENTER` · `HAS_POWER` · `HAS_STATE_RELIGION` · `STATE_RELIGION_IN_CITY` ·
     `IS_GOLDEN_AGE` (the player is in a golden age) · **`IS_HUMAN`** (the empire is played by a human; an AI-only
-    entry is `"!IS_HUMAN"`) · **`IS_STATE_RELIGION`** (the religion in context is the empire's state religion — a
+    entry is `"!IS_HUMAN"`. ⛔ It is the player and nothing else; a unit's species is at most a tag, named for what it
+    is -- `speciesHuman`, read `IS_SPECIES_HUMAN`) · **`IS_STATE_RELIGION`** (the religion in context is the empire's state religion — a
     source-slot predicate, FALSE with no religion in hand) ·
     **`IS_HOME_AREA`** (the city's area is the player's capital's area — the home-continent test; "other areas" is
     the plain negation `"!IS_HOME_AREA"`, never a second predicate. Retires the `homeArea`/`otherArea`

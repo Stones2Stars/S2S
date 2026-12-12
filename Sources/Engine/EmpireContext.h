@@ -79,6 +79,13 @@ public:
 	// The §3.9 `ai` AUDIENCE gate: an aiOnly entry applies to AI players only, so the deposit read asks the
 	// asking player which side of that split it is on. Raw, object-owned, O(1) -- forwarded like population.
 	bool isHuman() const;                     // CvPlayer::isHuman
+	// The RELATIONS to another team (json §3.5's IS_AT_WAR / HAS_MET / SHARES_BORDER), through the player's team.
+	bool isAtWar() const;                     // CvTeam::isAtWar -- at war with anyone (bare IS_AT_WAR)
+	bool isAtWarWith(int eTeam) const;        // CvTeam::isAtWar(eTeam)
+	bool hasMet(int eTeam) const;             // CvTeam::isHasMet(eTeam)
+	bool sharesBorderWith(int eTeam) const;   // CvTeamAI::AI_hasAdjacentLandPlots(eTeam) -- the territories touch
+	// {CAN_TRAIN: UNIT_X} -- the enabler's own player verdict over the unit's `requires`, forwarded.
+	bool canTrain(int eUnit) const;           // EnablerKernel::requiresMetForPlayer
 	// The empire's CURRENT REALIZED COMMERCE -- CvPlayer::getCommerces, the player's own O(1) group read, handed
 	// on unchanged. The empire-scope twin of CityContext::yields and forwarded for the same reason: it is the
 	// base an empire-scope percent deposit resolves against (contexts.md: THE CONTEXT *IS* THE CURRENT VALUE --

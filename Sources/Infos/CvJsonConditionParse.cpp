@@ -42,6 +42,13 @@ static CvCascPredKind cp_predKind(const std::string& s)
 	if (s == "IS_HOME_AREA") return CASC_PRED_IS_HOME_AREA;
 	if (s == "IS_FOREIGN") return CASC_PRED_IS_FOREIGN;
 	if (s == "SHARES_CIVIC") return CASC_PRED_SHARES_CIVIC;
+	if (s == "IS_HUMAN") return CASC_PRED_IS_HUMAN;
+	if (s == "IS_AT_WAR") return CASC_PRED_IS_AT_WAR;
+	if (s == "HAS_MET") return CASC_PRED_HAS_MET;
+	if (s == "SHARES_BORDER") return CASC_PRED_SHARES_BORDER;
+	if (s == "BORDERS") return CASC_PRED_BORDERS;
+	if (s == "CAN_TRAIN") return CASC_PRED_CAN_TRAIN;
+	if (s == "HAS_ROUTE") return CASC_PRED_HAS_ROUTE;
 	return CASC_PRED_UNKNOWN;
 }
 
@@ -95,6 +102,13 @@ const char* cascadeSpellPredKind(CvCascPredKind ePredKind)
 	case CASC_PRED_IS_HOME_AREA:               return "IS_HOME_AREA";
 	case CASC_PRED_IS_FOREIGN:                 return "IS_FOREIGN";
 	case CASC_PRED_SHARES_CIVIC:               return "SHARES_CIVIC";
+	case CASC_PRED_IS_HUMAN:                   return "IS_HUMAN";
+	case CASC_PRED_IS_AT_WAR:                  return "IS_AT_WAR";
+	case CASC_PRED_HAS_MET:                    return "HAS_MET";
+	case CASC_PRED_SHARES_BORDER:              return "SHARES_BORDER";
+	case CASC_PRED_BORDERS:                    return "BORDERS";
+	case CASC_PRED_CAN_TRAIN:                  return "CAN_TRAIN";
+	case CASC_PRED_HAS_ROUTE:                  return "HAS_ROUTE";
 	default:                                   return "";
 	}
 }
@@ -153,17 +167,18 @@ static std::string po_str(const picojson::object& o, const char* k)
 static int po_int(const picojson::object& o, const char* k, int dflt)
 { const picojson::value* v = po_get(o, k); return (v && v->is<double>()) ? (int)v->get<double>() : dflt; }
 
-///<summary>`IS_FOREIGN` (json §3.5): another player than self, or `{IS_FOREIGN: team}` another team. The relation
-/// rides the node's scope; a word other than self or team is reported and reads false.</summary>
-static CvCondition* cp_foreign(const std::string& szRelation)
+///<summary>A relation predicate's parameter (json §3.5) -- `{IS_FOREIGN: self|team}`, `{IS_AT_WAR: self}`,
+/// `{HAS_MET: self}`, `{SHARES_BORDER: self}`, `{BORDERS: self}`. The relation rides the node's scope; `team` is
+/// IS_FOREIGN's alone, and any other word is reported and reads false.</summary>
+static CvCondition* cp_relation(CvCascPredKind eKind, const std::string& szRelation)
 {
-	CvCondition* pForeign = cp_predicate(CASC_PRED_IS_FOREIGN, "", -1, -1);
-	pForeign->scope = jsonParseScope(szRelation, CASC_SCOPE_CITY);
-	if (pForeign->scope != CASC_SCOPE_SELF && pForeign->scope != CASC_SCOPE_TEAM)
+	CvCondition* pRelation = cp_predicate(eKind, "", -1, -1);
+	pRelation->scope = jsonParseScope(szRelation, CASC_SCOPE_CITY);
+	if (pRelation->scope != CASC_SCOPE_SELF && !(eKind == CASC_PRED_IS_FOREIGN && pRelation->scope == CASC_SCOPE_TEAM))
 	{
-		jsonNoteMissingKey(szRelation, "IS_FOREIGN", "wrongKind");
+		jsonNoteMissingKey(szRelation, cascadeSpellPredKind(eKind), "wrongKind");
 	}
-	return pForeign;
+	return pRelation;
 }
 
 ///<summary>Each parameterized predicate key, the predicate it parses to and the only kind of id its parameter
@@ -186,6 +201,7 @@ static const CpTypedKey CP_TYPED_KEYS[] = {
 	{ "IS_HEADQUARTERS", CASC_PRED_IS_HEADQUARTERS, "CORPORATION_" },
 	{ "STATE_RELIGION",  CASC_PRED_STATE_RELIGION,  "RELIGION_" },
 	{ "CIVIC_CATEGORY",  CASC_PRED_CIVIC_CATEGORY,  "CIVICOPTION_" },
+	{ "CAN_TRAIN",       CASC_PRED_CAN_TRAIN,       "UNIT_" },
 	{ NULL,              CASC_PRED_UNKNOWN,         NULL }
 };
 
@@ -356,7 +372,10 @@ static CvCondition* cp_parseObject(const picojson::object& o)
 		// a building's requires uses. The two are different questions and now have different shapes.
 		// json.md §3.5: the key states the kind of its parameter and takes that kind only. A parameter of another
 		// kind is reported and reads false, never resolved into an id the predicate would misread.
-		if (k == "IS_FOREIGN") return cp_foreign(pv);
+		if (k == "IS_FOREIGN" || k == "IS_AT_WAR" || k == "HAS_MET" || k == "SHARES_BORDER" || k == "BORDERS")
+		{
+			return cp_relation(cp_predKind(k), pv);
+		}
 		for (int iRow = 0; CP_TYPED_KEYS[iRow].szKey != NULL; ++iRow)
 		{
 			if (k != CP_TYPED_KEYS[iRow].szKey) continue;
@@ -413,7 +432,7 @@ static CvCondition* cp_parseBareString(const std::string& s)
 		return g;
 	}
 	const CvCascPredKind k = cp_predKind(s);
-	if (k == CASC_PRED_IS_FOREIGN) return cp_foreign("self");
+	if (k == CASC_PRED_IS_FOREIGN) return cp_relation(CASC_PRED_IS_FOREIGN, "self");
 	if (k != CASC_PRED_UNKNOWN) return cp_predicate(k, "", -1, -1);
 	if (cp_starts(s, "PREDICATE_")) return cp_definedPredicate(s);
 	if (cp_isTypeRef(s)) return cp_presence(s, cp_impliedScope(s), 1, -1, CASC_CONN_NONE);
