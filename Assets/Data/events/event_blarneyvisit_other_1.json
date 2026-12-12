@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_BLARNEYVISIT_OTHER_1",
+ "triggers": [ { "text": "TXT_KEY_EVENT_BLARNEYVISIT_OTHER_1" } ]
+}

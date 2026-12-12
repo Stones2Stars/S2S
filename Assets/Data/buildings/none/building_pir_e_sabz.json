@@ -79,6 +79,9 @@
  "sound": {
   "construct": "AS2D_BUILD_ISLAMIC"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PIR_E_SABZ",
   "civilopedia": "TXT_KEY_BUILDING_PIR_E_SABZ_PEDIA",

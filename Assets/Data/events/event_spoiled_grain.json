@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_SPOILED_GRAIN",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_GRANARY",
+     { "noneOf": [ { "type": "EVENT_SPOILED_GRAIN", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 25, "per": { "type": "BUILDING_GRANARY", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SPOILED_GRAIN_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SPOILED_GRAIN",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_1", "food": { "percent": -100 } },
+     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_2", "gold": -40 },
+     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_3", "food": { "percent": -30 }, "gold": -15 }
+    ]
+   }
+  }
+ ]
+}

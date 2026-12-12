@@ -17,7 +17,7 @@ Building groups and unitcombats are the two group kinds ([json §4.4](../../spec
   `UNITCOMBAT_WEAPON_*` classes are equipment-mod relics that are never used
   ([engine.md](../../reference/engine.md)) and leave in this pass; the 4 new groups that borrow a `WEAPON_*` text
   key for their label (axemen, crossbowmen, pikemen, field cannons) get their own.
-- Give every group that keeps its place a name of its own: those 12 borrow an existing text key, so the pedia shows
-  duplicate or wrong labels on their members.
+- Give every group that keeps its place a name of its own: those 12, and `BUILDINGGROUP_ALTERNATIVE_POWER` and
+  `BUILDINGGROUP_SHRINE`, borrow an existing text key, so the pedia shows duplicate or wrong labels on their members.
 - Fold the other groupings the data still spells separately — `pediaCategory`, `specialBuildingType`-era kinds, the
   role and domain tags authored twice — into groups where they are a set of types.

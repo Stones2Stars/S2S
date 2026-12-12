@@ -69,6 +69,9 @@
  "sound": {
   "construct": "AS2D_BUILD_DRUID"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_NATURE_ANSWER",
   "civilopedia": "TXT_KEY_BUILDING_NATURE_ANSWER_PEDIA",

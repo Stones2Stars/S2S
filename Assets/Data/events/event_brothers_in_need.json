@@ -6,7 +6,8 @@
     "all": [
      "HAS_STATE_RELIGION",
      "PREDICATE_MET_AT_PEACE",
-     { "SHARES_STATE_RELIGION": "self" },
+     "IS_STATE_RELIGION",
+     { "counterpart": "IS_STATE_RELIGION" },
      { "counterpart": "IS_AT_WAR" },
      {
       "any": [

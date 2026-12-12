@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_HEROIC_GESTURE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "IS_AT_WAR": "self" },
+     { "noneOf": [ { "type": "EVENT_HEROIC_GESTURE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_HEROIC_GESTURE_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HEROIC_GESTURE_1" },
+     {
+      "text": "TXT_KEY_EVENT_HEROIC_GESTURE_2",
+      "announcement": "TXT_KEY_EVENT_HEROIC_GESTURE_WORLD_2",
+      "enabled": { "counterpart": "!IS_HUMAN" },
+      "forcePeace": true,
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_HEROIC_GESTURE_2",
+      "announcement": "TXT_KEY_EVENT_HEROIC_GESTURE_WORLD_2",
+      "enabled": { "counterpart": "IS_HUMAN" },
+      "fires": "EVENT_HEROIC_GESTURE_OTHER_2"
+     }
+    ]
+   }
+  }
+ ]
+}

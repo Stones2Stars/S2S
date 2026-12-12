@@ -1,0 +1,36 @@
+{
+ "type": "EVENT_FAMINE",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "SHARES_BORDER": "self" } ] },
+   "weight": 8,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_FAMINE_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FAMINE_2" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FAMINE_3" }
+   ],
+   "announcement": "TXT_KEY_EVENT_TRIGGER_FAMINE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FAMINE_1" },
+     {
+      "text": "TXT_KEY_EVENT_FAMINE_2",
+      "announcement": "TXT_KEY_NEWS_EVENT_FAMINE_2",
+      "food": { "percent": -50 },
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+      "fires": "EVENT_FAMINE_OTHER_2"
+     },
+     {
+      "text": "TXT_KEY_EVENT_FAMINE_3",
+      "enabled": "TECH_THE_WHEEL",
+      "announcement": "TXT_KEY_NEWS_EVENT_FAMINE_3",
+      "gold": -200,
+      "food": { "percent": -100 },
+      "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+      "fires": "EVENT_FAMINE_OTHER_3"
+     }
+    ]
+   }
+  }
+ ]
+}

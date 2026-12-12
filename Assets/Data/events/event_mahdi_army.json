@@ -1,0 +1,29 @@
+{
+ "type": "EVENT_MAHDI_ARMY",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ELECTRICITY", "TECH_MEDICINE", { "type": "EVENT_MAHDI_ARMY", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_FLINTLOCK", "scope": "world", "min": 1 },
+     { "type": "TECH_LIBERALISM", "scope": "world", "min": 1 },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "!IS_WATER",
+     "!IS_IMPASSABLE"
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENTTRIGGER_MAHDI_ARMY",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MAHDI_ARMY",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BARBARIAN_UPRISING",
+      "spawns": { "world": { "empires": { "unit": "UNIT_MUSKETMAN", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     }
+    ]
+   }
+  }
+ ]
+}

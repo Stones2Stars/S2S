@@ -82,6 +82,12 @@ Only the OBVIOUS identities map; the size/species/motility/weapon taxonomy stays
   `armored` (vehicular/tank armour). *Type classes a unit gains/loses on upgrade — a swordsman → rifleman gains
   `gunpowder`; a `mounted` horseman loses `mounted` upgrading to a helicopter.*
 - **type / combat:** `melee` · `archery` · `siege` · `recon`.
+- **weapon:** `weaponSword` (fights with a sword), authored on the sword infantry's own `tags` — the swordsmen,
+  falxmen, gladiator, highlander, samurai, kalaripayattu, kris warrior, praetorian and xiphos. A weapon tag names
+  the kind of weapon, never its material or tier: iron over bronze is the unit's strength
+  ([superseded-ideas](../architecture/superseded-ideas.md) #46).
+- **hull:** `woodenShip` (a wooden hull), carried by `UNITCOMBAT_WOODEN_SHIPS` beside `naval`. A wooden warship is
+  `all: ["IS_MILITARY", "IS_WOODEN_SHIP"]`.
 - **domain (from a combat class, complementing the `DOMAIN_*`-derived `landUnit`/`seaUnit`/`airUnit`):** `naval` ·
   `air`.
 - **NEW vocabulary:** `hero` (hero-unit identity, `UNITCOMBAT_HERO`) · `animal`
@@ -96,6 +102,22 @@ Only the OBVIOUS identities map; the size/species/motility/weapon taxonomy stays
   (`UNITCOMBAT_DIPLOMAT`) · `entertainer` (`UNITCOMBAT_ENTERTAINER`). Plus more units folded onto EXISTING tags:
   `recon` (`HUNTER`/`STRIKE_TEAM`) · `naval` (`COMMODORE`/`CAPTAIN`) · `merchant` (`EXECUTIVE`) · `civilian`
   (`PACIFIST`) · `siege` (`ROCKET_LAUNCHER`).
+
+⚖ **A SET OF UNITS IS NAMED BY THE COMBINATION OF TAGS THAT DESCRIBES IT — `all` / `any` / `noneOf` over
+`IS_<TAG>` — NEVER BY PICKING THE ONE NEAREST TAG.** Every unit is a point in a Venn diagram of its tags, and the
+expression system addresses units by regions of that diagram: each tag says one thing a unit is, and a set is the
+intersection or union of those things — a wooden warship is military AND a wooden ship. ⚑ This rests on tags
+being fixed at creation: a combination names the same units for their whole life, which a skill (gained and lost
+in play, [skills.md](skills.md)) never can, so skills are not an address. ⛔ So a set no single tag fits is not a
+reason to widen to a near tag or to mint one tag for the whole set; it is the combination of the tags that already
+say each part, adding a new tag for a part that has none.
+⚖ **TAGS ARE INDEPENDENT.** No tag implies another and none excludes another, even where two look mutually
+exclusive: a unit may carry both `military` and `civilian`, and the engine never validates a combination, even where
+it would count the unit twice. A consumer therefore names the whole combination it means and never relies on one
+tag standing for another.
+⛔ **A TAG SAYS EXACTLY ONE THING.** Adding tags is free; a tag that describes two things at once is what breaks
+the diagram, because its circle is no longer one property and every combination built on it answers wrongly. A
+tag found to mean two things is split into two.
 
 **Queryable now:** the `IS_<TAG>` predicate ([json.md §3.5/§8](json.md)) reads the unit's folded tag bitset —
 `{unit: IS_MOUNTED}` / `IS_GUNPOWDER` / `IS_NAVAL` / … evaluate live (`cascadeEvalCondition`), and the per-tag
@@ -181,7 +203,8 @@ folds each member group's tags into the building's own tag set at load, after th
 registry are resolved — the building-side twin of the unit fold above. A building carries no authored `tags` of its
 own and no baked copy; a building in no group holds an empty set. Group membership is optional.
 
-The tag vocabulary is shared with units; no group authors a tag yet.
+The tag vocabulary is shared with units. `BUILDINGGROUP_SHRINE` authors `shrine`, so every religion's shrine is
+`IS_SHRINE`, and which religion's is the one whose requirements hold where it is asked for.
 
 ## Open
 

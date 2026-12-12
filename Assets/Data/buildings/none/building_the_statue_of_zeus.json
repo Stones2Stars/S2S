@@ -84,6 +84,9 @@
    "define": "ART_DEF_BUILDING_THE_STATUE_OF_ZEUS"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_STATUE_OF_ZEUS",
   "civilopedia": "TXT_KEY_BUILDING_THE_STATUE_OF_ZEUS_PEDIA",

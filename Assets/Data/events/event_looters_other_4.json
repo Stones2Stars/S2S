@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_LOOTERS_OTHER_4",
+ "triggers": [ { "text": "TXT_KEY_EVENT_LOOTERS_OTHER_4" } ]
+}

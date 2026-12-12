@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_VOLCANO_GOES_EXTINCT",
+ "triggers": [
+  {
+   "trigger": { "HAS_FEATURE": "FEATURE_VOLCANO_DORMANT" },
+   "weight": 2,
+   "text": "TXT_KEY_EVENT_TRIGGER_VOLCANO_EXTINCTION",
+   "announcement": "TXT_KEY_EVENT_TRIGGER_VOLCANO_EXTINCTION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_VOLCANO_EXTINCTION",
+      "destroy": { "feature": "FEATURE_VOLCANO_DORMANT" },
+      "terraform": { "terrain": "TERRAIN_HILL" },
+      "places": { "any": [ "BONUS_OBSIDIAN", "BONUS_SULPHUR" ] }
+     }
+    ]
+   }
+  }
+ ]
+}

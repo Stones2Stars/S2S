@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_GREAT_MEDIATOR_OTHER_2",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_GREAT_MEDIATOR_OTHER_3",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_POPUP_YES",
+      "forcePeace": true,
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }
+     },
+     { "text": "TXT_KEY_POPUP_NO" }
+    ]
+   }
+  }
+ ]
+}

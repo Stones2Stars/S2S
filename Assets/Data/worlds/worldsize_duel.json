@@ -3,6 +3,7 @@
  "identity": {
   "description": "TXT_KEY_WORLD_DUEL",
   "defaultPlayerCount": 2,
+  "worldSizeMultiplier": 0.25,
   "targetNumCities": 2,
   "buildingPrereqModifier": -120,
   "maxConscriptModifier": -75,

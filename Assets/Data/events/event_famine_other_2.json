@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_FAMINE_OTHER_2",
+ "triggers": [ { "text": "TXT_KEY_EVENT_FAMINE_OTHER_2" } ]
+}

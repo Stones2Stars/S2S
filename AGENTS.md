@@ -1046,6 +1046,13 @@ the total-observability bar below.)
   rules serve: this codebase is *"legendary in its lack of standard, coherence, or any reasonable consideration to
   common sense."* In a coherent codebase a small assumption is usually harmless; here it is the move that gets your
   ship eaten. **Maximal rigor is the STANDING default** until the owner explicitly declares otherwise.
+- **⛔ NO UNATTENDED PLAN → EXECUTE RUNS — WORK IN SLICES AND STOP FOR THE OWNER AFTER EACH.** A plan is written
+  before the code it touches has been fully read, so in this codebase it is a hypothesis, and executing it end to
+  end without a check is where something gets missed or built poorly — a per-task subagent reviewer reads the same
+  plan and shares its blind spots, so it is no substitute. ⇒ A slice is one reviewable unit of work; at its end the
+  agent shows the diff, says what it verified and what it did not, and waits. A multi-slice run needs the owner's
+  go-ahead for that run specifically, never a standing one.
+  ⚑ *(Measured: an eight-task subagent-driven run went 3+ hours with no owner checkpoint.)*
 - **⛔ "FAST IS SLOW, SLOW IS FAST"** — read
   each subsystem doc IN FULL before acting. Skimming, or grepping a keyword instead of reading end-to-end,
   routinely costs far more downstream than the minutes it "saves."

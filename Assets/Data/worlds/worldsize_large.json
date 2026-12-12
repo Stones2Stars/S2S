@@ -3,6 +3,7 @@
  "identity": {
   "description": "TXT_KEY_WORLD_LARGE",
   "defaultPlayerCount": 10,
+  "worldSizeMultiplier": 1.25,
   "targetNumCities": 8,
   "buildingPrereqModifier": 40,
   "maxConscriptModifier": 25,

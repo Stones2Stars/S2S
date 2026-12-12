@@ -1,0 +1,84 @@
+{
+ "type": "EVENT_SANDSTORM_IMPROVEMENT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "terrain": [
+       "TERRAIN_DESERT",
+       "TERRAIN_DUNES"
+      ]
+     },
+     {
+      "improvement": [
+       "IMPROVEMENT_FARM",
+       "IMPROVEMENT_COTTAGE",
+       "IMPROVEMENT_HAMLET",
+       "IMPROVEMENT_VILLAGE",
+       "IMPROVEMENT_TOWN",
+       "IMPROVEMENT_PASTURE",
+       "IMPROVEMENT_WORKSHOP",
+       "IMPROVEMENT_QUARRY",
+       "IMPROVEMENT_HYDROCARBON_WELL",
+       "IMPROVEMENT_WINERY",
+       "IMPROVEMENT_MINE",
+       "IMPROVEMENT_CORE_MINE",
+       "IMPROVEMENT_SHAFT_MINE",
+       "IMPROVEMENT_MODERN_MINE",
+       "IMPROVEMENT_WATERMILL",
+       "IMPROVEMENT_PLANTATION",
+       "IMPROVEMENT_HUNTING_CAMP",
+       "IMPROVEMENT_FORT",
+       "IMPROVEMENT_ORCHARD",
+       "IMPROVEMENT_SILK_FARM",
+       "IMPROVEMENT_HYBRID_FOREST",
+       "IMPROVEMENT_TREEFARM",
+       "IMPROVEMENT_GROUNDWATER_WELL",
+       "IMPROVEMENT_FOREST_PRESERVE",
+       "IMPROVEMENT_FACTORY",
+       "IMPROVEMENT_MANUFACTURING_COMPLEX",
+       "IMPROVEMENT_LUMBERMILL",
+       "IMPROVEMENT_WINDMILL",
+       "IMPROVEMENT_HYDRO_DAM",
+       "IMPROVEMENT_WILDLIFE_SANCTUARY",
+       "IMPROVEMENT_ARCHEOLOGICAL_SITE",
+       "IMPROVEMENT_MODERN_WINDMILL",
+       "IMPROVEMENT_COMMAND_BUNKER",
+       "IMPROVEMENT_COMMAND_CENTER",
+       "IMPROVEMENT_JUNGLE_CAMP",
+       "IMPROVEMENT_DESERT_CAMP",
+       "IMPROVEMENT_WETLANDS_CAMP",
+       "IMPROVEMENT_FOSSIL_DIG_SITE",
+       "IMPROVEMENT_VERTICAL_FARM",
+       "IMPROVEMENT_GEOGLYPH"
+      ]
+     },
+     {
+      "noneOf": [
+       "TECH_WEATHER_CONTROL"
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_SANDSTORM_2",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SANDSTORM_IMPROVEMENT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SANDSTORM_1",
+      "destroy": {
+       "improvement": "random"
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SANDSTORM_2",
+      "gold": -40
+     }
+    ]
+   }
+  }
+ ]
+}

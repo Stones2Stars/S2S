@@ -1,0 +1,42 @@
+{
+ "type": "EVENT_CLASSIC_LITERATURE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_LITERATURE",
+     "BUILDING_SCROLL_MAKER",
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", "TECH_NATIONALISM", { "type": "EVENT_CLASSIC_LITERATURE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 50, "per": { "type": "BUILDING_SCROLL_MAKER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CLASSIC_LITERATURE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_1",
+      "quest": {
+       "success": {
+        "trigger": { "all": [ "BUILDING_LIBRARY", { "type": "BUILDING_LIBRARY", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" } ] },
+        "text": "TXT_KEY_EVENT_TRIGGER_CLASSIC_LITERATURE_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_CLASSIC_LITERATURE_DONE",
+        "action": {
+         "choices": [
+          { "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_1", "grant": { "research": { "buildings": { "BUILDING_LIBRARY": 2 } } } },
+          { "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_2", "discover": { "base": 150000, "multiplier": 3 } },
+          {
+           "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_3",
+           "enabled": { "type": "BUILDING_THE_GREAT_LIBRARY", "scope": "empire", "min": 1 },
+           "grant": { "specialists": [ { "specialist": "SPECIALIST_SCIENTIST", "enabled": "BUILDING_THE_GREAT_LIBRARY" } ] }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_NATIONALISM", "text": "TXT_KEY_EVENT_FAIL_CLASSIC_LITERATURE" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "type": "EVENT_THE_GENERALS_PUTSCH",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_RADIO",
+     "IS_GOVERNMENT_CENTER",
+     { "type": "UNIT_PARATROOPER", "scope": "unit" },
+     { "IS_AT_WAR": "self" },
+     "!IS_ANARCHY",
+     { "noneOf": [ "CIVIC_DESPOTISM", "CIVIC_MONARCHY", "CIVIC_TOTALITARIANISM" ] },
+     { "noneOf": [ { "type": "EVENT_THE_GENERALS_PUTSCH", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 15, "per": { "type": "UNIT_PARATROOPER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_THE_GENERALS_PUTSCH",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_THE_GENERALS_PUTSCH_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_THE_GENERALS_PUTSCH_1",
+      "enabled": {
+       "any": [
+        { "type": "BUILDING_EIFFEL_TOWER", "scope": "empire", "min": 1 },
+        { "type": "BUILDING_BROADCAST_TOWER", "scope": "empire", "min": 1 }
+       ]
+      },
+      "destroy": "self",
+      "happiness": { "empire": { "cities": { "duration": 10 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_THE_GENERALS_PUTSCH_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_THE_GENERALS_PUTSCH_2",
+      "gold": -1500,
+      "grant": { "units": [ { "unit": "UNIT_INFANTRY", "count": 3 } ] },
+      "destroy": "self",
+      "occupationTime": { "duration": 2 }
+     },
+     {
+      "text": "TXT_KEY_EVENT_THE_GENERALS_PUTSCH_3",
+      "announcement": "TXT_KEY_EVENT_WORLD_THE_GENERALS_PUTSCH_3",
+      "grant": { "civics": [ "CIVIC_TOTALITARIANISM" ] }
+     }
+    ]
+   }
+  }
+ ]
+}

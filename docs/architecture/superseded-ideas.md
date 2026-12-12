@@ -550,3 +550,7 @@
     itself. ⛔ **A recalculation beyond load is never the fix: needing one means a mutation did not announce or a
     value has no source the load can rebuild it from** ([cascade/03](../cascade/03-no-staleness-no-selfheal.md)).
     Repair that, never revive a rebuild pass.
+46. **WEAPON MATERIAL TIERS** (the TB equipment mod: `UNITCOMBAT_WEAPON_*` classes and iron-over-bronze bonuses)
+    *(dead)* — modelled a weapon's material as a class with bonuses against lesser materials. The step from bronze
+    to iron is already the unit's own strength. Replaced by weapon tags that name the kind of weapon only
+    ([tags.md](../specs/tags.md)). **Never model a weapon's material or tier as a tag, a class or a bonus.**

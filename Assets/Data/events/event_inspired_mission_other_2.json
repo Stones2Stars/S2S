@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_INSPIRED_MISSION_OTHER_2",
+ "triggers": [ { "action": { "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 1 } } } } } } ]
+}

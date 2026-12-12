@@ -1,0 +1,53 @@
+{
+ "type": "EVENT_CRUSADE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_FUNDAMENTALISM",
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", { "type": "EVENT_CRUSADE", "scope": "empire", "min": 1 } ] },
+     "IS_STATE_RELIGION",
+     { "IS_AT_WAR": "self" },
+     { "IS_HOLY_CITY": "religion" },
+     { "counterpart": { "IS_OWNED": "self" } }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_CRUSADE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CRUSADE_1",
+      "quest": {
+       "success": {
+        "trigger": { "IS_OWNED": "self" },
+        "text": "TXT_KEY_EVENT_TRIGGER_CRUSADE_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_CRUSADE_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_CRUSADE_DONE_1",
+           "grant": { "units": [ { "unit": { "all": [ "IS_MILITARY", "IS_LAND_UNIT" ] }, "count": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" } } ] }
+          },
+          { "text": "TXT_KEY_EVENT_CRUSADE_DONE_2", "grant": { "buildings": [ { "building": "IS_SHRINE" } ] } },
+          { "text": "TXT_KEY_EVENT_CRUSADE_DONE_3", "spread": { "religion": { "world": { "cities": { "value": 100, "max": "DEFAULT_PLAYER_COUNT" } } } } }
+         ]
+        }
+       },
+       "fail": {
+        "trigger": {
+         "any": [
+          "!IS_STATE_RELIGION",
+          { "noneOf": [ { "IS_AT_WAR": "self" } ] },
+          { "noneOf": [ { "IS_OWNED": "self" }, { "counterpart": { "IS_OWNED": "self" } } ] }
+         ]
+        },
+        "text": "TXT_KEY_EVENT_FAIL_CRUSADE"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

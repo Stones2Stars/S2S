@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_EXPERIENCED_CAPTAIN_WORLD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "IS_NAVAL",
+     "BUILDING_DRYDOCK",
+     { "type": "EXPERIENCE", "scope": "unit", "min": 7 },
+     { "noneOf": [ { "type": "EVENT_EXPERIENCED_CAPTAIN_WORLD", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 200, "per": { "type": "TAG_NAVAL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_EXPERIENCED_CAPTAIN_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_EXPERIENCED_CAPTAIN",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_EXPERIENCED_CAPTAIN_1", "grant": { "gold": { "buildings": { "BUILDING_DRYDOCK": 5 } } } },
+     { "text": "TXT_KEY_EVENT_EXPERIENCED_CAPTAIN_2", "gold": -250, "grant": { "buildings": [ "BUILDING_NAVAL_ACADEMY" ] } }
+    ]
+   }
+  }
+ ]
+}

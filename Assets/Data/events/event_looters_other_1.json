@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_LOOTERS_OTHER_1",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_LOOTERS_OTHER_1",
+   "action": { "on": "plot", "relation": "near", "distance": 2, "min": 1, "max": 2, "destroy": { "improvement": "random" } }
+  }
+ ]
+}

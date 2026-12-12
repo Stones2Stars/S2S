@@ -11,15 +11,15 @@ each holds a list of **children**, and a child is **either a leaf** (a count/pre
   "OR-groups AND-ed together".
 - **`noneOf`** = **NONE** — no child may hold.
 - **`!` prefix** = **NOT** on a single leaf-string — `"!IS_STATE_RELIGION"` negates the
-  predicate inline, so `all: ["IS_HOLY_CITY", "!IS_STATE_RELIGION"]` reads naturally ("a holy city that is NOT the
-  state religion"). It is pure **shorthand for `noneOf:[X]`** on one leaf (the parser rewrites `"!X"` → `noneOf:[X]`),
+  predicate inline, so `all: [{ "IS_HOLY_CITY": "religion" }, "!IS_STATE_RELIGION"]` reads naturally ("the holy
+  city of a religion that is NOT the state religion"). It is pure **shorthand for `noneOf:[X]`** on one leaf (the parser rewrites `"!X"` → `noneOf:[X]`),
   reusing the boolean tree — for negating a *group*, use `noneOf` with a nested node. (Less obvious at a glance than
   `noneOf`, but the standardized terse form; documented here.)
 
 ```jsonc
 { "all": [ leafA, { "any": [ leafB, leafC ] }, { "noneOf": [ leafD ] } ] }
 //  ≡  leafA && (leafB || leafC) && !leafD
-{ "all": [ "IS_HOLY_CITY", "!IS_STATE_RELIGION" ] }   // ≡ all:[ "IS_HOLY_CITY", {noneOf:["IS_STATE_RELIGION"]} ]
+{ "all": [ { "IS_HOLY_CITY": "religion" }, "!IS_STATE_RELIGION" ] }   // ≡ all:[ { "IS_HOLY_CITY": "religion" }, {noneOf:["IS_STATE_RELIGION"]} ]
 ```
 
 - **`counterpart`** = the condition it holds is asked of the **counterpart** ([§3.5](05-predicates-a-systems-runtime-state.md)),
@@ -122,6 +122,19 @@ never whether the two category lists differ.
   { "type": "BUILDINGGROUP_CATHEDRAL", "scope": "empire", "min": 2 }   // at least two cathedral-group buildings held
   { "type": "UNITCOMBAT_SIEGE",        "scope": "empire", "min": 3 }   // at least three units with the siege class
   ```
+
+- **`TAG_X` count atom** — the units carrying a classification tag ([tags.md](../../tags.md)), counted at `empire`
+  (the implied scope), `team` or `world` through the per-tag tally. A set of unit types is counted by the tag they
+  share, never as a list of `UNIT_` atoms: `{ "type": "TAG_NAVAL", "scope": "empire", "max": 3 }` is "at most three
+  naval units".
+
+- **`CIVILIZATION_X` atom** — the empire is this civilization; the implied scope is `empire`. It is how one
+  particular empire is named, and the NPC empires are named this way: their civilizations
+  (`CIVILIZATION_NPC_BARBARIAN`, `CIVILIZATION_NPC_BEAST`, …) are static data present in every game, so a deposit or
+  an action for the barbarians addresses the plural empire target filtered to that civilization
+  (`{ "world": { "empires": { "enabled": "CIVILIZATION_NPC_BARBARIAN", … } } }`,
+  [§6.1](../07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on)), with no
+  barbarian-specific key.
 
 > **Counts vs caps.** `min`/`max` express what you **need** (a count of *some other* type, e.g. "≥12 Barracks").
 > "How many of THIS may exist" is **not** a condition — it is the [`allowed`](../04-availability.md#44-allowed--caps) cap.

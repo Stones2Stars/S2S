@@ -133,7 +133,9 @@ minor fire that may become a major one), and an outcome that sets off an event a
 by chance, or because something else happened, is a trigger, so there is one way to set one off.
 `"fires": "EVENT_X"` sets it off now; the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md) form
 `{ "value": "EVENT_X", "delay": 5, "chance": 50 }` sets it off after `delay` turns, with `chance` percent odds; a
-list fires several.
+list fires several. Which party a fired trigger happens to is the engine's, as every context is
+([the data never targets](#choices-fires-and-quests)): the conditions say what the parties have to be, and a `fires`
+never names one.
 
 ⛔ **THE DATA NEVER TARGETS. THE ENGINE DECIDES WHAT EVENT POPS, AND WHERE.** A trigger's condition is evaluated
 in contexts like every other condition ([the eval contexts](../cascade/12-eval-ctx-and-counts.md)), and the engine
@@ -149,6 +151,9 @@ the unit, a bonus on the plot. An effect on every object of a kind takes its plu
 `"food": { "empire": { "cities": { "flat": 150 } } }` feeds every city of the empire. A relation verb (`attitude`,
 `war`, `gift`) acts between the empire in context and the counterpart, and a verb about a religion or a corporation
 (`spread`) acts on the one in context unless it names one.
+- **What an effect itself requires is the engine's to check, never the data's.** A placed bonus needs a plot that
+  can hold it; the engine finds one where it can land, and the data names only the bonus
+  (`"places": "BONUS_COPPER_ORE"`).
 - **`self` is the object the event happens on** — the unit, the city, the plot, or the player when it happens to
   the empire as a whole. An event that pops on a unit and disbands it authors `"destroy": "self"`.
 - **A second party is the counterpart.** When it answers, the choice is an event the first party's option `fires`:
@@ -159,7 +164,15 @@ the unit, a bonus on the plot. An effect on every object of a kind takes its plu
 
 ⚖ **A QUEST IS THE ONE OBJECT THAT HOLDS TRIGGERS OPEN ACROSS TURNS — `quest: { triggers, success?, fail? }`.**
 An action places it on an object of its context — the empire in most cases, or a city, a unit or a plot — and that
-object keeps it in its saved state. It is the one thing on this plane that waits across turns, and every standing
+object keeps it in its saved state. Which object is the engine's: it decides the event fires, finds where it
+applies, and the quest lands on that object, the event's `self`; the data never names or searches for one.
+**A quest keeps the context it was placed in** — the empire, and the counterpart, religion or corporation the
+engine picked — saved with it, and its `triggers`, `success` and `fail` are asked against that same context until
+it closes: a crusade's quest goes on asking about the religion and the counterpart it started with. ⛔ **A stored
+quest is an ordinary consumer of the spine**: it is re-asked when a spine fact that bears on its conditions
+arrives, matched as every other entry on this plane is
+([the spine is the machine's only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)),
+never by a sweep over every open quest each turn. It is the one thing on this plane that waits across turns, and every standing
 trigger an action leaves behind is a quest: a goal to reach, a repeatable handout, a trigger that gets worse each
 time it applies. The name is what sets it apart from an ordinary `triggers` entry, which fires and is done.
 - **`triggers`** — ordinary trigger entries (`trigger` → `action`). While it stands open the quest is a carrier
@@ -227,8 +240,12 @@ player-scoped turn event like the rest of the per-turn work
 ([the spine is its only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)):
 1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
    era's `eventChance`, never on the game's first turn. If it misses, no event is chosen.
-2. **Which events can?** The contexts are this player's: the player, and its plots, cities and units. Every event
-   whose `trigger` holds in one of its contexts is a candidate.
+2. **Which events can?** The contexts are the ones the event's condition needs: the player, its cities and units,
+   the plots it owns or borders, and, when the condition names a counterpart, that counterpart and its cities.
+   Every event whose `trigger` holds in one of its contexts is a candidate. Finding that context is the
+   engine's search: the condition describes a usable plot (`{ "BORDERS": "self" }` and `"!IS_OWNED"` for one just
+   outside the borders, [json §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), and an
+   event for which the engine finds none is not a candidate this turn.
 3. **Which one?** ONE candidate, picked by weight off the synchronized stream
    ([at most one per player per turn](#choices-fires-and-quests)), by its `weight`; the `per` scaler on it
    ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the
@@ -409,9 +426,9 @@ is that the production/cost step is skipped. Settled by this, not open:
 > `addProductionExperience`, the religion founder's free units did not, and the first-discoverer leg went through
 > `createGreatPeople`. A unit's starting experience therefore depended on which payload created it, which is
 > exactly the "downstream can tell it was granted" state the ruling says must not exist.
-> ⛔ **A SCHEDULED REWORK IS NOT A REASON TO STAY OFF THE STEP.** The outcome system's ground-up rework,
-> and the events carve-out, bound what may be REDESIGNED and what may be folded into this machine — neither
-> licenses a system keeping its own creation shape meanwhile. Re-pointing a creation call is not a redesign.
+> ⛔ **A SCHEDULED REWORK IS NOT A REASON TO STAY OFF THE STEP.** The outcome system's ground-up rework bounds
+> what may be REDESIGNED and what may be folded into this machine — it does not license a system keeping its own
+> creation shape meanwhile. Re-pointing a creation call is not a redesign.
 > **⛔ A SECOND WAY TO CREATE A UNIT IS A ROLLERSKATING SURFACE — AND THE MODDER-FACING ONE MOST OF ALL
 >.** The more unified `createUnit` is, the better: a single place that can create a unit by some other route
 > is a rollerskating surface, and a modder-facing one most of all. ⇒ **The EDITOR goes through it

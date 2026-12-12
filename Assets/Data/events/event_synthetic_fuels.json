@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_SYNTHETIC_FUELS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_INDUSTRIALISM",
+     "BUILDING_MINE_COAL",
+     "!IS_GOVERNMENT_CENTER",
+     { "type": "BONUS_COAL", "scope": "city", "connection": "trade" },
+     {
+      "noneOf": [
+       { "type": "BONUS_OIL", "scope": "city", "connection": "trade" },
+       { "type": "BUILDING_HQ_STANDARD_ETHANOL", "scope": "empire", "min": 1 },
+       { "type": "EVENT_SYNTHETIC_FUELS", "scope": "world", "min": 1 }
+      ]
+     }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_MINE_COAL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SYNTHETIC_FUELS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SYNTHETIC_FUELS_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_1",
+      "gold": -3500,
+      "fires": { "value": "EVENT_SYNTHETIC_FUELS_4", "chance": 90 }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SYNTHETIC_FUELS_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_2",
+      "gold": -1500,
+      "fires": { "value": "EVENT_SYNTHETIC_FUELS_4", "chance": 60 }
+     },
+     { "text": "TXT_KEY_EVENT_SYNTHETIC_FUELS_3", "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_3" }
+    ]
+   }
+  }
+ ]
+}

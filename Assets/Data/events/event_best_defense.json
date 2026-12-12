@@ -1,0 +1,55 @@
+{
+ "type": "EVENT_BEST_DEFENSE",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ENGINEERING",
+     "BUILDING_HIGH_WALLS",
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", "TECH_RAILROAD", { "type": "EVENT_BEST_DEFENSE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 50, "per": { "type": "BUILDING_HIGH_WALLS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BEST_DEFENSE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BEST_DEFENSE_1",
+      "quest": {
+       "success": {
+        "trigger": { "type": "BUILDING_CASTLE", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" },
+        "text": "TXT_KEY_EVENT_TRIGGER_BEST_DEFENSE_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_BEST_DEFENSE_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_BEST_DEFENSE_DONE_1",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_CITY_GARRISON1", "enabled": "IS_MELEE" } ], "units": "present" } }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_BEST_DEFENSE_DONE_2",
+           "attitude": { "world": { "empires": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD", "mutual": false, "enabled": { "HAS_MET": "self" } } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_BEST_DEFENSE_DONE_3",
+           "enabled": { "type": "BUILDING_GREAT_WALL_OF_CHINA", "scope": "empire", "min": 1 },
+           "grant": { "espionage": { "buildings": { "BUILDING_GREAT_WALL_OF_CHINA": 25 } } }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_RAILROAD", "text": "TXT_KEY_EVENT_FAIL_BEST_DEFENSE" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

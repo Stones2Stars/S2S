@@ -20,8 +20,9 @@ promotion grant it?***
   authors `tags` as an **ARRAY OF STRINGS that is ALWAYS PRESENT** (empty `[]` until the unitcombat→tags distillation
   fills it — never optional/absent; there is no real unit with zero tags, but the schema keeps the array mandatory).
   A tag is **queried via its `IS_<TAG>` predicate** — a unit `IS_MILITARY` ⟺ it has the `military` tag (§3.5), a unit
-  `IS_LAND` ⟺ `landUnit` (the domain `DOMAIN_*` is a tag: `landUnit`/`seaUnit`/`airUnit`; the enum stays engine-side
-  for movement/stacking) — while the *generic* `IS_*` predicates (`IS_WATER`) read game state, not a tag. *Not*
+  `IS_LAND_UNIT` ⟺ `landUnit` (the camelCase tag in upper snake case) — while the *generic* `IS_*` predicates read
+  game state, not a tag: `IS_LAND` / `IS_WATER` ask about a plot and `IS_AIR` the unit's own domain
+  ([tags.md](../tags.md)). *Not*
   promotion-grantable (a swordsman must upgrade to a rifleman to gain `gunpowder`).
 - **`state`** — **transient** conditions (fired → counted down → over: `paralyze`/immobilise). **Greenfield** —
   never first-class; historically faked via pseudo-promotions + Python events.
@@ -188,16 +189,26 @@ restricts nothing and is one. The question is whose property it is, never who is
   > `outcomes.kill[]` (combat-kill) / `outcomes.actions[]` (missions), each entry
   > `{ requires:{outcome:OUTCOME_*, plot?, unit?}, chance, <reward verbs> }`. Each effect is a verb, collision-checked
   > against the reserved words (avoiding `builds`/`provides`/`grants`/`construct`):
-  > **`spawns`** `{unit, toCity? | toCapital? | anywhere?}` — on the acting unit's plot by default, in the nearest
-  > city, in the capital, or on a random map plot where the `anywhere` condition holds · **`places`** a bonus ·
+  > **`spawns`** `{unit, count?, unitAI?, promotions?, toCity? | toCapital? | anywhere?}`, or a list of them for several
+  > unit types at once; each unit is created holding `promotions`, a list of `PROMOTION_` ids — on the acting unit's plot by default, in the nearest
+  > city, in the capital, or on a random map plot where the `anywhere` condition holds; `count` units (1 when absent; the
+  > data alone decides how many, scalable by `per` such as `WORLD_SIZE_MULTIPLIER`), each given the `UNITAI_` named
+  > by `unitAI`, or the engine's choice when absent; the engine places a spawn only on a plot holding no units — only
+  > movement and combat keep warring units apart and the plot itself enforces nothing, so a created unit, which
+  > neither moves nor fights to get there, is kept off other units by its placement. Warring units that share a plot
+  > anyway coexist until one moves off; that is accepted, never a defect to build around · **`places`** a bonus or a feature (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one), or one of
+  > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice ·
   > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot · **`promote`** `{promotions}` ·
   > **`fires`** a trigger · **`consumes`** the unit · reused families for one-shot yields
   > (`food`/`production`/`commerce`/`gold`/…), `greatPeople`/`population`/`revolution`, `PROPERTY_*`;
+  > `collateral` `{ damage, limit, maxUnits? }` as a one-shot damages the units on the plot it lands on as a siege
+  > unit's or a nuke's collateral does — `damage` percent, never past `limit`, all units when `maxUnits` is absent;
   > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { "duration": N }`**, N turns, landing on
   > the object of its scope in the context: `happiness: { "duration": 5 }` is happy turns, `hurryAnger` hurry
   > anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes ·
-  > a one-shot `research` lands on the research in progress, and `"research": { "percent": N }` is N percent of
-  > that tech's cost · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
+  > a one-shot `research` lands on the research in progress, or on one tech by the §6 named-entity key
+  > (`"research": { "techs": { "TECH_X": { "percent": 70 } } }`); `{ "percent": N }` on any one-shot yield is N
+  > percent of what that yield holds — a tech's cost for `research`, the stored food for `food` · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
   > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom` (the CvOutcome
   > engine/dispatch is unchanged, just JSON-loaded; conditions eval through `cascadeEvalCondition`, no BoolExpr
   > round-trip). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See

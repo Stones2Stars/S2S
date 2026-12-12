@@ -1,0 +1,47 @@
+{
+ "type": "EVENT_MASTER_BLACKSMITH",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_FORGE",
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", "TECH_NATIONALISM", { "type": "EVENT_MASTER_BLACKSMITH", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 50, "per": { "type": "BUILDING_FORGE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_MASTER_BLACKSMITH",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_MASTER_BLACKSMITH_1",
+      "quest": {
+       "success": {
+        "trigger": { "all": [ "BUILDING_FORGE", { "type": "BUILDING_FORGE", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" } ] },
+        "text": "TXT_KEY_EVENT_TRIGGER_MASTER_BLACKSMITH_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_MASTER_BLACKSMITH_DONE",
+        "action": {
+         "choices": [
+          { "text": "TXT_KEY_EVENT_MASTER_BLACKSMITH_DONE_1", "places": "BONUS_COPPER_ORE" },
+          {
+           "text": "TXT_KEY_EVENT_MASTER_BLACKSMITH_DONE_2",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_SHOCK", "enabled": "IS_WEAPON_SWORD" } ], "units": "present" } }
+             }
+            ]
+           }
+          },
+          { "text": "TXT_KEY_EVENT_MASTER_BLACKSMITH_DONE_3", "grant": { "specialists": [ "SPECIALIST_ENGINEER" ] } }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_NATIONALISM", "text": "TXT_KEY_EVENT_FAIL_MASTER_BLACKSMITH" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

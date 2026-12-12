@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_VOLCANO_ERUPTION_EXTINCT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "any": [ { "HAS_TERRAIN": "TERRAIN_ROCKY" }, { "HAS_TERRAIN": "TERRAIN_BADLAND" }, { "HAS_TERRAIN": "TERRAIN_JAGGED" } ] },
+     { "any": [ { "HAS_BONUS": "BONUS_OBSIDIAN" }, { "HAS_BONUS": "BONUS_SULPHUR" } ] },
+     { "noneOf": [ { "HAS_FEATURE": "FEATURE_VOLCANO_ACTIVE" }, { "HAS_FEATURE": "FEATURE_VOLCANO_DORMANT" } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_VOLCANO_EXTINCT",
+   "announcement": "TXT_KEY_EVENT_TRIGGER_VOLCANO_EXTINCT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_VOLCANO_ERUPTION", "fires": "EVENT_VOLCANO_FORMS" }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_MONSOON",
+ "triggers": [
+  {
+   "trigger": { "all": [ "!HAS_COAST", { "feature": [ "FEATURE_JUNGLE" ] } ] },
+   "weight": 4,
+   "text": "TXT_KEY_EVENT_TRIGGER_MONSOON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MONSOON",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HURRICANE_1", "destroy": { "building": "random" } },
+     { "text": "TXT_KEY_EVENT_HURRICANE_2", "population": -1 }
+    ]
+   }
+  }
+ ]
+}

@@ -105,6 +105,9 @@
  "sound": {
   "construct": "AS2D_BUILD_ISLAMIC"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_TEOTIHUACAN",
   "civilopedia": "TXT_KEY_BUILDING_TEOTIHUACAN_PEDIA",

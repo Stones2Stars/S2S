@@ -77,6 +77,9 @@
  "sound": {
   "construct": "AS2D_BUILD_HINDU"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_KASHI_VISHWANATH",
   "civilopedia": "TXT_KEY_BUILDING_THE_KASHI_VISHWANATH_PEDIA",

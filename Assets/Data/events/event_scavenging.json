@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_SCAVENGING",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "UNIT_WANDERER", "scope": "empire", "min": 1 },
+     { "noneOf": [ "TECH_SCAVENGING", { "type": "EVENT_SCAVENGING", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 20, "per": { "type": "UNIT_WANDERER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SCAVENGING",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SCAVENGING",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SCAVENGING", "research": { "techs": { "TECH_SCAVENGING": { "percent": 70 } } } }
+    ]
+   }
+  }
+ ]
+}

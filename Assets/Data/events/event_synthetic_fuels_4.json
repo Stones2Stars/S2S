@@ -1,0 +1,10 @@
+{
+ "type": "EVENT_SYNTHETIC_FUELS_4",
+ "triggers": [
+  {
+   "text": "TXT_KEY_LOCAL_SYNTHETIC_FUELS_4",
+   "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_4",
+   "action": { "grant": { "bonuses": [ "BONUS_PETROLEUM_PRODUCTS" ] } }
+  }
+ ]
+}

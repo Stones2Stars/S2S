@@ -135,6 +135,7 @@ Verify against the tree before acting on any claim that something is built.
   `specs/`/`reference/`, not as a standing worklist here.
 - **[plans/event-port.md](plans/event-port.md)** — #425, random events onto the trigger plane: what is left.
 - **[plans/revolutions-port.md](plans/revolutions-port.md)** — revolutions onto the trigger plane, after the event port.
+- **[plans/compound-predicates.md](plans/compound-predicates.md)** — predicates that say two things, retired into compositions.
 - **[plans/parked/](plans/parked/README.md)** — un-killed forward design intent (the backlog). Carried AS-IS: stale
   paths and stale status are expected, and each is re-grounded only when its initiative becomes active.
 

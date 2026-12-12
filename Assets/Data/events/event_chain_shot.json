@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_CHAIN_SHOT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_NAVAL_CANNON",
+     "BUILDING_SMITH_IRON",
+     {
+      "any": [
+       { "type": "UNIT_FRIGATE", "scope": "empire", "min": 2 },
+       { "type": "UNIT_SHIP_OF_THE_LINE", "scope": "empire", "min": 2 },
+       { "type": "UNIT_MANOWAR", "scope": "empire", "min": 2 }
+      ]
+     },
+     { "noneOf": [ "TECH_STEAM_POWER", { "type": "EVENT_CHAIN_SHOT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 3, "per": { "anyOf": [ "UNIT_FRIGATE", "UNIT_SHIP_OF_THE_LINE", "UNIT_MANOWAR" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CHAIN_SHOT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CHAIN_SHOT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CHAIN_SHOT_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_CHAIN_SHOT", "enabled": { "any": [ "UNIT_FRIGATE", "UNIT_SHIP_OF_THE_LINE", "UNIT_MANOWAR" ] } } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

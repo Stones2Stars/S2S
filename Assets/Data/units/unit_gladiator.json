@@ -34,7 +34,8 @@
  ],
  "tags": [
   "military",
-  "landUnit"
+  "landUnit",
+  "weaponSword"
  ],
  "combatClass": "UNITCOMBAT_MELEE",
  "combatClasses": [

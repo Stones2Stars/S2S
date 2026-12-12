@@ -100,6 +100,9 @@
  "sound": {
   "construct": "AS2D_BUILD_PLANTNUCLEAR"
  },
+ "groups": [
+  "BUILDINGGROUP_ALTERNATIVE_POWER"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_NUCLEAR_PLANT",
   "civilopedia": "TXT_KEY_BUILDING_NUCLEAR_PLANT_PEDIA",

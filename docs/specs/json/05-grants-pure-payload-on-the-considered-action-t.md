@@ -51,7 +51,8 @@
 >   `"mutual": false` changes only the counterpart's attitude toward the carrier; the reason is the text the
 >   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, filtered by its
 >   `enabled`, it changes the attitude with each of them ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
->   where that declaration is allowed) / **`gift`** (`"gift": { "bonuses": [ "BONUS_X" ] }` — the carrier hands the
+>   where that declaration is allowed) / **`forcePeace`** (`"forcePeace": true` — the carrier and its counterpart
+>   make peace, the vote effect's own name; it can land only where that peace is allowed) / **`gift`** (`"gift": { "bonuses": [ "BONUS_X" ] }` — the carrier hands the
 >   counterpart these resources as a deal, through the ordinary deal code; the bucket names are `canTrade`'s) /
 >   **`spread`** (`"spread": { "religion": 100 }` — the unit's [§9 `spread`](10-auxiliary-bespoke-sections.md) block
 >   as an action: the religion or corporation in context spreads into the city with that strength, as a missionary
@@ -67,6 +68,11 @@
 >   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which
 >   clears this section's name. An entry may instead carry **`choices`**, a list of actions the player picks one
 >   of. What `fires`, `quest` and `choices` do at runtime is [triggers.md](../triggers.md#choices-fires-and-quests).
+>   ⚖ **HOW MANY AN ACTION REACHES IS `count`, `min` AND `max`.** On whatever an action selects — the plots its
+>   address reaches, the objects of a plural target, the things a verb destroys or places — `count: N` is exactly
+>   N, `max: N` is up to N and `min: N` is at least N; `min` and `max` together are a range the engine picks a
+>   number within (`{ "building": "random", "min": 1, "max": 2 }` destroys one or two buildings). A legacy random
+>   range is authored as that range, never as a fixed number standing in for it.
 >   ⚖ **The action's SUBJECT defaults to the entity the trigger is authored on — `"destroy": "self"`.**
 >   A verb needs no way to name its own carrier, exactly as a `grants` happening never names the source whose
 >   considered action it is. ⛔ So do NOT extend the `SELF` count-token (§3.1) into a target vocabulary; the
@@ -129,6 +135,11 @@
 ```
 
 - **lists** — `buildings · units · techs · civics · promotions · traits · bonuses · specialists`.
+  A `units` entry names a `UNIT_` id, or a tag combination ([tags.md](../tags.md)) the engine picks from:
+  `{ "unit": { "all": ["IS_MILITARY", "IS_LAND_UNIT"] }, "count": 3 }` grants the best unit the empire can train
+  that carries those tags. A `buildings` entry takes the same form, and the engine grants the building carrying
+  those tags whose requirements hold where it lands: `{ "building": "IS_SHRINE" }` in a holy city is that religion's
+  shrine. The data describes the thing; which one is the engine's choice.
   ⛔ **`specialists` is a NARROW carve-out, and the test is the LIFETIME — never the payload.** Free specialists
   are ordinarily the `freeSpecialists` MODIFIER family ([modifier.md §6](../../cascade.md)): alive-with-source, dying
   with the building or civic that pays for them, on the two-part amount/placement seam. Authoring THOSE as a

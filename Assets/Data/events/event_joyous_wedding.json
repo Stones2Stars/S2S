@@ -9,8 +9,9 @@
      {
       "SHARES_BORDER": "self"
      },
+     "IS_STATE_RELIGION",
      {
-      "SHARES_STATE_RELIGION": "self"
+      "counterpart": "IS_STATE_RELIGION"
      }
     ]
    },

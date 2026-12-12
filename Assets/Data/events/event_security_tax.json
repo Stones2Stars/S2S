@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_SECURITY_TAX",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_METAL_CASTING",
+     { "type": "BUILDING_WALLS", "scope": "empire", "min": { "value": 1, "per": { "type": "CITY" } } },
+     { "noneOf": [ "TECH_NATIONALISM", { "type": "EVENT_SECURITY_TAX", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_SECURITY_TAX_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SECURITY_TAX",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SECURITY_TAX_1", "gold": { "base": 250, "random": 301 } }
+    ]
+   }
+  }
+ ]
+}

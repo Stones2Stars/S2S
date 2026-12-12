@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_LONG_RANGE_FIGHTERS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_AVIATION",
+     { "type": "UNIT_FIGHTER", "scope": "empire", "min": 5 },
+     { "noneOf": [ "TECH_COMPOSITES", { "type": "EVENT_LONG_RANGE_FIGHTERS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "UNIT_FIGHTER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_LONG_RANGE_FIGHTERS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LONG_RANGE_FIGHTERS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LONG_RANGE_FIGHTERS_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_RANGE1", "enabled": "UNIT_FIGHTER" } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

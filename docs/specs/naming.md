@@ -37,6 +37,7 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `HERITAGE_` | a heritage | ✅ `heritages/` |
 | `HURRY_` | a production-rush (hurry) type | ✅ `hurries/` |
 | `IMPROVEMENT_` | a tile improvement | ✅ `improvements/` |
+| `EVENT_` | an event — an entity whose payload is its `triggers` ([triggers.md](triggers.md#an-event--event_namejson)) | ✅ `events/` |
 | `LEADER_` | a leader (leaderhead) | ✅ `leaderheads/` |
 | `OUTCOME_` | a mission / combat-kill outcome (the `CvOutcome` gate + identity + replace-tier tag — [mission-outcome-system.md](../reference/mission-outcome-system.md)) | ✅ `outcomes/` |
 | `PREDICATE_` | a defined predicate — a named condition any condition can use by name ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md#35-predicates--a-systems-runtime-state-query)) | ✅ `predicates/` |
@@ -68,7 +69,6 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `POLICY_` | an empire policy (`POLICY_NO_FOREIGN_TRADE`) | ⚙ runtime-GENERATED (from `policies` block keys) |
 | `EFFECT_` | a map graphics effect (`EFFECT_BIRDSCATTER`) | ☐ XML only — referenced from a feature's `world.art.effect`. *(NOT `BUILDING_EFFECT_*`, the property pseudo-buildings — those are the `BUILDING_` infotype.)* |
 | `MAPCATEGORY_` | a map category (`MAPCATEGORY_EARTH`) | ☐ XML only — referenced from a building's `requires.build` |
-| `EVENT_` | an event (and its trigger) | ☐ XML only — until the event port (#425) moves events into the engine on the trigger plane |
 | `ART_` | an art define (`ART_DEF_*`, `ART_PEDIA`, …) | ☐ XML only — referenced from `ui` / `world` art blocks |
 
 Paths are relative to `Assets/Data/` (ported) or `Assets/XML/` (not). The legacy XML holds the **complete** id

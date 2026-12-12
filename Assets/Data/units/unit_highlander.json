@@ -59,7 +59,8 @@
  ],
  "tags": [
   "military",
-  "landUnit"
+  "landUnit",
+  "weaponSword"
  ],
  "combatClass": "UNITCOMBAT_GUN",
  "combatClasses": [

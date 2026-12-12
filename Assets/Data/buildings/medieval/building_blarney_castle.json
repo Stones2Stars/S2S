@@ -103,6 +103,25 @@
      "units": "present"
     }
    }
+  },
+  {
+   "trigger": {
+    "all": [
+     { "counterpart": "!IS_HUMAN" },
+     { "noneOf": [ "TECH_TELEGRAPH" ] }
+    ]
+   },
+   "chance": 2,
+   "text": "TXT_KEY_EVENT_BLARNEYVISIT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BLARNEYVISIT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BLARNEYVISIT_1",
+      "fires": [ "EVENT_BLARNEYVISIT_OTHER_1", { "value": "EVENT_BLARNEYVISIT_2", "chance": 50 } ]
+     }
+    ]
+   }
   }
  ],
  "cost": {

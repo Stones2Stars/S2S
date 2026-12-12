@@ -1,0 +1,75 @@
+{
+ "type": "EVENT_SUPER_VIRUS",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MODERN_HEALTH_CARE",
+     "BUILDING_HOSPITAL",
+     { "type": "POPULATION", "scope": "city", "min": 10 },
+     { "noneOf": [ { "type": "EVENT_SUPER_VIRUS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "type": "BUILDING_HOSPITAL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SUPER_VIRUS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SUPER_VIRUS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_1",
+      "population": {
+       "city": { "percent": -75 },
+       "empire": {
+        "cities": {
+         "flat": -4,
+         "min": 4,
+         "max": 8,
+         "orderedBy": "DISTANCE",
+         "enabled": { "type": "POPULATION", "scope": "city", "min": 5 }
+        }
+       }
+      },
+      "grant": { "happiness": { "empire": { "cities": { "flat": -3 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_2",
+      "gold": [ -100, { "value": -350, "per": { "type": "CITY", "scope": "empire" } } ],
+      "population": {
+       "city": { "percent": -45 },
+       "empire": {
+        "cities": {
+         "flat": -2,
+         "min": 1,
+         "max": 3,
+         "orderedBy": "DISTANCE",
+         "enabled": { "type": "POPULATION", "scope": "city", "min": 5 }
+        }
+       }
+      },
+      "grant": { "happiness": { "empire": { "cities": { "flat": -1 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_3",
+      "enabled": { "all": [ "TECH_SMART_DRUGS", "BONUS_SMART_MEDICINE" ] },
+      "gold": [ -100, { "value": -650, "per": { "type": "CITY", "scope": "empire" } } ],
+      "population": { "percent": -25 },
+      "grant": {
+       "specialists": [ { "specialist": "SPECIALIST_GREAT_SCIENTIST", "count": 2 } ],
+       "health": { "buildings": { "BUILDING_HOSPITAL": 2 } }
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_4",
+      "occupationTime": { "duration": { "value": 0.75, "per": { "type": "POPULATION", "scope": "city" } } },
+      "grant": {
+       "happiness": { "city": { "flat": { "value": -0.75, "per": { "type": "POPULATION", "scope": "city" } } } },
+       "specialists": [ "SPECIALIST_GREAT_MILITARY_INSTRUCTOR" ]
+      },
+      "destroy": { "building": "BUILDING_HOSPITAL" },
+      "population": { "percent": -75 }
+     }
+    ]
+   }
+  }
+ ]
+}

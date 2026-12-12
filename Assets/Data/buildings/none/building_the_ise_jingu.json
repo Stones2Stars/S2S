@@ -84,6 +84,9 @@
  "sound": {
   "construct": "SND_BUILD_SHINTO"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_ISE_JINGU",
   "civilopedia": "TXT_KEY_BUILDING_THE_ISE_JINGU_PEDIA",

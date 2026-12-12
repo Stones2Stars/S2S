@@ -1,0 +1,66 @@
+{
+ "type": "EVENT_HARBORMASTER",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_OPTICS",
+     "BUILDING_HARBORMASTERS_OFFICE",
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", "TECH_ARTILLERY", { "type": "EVENT_HARBORMASTER", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_HARBORMASTER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HARBORMASTER_1",
+      "quest": {
+       "success": {
+        "trigger": {
+         "all": [
+          { "type": "BUILDING_PORT", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" },
+          { "type": "UNIT_CARAVEL", "scope": "empire", "min": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" } }
+         ]
+        },
+        "text": "TXT_KEY_EVENT_TRIGGER_HARBORMASTER_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_HARBORMASTER_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_HARBORMASTER_DONE_1",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": { "all": [ "IS_MILITARY", "IS_WOODEN_SHIP" ] } } ], "units": "present" } }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_HARBORMASTER_DONE_2",
+           "grant": { "commerce": { "buildings": { "BUILDING_HARBOR": 2, "BUILDING_PORT": 2, "BUILDING_COMMERCIAL_PORT": 2, "BUILDING_INTERNATIONAL_PORT": 2 } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_HARBORMASTER_DONE_3",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_NAVIGATION1", "enabled": { "all": [ "IS_MILITARY", "IS_WOODEN_SHIP" ] } } ], "units": "present" } }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_ARTILLERY", "text": "TXT_KEY_EVENT_FAIL_HARBORMASTER" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

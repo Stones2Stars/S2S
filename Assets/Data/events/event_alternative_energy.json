@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_ALTERNATIVE_ENERGY",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ECOLOGY",
+     { "type": "BUILDING_COAL_PLANT", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "BUILDING_THREE_GORGES_DAM", "scope": "empire", "min": 1 }, { "type": "EVENT_ALTERNATIVE_ENERGY", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 100,
+   "text": "TXT_KEY_EVENT_TRIGGER_ALTERNATIVE_ENERGY",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_1",
+      "quest": {
+       "success": {
+        "trigger": { "type": "BUILDINGGROUP_ALTERNATIVE_POWER", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" },
+        "text": "TXT_KEY_EVENT_TRIGGER_ALTERNATIVE_ENERGY_DONE",
+        "announcement": "TXT_KEY_EVENT_TRIGGER_WORLD_ALTERNATIVE_ENERGY_DONE",
+        "action": {
+         "choices": [
+          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_1", "grant": { "production": { "buildings": { "BUILDING_FACTORY": 5 } } } },
+          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_2", "grant": { "commerce": { "buildings": { "BUILDING_HYDRO_PLANT": 12 } } } },
+          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_3", "grant": { "commerce": { "buildings": { "BUILDING_NUCLEAR_PLANT": 12 } } } },
+          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_4", "enabled": "CIVIC_GREEN", "grant": { "health": { "buildings": { "BUILDING_FACTORY": 3 } } } }
+         ]
+        }
+       },
+       "fail": { "trigger": { "type": "BUILDING_THREE_GORGES_DAM", "scope": "empire", "min": 1 }, "text": "TXT_KEY_EVENT_FAIL_ALTERNATIVE_ENERGY_1" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

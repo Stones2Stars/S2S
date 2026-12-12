@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_THE_TALIBAN",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", { "type": "EVENT_THE_TALIBAN", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_SATELLITES", "scope": "world", "min": 1 },
+     { "type": "TECH_ROBOTICS", "scope": "world", "min": 1 },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "!IS_WATER",
+     "!IS_IMPASSABLE"
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENTTRIGGER_THE_TALIBAN",
+   "announcement": "TXT_KEY_EVENTTRIGGER_THE_TALIBAN",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_TALIBAN_UPRISING",
+      "spawns": [
+       { "world": { "empires": { "unit": "UNIT_GUERRILLA", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } },
+       { "world": { "empires": { "unit": "UNIT_AT_INFANTRY", "count": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

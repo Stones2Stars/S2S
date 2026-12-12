@@ -67,6 +67,9 @@
  "sound": {
   "construct": "AS2D_BUILD_CONFUCIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_OLDOINYO_NGAI",
   "civilopedia": "TXT_KEY_BUILDING_OLDOINYO_NGAI_PEDIA",

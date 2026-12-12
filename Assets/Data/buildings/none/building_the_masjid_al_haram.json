@@ -77,6 +77,9 @@
  "sound": {
   "construct": "AS2D_BUILD_ISLAMIC"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_MASJID_AL_HARAM",
   "civilopedia": "TXT_KEY_BUILDING_THE_MASJID_AL_HARAM_PEDIA",

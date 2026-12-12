@@ -1,0 +1,47 @@
+{
+ "type": "EVENT_CARNATION_REVOLUTION",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_COMMUNISM",
+     "IS_MILITARY",
+     "IS_LAND_UNIT",
+     { "type": "EXPERIENCE", "scope": "unit", "min": 50 },
+     { "IS_AT_WAR": "self" },
+     "!IS_ANARCHY",
+     { "noneOf": [ "CIVIC_REPUBLIC", "CIVIC_FEDERALISM", "CIVIC_PLANNED" ] },
+     { "noneOf": [ { "type": "EVENT_CARNATION_REVOLUTION", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_CARNATION_REVOLUTION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CARNATION_REVOLUTION_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_CARNATION_REVOLUTION_1",
+      "destroy": "self",
+      "hurryAnger": { "empire": { "cities": { "duration": 100 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_CARNATION_REVOLUTION_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_CARNATION_REVOLUTION_2",
+      "enabled": { "counterpart": "!IS_HUMAN" },
+      "grant": { "civics": [ "CIVIC_REPUBLIC", "CIVIC_PLANNED" ] },
+      "anarchy": { "duration": 2 },
+      "forcePeace": true
+     },
+     {
+      "text": "TXT_KEY_EVENT_CARNATION_REVOLUTION_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_CARNATION_REVOLUTION_2",
+      "enabled": { "counterpart": "IS_HUMAN" },
+      "grant": { "civics": [ "CIVIC_REPUBLIC", "CIVIC_PLANNED" ] },
+      "anarchy": { "duration": 2 },
+      "fires": "EVENT_CARNATION_REVOLUTION_OTHER_2"
+     }
+    ]
+   }
+  }
+ ]
+}

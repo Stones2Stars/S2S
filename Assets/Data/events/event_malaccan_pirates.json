@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_MALACCAN_PIRATES",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_FUSION", { "type": "EVENT_MALACCAN_PIRATES", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_AUTOMATIC_WEAPONS", "scope": "world", "min": 1 },
+     { "type": "TECH_RADIO", "scope": "world", "min": 1 },
+     { "type": "TAG_NAVAL", "scope": "empire", "max": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" } },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "IS_WATER",
+     "!IS_IMPASSABLE",
+     { "noneOf": [ { "HAS_TERRAIN": "TERRAIN_LAKE" }, { "HAS_TERRAIN": "TERRAIN_LAKE_SHORE" } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_MALACCAN_PIRATES",
+   "announcement": "TXT_KEY_EVENT_WORLD_MALACCAN_PIRATES",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_MALACCAN_PIRATES_1",
+      "spawns": { "world": { "empires": { "unit": "UNIT_STEAM_DESTROYER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "promotions": [ "PROMOTION_NAVIGATION1", "PROMOTION_COMBAT4", "PROMOTION_COASTAL_ASSAULT1" ], "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     },
+     { "text": "TXT_KEY_EVENT_MALACCAN_PIRATES_2", "gold": -3000 }
+    ]
+   }
+  }
+ ]
+}

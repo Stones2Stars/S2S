@@ -1,0 +1,6 @@
+{
+ "type": "BUILDINGGROUP_ALTERNATIVE_POWER",
+ "identity": {
+  "description": "TXT_KEY_BUILDING_HYDRO_PLANT"
+ }
+}

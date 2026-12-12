@@ -1,0 +1,16 @@
+{
+ "type": "EVENT_VOLCANO_GOES_DORMANT",
+ "triggers": [
+  {
+   "trigger": { "HAS_FEATURE": "FEATURE_VOLCANO_ACTIVE" },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_VOLCANO_SLEEP",
+   "announcement": "TXT_KEY_EVENT_TRIGGER_VOLCANO_SLEEP",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_VOLCANO_SLEEP", "places": "FEATURE_VOLCANO_DORMANT", "fires": "EVENT_VOLCANO_ASH_FADES" }
+    ]
+   }
+  }
+ ]
+}

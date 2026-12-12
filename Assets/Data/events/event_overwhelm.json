@@ -1,0 +1,61 @@
+{
+ "type": "EVENT_OVERWHELM",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_NAVAL_FLIGHT",
+     { "noneOf": [ "TECH_ROBOTICS", { "type": "EVENT_OVERWHELM", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_OVERWHELM_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_OVERWHELM_1",
+      "quest": {
+       "success": {
+        "trigger": {
+         "all": [
+          { "type": "UNIT_DESTROYER", "scope": "empire", "min": 4 },
+          { "type": "UNIT_BATTLESHIP", "scope": "empire", "min": 2 },
+          { "type": "UNIT_CARRIER", "scope": "empire", "min": 3 },
+          { "type": "TAG_FIGHTER", "scope": "empire", "min": 9 }
+         ]
+        },
+        "text": "TXT_KEY_EVENT_TRIGGER_OVERWHELM_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_OVERWHELM_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_OVERWHELM_DONE_1",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": { "any": [ "UNIT_DESTROYER", "UNIT_BATTLESHIP", "UNIT_CARRIER", "UNIT_FIGHTER", "UNIT_JET_FIGHTER" ] } } ], "units": "present" } }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_OVERWHELM_DONE_2",
+           "grant": { "commerce": { "buildings": { "BUILDING_HARBOR": 5, "BUILDING_PORT": 5, "BUILDING_COMMERCIAL_PORT": 5, "BUILDING_INTERNATIONAL_PORT": 5 } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_OVERWHELM_DONE_3",
+           "enabled": { "type": "BUILDING_MANHATTAN_PROJECT", "scope": "empire", "min": 1 },
+           "grant": { "noNukes": true }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_ROBOTICS", "text": "TXT_KEY_EVENT_FAIL_OVERWHELM" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

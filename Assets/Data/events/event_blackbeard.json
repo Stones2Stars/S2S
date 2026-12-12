@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_BLACKBEARD",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ARTILLERY", { "type": "EVENT_BLACKBEARD", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_CHEMISTRY", "scope": "world", "min": 1 },
+     { "type": "TECH_ASTRONOMY", "scope": "world", "min": 1 },
+     { "type": "TAG_NAVAL", "scope": "empire", "max": { "value": 17, "per": "WORLD_SIZE_MULTIPLIER" } },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "IS_WATER",
+     "!IS_IMPASSABLE",
+     { "noneOf": [ { "HAS_TERRAIN": "TERRAIN_LAKE" }, { "HAS_TERRAIN": "TERRAIN_LAKE_SHORE" } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_BLACKBEARD",
+   "announcement": "TXT_KEY_EVENT_WORLD_BLACKBEARD",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BLACKBEARD_1",
+      "spawns": [
+       { "world": { "empires": { "unit": "UNIT_PRIVATEER", "count": { "value": 4, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } },
+       { "world": { "empires": { "unit": "UNIT_FRIGATE", "count": { "value": 2, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+      ]
+     },
+     { "text": "TXT_KEY_EVENT_BLACKBEARD_2", "gold": -2000 }
+    ]
+   }
+  }
+ ]
+}

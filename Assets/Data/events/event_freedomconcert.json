@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_FREEDOMCONCERT",
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_SECULARISM",
+     "TECH_RADIO",
+     { "type": "RELIGION", "scope": "city", "min": 3 },
+     { "HAS_RELIGION": "religion" },
+     { "noneOf": [ { "type": "EVENT_FREEDOMCONCERT", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_FREEDOMCONCERT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FREEDOMCONCERT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FREEDOMCONCERT_1", "population": 1, "grant": { "happiness": { "city": { "flat": 1 } } } },
+     {
+      "text": "TXT_KEY_EVENT_FREEDOMCONCERT_2",
+      "spread": {
+       "religion": {
+        "empire": {
+         "cities": {
+          "value": 100,
+          "max": 3,
+          "orderedBy": "DISTANCE",
+          "enabled": { "type": "RELIGION", "scope": "city", "min": 1 }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -73,6 +73,9 @@
  "sound": {
   "construct": "AS2D_BUILD_BUDDHIST"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SCIENTOLOGY_SEDE",
   "civilopedia": "TXT_KEY_BUILDING_SCIENTOLOGY_SEDE_PEDIA",

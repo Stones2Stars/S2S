@@ -71,6 +71,9 @@
  "sound": {
   "construct": "AS2D_BUILD_SHAMAN"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SPIRITS_ANSWER",
   "civilopedia": "TXT_KEY_BUILDING_SPIRITS_ANSWER_PEDIA",

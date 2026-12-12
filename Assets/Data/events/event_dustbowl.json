@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_DUSTBOWL",
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "terrain": [ "TERRAIN_PLAINS" ] }, { "improvement": [ "IMPROVEMENT_FARM" ] } ] },
+   "weight": [ 12, { "value": 20, "enabled": { "type": "EVENT_DUSTBOWL", "scope": "empire", "min": 1 } } ],
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_DUSTBOWL_1", "disabled": { "type": "EVENT_DUSTBOWL", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_DUSTBOWL_CONT_1", "enabled": { "type": "EVENT_DUSTBOWL", "scope": "empire", "min": 1 } }
+   ],
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_DUSTBOWL", "disabled": { "type": "EVENT_DUSTBOWL", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENTTRIGGER_DUSTBOWL_CONT", "enabled": { "type": "EVENT_DUSTBOWL", "scope": "empire", "min": 1 } }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_DUSTBOWL_1", "gold": -100, "destroy": { "improvement": "IMPROVEMENT_FARM" } },
+     { "text": "TXT_KEY_EVENT_DUSTBOWL_2", "destroy": { "improvement": "IMPROVEMENT_FARM" } }
+    ]
+   }
+  }
+ ]
+}
