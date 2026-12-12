@@ -12,12 +12,12 @@ if exist "..\Build\deps" (
         rmdir /Q /S "..\Build\deps"
 
         echo Unpacking Stones2Stars DLL dependencies, please wait for the process to complete...
-        start /b /wait "" "%~dp0deps.exe" -y -o..\Build
+        start /b /wait deps.exe -y -o..\Build
     )
 ) else (
     echo Dependencies not found! 
     echo Unpacking Stones2Stars DLL dependencies, please wait for the process to complete...
-    start /b /wait "" "%~dp0deps.exe" -y -o..\Build
+    start /b /wait deps.exe -y -o..\Build
 )
 echo ...Done!
 

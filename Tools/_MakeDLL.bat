@@ -3,7 +3,7 @@
 REM Make sure the dependencies are extracted
 PUSHD "%~dp0"
 set "tools_dir=%cd%"
-call "%~dp0InstallDeps.bat"
+call InstallDeps.bat
 POPD
 
 REM Switch to the source directory
