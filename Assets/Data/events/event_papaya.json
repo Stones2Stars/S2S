@@ -3,7 +3,7 @@
  "triggers": [
   {
    "trigger": {
-    "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE", "FEATURE_FOREST" ] }, "!HAS_IMPROVEMENT" ]
+    "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE", "FEATURE_FOREST" ] } ]
    },
    "weight": 1,
    "text": "TXT_KEY_EVENT_TRIGGER_PAPAYA_1",

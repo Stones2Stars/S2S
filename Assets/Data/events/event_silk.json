@@ -7,7 +7,6 @@
      "TECH_GATHERING",
      "VICINITY",
      "HAS_HILLS",
-     "!HAS_IMPROVEMENT",
      { "feature": [ "FEATURE_FOREST", "FEATURE_JUNGLE", "FEATURE_BAMBOO" ] }
     ]
    },

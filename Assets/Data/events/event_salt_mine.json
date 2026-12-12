@@ -15,8 +15,7 @@
        "IMPROVEMENT_QUARRY",
        "IMPROVEMENT_MODERN_MINE"
       ]
-     },
-     "!HAS_BONUS"
+     }
     ]
    },
    "weight": 1,

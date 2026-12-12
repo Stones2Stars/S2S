@@ -19,8 +19,6 @@
        "TERRAIN_JAGGED"
       ]
      },
-     "!HAS_IMPROVEMENT",
-     "!HAS_BONUS",
      "!HAS_ROUTE",
      {
       "noneOf": [

@@ -6,8 +6,6 @@
     "all": [
      { "noneOf": [ "TECH_INDUSTRIAL_LIFESTYLE" ] },
      "VICINITY",
-     "!HAS_IMPROVEMENT",
-     "!HAS_BONUS",
      { "feature": [ "FEATURE_FOREST" ] },
      { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_MARSH", "TERRAIN_PLAINS", "TERRAIN_TAIGA", "TERRAIN_SCRUB", "TERRAIN_ROCKY", "TERRAIN_JAGGED" ] }
     ]

@@ -6,8 +6,6 @@
     "all": [
      "TECH_GATHERING",
      "VICINITY",
-     "!HAS_IMPROVEMENT",
-     "!HAS_BONUS",
      { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT", "FEATURE_JUNGLE", "FEATURE_CAVES" ] }
     ]
    },

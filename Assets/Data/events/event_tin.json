@@ -7,7 +7,6 @@
      "TECH_BRONZE_WORKING",
      "VICINITY",
      "HAS_HILLS",
-     "!HAS_BONUS",
      { "improvement": [ "IMPROVEMENT_MINE", "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_MODERN_MINE" ] }
     ]
    },

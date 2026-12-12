@@ -13,8 +13,6 @@
       ]
      },
      "!HAS_FEATURE",
-     "!HAS_IMPROVEMENT",
-     "!HAS_BONUS",
      "!HAS_ROUTE",
      {
       "noneOf": [

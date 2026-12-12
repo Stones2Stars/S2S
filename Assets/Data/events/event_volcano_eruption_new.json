@@ -34,7 +34,7 @@
        { "HAS_FEATURE": "FEATURE_VOLCANO_DORMANT" }
       ]
      },
-     { "any": [ "!HAS_BONUS", { "HAS_BONUS": "BONUS_OBSIDIAN" }, { "HAS_BONUS": "BONUS_SULPHUR" } ] }
+     { "any": [ { "HAS_BONUS": "BONUS_OBSIDIAN" }, { "HAS_BONUS": "BONUS_SULPHUR" } ] }
     ]
    },
    "weight": 1,

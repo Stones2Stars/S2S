@@ -2,7 +2,7 @@
  "type": "EVENT_MANGO",
  "triggers": [
   {
-   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE" ] }, "!HAS_IMPROVEMENT" ] },
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE" ] } ] },
    "weight": 1,
    "text": "TXT_KEY_EVENT_TRIGGER_MANGO_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_MANGO",

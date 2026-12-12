@@ -6,7 +6,6 @@
     "all": [
      "TECH_SAILING",
      "VICINITY",
-     "!HAS_IMPROVEMENT",
      {
       "any": [
        {

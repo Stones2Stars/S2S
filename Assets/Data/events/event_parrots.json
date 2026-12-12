@@ -3,7 +3,7 @@
  "triggers": [
   {
    "trigger": {
-    "all": [ "TECH_SCAVENGING", "VICINITY", { "feature": [ "FEATURE_JUNGLE" ] }, "!HAS_IMPROVEMENT", "!HAS_BONUS", "!HAS_ROUTE" ]
+    "all": [ "TECH_SCAVENGING", "VICINITY", { "feature": [ "FEATURE_JUNGLE" ] }, "!HAS_ROUTE" ]
    },
    "weight": 1,
    "text": "TXT_KEY_EVENT_TRIGGER_PARROTS_1",

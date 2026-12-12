@@ -8,8 +8,7 @@
      "VICINITY",
      "HAS_HILLS",
      { "terrain": [ "TERRAIN_DUNES", "TERRAIN_DESERT" ] },
-     "!HAS_FEATURE",
-     "!HAS_IMPROVEMENT"
+     "!HAS_FEATURE"
     ]
    },
    "weight": 1,

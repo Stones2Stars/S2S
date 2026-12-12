@@ -7,7 +7,6 @@
      "TECH_ANIMAL_HUSBANDRY",
      { "noneOf": [ "TECH_FEUDALISM" ] },
      "VICINITY",
-     "!HAS_IMPROVEMENT",
      {
       "any": [
        { "HAS_BONUS": "BONUS_COW" },

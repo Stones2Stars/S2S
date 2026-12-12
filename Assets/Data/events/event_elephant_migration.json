@@ -7,8 +7,6 @@
      "VICINITY",
      { "feature": [ "FEATURE_JUNGLE", "FEATURE_SAVANNA" ] },
      { "terrain": [ "TERRAIN_LUSH", "TERRAIN_GRASSLAND", "TERRAIN_PLAINS", "TERRAIN_SCRUB", "TERRAIN_DESERT" ] },
-     "!HAS_IMPROVEMENT",
-     "!HAS_BONUS",
      "!HAS_ROUTE",
      { "noneOf": [ "TECH_INDUSTRIAL_LIFESTYLE" ] }
     ]

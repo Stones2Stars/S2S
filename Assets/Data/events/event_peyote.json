@@ -13,8 +13,7 @@
        "TERRAIN_DUNES",
        "TERRAIN_DESERT"
       ]
-     },
-     "!HAS_IMPROVEMENT"
+     }
     ]
    },
    "weight": 1,

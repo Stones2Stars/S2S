@@ -15,8 +15,7 @@
        "TERRAIN_PLAINS",
        "TERRAIN_SCRUB"
       ]
-     },
-     "!HAS_IMPROVEMENT"
+     }
     ]
    },
    "weight": 1,

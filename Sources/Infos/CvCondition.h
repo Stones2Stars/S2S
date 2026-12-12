@@ -124,6 +124,10 @@ enum CvCascPredKind
 	NUM_CASC_PRED_KINDS
 };
 
+///<summary>A predicate node's `id` when its parameter is the source slot in context -- `{HAS_RELIGION: religion}`
+/// asks about the religion the engine picked (json §3.5), FALSE with none in hand.</summary>
+static const int CASC_ID_SOURCE_SLOT = -2;
+
 // The node discriminator (StoneBase's three Condition subtypes).
 enum CvCascCondKind { CASC_COND_GROUP, CASC_COND_PRESENCE, CASC_COND_PREDICATE };
 

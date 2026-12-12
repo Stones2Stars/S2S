@@ -14,8 +14,7 @@
        "TERRAIN_LUSH",
        "TERRAIN_PLAINS"
       ]
-     },
-     "!HAS_IMPROVEMENT"
+     }
     ]
    },
    "weight": 1,

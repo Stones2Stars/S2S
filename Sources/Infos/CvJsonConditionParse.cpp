@@ -168,8 +168,8 @@ static int po_int(const picojson::object& o, const char* k, int dflt)
 { const picojson::value* v = po_get(o, k); return (v && v->is<double>()) ? (int)v->get<double>() : dflt; }
 
 ///<summary>A relation predicate's parameter (json §3.5) -- `{IS_FOREIGN: self|team}`, `{IS_AT_WAR: self}`,
-/// `{HAS_MET: self}`, `{SHARES_BORDER: self}`, `{BORDERS: self}`. The relation rides the node's scope; `team` is
-/// IS_FOREIGN's alone, and any other word is reported and reads false.</summary>
+/// `{HAS_MET: self}`, `{SHARES_BORDER: self}`, `{BORDERS: self}`, `{IS_OWNED: self}`. The relation rides the node's
+/// scope; `team` is IS_FOREIGN's alone, and any other word is reported and reads false.</summary>
 static CvCondition* cp_relation(CvCascPredKind eKind, const std::string& szRelation)
 {
 	CvCondition* pRelation = cp_predicate(eKind, "", -1, -1);
@@ -372,9 +372,16 @@ static CvCondition* cp_parseObject(const picojson::object& o)
 		// a building's requires uses. The two are different questions and now have different shapes.
 		// json.md §3.5: the key states the kind of its parameter and takes that kind only. A parameter of another
 		// kind is reported and reads false, never resolved into an id the predicate would misread.
-		if (k == "IS_FOREIGN" || k == "IS_AT_WAR" || k == "HAS_MET" || k == "SHARES_BORDER" || k == "BORDERS")
+		if (k == "IS_FOREIGN" || k == "IS_AT_WAR" || k == "HAS_MET" || k == "SHARES_BORDER" || k == "BORDERS"
+		 || k == "IS_OWNED")
 		{
 			return cp_relation(cp_predKind(k), pv);
+		}
+		if (k == "HAS_RELIGION" && pv == "religion")
+		{
+			CvCondition* pInContext = cp_predicate(CASC_PRED_HAS_RELIGION, "", -1, -1);
+			pInContext->id = CASC_ID_SOURCE_SLOT;
+			return pInContext;
 		}
 		for (int iRow = 0; CP_TYPED_KEYS[iRow].szKey != NULL; ++iRow)
 		{

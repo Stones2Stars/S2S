@@ -584,13 +584,21 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	case CASC_PRED_IS_GOLDEN_AGE:         return empireContext != NULL && empireContext->isGoldenAge();
 	case CASC_PRED_IS_REBEL:              return empireContext != NULL && empireContext->isRebel();
 	case CASC_PRED_IS_ANARCHY:            return empireContext != NULL && empireContext->isAnarchy();   // #430 outcome gate
-	case CASC_PRED_IS_OWNED:              return plotContext != NULL && plotContext->isOwned();         // #430 outcome gate (plot in owned territory)
+	// Bare: the plot lies in owned territory. {IS_OWNED: self}: the plot -- or, with no plot, the city -- is the
+	// empire in context's own.
+	case CASC_PRED_IS_OWNED:
+		if (pr->scope != CASC_SCOPE_SELF) return plotContext != NULL && plotContext->isOwned();
+		if (empireContext == NULL) return false;
+		if (plotContext != NULL) return plotContext->owner() == empireContext->playerId();
+		return cityContext != NULL && cityContext->owner() == empireContext->playerId();
 	case CASC_PRED_NO_NUKES:              return GC.getGame().isNoNukes();
 	case CASC_PRED_HAS_STATE_RELIGION:    return empireContext != NULL && empireContext->stateReligion() >= 0;
 	case CASC_PRED_STATE_RELIGION_IN_CITY:
 		return empireContext != NULL && empireContext->stateReligion() >= 0
 		    && cityContext != NULL && cityContext->hasReligion(empireContext->stateReligion());
-	case CASC_PRED_HAS_RELIGION:          return cityContext != NULL && pr->id >= 0 && cityContext->hasReligion(pr->id);
+	case CASC_PRED_HAS_RELIGION:
+		if (pr->id == CASC_ID_SOURCE_SLOT) return cityContext != NULL && ctx.religion >= 0 && cityContext->hasReligion(ctx.religion);
+		return cityContext != NULL && pr->id >= 0 && cityContext->hasReligion(pr->id);
 	// {HAS_CORPORATION:X} = corp ACTIVE (json §3.5 / enabler §3), distinct from a bare CORPORATION_ presence atom.
 	// isActiveCorporation is a SANCTIONED engine-owned input (engine-driven spread state like religion), NOT a ride-in.
 	case CASC_PRED_HAS_CORPORATION:       return cityContext != NULL && pr->id >= 0 && cityContext->hasActiveCorporation(pr->id);

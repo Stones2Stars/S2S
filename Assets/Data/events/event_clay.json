@@ -2,7 +2,7 @@
  "type": "EVENT_CLAY",
  "triggers": [
   {
-   "trigger": { "all": [ "TECH_POTTERY", "VICINITY", { "feature": [ "FEATURE_FLOOD_PLAINS" ] }, "!HAS_BONUS" ] },
+   "trigger": { "all": [ "TECH_POTTERY", "VICINITY", { "feature": [ "FEATURE_FLOOD_PLAINS" ] } ] },
    "weight": 1,
    "text": "TXT_KEY_EVENT_TRIGGER_CLAY_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_CLAY",

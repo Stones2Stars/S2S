@@ -22,8 +22,6 @@
        "TERRAIN_MARSH"
       ]
      },
-     "!HAS_IMPROVEMENT",
-     "!HAS_BONUS",
      "!HAS_ROUTE",
      {
       "noneOf": [

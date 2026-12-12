@@ -17,7 +17,6 @@
      "VICINITY",
      { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_PLAINS" ] },
      "!HAS_FEATURE",
-     "!HAS_IMPROVEMENT",
      { "noneOf": [ "BONUS_GRAPES" ] }
     ]
    },

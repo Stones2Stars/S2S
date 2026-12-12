@@ -12,8 +12,7 @@
        "FEATURE_JUNGLE",
        "FEATURE_FOREST"
       ]
-     },
-     "!HAS_IMPROVEMENT"
+     }
     ]
    },
    "weight": 1,

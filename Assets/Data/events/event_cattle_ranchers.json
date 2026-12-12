@@ -8,7 +8,6 @@
      "VICINITY",
      { "terrain": [ "TERRAIN_PLAINS", "TERRAIN_GRASSLAND" ] },
      { "improvement": [ "IMPROVEMENT_FARM" ] },
-     "!HAS_BONUS",
      { "noneOf": [ { "type": "EVENT_CATTLE_RANCHERS", "scope": "world", "min": 1 } ] }
     ]
    },
