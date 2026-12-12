@@ -8,8 +8,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SOCIAL_STAGNATION",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_1", "population": -1 },
-     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_2", "gold": { "base": -750, "random": 501 } },
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_1", "grant": { "population": { "city": { "flat": -1 } } } },
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_2", "grant": { "gold": { "empire": { "flat": { "min": -750, "max": -250 } } } } },
      { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_3", "occupationTime": { "empire": { "cities": { "duration": 5 } } }, "hurryAnger": { "empire": { "cities": { "duration": 100 } } } }
     ]
    }

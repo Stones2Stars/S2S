@@ -30,7 +30,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_TEA_1",
-      "gold": { "base": 250, "random": 2501 },
+      "grant": { "gold": { "empire": { "flat": { "min": 250, "max": 2750 } } } },
       "attitude": { "value": 1, "duration": 50 },
       "fires": "EVENT_TEA_OTHER_1"
      }

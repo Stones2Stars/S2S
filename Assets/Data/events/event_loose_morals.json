@@ -31,30 +31,14 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_LOOSE_MORALS_1",
-      "grant": {
-       "culture": {
-        "buildings": {
-         "BUILDING_BROADCAST_TOWER": 1
-        }
-       }
-      },
-      "hurryAnger": {
-       "duration": 10
-      }
+      "culture": { "city": { "buildings": { "BUILDING_BROADCAST_TOWER": { "flat": 1 } } } },
+      "hurryAnger": { "city": { "duration": 10 } }
      },
      {
       "text": "TXT_KEY_EVENT_LOOSE_MORALS_2",
-      "gold": -500,
-      "grant": {
-       "culture": {
-        "buildings": {
-         "BUILDING_BROADCAST_TOWER": 1
-        }
-       }
-      },
-      "hurryAnger": {
-       "duration": 10
-      }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "culture": { "city": { "buildings": { "BUILDING_BROADCAST_TOWER": { "flat": 1 } } } },
+      "hurryAnger": { "city": { "duration": 10 } }
      }
     ]
    }

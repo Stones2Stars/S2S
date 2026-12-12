@@ -88,7 +88,7 @@ enum RjFld
 	RJF_PERSCALED, RJF_AIONLY, RJF_BAREVALUES, RJF_EDGES, RJF_BUCKETENTRIES, RJF_BUCKETKINDS, RJF_ALLOWEDCLAUSES, RJF_CAPKINDS,
 	RJF_LISTENTRIES, RJF_LISTKINDS, RJF_PULSES, RJF_PULSECHANNELS, RJF_FLAGS, RJF_ENTRYARRAYS, RJF_OBJECTS,
 	RJF_KEY, RJF_COUNT, RJF_CLASS, RJF_DEPOSITS, RJF_REQBUILD, RJF_REQOPERATE, RJF_ALLOWED, RJF_GRANTLISTS,
-	RJF_GRANTPULSES, RJF_GRANTING, RJF_CAPGRANTS, RJF_DISTINCTNAMES, RJF_NAME, RJF_WITHDATA,
+	RJF_GRANTAMOUNTS, RJF_GRANTING, RJF_CAPGRANTS, RJF_DISTINCTNAMES, RJF_NAME, RJF_WITHDATA,
 	RJF_MS, RJF_REMAPPED, RJF_RELATED, RJF_REQUIREDBY, RJF_OWNOUTPUT,
 	RJF_RENDERED   // the ruling-29 per-entry detail line (UI/CvEntryText) -- the renderer's observability proof
 };
@@ -179,7 +179,7 @@ static const char* rj_field(int tag, SpineFieldType* peType)
 	case RJF_REQOPERATE:    return "reqOperate";
 	case RJF_ALLOWED:       return "allowed";
 	case RJF_GRANTLISTS:    return "grantLists";
-	case RJF_GRANTPULSES:   return "grantPulses";
+	case RJF_GRANTAMOUNTS:   return "grantAmounts";
 	case RJF_GRANTING:      return "grantingEntities";
 	case RJF_CAPGRANTS:     return "capGrants";
 	case RJF_DISTINCTNAMES: return "distinctNames";
@@ -767,7 +767,7 @@ void loadJson(JsonLoadPhase eLoadPhase)
 				.addI(RJF_EDGES, cd->getEdges() ? cd->getEdges()->count() : 0)
 				.addI(RJF_ALLOWED, cd->getAllowed() ? cd->getAllowed()->authoredCount() : 0)
 				.addI(RJF_GRANTLISTS, cd->consideredGrants() ? (int)cd->consideredGrants()->lists().size() : 0)
-				.addI(RJF_GRANTPULSES, cd->consideredGrants() ? cd->consideredGrants()->pulseCount() : 0));
+				.addI(RJF_GRANTAMOUNTS, cd->consideredGrants() ? cd->consideredGrants()->amountCount() : 0));
 			++iMapSample;
 		}
 	}

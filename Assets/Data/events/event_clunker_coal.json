@@ -27,7 +27,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CLUNKER_COAL",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CLUNKER_COAL_1", "grant": { "production": { "plot": { "flat": -1 } } } }
+     { "text": "TXT_KEY_EVENT_CLUNKER_COAL_1", "production": { "plot": { "flat": -1 } } }
     ]
    }
   }

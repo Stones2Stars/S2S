@@ -11,6 +11,8 @@
 #ifndef CV_OUTCOME_H
 #define CV_OUTCOME_H
 
+#include "CvGrants.h"   // the outcome's one-shot amounts -- the one grant payload (json §5)
+
 class CvPlayerAI;
 class CvPlot;
 class CvProperties;
@@ -26,8 +28,6 @@ class CvOutcome
 public:
 	CvOutcome();
 	virtual ~CvOutcome();
-	int getYield(YieldTypes eYield, const CvUnit& kUnit) const;
-	int getCommerce(CommerceTypes eCommerce, const CvUnit& kUnit) const;
 	int getChance(const CvUnit& kUnit, int iDefeatedCaptureResistance = 0) const;
 	OutcomeTypes getType() const;
 	UnitTypes getUnitType() const;
@@ -38,7 +38,6 @@ public:
 	BonusTypes getBonusType() const;
 	const CvProperties* getProperties() const;
 	int getHappinessTimer() const;
-	int getPopulationBoost() const;
 	int getReduceAnarchyLength(const CvUnit& kUnit) const;
 	int getChancePerPop() const;
 	bool isKill() const;
@@ -53,19 +52,17 @@ public:
 
 	void buildDisplayString(CvWStringBuffer& szBuffer, const CvUnit& kUnit) const;
 
-	// The JSON intake -- ONE outcomes.kill[] / outcomes.actions[] entry (mission-outcome-system.md). The
-	// CvOutcome ENGINE is unchanged; only the read path is JSON. Idempotent: fully redefines every member.
+	// The JSON intake -- ONE outcomes.kill[] / outcomes.actions[] entry (mission-outcome-system.md). Idempotent:
+	// fully redefines every member.
 	void mapFrom(const picojson::value& v);
 
-	void copyNonDefaults(CvOutcome* pOutcome);
 	void getCheckSum(uint32_t& iSum) const;
 
 protected:
 	OutcomeTypes m_eType;
 	const IntExpr* m_iChance;
 	int m_iChancePerPop;
-	const IntExpr* m_aiYield[NUM_YIELD_TYPES];
-	const IntExpr* m_aiCommerce[NUM_COMMERCE_TYPES];
+	CvGrants m_grant;   // what the outcome hands over once: gold, food, culture, population, ...
 	UnitTypes m_eUnitType;
 	// The gates are typed CONDITION trees evaluated by the ONE evaluator (cascadeEvalCondition) -- never a
 	// BoolExpr round-trip (docs/architecture/patterns.md §DRY (single implementation), mission-outcome-system.md).
@@ -76,7 +73,6 @@ protected:
 	UnitTypes m_eGPUnitType;
 	CvProperties m_Properties;
 	int m_iHappinessTimer;
-	int m_iPopulationBoost;
 	const IntExpr* m_iReduceAnarchyLength;
 	const CvCondition* m_pPlotCondition;
 	const CvCondition* m_pUnitCondition;

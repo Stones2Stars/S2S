@@ -126,12 +126,14 @@ consumers read it regardless.)*
 accumulator onto the loaded value double-counts by build order. The conversion is the uniform one above: recompute
 from the player's own held sources on the mark, make the changer trigger-only, and have the cities PULL it.
 
-**Event/vote grants are NOT cached — they are a SEPARATELY PERSISTED store.** A per-building commerce change has
-two sources of fundamentally different nature: the **empire** grant (`GlobalBuildingExtraCommerces`, civics) is
-DERIVABLE → the recompute-from-source cache; the **event/vote** grant (fires ONCE) is **genuine one-shot state, NOT
-derivable** — *"having events just be stored in the cache is lunacy"* (a recompute cache would wipe them). They live
-in their own serialized field (`CvCity::m_aBuildingCommerceChangeEvents`), outside the recompute path; the reader
-sums `player-recompute (empire) + city event/vote (persisted)`.
+**The modifiers an event or vote adds are NOT cached — they are a SEPARATELY PERSISTED store.** A per-building
+commerce change has two sources of fundamentally different nature: the **empire** source (`GlobalBuildingExtraCommerces`,
+civics) is DERIVABLE → the recompute-from-source cache; the modifier an **event/vote** adds (set by a moment that
+leaves no live source behind) is **NOT derivable** — *"having events just be stored in the cache is lunacy"* (a
+recompute cache would wipe them). ⚠ It is a MODIFIER, not a grant ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)):
+what is persisted here is its value, which changes the building's yield every turn. They live in their own
+serialized field (`CvCity::m_aBuildingCommerceChangeEvents`), outside the recompute path; the reader sums
+`player-recompute (empire) + city event/vote (persisted)`.
 
 ### ⛔ THE READ IS A BARE FETCH — AND WHAT ONCE STOOD BESIDE IT IS DEAD
 

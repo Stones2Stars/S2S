@@ -15,8 +15,12 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_WAR_MEMORIAL_1", "grant": { "buildings": [ "BUILDING_MONUMENT" ] } },
-     { "text": "TXT_KEY_EVENT_WAR_MEMORIAL_2", "grant": { "culture": { "buildings": { "BUILDING_MONUMENT": 1 } } } },
-     { "text": "TXT_KEY_EVENT_WAR_MEMORIAL_3", "gold": -400, "grant": { "culture": { "buildings": { "BUILDING_MONUMENT": 10 } } } }
+     { "text": "TXT_KEY_EVENT_WAR_MEMORIAL_2", "culture": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 1 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_WAR_MEMORIAL_3",
+      "grant": { "gold": { "empire": { "flat": -400 } } },
+      "culture": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 10 } } } }
+     }
     ]
    }
   }

@@ -19,12 +19,13 @@
      { "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_1", "happiness": { "empire": { "cities": { "duration": 15 } } } },
      {
       "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_2",
-      "grant": { "happiness": { "city": { "flat": -2 } }, "specialists": [ "SPECIALIST_SCIENTIST" ] }
+      "happiness": { "city": { "flat": -2 } },
+      "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ] }
      },
      {
       "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_3",
-      "gold": -200,
-      "grant": { "buildings": [ "BUILDING_ACADEMY" ], "happiness": { "city": { "flat": -3 } } }
+      "grant": { "buildings": [ "BUILDING_ACADEMY" ], "gold": { "empire": { "flat": -200 } } },
+      "happiness": { "city": { "flat": -3 } }
      }
     ]
    }

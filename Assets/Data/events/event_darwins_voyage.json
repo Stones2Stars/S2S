@@ -21,7 +21,11 @@
    "announcement": "TXT_KEY_EVENT_TRIGGER_DARWINS_VOYAGE1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_DARWINS_VOYAGE_1", "announcement": "TXT_KEY_EVENT_WORLD_DARWINS_VOYAGE_1", "research": { "percent": 90 } }
+     {
+      "text": "TXT_KEY_EVENT_DARWINS_VOYAGE_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_DARWINS_VOYAGE_1",
+      "grant": { "research": { "empire": { "percent": 90 } } }
+     }
     ]
    }
   }

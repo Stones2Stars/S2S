@@ -30,7 +30,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_THOROUGHBRED",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_THOROUGHBRED_1", "gold": { "base": 150, "random": 2001 } }
+     { "text": "TXT_KEY_EVENT_THOROUGHBRED_1", "grant": { "gold": { "empire": { "flat": { "min": 150, "max": 2150 } } } } }
     ]
    }
   }

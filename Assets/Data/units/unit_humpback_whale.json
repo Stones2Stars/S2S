@@ -63,44 +63,23 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_WHALE",
-    "food": {
-     "base": 10000,
-     "random": 5000
-    },
-    "production": {
-     "base": 1000,
-     "random": 500
-    },
-    "commerce": {
-     "base": 80,
-     "random": 220
+    "grant": {
+     "food": { "city": { "flat": { "min": 10000, "max": 14999 } } },
+     "production": { "city": { "flat": { "min": 1000, "max": 1499 } } },
+     "commerce": { "city": { "flat": { "min": 80, "max": 299 } } }
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 8,
-    "spawns": {
-     "unit": "UNIT_TALESOF_HUMPBACK_WHALE",
-     "toCity": true
-    },
-    "food": {
-     "base": 10000,
-     "random": 5000
-    },
-    "production": {
-     "base": 1000,
-     "random": 500
-    },
-    "commerce": {
-     "base": 80,
-     "random": 220
+    "spawns": { "unit": "UNIT_TALESOF_HUMPBACK_WHALE", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 10000, "max": 14999 } } },
+     "production": { "city": { "flat": { "min": 1000, "max": 1499 } } },
+     "commerce": { "city": { "flat": { "min": 80, "max": 299 } } }
     }
    },
    {
@@ -113,21 +92,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 85,
-    "food": {
-     "base": 10000,
-     "random": 5000
-    },
-    "production": {
-     "base": 1000,
-     "random": 500
-    },
-    "commerce": {
-     "base": 80,
-     "random": 220
+    "grant": {
+     "food": { "city": { "flat": { "min": 10000, "max": 14999 } } },
+     "production": { "city": { "flat": { "min": 1000, "max": 1499 } } },
+     "commerce": { "city": { "flat": { "min": 80, "max": 299 } } }
     }
    }
   ]

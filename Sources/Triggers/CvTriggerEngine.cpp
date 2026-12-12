@@ -9,7 +9,7 @@
 #include "Infos/CvClassificationIds.h"   // the generated classification id table
 #include "Triggers/CvTriggerEngine.h"
 #include "Spine/CvEventSpine.h"
-#include "CvInfo.h"             // CvInfo::grantList / grantPulse / grantFlag (the CvGrants unit's read-throughs)
+#include "CvInfo.h"             // CvInfo::grantList / grantAmount / grantFlag (the CvGrants unit's read-throughs)
 #include "Repos/InfoRepo.h"        // InfoRepo<CvXInfo>::get().get(id) -> the mapped CvInfo*
 #include "CvBuildingInfo.h"        // InfoRepo<CvBuildingInfo>
 #include "CvUnitInfo.h"            // InfoRepo<CvUnitInfo>
@@ -35,6 +35,7 @@
 #include "Enabler/CvEnablerKernel.h"      // operatingBuildings/wireOperatingBuildings -- a dormant building grants nothing
 #include "Conditions/CvConditionEval.h" // cascadeEvalCondition -- the ONE evaluator for a trigger entry's condition
 #include "AI/BetterBTSAI.h"        // gPlayerLogLevel -- the slice-1 observe gate
+#include "Engine/CvVerbs.h"        // the verb appliers every plane calls -- a grant's amounts
 #include <map>
 #include <string>
 #include <vector>
@@ -177,18 +178,13 @@ static int tr_listCount(const CvInfo* j, int iBucketKey)
 	const std::vector<int>* l = j->grantList(iBucketKey);
 	return (l != NULL) ? (int)l->size() : 0;
 }
-static int tr_pulse(const CvInfo* j, int iChannelKey)   // pulses are stored ×100 -> /100 to the human count/amount
+static int tr_amount(const CvInfo* j, int iChannelKey)   // a grant amount over every scope, ×100 -> /100 to the human count
 {
-	return j->grantPulse(iChannelKey) / 100;
+	return j->grantAmount(iChannelKey) / 100;
 }
 static int tr_flag(const CvInfo* j, int iFlagKey)   // a bool grant present? (goldenAge)
 {
 	return j->grantFlag(iFlagKey) ? 1 : 0;
-}
-static int tr_scopedPulseSum(const CvInfo* j, int iChannelKey)   // sum a scoped pulse over its scopes (×100 -> /100)
-{
-	const CvGrants* g = j->consideredGrants();
-	return g ? g->scopedPulseSumAllScopes(iChannelKey) / 100 : 0;
 }
 static int tr_promoteEntryCount(const CvInfo* j)   // `triggers` promote entries (the end-turn free-promotion plane)
 {
@@ -445,7 +441,7 @@ static void tr_applyBuildingFirstBuild(const CvInfo* j, int iBuilding, int iPlay
 
 
 	// LOCAL population -- legacy applied this OUTSIDE the isFinalInitialized/WorldBuilder guard, so it does too.
-	const int iPopCity = j->consideredGrants()->scopedPulse(tr_keyPopulation, tr_keyScopeCity) / 100;
+	const int iPopCity = j->grantAmount(tr_keyPopulation, CASC_SCOPE_CITY) / 100;
 	if (iPopCity != 0)
 	{
 		if (iPopCity > 0)
@@ -463,7 +459,7 @@ static void tr_applyBuildingFirstBuild(const CvInfo* j, int iBuilding, int iPlay
 		player.changeGoldenAgeTurns(1 + player.getGoldenAgeLength());
 	}
 
-	const int iPopEmpire = j->consideredGrants()->scopedPulse(tr_keyPopulation, tr_keyScopeEmpire) / 100;
+	const int iPopEmpire = j->grantAmount(tr_keyPopulation, CASC_SCOPE_EMPIRE) / 100;
 	if (iPopEmpire > 0)
 	{
 		const CvBuildingInfo& kB = GC.getBuildingInfo((BuildingTypes)iBuilding);
@@ -486,7 +482,7 @@ static void tr_applyBuildingFirstBuild(const CvInfo* j, int iBuilding, int iPlay
 	// city standing today and silently miss every future one ("every city AFTERWARDS gets a free copy", owner).
 	tr_grantBuildingsFrom(j, pCity, player);
 
-	const int iFreeTechs = j->consideredGrants()->pulse(tr_keyFreeTechs) / 100;
+	const int iFreeTechs = j->grantAmount(tr_keyFreeTechs) / 100;
 	if (iFreeTechs > 0)
 	{
 		if (pCity->isHuman())
@@ -504,14 +500,14 @@ static void tr_resolveBuilding(int iBuilding, int iPlayer, int iCity)
 	if (j == NULL) return;
 	const int nRepeat    = (j->getTriggers() != NULL) ? (int)j->getTriggers()->entries().size() : 0;   // the `triggers` entries (per-turn spawn/heal/promote)
 	const int nFreePromo = tr_promoteEntryCount(j);   // end-turn promotions to units in the city (triggers promote entries)
-	const int nFreeTech  = tr_pulse(j, tr_keyFreeTechs);            // one-shot on first build
+	const int nFreeTech  = tr_amount(j, tr_keyFreeTechs);           // one-shot on first build
 	const int nGoldenAge = tr_flag(j, tr_keyGoldenAge);             // one-shot golden age (bool grant, increment 2)
-	const int nPop       = tr_scopedPulseSum(j, tr_keyPopulation);  // one-shot population boost (scoped pulse, increment 2)
+	const int nPop       = tr_amount(j, tr_keyPopulation);          // one-shot population boost
 	const int nGrantBld  = tr_listCount(j, tr_keyBuildings);        // the free building (grants.buildings on the source)
 	if (nRepeat == 0 && nFreePromo == 0 && nFreeTech == 0 && nGoldenAge == 0 && nPop == 0 && nGrantBld == 0) return;
 	// The two population scopes SEPARATELY (nPop is their sum) -- the apply and the tripwire need them apart.
-	const int nPopCity   = (j->consideredGrants() != NULL) ? j->consideredGrants()->scopedPulse(tr_keyPopulation, tr_keyScopeCity)   / 100 : 0;
-	const int nPopEmpire = (j->consideredGrants() != NULL) ? j->consideredGrants()->scopedPulse(tr_keyPopulation, tr_keyScopeEmpire) / 100 : 0;
+	const int nPopCity   = j->grantAmount(tr_keyPopulation, CASC_SCOPE_CITY) / 100;
+	const int nPopEmpire = j->grantAmount(tr_keyPopulation, CASC_SCOPE_EMPIRE) / 100;
 	// The MATERIALIZATION tripwire: the mapFrom-materialized getters must agree with the composed grants read they
 	// were materialized FROM. They are otherwise unobservable (grants are not on /state/info), so a silent zeroing
 	// -- the real hazard of moving a live read to load time -- would never surface. 1 = they diverged.
@@ -597,7 +593,7 @@ static void tr_resolveTech(int iTech, int iPlayer)
 	if (j == NULL) return;
 	const int iFirstUnit    = tr_firstId(j, tr_keyFirstFreeUnit);     // first-discover free unit id (-1 none)
 	const int iFirstProphet = tr_firstId(j, tr_keyFirstFreeProphet);  // first-discover free prophet id (option-gated)
-	const int nFreeTechs    = tr_pulse(j, tr_keyFreeTechs);           // first-discover free tech picks (count)
+	const int nFreeTechs    = tr_amount(j, tr_keyFreeTechs);           // first-discover free tech picks (count)
 	if (iFirstUnit < 0 && iFirstProphet < 0 && nFreeTechs == 0) return;
 	const bool bApplied = !s_bSuppressed && iPlayer >= 0;
 	if (bApplied) tr_applyTechFirstDiscover(iTech, iPlayer, iFirstUnit, iFirstProphet, nFreeTechs);
@@ -616,7 +612,7 @@ static void tr_resolveReligion(int iReligion, int iSlotReligion, int iPlayer, in
 	const CvInfo* jChosen = InfoRepo<CvReligionInfo>::get().get(iReligion);
 	const CvInfo* jSlot   = InfoRepo<CvReligionInfo>::get().get(iSlotReligion);
 	if (jChosen == NULL || jSlot == NULL) return;
-	const int nNumFree  = tr_pulse(jSlot, tr_keyNumFreeUnits);   // count of founder units -- from the SLOT
+	const int nNumFree  = tr_amount(jSlot, tr_keyNumFreeUnits);   // count of founder units -- from the SLOT
 	const int iFreeUnit = tr_firstId(jChosen, tr_keyFreeUnit);   // the founder unit type -- from the CHOSEN religion
 	if (nNumFree == 0 && iFreeUnit < 0) return;
 
@@ -641,7 +637,7 @@ static void tr_resolveCivic(int iCivic, int iPlayer)
 {
 	const CvInfo* j = InfoRepo<CvCivicInfo>::get().get(iCivic);
 	if (j == NULL) return;
-	const int nRev = tr_pulse(j, tr_keyRevolution);   // rev-index pulse on adopt (signed; Python-applied in legacy)
+	const int nRev = tr_amount(j, tr_keyRevolution);   // rev-index pulse on adopt (signed; Python-applied in legacy)
 	if (nRev == 0) return;
 	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_CIVIC, 1)
 		.addI(TF_SUPPRESSED, s_bSuppressed ? 1 : 0)
@@ -711,7 +707,7 @@ static void tr_resolvePlayerInit(int iPlayer)
 	const int nCivics = (jc != NULL) ? tr_listCount(jc, tr_keyCivics)    : 0;
 	const int nTechs  = (jc != NULL) ? tr_listCount(jc, tr_keyTechs)     : 0;
 	const int nBuild  = (jc != NULL) ? tr_listCount(jc, tr_keyBuildings) : 0;
-	const int nGold   = ((je != NULL) ? tr_pulse(je, tr_keyStartingGold) : 0) + ((jh != NULL) ? tr_pulse(jh, tr_keyStartingGold) : 0);
+	const int nGold   = ((je != NULL) ? tr_amount(je, tr_keyStartingGold) : 0) + ((jh != NULL) ? tr_amount(jh, tr_keyStartingGold) : 0);
 	if (nCivics == 0 && nTechs == 0 && nBuild == 0 && nGold == 0) return;
 
 	// STARTING GOLD is the machine's: (handicap + era startingGold) x gamespeed, replacing CvPlayer::initFreeState's
@@ -722,7 +718,7 @@ static void tr_resolvePlayerInit(int iPlayer)
 	{
 		CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
 		player.setGold(0);
-		// nGold is already HUMAN (tr_pulse reduces the ×100 pulse), and the speed percent is a PERCENT, which is
+		// nGold is already HUMAN (tr_amount reduces the ×100 amount), and the speed percent is a PERCENT, which is
 		// NOT scaled (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)) -- so this is the ordinary percent-as-ratio /100. ⛔ A /10000 here
 		// reads the percent as ×100 and truncates the whole starting grant to nothing.
 		// ⚑ Asked through CvGameSpeedScale, the ONE consuming-system speed calc: re-reading the raw scalar per
@@ -1008,14 +1004,11 @@ static void tr_resolveCityFounded(int iOwner, int iCity, int iFounderType)
 	if (j == NULL || j->consideredGrants() == NULL) return;
 	const std::vector<int>* pSeeds = j->consideredGrants()->list(tr_keyBuildings);
 	const std::vector<int>* pUnits = j->consideredGrants()->list(tr_keyUnits);
-	const std::vector<int>* pCulture = j->consideredGrants()->pulseEntries(tr_keyCulture);
-	const std::vector<int>* pPopulation = j->consideredGrants()->pulseEntries(tr_keyPopulation);
 	// ⚠ The guard covers EVERY payload this resolver hands over, not just the buildings. A founder carrying only
-	// pulses would otherwise return before applying any of them.
+	// amounts would otherwise return before applying any of them.
 	if ((pSeeds == NULL || pSeeds->empty())
 	&& (pUnits == NULL || pUnits->empty())
-	&& (pCulture == NULL || pCulture->empty())
-	&& (pPopulation == NULL || pPopulation->empty())) return;
+	&& j->consideredGrants()->amountCount() == 0) return;
 
 	CvPlayer& player = GET_PLAYER((PlayerTypes)iOwner);
 	CvCity* pCity = player.getCity(iCity);
@@ -1055,31 +1048,11 @@ static void tr_resolveCityFounded(int iOwner, int iCity, int iFounderType)
 			player.createUnit((UnitTypes)iUnit, pCity->getX(), pCity->getY());
 			++nPlaced;
 		}
-		// The conditioned numeric pulses. Each entry is gated by its own `enabled` through the ONE evaluator, so
-		// only the founder's owner's live traits contribute -- which is the whole reason they cannot be summed
-		// off the pulse map. ⚠ Pulse values are ×100 at parse, so each reduces here at its point of use.
-		int iCulture100 = 0;
-		for (size_t i = 0; pCulture != NULL && i < pCulture->size(); ++i)
-		{
-			const CvCondition* pEnabled = j->consideredGrants()->pulseEntryCond(tr_keyCulture, i);
-			if (pEnabled != NULL && !cascadeEvalCondition(pEnabled, ec, kFlags)) continue;
-			iCulture100 += (*pCulture)[i];
-		}
-		if (iCulture100 / 100 > 0)
-		{
-			pCity->changeCulture(player.getID(), iCulture100 / 100, true, true);
-		}
-		int iPop100 = 0;
-		for (size_t i = 0; pPopulation != NULL && i < pPopulation->size(); ++i)
-		{
-			const CvCondition* pEnabled = j->consideredGrants()->pulseEntryCond(tr_keyPopulation, i);
-			if (pEnabled != NULL && !cascadeEvalCondition(pEnabled, ec, kFlags)) continue;
-			iPop100 += (*pPopulation)[i];
-		}
-		if (iPop100 / 100 > 0)
-		{
-			pCity->changePopulation(iPop100 / 100);
-		}
+		// The founder's amounts (the trait-conditioned start culture and population), each entry gated in this
+		// city's context by the one applier every plane calls.
+		std::vector<std::pair<int, int> > applied;
+		CvVerbs::handOver(*j->consideredGrants(), player, pCity, NO_TEAM, ec, applied);
+		nPlaced += (int)applied.size();
 	}
 	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_FOUND, 1)
 		.addI(TF_SUPPRESSED, s_bSuppressed ? 1 : 0).addI(TF_APPLIED, nPlaced)
@@ -1232,7 +1205,7 @@ static void tr_applyEventGrant(const CvGrants* pGrant, CvPlayer& player, CvCity*
 			}
 		}
 	}
-	kApplied.iUnapplied += pGrant->pulseCount();
+	kApplied.iUnapplied += pGrant->amountCount();
 }
 
 // `fires` sets another event off for the same player, now, through the same fact a hand fire announces. A delayed

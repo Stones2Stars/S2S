@@ -1,4 +1,4 @@
 {
  "type": "EVENT_HEALING_PLANT_5",
- "triggers": [ { "text": "TXT_KEY_EVENT_HEALING_PLANT_5", "action": { "grant": { "health": { "empire": { "flat": 1 } } } } } ]
+ "triggers": [ { "text": "TXT_KEY_EVENT_HEALING_PLANT_5", "action": { "health": { "empire": { "flat": 1 } } } } ]
 }

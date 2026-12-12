@@ -22,12 +22,17 @@
         "announcement": "TXT_KEY_EVENTTRIGGER_CLASSIC_LITERATURE_DONE",
         "action": {
          "choices": [
-          { "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_1", "grant": { "research": { "buildings": { "BUILDING_LIBRARY": 2 } } } },
+          {
+           "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_1",
+           "research": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 2 } } } }
+          },
           { "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_2", "discover": { "base": 150000, "multiplier": 3 } },
           {
            "text": "TXT_KEY_EVENT_CLASSIC_LITERATURE_DONE_3",
            "enabled": { "type": "BUILDING_THE_GREAT_LIBRARY", "scope": "empire", "min": 1 },
-           "grant": { "specialists": [ { "specialist": "SPECIALIST_SCIENTIST", "enabled": "BUILDING_THE_GREAT_LIBRARY" } ] }
+           "grant": {
+            "specialists": [ { "specialist": "SPECIALIST_SCIENTIST", "enabled": "BUILDING_THE_GREAT_LIBRARY" } ]
+           }
           }
          ]
         }

@@ -15,9 +15,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CIV_GAME",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CIV_GAME_1", "grant": { "happiness": { "empire": { "cities": { "flat": 1 } } } } },
-     { "text": "TXT_KEY_EVENT_CIV_GAME_2", "grant": { "research": { "empire": { "buildings": { "BUILDING_UNIVERSITY": 3 } } } } },
-     { "text": "TXT_KEY_EVENT_CIV_GAME_3", "gold": { "base": 1600, "random": 4001 } }
+     { "text": "TXT_KEY_EVENT_CIV_GAME_1", "happiness": { "empire": { "cities": { "flat": 1 } } } },
+     { "text": "TXT_KEY_EVENT_CIV_GAME_2", "research": { "empire": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 3 } } } } },
+     { "text": "TXT_KEY_EVENT_CIV_GAME_3", "grant": { "gold": { "empire": { "flat": { "min": 1600, "max": 5600 } } } } }
     ]
    }
   }

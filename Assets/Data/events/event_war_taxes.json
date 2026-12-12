@@ -9,12 +9,12 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_WAR_TAXES_1" },
-     { "text": "TXT_KEY_EVENT_WAR_TAXES_2", "gold": 50 },
+     { "text": "TXT_KEY_EVENT_WAR_TAXES_2", "grant": { "gold": { "empire": { "flat": 50 } } } },
      {
       "text": "TXT_KEY_EVENT_WAR_TAXES_3",
       "announcement": "TXT_KEY_EVENT_WAR_TAXES_2",
-      "gold": { "value": 400, "per": { "type": "CITY", "scope": "empire" } },
-      "grant": { "happiness": { "empire": { "cities": { "flat": -1 } } } }
+      "grant": { "gold": { "empire": { "flat": { "value": 400, "per": { "type": "CITY", "scope": "empire" } } } } },
+      "happiness": { "empire": { "cities": { "flat": -1 } } }
      }
     ]
    }

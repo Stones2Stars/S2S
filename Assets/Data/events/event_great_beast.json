@@ -17,8 +17,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_BEAST",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_GREAT_BEAST_1", "grant": { "food": { "plot": { "flat": 2 } } } },
-     { "text": "TXT_KEY_EVENT_GREAT_BEAST_2", "gold": -75, "population": 1 },
+     { "text": "TXT_KEY_EVENT_GREAT_BEAST_1", "food": { "plot": { "flat": 2 } } },
+     { "text": "TXT_KEY_EVENT_GREAT_BEAST_2", "grant": { "gold": { "empire": { "flat": -75 } }, "population": { "city": { "flat": 1 } } } },
      { "text": "TXT_KEY_EVENT_GREAT_BEAST_3", "happiness": { "empire": { "cities": { "duration": { "value": 40, "enabled": "STATE_RELIGION_IN_CITY" } } } } }
     ]
    }

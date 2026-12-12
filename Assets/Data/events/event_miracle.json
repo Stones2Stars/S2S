@@ -17,11 +17,11 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_MIRACLE_1",
-      "grant": { "commerce": { "buildings": { "BUILDING_WALLS": 2, "BUILDING_HIGH_WALLS": 2 } } }
+      "commerce": { "city": { "buildings": { "BUILDING_WALLS": { "flat": 2 }, "BUILDING_HIGH_WALLS": { "flat": 2 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_MIRACLE_2",
-      "gold": -75,
+      "grant": { "gold": { "empire": { "flat": -75 } } },
       "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 3 } } } }
      }
     ]

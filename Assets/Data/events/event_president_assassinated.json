@@ -24,15 +24,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_PRESIDENT_ASSASSINATED_1",
-      "grant": {
-       "espionage": {
-        "empire": {
-         "buildings": {
-          "BUILDING_COURTHOUSE": 2
-         }
-        }
-       }
-      }
+      "espionage": { "empire": { "buildings": { "BUILDING_COURTHOUSE": { "flat": 2 } } } }
      }
     ]
    }

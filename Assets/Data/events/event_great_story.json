@@ -19,10 +19,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_STORY",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_GREAT_STORY_1", "culture": 533 },
+     { "text": "TXT_KEY_EVENT_GREAT_STORY_1", "grant": { "culture": { "city": { "flat": 533 } } } },
      {
       "text": "TXT_KEY_EVENT_GREAT_STORY_2",
-      "grant": { "research": { "empire": { "buildings": { "BUILDING_STORYTELLER": 1 } } }, "gold": { "empire": { "buildings": { "BUILDING_STORYTELLER": -1 } } } }
+      "research": { "empire": { "buildings": { "BUILDING_STORYTELLER": { "flat": 1 } } } },
+      "gold": { "empire": { "buildings": { "BUILDING_STORYTELLER": { "flat": -1 } } } }
      },
      { "text": "TXT_KEY_EVENT_GREAT_STORY_3" }
     ]

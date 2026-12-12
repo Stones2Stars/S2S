@@ -69,24 +69,11 @@
      },
      {
       "text": "TXT_KEY_EVENT_PIRATE_INVASION_2",
-      "gold": 250,
-      "grant": {
-       "status": {
-        "paralyze": 3
-       }
-      }
+      "grant": { "status": { "paralyze": 3 }, "gold": { "empire": { "flat": 250 } } }
      },
      {
       "text": "TXT_KEY_EVENT_PIRATE_INVASION_3",
-      "gold": -1750,
-      "grant": {
-       "units": [
-        {
-         "unit": "UNIT_PRIVATEER",
-         "count": 2
-        }
-       ]
-      }
+      "grant": { "units": [ { "unit": "UNIT_PRIVATEER", "count": 2 } ], "gold": { "empire": { "flat": -1750 } } }
      }
     ]
    }

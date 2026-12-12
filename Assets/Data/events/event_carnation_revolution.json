@@ -29,7 +29,7 @@
       "announcement": "TXT_KEY_EVENT_WORLD_CARNATION_REVOLUTION_2",
       "enabled": { "counterpart": "!IS_HUMAN" },
       "grant": { "civics": [ "CIVIC_REPUBLIC", "CIVIC_PLANNED" ] },
-      "anarchy": { "duration": 2 },
+      "anarchy": { "empire": { "duration": 2 } },
       "forcePeace": true
      },
      {
@@ -37,7 +37,7 @@
       "announcement": "TXT_KEY_EVENT_WORLD_CARNATION_REVOLUTION_2",
       "enabled": { "counterpart": "IS_HUMAN" },
       "grant": { "civics": [ "CIVIC_REPUBLIC", "CIVIC_PLANNED" ] },
-      "anarchy": { "duration": 2 },
+      "anarchy": { "empire": { "duration": 2 } },
       "fires": "EVENT_CARNATION_REVOLUTION_OTHER_2"
      }
     ]

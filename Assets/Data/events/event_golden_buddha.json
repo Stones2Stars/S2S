@@ -15,9 +15,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_GOLDEN_BUDDHA",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_1", "gold": { "base": 900, "random": 1001 } },
-     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_2", "grant": { "culture": { "buildings": { "BUILDING_SMITH_GOLD": 10 } } } },
-     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_3", "gold": -350, "culture": { "empire": { "cities": { "flat": 35000 } } } }
+     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_1", "grant": { "gold": { "empire": { "flat": { "min": 900, "max": 1900 } } } } },
+     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_2", "culture": { "city": { "buildings": { "BUILDING_SMITH_GOLD": { "flat": 10 } } } } },
+     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_3", "grant": { "gold": { "empire": { "flat": -350 } }, "culture": { "empire": { "cities": { "flat": 35000 } } } } }
     ]
    }
   }

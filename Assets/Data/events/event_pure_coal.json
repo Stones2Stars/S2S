@@ -68,26 +68,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_PURE_COAL",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_PURE_COAL_1",
-      "grant": {
-       "production": {
-        "plot": {
-         "flat": 2
-        }
-       }
-      }
-     },
+     { "text": "TXT_KEY_EVENT_PURE_COAL_1", "production": { "plot": { "flat": 2 } } },
      {
       "text": "TXT_KEY_EVENT_PURE_COAL_2",
-      "gold": -150,
-      "grant": {
-       "production": {
-        "plot": {
-         "flat": 3
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "production": { "plot": { "flat": 3 } }
      }
     ]
    }

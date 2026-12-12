@@ -27,10 +27,10 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_MOTHER_LODE_GOLD",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_MOTHER_LODE_1", "gold": { "base": 300, "random": 501 } },
+     { "text": "TXT_KEY_EVENT_MOTHER_LODE_1", "grant": { "gold": { "empire": { "flat": { "min": 300, "max": 800 } } } } },
      {
       "text": "TXT_KEY_EVENT_MOTHER_LODE_2",
-      "gold": -100,
+      "grant": { "gold": { "empire": { "flat": -100 } } },
       "fires": { "value": "EVENT_MOTHER_LODE_GOLD_3", "chance": 50 }
      }
     ]

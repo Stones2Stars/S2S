@@ -18,24 +18,22 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_TRIGGER_STAINED_GLASS_1",
-      "gold": -200,
-      "grant": {
-       "culture": {
-        "empire": {
-         "buildings": {
-          "BUILDING_JEWISH_SYNAGOGUE": 5,
-          "BUILDING_CHRISTIAN_CATHEDRAL": 5,
-          "BUILDING_ISLAMIC_MOSQUE": 5,
-          "BUILDING_HINDU_MANDIR": 5,
-          "BUILDING_BUDDHIST_STUPA": 5,
-          "BUILDING_CONFUCIAN_ACADEMY": 5,
-          "BUILDING_TAOIST_PAGODA": 5,
-          "BUILDING_CAO_DAI_CATHEDRAL": 5,
-          "BUILDING_CANAANITE_CATHEDRAL": 5,
-          "BUILDING_BAHAI_DAR_BE_MEHR": 5,
-          "BUILDING_ASATRU_CATHEDRAL": 5,
-          "BUILDING_ANDEAN_CATHEDRAL": 4
-         }
+      "grant": { "gold": { "empire": { "flat": -200 } } },
+      "culture": {
+       "empire": {
+        "buildings": {
+         "BUILDING_JEWISH_SYNAGOGUE": { "flat": 5 },
+         "BUILDING_CHRISTIAN_CATHEDRAL": { "flat": 5 },
+         "BUILDING_ISLAMIC_MOSQUE": { "flat": 5 },
+         "BUILDING_HINDU_MANDIR": { "flat": 5 },
+         "BUILDING_BUDDHIST_STUPA": { "flat": 5 },
+         "BUILDING_CONFUCIAN_ACADEMY": { "flat": 5 },
+         "BUILDING_TAOIST_PAGODA": { "flat": 5 },
+         "BUILDING_CAO_DAI_CATHEDRAL": { "flat": 5 },
+         "BUILDING_CANAANITE_CATHEDRAL": { "flat": 5 },
+         "BUILDING_BAHAI_DAR_BE_MEHR": { "flat": 5 },
+         "BUILDING_ASATRU_CATHEDRAL": { "flat": 5 },
+         "BUILDING_ANDEAN_CATHEDRAL": { "flat": 4 }
         }
        }
       }

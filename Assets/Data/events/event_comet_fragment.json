@@ -17,7 +17,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_COMET_FRAGMENT_1",
-      "grant": { "research": { "empire": { "buildings": { "BUILDING_LABORATORY": 5 } } } },
+      "research": { "empire": { "buildings": { "BUILDING_LABORATORY": { "flat": 5 } } } },
       "destroy": { "feature": "FEATURE_FOREST" }
      }
     ]

@@ -14,11 +14,15 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_LOOTERS_1", "fires": "EVENT_LOOTERS_OTHER_1" },
-     { "text": "TXT_KEY_EVENT_LOOTERS_2", "gold": -50, "fires": "EVENT_LOOTERS_OTHER_2" },
+     { "text": "TXT_KEY_EVENT_LOOTERS_2", "grant": { "gold": { "empire": { "flat": -50 } } }, "fires": "EVENT_LOOTERS_OTHER_2" },
      {
       "text": "TXT_KEY_EVENT_LOOTERS_3",
-      "espionage": -150,
-      "fires": [ "EVENT_LOOTERS_OTHER_3", "EVENT_LOOTERS_OTHER_3_BUILDINGS", { "value": "EVENT_LOOTERS_4", "chance": 55 } ]
+      "grant": { "espionage": { "empire": { "flat": -150 } } },
+      "fires": [
+       "EVENT_LOOTERS_OTHER_3",
+       "EVENT_LOOTERS_OTHER_3_BUILDINGS",
+       { "value": "EVENT_LOOTERS_4", "chance": 55 }
+      ]
      }
     ]
    }

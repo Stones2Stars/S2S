@@ -66,9 +66,7 @@
    "flat": 15
   }
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "triggers": [
   {
    "trigger": "onTurn",

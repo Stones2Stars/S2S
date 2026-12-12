@@ -47,12 +47,7 @@
  "allowed": {
   "world": 1
  },
- "grants": {
-  "population": {
-   "empire": -30
-  },
-  "goldenAge": true
- },
+ "grants": { "population": { "empire": { "flat": -30 } }, "goldenAge": true },
  "cost": {
   "production": 167130,
   "hurryModifier": 100

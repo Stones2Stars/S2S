@@ -37,10 +37,7 @@
        }
       }
      },
-     {
-      "text": "TXT_KEY_EVENT_PESTILENCE_2",
-      "gold": -100
-     }
+     { "text": "TXT_KEY_EVENT_PESTILENCE_2", "grant": { "gold": { "empire": { "flat": -100 } } } }
     ]
    }
   }

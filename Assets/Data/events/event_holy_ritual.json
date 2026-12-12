@@ -126,10 +126,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_HOLY_RITUAL_1",
-      "gold": {
-       "base": 100,
-       "random": 2001
-      }
+      "grant": { "gold": { "empire": { "flat": { "min": 100, "max": 2100 } } } }
      }
     ]
    }

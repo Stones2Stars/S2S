@@ -8,9 +8,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_HERETICAL_RESEARCH_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_1", "research": { "percent": -15 } },
+     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_1", "grant": { "research": { "empire": { "percent": -15 } } } },
      { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_2", "hurryAnger": { "empire": { "cities": { "duration": 20 } } } },
-     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_3", "gold": -500 }
+     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_3", "grant": { "gold": { "empire": { "flat": -500 } } } }
     ]
    }
   }

@@ -7,7 +7,7 @@
    "text": "TXT_KEY_EVENT_TRIGGER_MONEY_CHANGERS_1",
    "announcement": [ { "value": "TXT_KEY_EVENTTRIGGER_MONEY_CHANGERS_1" }, { "value": "TXT_KEY_EVENTTRIGGER_MONEY_CHANGERS_2" } ],
    "action": {
-    "choices": [ { "text": "TXT_KEY_EVENT_MONEY_CHANGERS_1", "grant": { "commerce": { "buildings": { "BUILDING_MARKET": 2 } } } } ]
+    "choices": [ { "text": "TXT_KEY_EVENT_MONEY_CHANGERS_1", "commerce": { "city": { "buildings": { "BUILDING_MARKET": { "flat": 2 } } } } } ]
    }
   }
  ]

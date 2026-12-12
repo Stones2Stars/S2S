@@ -5059,7 +5059,7 @@ void CvTeam::setHasTech(TechTypes eTech, bool bNewValue, PlayerTypes ePlayer, bo
 			// `grants` compiles onto the trigger plane as the CONSIDERED-ACTION entry ([triggers.md]); a tech
 			// that grants nothing has no such entry.
 			const CvGrants* pGrants = kTech.getTriggers() ? kTech.getTriggers()->consideredGrant() : NULL;
-			const int iFreeTechs = pGrants ? pGrants->pulse("freeTechs") : 0;
+			const int iFreeTechs = pGrants ? pGrants->amount("freeTechs") : 0;
 			const bool bFreeUnit = pGrants && pGrants->firstListId("firstFreeUnit") != -1;
 			const bool bFreeProphet = pGrants && pGrants->firstListId("firstFreeProphet") != -1;
 			if (bFreeUnit || iFreeTechs > 0

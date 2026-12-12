@@ -30,37 +30,14 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_RESORT_TOWN_1",
-      "gold": {
-       "base": 1500,
-       "random": 7501
-      },
-      "grant": {
-       "commerce": {
-        "plot": {
-         "flat": 10
-        }
-       },
-       "production": {
-        "plot": {
-         "flat": -3
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": { "min": 1500, "max": 9000 } } } },
+      "commerce": { "plot": { "flat": 10 } },
+      "production": { "plot": { "flat": -3 } }
      },
      {
       "text": "TXT_KEY_EVENT_RESORT_TOWN_2",
-      "grant": {
-       "commerce": {
-        "plot": {
-         "flat": 15
-        }
-       },
-       "production": {
-        "plot": {
-         "flat": -2
-        }
-       }
-      }
+      "commerce": { "plot": { "flat": 15 } },
+      "production": { "plot": { "flat": -2 } }
      }
     ]
    }

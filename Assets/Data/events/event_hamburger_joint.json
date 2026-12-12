@@ -28,11 +28,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_HAMBURGER_JOINT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_HAMBURGER_JOINT_1", "gold": { "base": 1200, "random": 4501 } },
+     { "text": "TXT_KEY_EVENT_HAMBURGER_JOINT_1", "grant": { "gold": { "empire": { "flat": { "min": 1200, "max": 5700 } } } } },
      {
       "text": "TXT_KEY_EVENT_HAMBURGER_JOINT_2",
-      "gold": { "base": 1500, "random": 12501 },
-      "grant": { "health": { "empire": { "flat": -1 } } }
+      "grant": { "gold": { "empire": { "flat": { "min": 1500, "max": 14000 } } } },
+      "health": { "empire": { "flat": -1 } }
      }
     ]
    }

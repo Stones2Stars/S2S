@@ -146,9 +146,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 20
- },
+ "grants": { "revolution": { "empire": { "flat": 20 } } },
  "ai": {
   "flavours": [
    {

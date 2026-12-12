@@ -16,14 +16,14 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_TREASURY_PLUNDERED_1",
-      "gold": -500,
-      "grant": { "commerce": { "buildings": { "BUILDING_TREASURY": 2 } }, "happiness": { "city": { "flat": -5 } } }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "commerce": { "city": { "buildings": { "BUILDING_TREASURY": { "flat": 2 } } } },
+      "happiness": { "city": { "flat": -5 } }
      },
      {
       "text": "TXT_KEY_EVENT_TREASURY_PLUNDERED_2",
-      "gold": -750,
-      "happiness": { "duration": 5 },
-      "grant": { "happiness": { "city": { "flat": 1 } }, "specialists": [ "SPECIALIST_SPY" ] }
+      "grant": { "specialists": [ "SPECIALIST_SPY" ], "gold": { "empire": { "flat": -750 } } },
+      "happiness": { "city": { "duration": 5, "flat": 1 } }
      }
     ]
    }

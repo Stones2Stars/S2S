@@ -18,12 +18,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_LABORATORY",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_LABORATORY_1",
-      "research": {
-       "percent": 35
-      }
-     }
+     { "text": "TXT_KEY_EVENT_LABORATORY_1", "grant": { "research": { "empire": { "percent": 35 } } } }
     ]
    }
   }

@@ -32,6 +32,7 @@
 #include "Infos/CvJsonConditionParse.h"       // cascadeParseCondition -- the ONE human->data condition boundary
 #include "Infos/CvJsonParse.h"                // jsonChildObj / jsonIdInt / jsonIdFk / jsonIdBool / jsonIdStr
 #include "Data/CvInfoValuation.h"             // fillEvalCtxAtPlot
+#include "Engine/CvVerbs.h"                   // the verb appliers every plane calls
 
 namespace
 {
@@ -127,6 +128,73 @@ namespace
 		}
 		return NULL;
 	}
+
+	// The grant channels an outcome hands over, as the engine's yield and commerce indices.
+	int oc_keyPopulation()
+	{
+		static const int iKey = CvGrants::key("population");
+		return iKey;
+	}
+
+	YieldTypes oc_channelYield(int iChannel)
+	{
+		static const int iFood       = CvGrants::key("food");
+		static const int iProduction = CvGrants::key("production");
+		static const int iCommerce   = CvGrants::key("commerce");
+		if (iChannel == iFood)       return YIELD_FOOD;
+		if (iChannel == iProduction) return YIELD_PRODUCTION;
+		if (iChannel == iCommerce)   return YIELD_COMMERCE;
+		return NO_YIELD;
+	}
+
+	CommerceTypes oc_channelCommerce(int iChannel)
+	{
+		static const int iGold      = CvGrants::key("gold");
+		static const int iResearch  = CvGrants::key("research");
+		static const int iCulture   = CvGrants::key("culture");
+		static const int iEspionage = CvGrants::key("espionage");
+		if (iChannel == iGold)      return COMMERCE_GOLD;
+		if (iChannel == iResearch)  return COMMERCE_RESEARCH;
+		if (iChannel == iCulture)   return COMMERCE_CULTURE;
+		if (iChannel == iEspionage) return COMMERCE_ESPIONAGE;
+		return NO_COMMERCE;
+	}
+
+	// The channels CvVerbs::handOver lands on the city.
+	bool oc_landsOnCity(int iChannel)
+	{
+		const YieldTypes eYield = oc_channelYield(iChannel);
+		return eYield == YIELD_FOOD || eYield == YIELD_PRODUCTION || eYield == YIELD_COMMERCE
+			|| oc_channelCommerce(iChannel) == COMMERCE_CULTURE || iChannel == oc_keyPopulation();
+	}
+
+	// One amount in an outcome's message, with its channel's glyph: iLow alone, or the range iLow-iHigh.
+	void oc_appendAmount(CvWStringBuffer& szBuffer, int iChannel, int iLow, int iHigh)
+	{
+		if (iChannel == oc_keyPopulation())
+		{
+			szBuffer.append(L" ");
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_POPULATION_BOOST", iLow));
+			return;
+		}
+		const CvWString szAmount = (iHigh != iLow) ? CvWString::format(L"%d-%d", iLow, iHigh) : CvWString::format(L"%d", iLow);
+		const YieldTypes eYield = oc_channelYield(iChannel);
+		const CommerceTypes eCommerce = oc_channelCommerce(iChannel);
+		CvWString szTemp;
+		if (eYield != NO_YIELD)
+		{
+			szTemp.Format(L" %s%c", szAmount.GetCString(), GC.getYieldInfo(eYield).getChar());
+		}
+		else if (eCommerce != NO_COMMERCE)
+		{
+			szTemp.Format(L" %s%c", szAmount.GetCString(), GC.getCommerceInfo(eCommerce).getChar());
+		}
+		else
+		{
+			szTemp.Format(L" %s", szAmount.GetCString());
+		}
+		szBuffer.append(szTemp);
+	}
 }
 
 CvOutcome::CvOutcome(): m_eUnitType(NO_UNIT),
@@ -142,23 +210,12 @@ CvOutcome::CvOutcome(): m_eUnitType(NO_UNIT),
 						m_bKill(false),
 						m_iChancePerPop(0),
 						m_iHappinessTimer(0),
-						m_iPopulationBoost(0),
 						m_iReduceAnarchyLength(NULL),
 						m_pSpawnAnywhere(NULL),
 						m_eTerraformTerrain(NO_TERRAIN),
 						m_bUnitToCapital(false),
 						m_bFound(false)
 {
-	PROFILE_EXTRA_FUNC();
-	for (int i=0; i<NUM_YIELD_TYPES; i++)
-	{
-		m_aiYield[i] = NULL;
-	}
-
-	for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-	{
-		m_aiCommerce[i] = NULL;
-	}
 }
 
 CvOutcome::~CvOutcome()
@@ -175,43 +232,6 @@ CvOutcome::~CvOutcome()
 	SAFE_DELETE(m_pPlotCondition);
 	SAFE_DELETE(m_pUnitCondition);
 	SAFE_DELETE(m_pSpawnAnywhere);
-
-	for (int i=0; i<NUM_YIELD_TYPES; i++)
-	{
-		SAFE_DELETE(m_aiYield[i]);
-	}
-	for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-	{
-		SAFE_DELETE(m_aiCommerce[i]);
-	}
-}
-
-int CvOutcome::getYield(YieldTypes eYield, const CvUnit& kUnit) const
-{
-	FASSERT_BOUNDS(0, NUM_YIELD_TYPES, eYield);
-
-	if (m_aiYield[eYield])
-	{
-		return m_aiYield[eYield]->evaluate(kUnit.getGameObject());
-	}
-	else
-	{
-		return 0;
-	}
-}
-
-int CvOutcome::getCommerce(CommerceTypes eCommerce, const CvUnit& kUnit) const
-{
-	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, eCommerce);
-
-	if (m_aiCommerce[eCommerce])
-	{
-		return m_aiCommerce[eCommerce]->evaluate(kUnit.getGameObject());
-	}
-	else
-	{
-		return 0;
-	}
 }
 
 OutcomeTypes CvOutcome::getType() const
@@ -261,11 +281,6 @@ const CvProperties* CvOutcome::getProperties() const
 int CvOutcome::getHappinessTimer() const
 {
 	return m_iHappinessTimer;
-}
-
-int CvOutcome::getPopulationBoost() const
-{
-	return m_iPopulationBoost;
 }
 
 int CvOutcome::getReduceAnarchyLength(const CvUnit &kUnit) const
@@ -725,7 +740,7 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 	}
 	if (m_eUnitType > NO_UNIT && !bUnitToCity && pSpawnPlot != NULL)
 	{
-		CvUnit* pUnit = kPlayer.createUnit(m_eUnitType, pSpawnPlot->getX(), pSpawnPlot->getY(), GC.getUnitInfo(m_eUnitType).getDefaultUnitAI());
+		CvUnit* pUnit = CvVerbs::spawn(kPlayer, m_eUnitType, *pSpawnPlot);
 
 		if (pUnit)
 		{
@@ -733,7 +748,6 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 			{
 				pUnit->joinGroup(kUnit.getGroup());
 			}
-			pUnit->finishMoves();
 		}
 		else FErrorMsg("pUnit is expected to be assigned a valid unit object");
 
@@ -746,32 +760,35 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
 	}
 
-	// Calculate the actual yields and commerces
-	int aiYield[NUM_YIELD_TYPES];
-	int aiCommerce[NUM_COMMERCE_TYPES];
-
-	for (int i=0; i<NUM_YIELD_TYPES; i++)
+	// The one-shot amounts land through the one applier (json §5): a city channel on the nearest city, gold and
+	// research on the player, espionage against the defeated unit's team.
+	CvCity* pCity = NULL;
+	if (m_grant.amountCount() > 0 || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT) || m_iHappinessTimer || m_iReduceAnarchyLength)
 	{
-		aiYield[i] = getYield((YieldTypes)i, kUnit);
-	}
-
-	for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-	{
-		aiCommerce[i] = getCommerce((CommerceTypes)i, kUnit);
-	}
-
-	if (aiYield[YIELD_COMMERCE])
-	{
-		aiCommerce[COMMERCE_CULTURE] += aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_CULTURE);
-	}
-
-	if (aiYield[YIELD_PRODUCTION] || aiYield[YIELD_FOOD] || aiCommerce[COMMERCE_CULTURE] || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT) || m_iHappinessTimer || m_iPopulationBoost || m_iReduceAnarchyLength)
-	{
-		CvCity* pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, true, bToCoastalCity);
+		pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, true, bToCoastalCity);
 		if (!pCity)
 			pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, false, bToCoastalCity);
+	}
+	if (m_grant.amountCount() > 0)
+	{
+		CvCascadeEvalCtx ctx;
+		oc_fillCtx(kUnit, kUnit.plot(), ctx);
+		const int eCounterpartTeam = (eDefeatedUnitPlayer != NO_PLAYER) ? (int)GET_PLAYER(eDefeatedUnitPlayer).getTeam() : (int)NO_TEAM;
+		std::vector<std::pair<int, int> > applied;
+		CvVerbs::handOver(m_grant, kPlayer, pCity, eCounterpartTeam, ctx, applied);
+		for (size_t i = 0; i < applied.size(); ++i)
+		{
+			if (!bFirst)
+			{
+				szBuffer.append(L", ");
+			}
+			else bFirst = false;
+			oc_appendAmount(szBuffer, applied[i].first, applied[i].second, applied[i].second);
+		}
+	}
 
-		if (pCity)
+	if (pCity != NULL && (m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT) || m_iHappinessTimer || m_iReduceAnarchyLength))
+	{
 		{
 			if (!bFirst)
 			{
@@ -779,36 +796,9 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 			}
 			else bFirst = false;
 
-			if (aiYield[YIELD_PRODUCTION])
-			{
-				pCity->changeProduction(aiYield[YIELD_PRODUCTION]);
-				CvWString szTemp;
-				szTemp.Format(L" %d%c", aiYield[YIELD_PRODUCTION], GC.getYieldInfo(YIELD_PRODUCTION).getChar());
-				szBuffer.append(szTemp);
-			}
-			if (aiYield[YIELD_FOOD])
-			{
-				pCity->changeFood(aiYield[YIELD_FOOD], true);
-				CvWString szTemp;
-				szTemp.Format(L" %d%c", aiYield[YIELD_FOOD], GC.getYieldInfo(YIELD_FOOD).getChar());
-				szBuffer.append(szTemp);
-			}
-
-			if (aiCommerce[COMMERCE_CULTURE])
-			{
-				pCity->changeCulture(kUnit.getOwner(), aiCommerce[COMMERCE_CULTURE], true, true);
-				CvWString szTemp;
-				szTemp.Format(L" %d%c", aiCommerce[COMMERCE_CULTURE], GC.getCommerceInfo(COMMERCE_CULTURE).getChar());
-				szBuffer.append(szTemp);
-			}
-
 			if (m_iGPP)
 			{
-				pCity->changeGreatPeopleProgress(m_iGPP);
-				if (m_eGPUnitType > NO_UNIT)
-				{
-					pCity->changeGreatPeopleUnitProgress(m_eGPUnitType, m_iGPP);
-				}
+				CvVerbs::greatPeople(*pCity, m_iGPP, m_eGPUnitType);
 				CvWString szTemp;
 				szTemp.Format(L" %d%c", m_iGPP, gDLL->getSymbolID(GREAT_PEOPLE_CHAR));
 				szBuffer.append(szTemp);
@@ -827,34 +817,19 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 				szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", GC.getTEMP_HAPPY(), m_iHappinessTimer));
 			}
 
-			if (m_iPopulationBoost)
-			{
-				pCity->changePopulation(m_iPopulationBoost);
-				szBuffer.append(L" ");
-				szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_POPULATION_BOOST", m_iPopulationBoost));
-			}
-
-			int iReduce = getReduceAnarchyLength(kUnit);
+			const int iReduce = CvVerbs::reduceOccupation(*pCity, getReduceAnarchyLength(kUnit));
 			if (iReduce)
 			{
-				iReduce = std::min(iReduce, pCity->getOccupationTimer());
-				if (iReduce)
-				{
-					pCity->changeOccupationTimer(-iReduce);
-					szBuffer.append(L" ");
-					szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_LESS_ANARCHY", iReduce));
-				}
+				szBuffer.append(L" ");
+				szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_LESS_ANARCHY", iReduce));
 			}
 
 			if (bUnitToCity && m_eUnitType > NO_UNIT)
 			{
-				CvUnit* pUnit = kPlayer.createUnit(m_eUnitType, pCity->getX(), pCity->getY(), GC.getUnitInfo(m_eUnitType).getDefaultUnitAI());
-
-				if (pUnit != NULL)
+				if (CvVerbs::spawn(kPlayer, m_eUnitType, *pCity->plot()) == NULL)
 				{
-					pUnit->finishMoves();
+					FErrorMsg("pUnit is expected to be assigned a valid unit object");
 				}
-				else FErrorMsg("pUnit is expected to be assigned a valid unit object");
 
 				szBuffer.append(L" ");
 				szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
@@ -867,70 +842,8 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		}
 	}
 
-	int iGoldTimes100 = 0;
-	int iResearchTimes100 = 0;
-	int iEspionageTimes100 = 0;
-
-	if (aiYield[YIELD_COMMERCE])
+	if (m_eBonusType != NO_BONUS && CvVerbs::placeBonus(*kUnit.plot(), m_eBonusType))
 	{
-		iGoldTimes100 = aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_GOLD);
-		iResearchTimes100 = aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_RESEARCH);
-		iEspionageTimes100 = aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_ESPIONAGE);
-	}
-
-	iGoldTimes100 += aiCommerce[COMMERCE_GOLD] * 100;
-	iResearchTimes100 += aiCommerce[COMMERCE_RESEARCH] * 100;
-	iEspionageTimes100 += aiCommerce[COMMERCE_ESPIONAGE] * 100;
-
-	if (iGoldTimes100)
-	{
-		kPlayer.changeGold(iGoldTimes100 / 100);
-		if (!bFirst)
-		{
-			szBuffer.append(L", ");
-		}
-		else bFirst = false;
-
-		CvWString szTemp;
-		szTemp.Format(L" %d%c", iGoldTimes100 / 100, GC.getCommerceInfo(COMMERCE_GOLD).getChar());
-		szBuffer.append(szTemp);
-	}
-	CvTeam& kTeam = GET_TEAM(kUnit.getTeam());
-	if (iResearchTimes100)
-	{
-		const TechTypes eCurrentTech = kPlayer.getCurrentResearch();
-		if (eCurrentTech != NO_TECH)
-		{
-			kTeam.changeResearchProgress(eCurrentTech, iResearchTimes100 / 100, kUnit.getOwner());
-			if (!bFirst)
-			{
-				szBuffer.append(L", ");
-			}
-			else bFirst = false;
-
-			CvWString szTemp;
-			szTemp.Format(L" %d%c", iResearchTimes100 / 100, GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
-			szBuffer.append(szTemp);
-		}
-	}
-	if (iEspionageTimes100 && (eDefeatedUnitPlayer != NO_PLAYER))
-	{
-		kTeam.changeEspionagePointsEver(iEspionageTimes100 / 100);
-		kTeam.changeEspionagePointsAgainstTeam(GET_PLAYER(eDefeatedUnitPlayer).getTeam(), iEspionageTimes100 / 100);
-		if (!bFirst)
-		{
-			szBuffer.append(L", ");
-		}
-		else bFirst = false;
-
-		CvWString szTemp;
-		szTemp.Format(L" %d%c", iEspionageTimes100 / 100, GC.getCommerceInfo(COMMERCE_ESPIONAGE).getChar());
-		szBuffer.append(szTemp);
-	}
-
-	if (m_eBonusType != NO_BONUS)
-	{
-		kUnit.plot()->setBonusType(m_eBonusType);
 		if (!bFirst)
 		{
 			szBuffer.append(L", ");
@@ -1005,18 +918,31 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 		iValue += kPlayer.AI_unitValue(m_eUnitType, GC.getUnitInfo(m_eUnitType).getDefaultUnitAI(), kPlot.area());
 	}
 
-	// Calculate the actual yields and commerces, if the expression tries to include the plot the result will be incorrect
-	int aiYield[NUM_YIELD_TYPES];
-	int aiCommerce[NUM_COMMERCE_TYPES];
-
-	for (int i=0; i<NUM_YIELD_TYPES; i++)
+	// The amounts the outcome would hand over, expected (a range's middle -- a valuation never draws)
+	int aiYield[NUM_YIELD_TYPES] = { 0 };
+	int aiCommerce[NUM_COMMERCE_TYPES] = { 0 };
+	int iPopulation = 0;
 	{
-		aiYield[i] = getYield((YieldTypes)i, kUnit);
-	}
-
-	for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-	{
-		aiCommerce[i] = getCommerce((CommerceTypes)i, kUnit);
+		CvCascadeEvalCtx ctx;
+		oc_fillCtx(kUnit, &kPlot, ctx);
+		const std::vector<CvModEntry*>& amounts = m_grant.amounts();
+		for (size_t i = 0; i < amounts.size(); ++i)
+		{
+			const int iAmount = CvVerbs::expectedAmount(*amounts[i], ctx) / 100;
+			const int iChannel = m_grant.amountChannel(i);
+			if (oc_channelYield(iChannel) != NO_YIELD)
+			{
+				aiYield[oc_channelYield(iChannel)] += iAmount;
+			}
+			else if (oc_channelCommerce(iChannel) != NO_COMMERCE)
+			{
+				aiCommerce[oc_channelCommerce(iChannel)] += iAmount;
+			}
+			else if (iChannel == oc_keyPopulation())
+			{
+				iPopulation += iAmount;
+			}
+		}
 	}
 
 	// We go the easy way and use AI_yieldValue for all the yields and commerces despite that city multipliers do not apply for some
@@ -1057,9 +983,9 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 				}
 			}
 
-			if (m_iPopulationBoost)
+			if (iPopulation)
 			{
-				iValue += m_iPopulationBoost * 50;
+				iValue += iPopulation * 50;
 			}
 
 			int iReduce = getReduceAnarchyLength(kUnit);
@@ -1078,8 +1004,8 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 
 
 //	ONE outcomes.kill[] / outcomes.actions[] entry -> this outcome. The verb-per-payload vocabulary of
-//	[json.md] par.8; the engine below is untouched, only the read path is JSON (mission-outcome-system.md).
-//	Idempotent by contract: every member is fully redefined, owned expressions freed first.
+//	[json.md] par.8 (mission-outcome-system.md). Idempotent by contract: every member is fully redefined, owned
+//	expressions freed first.
 void CvOutcome::mapFrom(const picojson::value& v)
 {
 	SAFE_DELETE(m_iChance);
@@ -1088,14 +1014,7 @@ void CvOutcome::mapFrom(const picojson::value& v)
 	SAFE_DELETE(m_pPlotCondition);
 	SAFE_DELETE(m_pUnitCondition);
 	SAFE_DELETE(m_pSpawnAnywhere);
-	for (int i = 0; i < NUM_YIELD_TYPES; i++)
-	{
-		SAFE_DELETE(m_aiYield[i]);
-	}
-	for (int i = 0; i < NUM_COMMERCE_TYPES; i++)
-	{
-		SAFE_DELETE(m_aiCommerce[i]);
-	}
+	m_grant.clearParsed();
 	m_eType = NO_OUTCOME;
 	m_eTerraformTerrain = NO_TERRAIN;
 	m_bUnitToCapital = false;
@@ -1107,7 +1026,6 @@ void CvOutcome::mapFrom(const picojson::value& v)
 	m_iGPP = 0;
 	m_iChancePerPop = 0;
 	m_iHappinessTimer = 0;
-	m_iPopulationBoost = 0;
 	m_bKill = false;
 	m_szPythonCallback.clear();
 
@@ -1139,7 +1057,6 @@ void CvOutcome::mapFrom(const picojson::value& v)
 	m_iChance = oc_intExpr(o, "chance");
 	m_iChancePerPop = jsonIdInt(o, "chancePerPop");
 	m_bKill = jsonIdBool(o, "consumes");
-	m_iPopulationBoost = jsonIdInt(o, "population");
 	m_iReduceAnarchyLength = oc_intExpr(o, "revolution");
 	m_ePromotionType = static_cast<PromotionTypes>(jsonIdFk(o, "promotes"));
 	m_eBonusType = static_cast<BonusTypes>(jsonIdFk(o, "places"));
@@ -1188,24 +1105,19 @@ void CvOutcome::mapFrom(const picojson::value& v)
 		m_eGPUnitType = static_cast<UnitTypes>(jsonIdFk(*pGreatPeople, "unit"));
 	}
 
-	//	a TIMED happiness pulse -- `duration` is the turns it lasts, not a magnitude.
+	//	a TIMED happiness pulse on the city -- `duration` is the turns it lasts, not a magnitude.
 	const picojson::object* pHappiness = jsonChildObj(o, "happiness");
-	if (pHappiness != NULL)
+	const picojson::object* pHappinessCity = (pHappiness != NULL) ? jsonChildObj(*pHappiness, "city") : NULL;
+	if (pHappinessCity != NULL)
 	{
-		m_iHappinessTimer = jsonIdInt(*pHappiness, "duration");
+		m_iHappinessTimer = jsonIdInt(*pHappinessCity, "duration");
 	}
 
-	//	The one-shot YIELDS and COMMERCES reuse the ordinary family words ([json.md] par.8), so each maps
-	//	straight onto its engine channel; a rolled amount arrives as the {base, random} pair.
-	static const char* const kYieldKeys[NUM_YIELD_TYPES] = { "food", "production", "commerce" };
-	for (int iYield = 0; iYield < NUM_YIELD_TYPES; iYield++)
+	//	What the outcome hands over once -- the one grant payload (json §5), parsed as every grant is.
+	picojson::object::const_iterator itGrant = o.find("grant");
+	if (itGrant != o.end())
 	{
-		m_aiYield[iYield] = oc_intExpr(o, kYieldKeys[iYield]);
-	}
-	static const char* const kCommerceKeys[NUM_COMMERCE_TYPES] = { "gold", "research", "culture", "espionage" };
-	for (int iCommerce = 0; iCommerce < NUM_COMMERCE_TYPES; iCommerce++)
-	{
-		m_aiCommerce[iCommerce] = oc_intExpr(o, kCommerceKeys[iCommerce]);
+		m_grant.parse(itGrant->second);
 	}
 
 	//	A named callback into CvOutcomeInterface. JSON carries no logic, so an inline `code` body is refused
@@ -1228,115 +1140,6 @@ void CvOutcome::mapFrom(const picojson::value& v)
 			jsonNoteUnconsumed(szOutcome, "python.code");
 		}
 	}
-}
-
-void CvOutcome::copyNonDefaults(CvOutcome* pOutcome)
-{
-	PROFILE_EXTRA_FUNC();
-	GC.copyNonDefaultDelayedResolution((int*)&m_eType, (int*)&(pOutcome->m_eType));
-	//if (m_eType == NO_OUTCOME)
-	//{
-	//	m_eType = pOutcome->getType();
-	//}
-	if (!m_iChance)
-	{
-		m_iChance = pOutcome->m_iChance;
-		pOutcome->m_iChance = NULL;
-	}
-	GC.copyNonDefaultDelayedResolution((int*)&m_eUnitType, (int*)&(pOutcome->m_eUnitType));
-	//if (m_eUnitType == NO_UNIT)
-	//{
-	//	m_eUnitType = pOutcome->getUnitType();
-	//}
-	if (!m_bUnitToCity)
-	{
-		m_bUnitToCity = pOutcome->m_bUnitToCity;
-		pOutcome->m_bUnitToCity = NULL;
-	}
-	GC.copyNonDefaultDelayedResolution((int*)&m_ePromotionType, (int*)&(pOutcome->m_ePromotionType));
-	//if (m_ePromotionType == NO_PROMOTION)
-	//{
-	//	m_ePromotionType = pOutcome->getPromotionType();
-	//}
-	GC.copyNonDefaultDelayedResolution((int*)&m_eBonusType, (int*)&(pOutcome->m_eBonusType));
-	//if (m_eBonusType == NO_BONUS)
-	//{
-	//	m_eBonusType = pOutcome->getBonusType();
-	//}
-	GC.copyNonDefaultDelayedResolution((int*)&m_eGPUnitType, (int*)&(pOutcome->m_eGPUnitType));
-	if (m_iGPP == 0)
-	{
-		m_iGPP = pOutcome->getGPP();
-		//m_eGPUnitType = pOutcome->getGPUnitType();
-	}
-	if (m_iHappinessTimer == 0)
-	{
-		m_iHappinessTimer = pOutcome->getHappinessTimer();
-	}
-
-	if (m_iPopulationBoost == 0)
-	{
-		m_iPopulationBoost = pOutcome->getPopulationBoost();
-	}
-
-	if (!m_iReduceAnarchyLength)
-	{
-		m_iReduceAnarchyLength = pOutcome->m_iReduceAnarchyLength;
-		pOutcome->m_iReduceAnarchyLength = NULL;
-	}
-
-	bool bDefault = true;
-	for (int i=0; i<NUM_YIELD_TYPES; i++)
-	{
-		bDefault = bDefault && !m_aiYield[i];
-	}
-	if (bDefault)
-	{
-		for (int i=0; i<NUM_YIELD_TYPES; i++)
-		{
-			m_aiYield[i] = pOutcome->m_aiYield[i];
-			pOutcome->m_aiYield[i] = NULL;
-		}
-	}
-	bDefault = true;
-	for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-	{
-		bDefault = bDefault && !m_aiCommerce[i];
-	}
-	if (bDefault)
-	{
-		for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-		{
-			m_aiCommerce[i] = pOutcome->m_aiCommerce[i];
-			pOutcome->m_aiCommerce[i] = NULL;
-		}
-	}
-
-	m_Properties.copyNonDefaults(pOutcome->getProperties());
-
-	if (!m_pPlotCondition)
-	{
-		m_pPlotCondition = pOutcome->m_pPlotCondition;
-		pOutcome->m_pPlotCondition = NULL;
-	}
-
-	if (!m_pUnitCondition)
-	{
-		m_pUnitCondition = pOutcome->m_pUnitCondition;
-		pOutcome->m_pUnitCondition = NULL;
-	}
-
-	if (!m_pSpawnAnywhere)
-	{
-		m_pSpawnAnywhere = pOutcome->m_pSpawnAnywhere;
-		pOutcome->m_pSpawnAnywhere = NULL;
-	}
-
-	if (m_szPythonCallback.empty()) m_szPythonCallback = pOutcome->m_szPythonCallback;
-	if (!m_bKill) m_bKill = pOutcome->m_bKill;
-	if (!m_bFound) m_bFound = pOutcome->m_bFound;
-	if (!m_bUnitToCapital) m_bUnitToCapital = pOutcome->m_bUnitToCapital;
-	if (m_eTerraformTerrain == NO_TERRAIN) m_eTerraformTerrain = pOutcome->m_eTerraformTerrain;
 }
 
 void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUnit) const
@@ -1377,9 +1180,12 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		szBuffer.append(GC.getUnitInfo(m_eUnitType).getDescription());
 	}
 
-	if ((m_aiYield[YIELD_PRODUCTION] && !m_aiYield[YIELD_PRODUCTION]->isConstantZero()) || (m_aiYield[YIELD_FOOD] && !m_aiYield[YIELD_FOOD]->isConstantZero()) ||
-		(m_aiYield[YIELD_COMMERCE] && !m_aiYield[YIELD_COMMERCE]->isConstantZero()) || m_aiCommerce[COMMERCE_CULTURE] || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT))
+	// What the outcome hands over once: each amount with its channel's glyph, a range as min-max.
+	bool bCityAmounts = false;
+	const std::vector<CvModEntry*>& amounts = m_grant.amounts();
+	for (size_t i = 0; i < amounts.size(); ++i)
 	{
+		const CvModEntry& kAmount = *amounts[i];
 		if (!bFirst)
 		{
 			szBuffer.append(L", ");
@@ -1388,53 +1194,13 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		{
 			bFirst = false;
 		}
-		if (m_aiYield[YIELD_PRODUCTION])
-		{
-			if (!m_aiYield[YIELD_PRODUCTION]->isConstantZero())
-			{
-				CvWString szTemp;
-				szBuffer.append(L" ");
-				m_aiYield[YIELD_PRODUCTION]->buildDisplayString(szBuffer);
-				szTemp.Format(L"%c", GC.getYieldInfo(YIELD_PRODUCTION).getChar());
-				szBuffer.append(szTemp);
-			}
-		}
-		if (m_aiYield[YIELD_FOOD])
-		{
-			if (!m_aiYield[YIELD_FOOD]->isConstantZero())
-			{
-				CvWString szTemp;
-				szBuffer.append(L" ");
-				m_aiYield[YIELD_FOOD]->buildDisplayString(szBuffer);
-				szTemp.Format(L"%c", GC.getYieldInfo(YIELD_FOOD).getChar());
-				szBuffer.append(szTemp);
-			}
-		}
+		oc_appendAmount(szBuffer, m_grant.amountChannel(i), kAmount.value / 100,
+			(kAmount.hasRange ? kAmount.rangeMax : kAmount.value) / 100);
+		bCityAmounts = bCityAmounts || oc_landsOnCity(m_grant.amountChannel(i));
+	}
 
-		if (m_aiYield[YIELD_COMMERCE])
-		{
-			if (!m_aiYield[YIELD_COMMERCE]->isConstantZero())
-			{
-				CvWString szTemp;
-				szBuffer.append(L" ");
-				m_aiYield[YIELD_COMMERCE]->buildDisplayString(szBuffer);
-				szTemp.Format(L"%c", GC.getYieldInfo(YIELD_COMMERCE).getChar());
-				szBuffer.append(szTemp);
-			}
-		}
-
-		if (m_aiCommerce[COMMERCE_CULTURE])
-		{
-			if (!m_aiCommerce[COMMERCE_CULTURE]->isConstantZero())
-			{
-				CvWString szTemp;
-				szBuffer.append(L" ");
-				m_aiCommerce[COMMERCE_CULTURE]->buildDisplayString(szBuffer);
-				szTemp.Format(L"%c", GC.getCommerceInfo(COMMERCE_CULTURE).getChar());
-				szBuffer.append(szTemp);
-			}
-		}
-
+	if (bCityAmounts || m_iGPP || (bUnitToCity && m_eUnitType > NO_UNIT))
+	{
 		if (m_iGPP)
 		{
 			CvWString szTemp;
@@ -1452,12 +1218,6 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 			const int iHappy = GC.getTEMP_HAPPY();
 			szBuffer.append(L" ");
 			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", iHappy, m_iHappinessTimer));
-		}
-
-		if (m_iPopulationBoost)
-		{
-			szBuffer.append(L" ");
-			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_POPULATION_BOOST", m_iPopulationBoost));
 		}
 
 		if (m_iReduceAnarchyLength)
@@ -1482,60 +1242,6 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		{
 			szBuffer.append(L" ");
 			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_NEAREST_CITY"));
-		}
-	}
-
-	//int iGoldTimes100 = 0;
-	//int iResearchTimes100 = 0;
-
-	//if (m_aiYield[YIELD_COMMERCE])
-	//{
-	//	iGoldTimes100 = m_aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_GOLD);
-	//	iResearchTimes100 = m_aiYield[YIELD_COMMERCE] * kPlayer.getCommercePercent(COMMERCE_RESEARCH);
-	//}
-
-	//iGoldTimes100 += m_aiCommerce[COMMERCE_GOLD] * 100;
-	//iResearchTimes100 += m_aiCommerce[COMMERCE_RESEARCH] * 100;
-
-	//if (iGoldTimes100)
-	if (m_aiCommerce[COMMERCE_GOLD])
-	{
-		if (!m_aiCommerce[COMMERCE_GOLD]->isConstantZero())
-		{
-			if (!bFirst)
-			{
-				szBuffer.append(L", ");
-			}
-			else
-			{
-				bFirst = false;
-			}
-			CvWString szTemp;
-			szBuffer.append(L" ");
-			m_aiCommerce[COMMERCE_GOLD]->buildDisplayString(szBuffer);
-			szTemp.Format(L"%c", GC.getCommerceInfo(COMMERCE_GOLD).getChar());
-			szBuffer.append(szTemp);
-		}
-	}
-	//CvTeam& kTeam = GET_TEAM(kUnit.getTeam());
-	//if (iResearchTimes100)
-	if (m_aiCommerce[COMMERCE_RESEARCH])
-	{
-		if (!m_aiCommerce[COMMERCE_RESEARCH]->isConstantZero())
-		{
-			if (!bFirst)
-			{
-				szBuffer.append(L", ");
-			}
-			else
-			{
-				bFirst = false;
-			}
-			CvWString szTemp;
-			szBuffer.append(L" ");
-			m_aiCommerce[COMMERCE_RESEARCH]->buildDisplayString(szBuffer);
-			szTemp.Format(L"%c", GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
-			szBuffer.append(szTemp);
 		}
 	}
 
@@ -1604,18 +1310,13 @@ void CvOutcome::getCheckSum(uint32_t& iSum) const
 	CheckSum(iSum, m_eBonusType);
 	CheckSum(iSum, m_iGPP);
 	CheckSum(iSum, m_eGPUnitType);
-	for (int i=0; i<NUM_YIELD_TYPES; i++)
+	const std::vector<CvModEntry*>& amounts = m_grant.amounts();
+	for (size_t i = 0; i < amounts.size(); ++i)
 	{
-		if (m_aiYield[i])
-			m_aiYield[i]->getCheckSum(iSum);
-	}
-	for (int i=0; i<NUM_COMMERCE_TYPES; i++)
-	{
-		if (m_aiCommerce[i])
-			m_aiCommerce[i]->getCheckSum(iSum);
+		CheckSum(iSum, amounts[i]->value);
+		CheckSum(iSum, amounts[i]->rangeMax);
 	}
 	CheckSum(iSum, m_iHappinessTimer);
-	CheckSum(iSum, m_iPopulationBoost);
 	if (m_iReduceAnarchyLength)
 		m_iReduceAnarchyLength->getCheckSum(iSum);
 	m_Properties.getCheckSum(iSum);

@@ -28,16 +28,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SALTPETER",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_SALTPETER_1",
-      "grant": {
-       "commerce": {
-        "plot": {
-         "flat": 2
-        }
-       }
-      }
-     }
+     { "text": "TXT_KEY_EVENT_SALTPETER_1", "commerce": { "plot": { "flat": 2 } } }
     ]
    }
   }

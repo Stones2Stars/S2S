@@ -18,8 +18,18 @@
      {
       "text": "TXT_KEY_EVENT_CURE_FOR_CANCER_1",
       "announcement": "TXT_KEY_EVENT_WORLD_CURE_FOR_CANCER_1",
-      "grant": { "health": { "buildings": { "BUILDING_HOSPITAL": 5 } } },
-      "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_GOOD_TO_US", "mutual": false, "enabled": { "all": [ "IS_FOREIGN", { "HAS_MET": "self" } ] } } } }
+      "health": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 5 } } } },
+      "attitude": {
+       "world": {
+        "empires": {
+         "value": 1,
+         "duration": 50,
+         "reason": "TXT_KEY_MEMORY_EVENT_GOOD_TO_US",
+         "mutual": false,
+         "enabled": { "all": [ "IS_FOREIGN", { "HAS_MET": "self" } ] }
+        }
+       }
+      }
      }
     ]
    }

@@ -9,7 +9,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_HURRICANE_1", "destroy": { "building": "random" } },
-     { "text": "TXT_KEY_EVENT_HURRICANE_2", "population": -1 }
+     { "text": "TXT_KEY_EVENT_HURRICANE_2", "grant": { "population": { "city": { "flat": -1 } } } }
     ]
    }
   }

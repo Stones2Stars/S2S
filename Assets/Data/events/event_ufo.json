@@ -15,28 +15,22 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_UFO_1",
-      "grant": {
-       "research": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 5 } },
-       "espionage": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 10 } },
-       "happiness": { "buildings": { "BUILDING_SECRET_ARMY_BASE": -4 } }
-      }
+      "research": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 5 } } } },
+      "espionage": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 10 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": -4 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_UFO_2",
-      "gold": -500,
-      "grant": {
-       "culture": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 10 } },
-       "espionage": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 2 } }
-      }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "culture": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 10 } } } },
+      "espionage": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 2 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_UFO_3",
-      "gold": -2000,
-      "grant": {
-       "culture": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 15 } },
-       "gold": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 10 } },
-       "happiness": { "buildings": { "BUILDING_SECRET_ARMY_BASE": 2 } }
-      }
+      "grant": { "gold": { "empire": { "flat": -2000 } } },
+      "gold": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 10 } } } },
+      "culture": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 15 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_SECRET_ARMY_BASE": { "flat": 2 } } } }
      }
     ]
    }

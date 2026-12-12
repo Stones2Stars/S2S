@@ -11,7 +11,7 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BREAKTHROUGH_1", "research": { "percent": 50 } }
+     { "text": "TXT_KEY_EVENT_BREAKTHROUGH_1", "grant": { "research": { "empire": { "percent": 50 } } } }
     ]
    }
   }

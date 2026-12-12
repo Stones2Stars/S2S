@@ -33,9 +33,7 @@
    ]
   }
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "cost": {
   "research": 2364
  },

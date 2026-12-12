@@ -18,8 +18,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CITY_RUINS",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CITY_RUINS_1", "research": { "percent": 15 } },
-     { "text": "TXT_KEY_EVENT_CITY_RUINS_2", "gold": -150, "research": { "percent": 15 }, "fires": { "value": "EVENT_CITY_RUINS_3", "chance": 50 } }
+     { "text": "TXT_KEY_EVENT_CITY_RUINS_1", "grant": { "research": { "empire": { "percent": 15 } } } },
+     {
+      "text": "TXT_KEY_EVENT_CITY_RUINS_2",
+      "grant": { "gold": { "empire": { "flat": -150 } }, "research": { "empire": { "percent": 15 } } },
+      "fires": { "value": "EVENT_CITY_RUINS_3", "chance": 50 }
+     }
     ]
    }
   }

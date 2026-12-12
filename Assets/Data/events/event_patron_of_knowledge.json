@@ -13,11 +13,11 @@
    "announcement": [ { "value": "TXT_KEY_EVENTTRIGGER_PATRON_OF_KNOWLEDGE_1" }, { "value": "TXT_KEY_EVENTTRIGGER_PATRON_OF_KNOWLEDGE_2" } ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_PATRON_OF_KNOWLEDGE_1", "research": { "percent": 45 } },
+     { "text": "TXT_KEY_EVENT_PATRON_OF_KNOWLEDGE_1", "grant": { "research": { "empire": { "percent": 45 } } } },
      {
       "text": "TXT_KEY_EVENT_PATRON_OF_KNOWLEDGE_2",
-      "gold": -500,
-      "grant": { "research": { "buildings": { "BUILDING_LIBRARY": 4 } } }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "research": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 4 } } } }
      }
     ]
    }

@@ -23,40 +23,22 @@
      },
      {
       "text": "TXT_KEY_EVENT_IDITAROD_2",
-      "gold": {
-       "base": -500,
-       "random": 251
+      "grant": {
+       "gold": { "empire": { "flat": { "min": -500, "max": -250 } } },
+       "culture": { "city": { "flat": 500 } }
       },
-      "culture": 500,
-      "happiness": {
-       "duration": 30
-      }
+      "happiness": { "city": { "duration": 30 } }
      },
      {
       "text": "TXT_KEY_EVENT_IDITAROD_3",
       "enabled": "TECH_MASS_MEDIA",
-      "gold": {
-       "base": -2000,
-       "random": 1001
-      },
-      "culture": 5000,
       "grant": {
-       "gold": {
-        "buildings": {
-         "BUILDING_SLED_DOG_TRAINER": -3
-        }
-       },
-       "culture": {
-        "buildings": {
-         "BUILDING_SLED_DOG_TRAINER": 2
-        }
-       },
-       "happiness": {
-        "buildings": {
-         "BUILDING_SLED_DOG_TRAINER": 2
-        }
-       }
-      }
+       "gold": { "empire": { "flat": { "min": -2000, "max": -1000 } } },
+       "culture": { "city": { "flat": 5000 } }
+      },
+      "gold": { "city": { "buildings": { "BUILDING_SLED_DOG_TRAINER": { "flat": -3 } } } },
+      "culture": { "city": { "buildings": { "BUILDING_SLED_DOG_TRAINER": { "flat": 2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_SLED_DOG_TRAINER": { "flat": 2 } } } }
      }
     ]
    }

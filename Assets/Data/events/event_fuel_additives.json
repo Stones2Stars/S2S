@@ -14,11 +14,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FUEL_ADDITIVES",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FUEL_ADDITIVES_1", "gold": { "base": 550, "random": 3501 } },
+     { "text": "TXT_KEY_EVENT_FUEL_ADDITIVES_1", "grant": { "gold": { "empire": { "flat": { "min": 550, "max": 4050 } } } } },
      {
       "text": "TXT_KEY_EVENT_FUEL_ADDITIVES_2",
-      "gold": { "base": 150, "random": 1001 },
-      "grant": { "health": { "empire": { "flat": 1 } } }
+      "grant": { "gold": { "empire": { "flat": { "min": 150, "max": 1150 } } } },
+      "health": { "empire": { "flat": 1 } }
      }
     ]
    }

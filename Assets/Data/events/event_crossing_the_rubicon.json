@@ -23,8 +23,18 @@
    "text": "TXT_KEY_EVENT_TRIGGER_CROSSING_THE_RUBICON",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CROSSING_THE_RUBICON_1", "announcement": "TXT_KEY_EVENT_WORLD_CROSSING_THE_RUBICON_1", "destroy": "self", "occupationTime": { "duration": 3 } },
-     { "text": "TXT_KEY_EVENT_CROSSING_THE_RUBICON_2", "announcement": "TXT_KEY_EVENT_WORLD_CROSSING_THE_RUBICON_2", "gold": -500, "promote": { "promotions": [ "PROMOTION_MORALE" ] } }
+     {
+      "text": "TXT_KEY_EVENT_CROSSING_THE_RUBICON_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_CROSSING_THE_RUBICON_1",
+      "destroy": "self",
+      "occupationTime": { "city": { "duration": 3 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_CROSSING_THE_RUBICON_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_CROSSING_THE_RUBICON_2",
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "promote": { "promotions": [ "PROMOTION_MORALE" ] }
+     }
     ]
    }
   }

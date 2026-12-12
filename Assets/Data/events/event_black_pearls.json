@@ -13,7 +13,7 @@
    "weight": 9,
    "text": "TXT_KEY_EVENT_TRIGGER_BLACK_PEARLS_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_BLACK_PEARLS",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BLACK_PEARLS_1", "grant": { "commerce": { "plot": { "flat": 2 } } } } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BLACK_PEARLS_1", "commerce": { "plot": { "flat": 2 } } } ] }
   }
  ]
 }

@@ -16,10 +16,15 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_1",
-      "grant": { "research": { "buildings": { "BUILDING_UNIVERSITY": 2 } }, "health": { "buildings": { "BUILDING_UNIVERSITY": 2 } } }
+      "research": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 2 } } } },
+      "health": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 2 } } } }
      },
      { "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_2", "grant": { "buildings": [ "BUILDING_HOSPITAL" ] } },
-     { "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_3", "gold": 150, "occupationTime": { "duration": 2 } }
+     {
+      "text": "TXT_KEY_EVENT_FAMOUS_DOCTOR_3",
+      "grant": { "gold": { "empire": { "flat": 150 } } },
+      "occupationTime": { "city": { "duration": 2 } }
+     }
     ]
    }
   }

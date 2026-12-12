@@ -8,7 +8,7 @@
    "announcement": [ "TXT_KEY_EVENTTRIGGER_SETBACK_1", "TXT_KEY_EVENTTRIGGER_SETBACK_2" ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SETBACK_1", "research": { "percent": -12 } }
+     { "text": "TXT_KEY_EVENT_SETBACK_1", "grant": { "research": { "empire": { "percent": -12 } } } }
     ]
    }
   }

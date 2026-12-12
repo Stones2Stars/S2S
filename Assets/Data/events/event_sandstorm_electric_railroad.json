@@ -28,10 +28,7 @@
        "route": "ROUTE_ELECTRIC_RAILROAD"
       }
      },
-     {
-      "text": "TXT_KEY_EVENT_SANDSTORM_2",
-      "gold": -45
-     }
+     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "grant": { "gold": { "empire": { "flat": -45 } } } }
     ]
    }
   }

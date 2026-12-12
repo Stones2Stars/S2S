@@ -47,15 +47,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_PIRATE_NAVY_1",
-      "grant": {
-       "units": [
-        {
-         "unit": "UNIT_PRIVATEER",
-         "count": 1
-        }
-       ],
-       "experience": 2
-      }
+      "grant": { "units": [ { "unit": "UNIT_PRIVATEER", "count": 1 } ], "experience": { "unit": { "flat": 2 } } }
      },
      {
       "text": "TXT_KEY_EVENT_PIRATE_NAVY_2",
@@ -67,10 +59,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_PIRATE_NAVY_3",
-      "gold": {
-       "base": 50,
-       "random": 2001
-      }
+      "grant": { "gold": { "empire": { "flat": { "min": 50, "max": 2050 } } } }
      }
     ]
    }

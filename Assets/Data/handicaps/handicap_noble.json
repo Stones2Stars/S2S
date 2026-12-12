@@ -178,9 +178,7 @@
    }
   }
  },
- "grants": {
-  "startingGold": 20
- },
+ "grants": { "startingGold": { "empire": { "flat": 20 } } },
  "identity": {
   "description": "TXT_KEY_HANDICAP_NOBLE",
   "help": "TXT_KEY_HANDICAP_NOBLE_HELP",

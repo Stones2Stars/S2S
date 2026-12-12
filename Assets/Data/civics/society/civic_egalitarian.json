@@ -245,9 +245,7 @@
  "policies": {
   "disallowInquisitions": true
  },
- "grants": {
-  "revolution": -50
- },
+ "grants": { "revolution": { "empire": { "flat": -50 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/society_egalitarism.dds"

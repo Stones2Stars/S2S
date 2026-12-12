@@ -70,22 +70,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_WALRUS",
-    "food": {
-     "base": 200,
-     "random": 625
-    },
-    "production": {
-     "base": 40,
-     "random": 10
-    },
-    "commerce": {
-     "base": 8,
-     "random": 12
+    "grant": {
+     "food": { "city": { "flat": { "min": 200, "max": 824 } } },
+     "production": { "city": { "flat": { "min": 40, "max": 49 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 19 } } }
     }
    },
    {
@@ -99,21 +90,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 200,
-     "random": 625
-    },
-    "production": {
-     "base": 40,
-     "random": 10
-    },
-    "commerce": {
-     "base": 8,
-     "random": 12
+    "grant": {
+     "food": { "city": { "flat": { "min": 200, "max": 824 } } },
+     "production": { "city": { "flat": { "min": 40, "max": 49 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 19 } } }
     }
    }
   ]

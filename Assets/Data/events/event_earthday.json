@@ -16,8 +16,8 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_EARTHDAY_1",
-      "happiness": { "empire": { "cities": { "duration": 10 } } },
-      "grant": { "happiness": { "empire": { "cities": { "flat": 1 } } }, "health": { "empire": { "cities": { "flat": 1 } } } }
+      "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } },
+      "health": { "empire": { "cities": { "flat": 1 } } }
      }
     ]
    }

@@ -15,9 +15,23 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SNAKEOIL",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SNAKEOIL_1", "gold": { "base": -50, "random": 26 }, "grant": { "health": { "buildings": { "BUILDING_DOCTORS_OFFICE": -1 } } } },
-     { "text": "TXT_KEY_EVENT_SNAKEOIL_2", "enabled": "TECH_MERCANTILISM", "grant": { "gold": { "buildings": { "BUILDING_DOCTORS_OFFICE": 2 } }, "health": { "buildings": { "BUILDING_DOCTORS_OFFICE": -2 } } } },
-     { "text": "TXT_KEY_EVENT_SNAKEOIL_3", "enabled": "TECH_MEDICINE", "gold": { "base": -200, "random": 101 }, "grant": { "happiness": { "empire": { "buildings": { "BUILDING_DOCTORS_OFFICE": 1 } } } } }
+     {
+      "text": "TXT_KEY_EVENT_SNAKEOIL_1",
+      "grant": { "gold": { "empire": { "flat": { "min": -50, "max": -25 } } } },
+      "health": { "city": { "buildings": { "BUILDING_DOCTORS_OFFICE": { "flat": -1 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SNAKEOIL_2",
+      "enabled": "TECH_MERCANTILISM",
+      "gold": { "city": { "buildings": { "BUILDING_DOCTORS_OFFICE": { "flat": 2 } } } },
+      "health": { "city": { "buildings": { "BUILDING_DOCTORS_OFFICE": { "flat": -2 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SNAKEOIL_3",
+      "enabled": "TECH_MEDICINE",
+      "grant": { "gold": { "empire": { "flat": { "min": -200, "max": -100 } } } },
+      "happiness": { "empire": { "buildings": { "BUILDING_DOCTORS_OFFICE": { "flat": 1 } } } }
+     }
     ]
    }
   }

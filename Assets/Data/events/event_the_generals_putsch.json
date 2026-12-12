@@ -32,10 +32,9 @@
      {
       "text": "TXT_KEY_EVENT_THE_GENERALS_PUTSCH_2",
       "announcement": "TXT_KEY_EVENT_WORLD_THE_GENERALS_PUTSCH_2",
-      "gold": -1500,
-      "grant": { "units": [ { "unit": "UNIT_INFANTRY", "count": 3 } ] },
+      "grant": { "units": [ { "unit": "UNIT_INFANTRY", "count": 3 } ], "gold": { "empire": { "flat": -1500 } } },
       "destroy": "self",
-      "occupationTime": { "duration": 2 }
+      "occupationTime": { "city": { "duration": 2 } }
      },
      {
       "text": "TXT_KEY_EVENT_THE_GENERALS_PUTSCH_3",

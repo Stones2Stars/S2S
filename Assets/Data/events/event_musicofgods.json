@@ -11,14 +11,14 @@
      { "text": "TXT_KEY_EVENT_MUSICOFGODS_1" },
      {
       "text": "TXT_KEY_EVENT_MUSICOFGODS_2",
-      "gold": -2500,
-      "grant": {
-       "culture": {
+      "grant": { "gold": { "empire": { "flat": -2500 } } },
+      "culture": {
+       "city": {
         "buildings": {
-         "BUILDING_MAJOR_LEAGUE_STADIUM": 2,
-         "BUILDING_MINOR_LEAGUE_STADIUM": 2,
-         "BUILDING_FAIRGROUNDS": 2,
-         "BUILDING_SPEEDWAY": 2
+         "BUILDING_MAJOR_LEAGUE_STADIUM": { "flat": 2 },
+         "BUILDING_MINOR_LEAGUE_STADIUM": { "flat": 2 },
+         "BUILDING_FAIRGROUNDS": { "flat": 2 },
+         "BUILDING_SPEEDWAY": { "flat": 2 }
         }
        }
       }
@@ -26,30 +26,34 @@
      {
       "text": "TXT_KEY_EVENT_MUSICOFGODS_3",
       "enabled": "TECH_SUPERCONDUCTORS",
-      "gold": -2500,
-      "grant": {
-       "culture": {
+      "grant": { "gold": { "empire": { "flat": -2500 } } },
+      "gold": {
+       "city": {
         "buildings": {
-         "BUILDING_MAJOR_LEAGUE_STADIUM": 3,
-         "BUILDING_MINOR_LEAGUE_STADIUM": 3,
-         "BUILDING_FAIRGROUNDS": 3,
-         "BUILDING_SPEEDWAY": 3
+         "BUILDING_MAJOR_LEAGUE_STADIUM": { "flat": -5 },
+         "BUILDING_MINOR_LEAGUE_STADIUM": { "flat": -5 },
+         "BUILDING_FAIRGROUNDS": { "flat": -5 },
+         "BUILDING_SPEEDWAY": { "flat": -5 }
         }
-       },
-       "gold": {
+       }
+      },
+      "culture": {
+       "city": {
         "buildings": {
-         "BUILDING_MAJOR_LEAGUE_STADIUM": -5,
-         "BUILDING_MINOR_LEAGUE_STADIUM": -5,
-         "BUILDING_FAIRGROUNDS": -5,
-         "BUILDING_SPEEDWAY": -5
+         "BUILDING_MAJOR_LEAGUE_STADIUM": { "flat": 3 },
+         "BUILDING_MINOR_LEAGUE_STADIUM": { "flat": 3 },
+         "BUILDING_FAIRGROUNDS": { "flat": 3 },
+         "BUILDING_SPEEDWAY": { "flat": 3 }
         }
-       },
-       "happiness": {
+       }
+      },
+      "happiness": {
+       "city": {
         "buildings": {
-         "BUILDING_MAJOR_LEAGUE_STADIUM": 1,
-         "BUILDING_MINOR_LEAGUE_STADIUM": 1,
-         "BUILDING_FAIRGROUNDS": 1,
-         "BUILDING_SPEEDWAY": 1
+         "BUILDING_MAJOR_LEAGUE_STADIUM": { "flat": 1 },
+         "BUILDING_MINOR_LEAGUE_STADIUM": { "flat": 1 },
+         "BUILDING_FAIRGROUNDS": { "flat": 1 },
+         "BUILDING_SPEEDWAY": { "flat": 1 }
         }
        }
       }

@@ -4,11 +4,7 @@
   {
    "text": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_5",
    "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_5",
-   "action": {
-    "occupationTime": {
-     "duration": 10
-    }
-   }
+   "action": { "occupationTime": { "city": { "duration": 10 } } }
   }
  ]
 }

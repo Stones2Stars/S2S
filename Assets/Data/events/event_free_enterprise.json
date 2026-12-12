@@ -7,7 +7,11 @@
    "text": "TXT_KEY_EVENT_TRIGGER_FREE_ENTERPRISE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FREE_ENTERPRISE_1", "announcement": "TXT_KEY_EVENT_WORLD_FREE_ENTERPRISE_1", "gold": -2500 },
+     {
+      "text": "TXT_KEY_EVENT_FREE_ENTERPRISE_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_FREE_ENTERPRISE_1",
+      "grant": { "gold": { "empire": { "flat": -2500 } } }
+     },
      { "text": "TXT_KEY_EVENT_FREE_ENTERPRISE_2", "announcement": "TXT_KEY_EVENT_WORLD_FREE_ENTERPRISE_2" }
     ]
    }

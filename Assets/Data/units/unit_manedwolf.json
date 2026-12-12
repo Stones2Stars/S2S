@@ -69,21 +69,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 5,
-     "random": 5
-    },
-    "production": {
-     "base": 1,
-     "random": 1
-    },
-    "commerce": {
-     "base": 3,
-     "random": 1
+    "grant": {
+     "food": { "city": { "flat": { "min": 5, "max": 9 } } },
+     "production": { "city": { "flat": 1 } },
+     "commerce": { "city": { "flat": 3 } }
     }
    }
   ]

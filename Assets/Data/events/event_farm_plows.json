@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FARM_PLOWS",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TRIGGER_FARM_PLOWS_1", "gold": { "base": 150, "random": 151 } }
+     { "text": "TXT_KEY_EVENT_TRIGGER_FARM_PLOWS_1", "grant": { "gold": { "empire": { "flat": { "min": 150, "max": 300 } } } } }
     ]
    }
   }

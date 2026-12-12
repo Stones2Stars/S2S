@@ -8,7 +8,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FISHING_BOATS_SUNK",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FISHING_BOATS_SUNK_1", "gold": -150 },
+     { "text": "TXT_KEY_EVENT_FISHING_BOATS_SUNK_1", "grant": { "gold": { "empire": { "flat": -150 } } } },
      { "text": "TXT_KEY_EVENT_FISHING_BOATS_SUNK_2", "destroy": { "improvement": "IMPROVEMENT_FISHING_BOATS" } }
     ]
    }

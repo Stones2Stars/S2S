@@ -17,8 +17,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_LOCAL_MILLS",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_LOCAL_MILLS_1", "grant": { "production": { "plot": { "flat": 2 } } } },
-     { "text": "TXT_KEY_EVENT_LOCAL_MILLS_2", "gold": { "base": -2650, "random": 2501 }, "grant": { "production": { "plot": { "flat": 4 } } } }
+     { "text": "TXT_KEY_EVENT_LOCAL_MILLS_1", "production": { "plot": { "flat": 2 } } },
+     {
+      "text": "TXT_KEY_EVENT_LOCAL_MILLS_2",
+      "grant": { "gold": { "empire": { "flat": { "min": -2650, "max": -150 } } } },
+      "production": { "plot": { "flat": 4 } }
+     }
     ]
    }
   }

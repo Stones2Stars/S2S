@@ -73,25 +73,16 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_CRAB",
-    "food": 2,
-    "commerce": 1
+    "grant": { "food": { "city": { "flat": 2 } }, "commerce": { "city": { "flat": 1 } } }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 8,
-    "spawns": {
-     "unit": "UNIT_TALESOF_CRAB",
-     "toCity": true
-    },
-    "food": 2,
-    "commerce": 1
+    "spawns": { "unit": "UNIT_TALESOF_CRAB", "toCity": true },
+    "grant": { "food": { "city": { "flat": 2 } }, "commerce": { "city": { "flat": 1 } } }
    },
    {
     "requires": {
@@ -103,12 +94,9 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 85,
-    "food": 2,
-    "commerce": 1
+    "grant": { "food": { "city": { "flat": 2 } }, "commerce": { "city": { "flat": 1 } } }
    }
   ]
  },

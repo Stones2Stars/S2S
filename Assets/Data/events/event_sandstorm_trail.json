@@ -9,7 +9,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_SANDSTORM_1", "destroy": { "route": "ROUTE_TRAIL" } },
-     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "gold": -10 }
+     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "grant": { "gold": { "empire": { "flat": -10 } } } }
     ]
    }
   }

@@ -10,20 +10,23 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_ASSASSIN_DISCOVERED_1",
-      "grant": { "espionage": 2000 },
+      "grant": { "espionage": { "empire": { "flat": 2000 } } },
       "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }
      },
      {
       "text": "TXT_KEY_EVENT_ASSASSIN_DISCOVERED_2",
-      "gold": -400,
-      "grant": { "espionage": 2500, "units": [ { "unit": "UNIT_GREAT_SPY", "count": 1 } ] },
+      "grant": {
+       "espionage": { "empire": { "flat": 2500 } },
+       "units": [ { "unit": "UNIT_GREAT_SPY", "count": 1 } ],
+       "gold": { "empire": { "flat": -400 } }
+      },
       "attitude": { "value": -1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_BAD" }
      },
      {
       "text": "TXT_KEY_EVENT_ASSASSIN_DISCOVERED_3",
       "happiness": { "empire": { "cities": { "duration": 15 } } },
+      "upkeep": { "empire": { "freeCivilian": { "flat": 10 } } },
       "grant": {
-       "upkeep": { "empire": { "freeCivilian": 10 } },
        "units": [
         { "unit": "UNIT_AXEMAN", "count": 1, "enabled": "TECH_BRONZE_WORKING" },
         { "unit": "UNIT_STONE_AXEMAN", "count": 1, "disabled": "TECH_BRONZE_WORKING" }

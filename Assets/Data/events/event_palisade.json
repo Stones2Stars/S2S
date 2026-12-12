@@ -8,8 +8,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_PALISADE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_PALISADE_1", "gold": -5 },
-     { "text": "TXT_KEY_EVENT_PALISADE_2", "gold": -1, "fires": { "value": "EVENT_DESTROY_PALISADE", "chance": 25 } },
+     { "text": "TXT_KEY_EVENT_PALISADE_1", "grant": { "gold": { "empire": { "flat": -5 } } } },
+     { "text": "TXT_KEY_EVENT_PALISADE_2", "grant": { "gold": { "empire": { "flat": -1 } } }, "fires": { "value": "EVENT_DESTROY_PALISADE", "chance": 25 } },
      { "text": "TXT_KEY_EVENT_PALISADE_3", "fires": { "value": "EVENT_DESTROY_PALISADE", "chance": 50 } }
     ]
    }

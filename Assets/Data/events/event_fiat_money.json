@@ -23,10 +23,28 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FIAT_MONEY_1", "disabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 }, "announcement": "TXT_KEY_EVENT_WORLD_FIAT_MONEY_1", "gold": 6250, "grant": { "inflation": 8 } },
+     {
+      "text": "TXT_KEY_EVENT_FIAT_MONEY_1",
+      "disabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 },
+      "announcement": "TXT_KEY_EVENT_WORLD_FIAT_MONEY_1",
+      "inflation": { "empire": { "percent": 8 } },
+      "grant": { "gold": { "empire": { "flat": 6250 } } }
+     },
      { "text": "TXT_KEY_EVENT_FIAT_MONEY_2", "disabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 }, "announcement": "TXT_KEY_EVENT_WORLD_FIAT_MONEY_2" },
-     { "text": "TXT_KEY_EVENT_MORE_FIAT_MONEY_1", "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 }, "announcement": "TXT_KEY_EVENT_WORLD_MORE_FIAT_MONEY_1", "gold": 10000, "grant": { "inflation": 15 } },
-     { "text": "TXT_KEY_EVENT_MORE_FIAT_MONEY_2", "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 }, "announcement": "TXT_KEY_EVENT_WORLD_MORE_FIAT_MONEY_2", "hurryAnger": { "empire": { "cities": { "duration": 100 } } }, "grant": { "inflation": -15 } }
+     {
+      "text": "TXT_KEY_EVENT_MORE_FIAT_MONEY_1",
+      "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 },
+      "announcement": "TXT_KEY_EVENT_WORLD_MORE_FIAT_MONEY_1",
+      "inflation": { "empire": { "percent": 15 } },
+      "grant": { "gold": { "empire": { "flat": 10000 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MORE_FIAT_MONEY_2",
+      "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 },
+      "announcement": "TXT_KEY_EVENT_WORLD_MORE_FIAT_MONEY_2",
+      "hurryAnger": { "empire": { "cities": { "duration": 100 } } },
+      "inflation": { "empire": { "percent": -15 } }
+     }
     ]
    }
   }

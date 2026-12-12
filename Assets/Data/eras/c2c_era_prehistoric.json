@@ -47,9 +47,7 @@
    "flat": 7
   }
  },
- "grants": {
-  "startingGold": 10
- },
+ "grants": { "startingGold": { "empire": { "flat": 10 } } },
  "ui": {
   "art": {
    "icon": "Art/Interface/mainscreen/Era/Prehistoric.dds"

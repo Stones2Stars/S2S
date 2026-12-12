@@ -15,10 +15,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_BETTER_COAL",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BETTER_COAL_1", "grant": { "production": { "empire": { "buildings": { "BUILDING_COAL_PLANT": 5 } } } } },
+     { "text": "TXT_KEY_EVENT_BETTER_COAL_1", "production": { "empire": { "buildings": { "BUILDING_COAL_PLANT": { "flat": 5 } } } } },
      {
       "text": "TXT_KEY_EVENT_BETTER_COAL_2",
-      "grant": { "production": { "empire": { "buildings": { "BUILDING_DRYDOCK": 3 } } }, "health": { "empire": { "buildings": { "BUILDING_DRYDOCK": 2 } } } }
+      "production": { "empire": { "buildings": { "BUILDING_DRYDOCK": { "flat": 3 } } } },
+      "health": { "empire": { "buildings": { "BUILDING_DRYDOCK": { "flat": 2 } } } }
      }
     ]
    }

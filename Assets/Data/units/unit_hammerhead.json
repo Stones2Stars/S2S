@@ -65,25 +65,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_HAMMERHEAD",
-     "toCity": true
-    },
-    "food": {
-     "base": 80,
-     "random": 70
-    },
-    "production": {
-     "base": 15,
-     "random": 15
-    },
-    "commerce": {
-     "base": 4,
-     "random": 12
+    "spawns": { "unit": "UNIT_TALESOF_HAMMERHEAD", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 149 } } },
+     "production": { "city": { "flat": { "min": 15, "max": 29 } } },
+     "commerce": { "city": { "flat": { "min": 4, "max": 15 } } }
     }
    },
    {
@@ -96,21 +84,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 80,
-     "random": 70
-    },
-    "production": {
-     "base": 15,
-     "random": 15
-    },
-    "commerce": {
-     "base": 4,
-     "random": 12
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 149 } } },
+     "production": { "city": { "flat": { "min": 15, "max": 29 } } },
+     "commerce": { "city": { "flat": { "min": 4, "max": 15 } } }
     }
    }
   ]

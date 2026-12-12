@@ -48,6 +48,9 @@ public:
 	// LOAD-TIME ONLY: walk every top-level MODIFIER-FAMILY key of an entity (a non-reserved, object-valued key --
 	// json §1; jsonClassifyKey is the recognizer) and COMPILE it. The one place a family string is ever read.
 	void parseEntity(const picojson::object& entity);
+	///<summary>LOAD-TIME ONLY: compile every object-valued key of `channels` as a §6 address through the same walk,
+	/// with no family classification -- the caller owns which keys are channels (a grant's amounts, json §5).</summary>
+	void parseChannels(const picojson::object& channels);
 	void clearParsed();   // frees the entries + resets (the dtor body; the clear-first half of the section re-map)
 
 	// LOAD-TIME ONLY (the readJson general reverse pass -- docs/cascade.md §1 (reverse lookups are populated once, at load), modifier.md §4): land ONE

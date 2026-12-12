@@ -13,7 +13,7 @@
       "attitude": { "value": -1, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_BAD_TO_US", "mutual": false },
       "fires": "EVENT_FAUX_PAS_OTHER_1"
      },
-     { "text": "TXT_KEY_EVENT_FAUX_PAS_2", "gold": -150, "fires": "EVENT_FAUX_PAS_OTHER_2" }
+     { "text": "TXT_KEY_EVENT_FAUX_PAS_2", "grant": { "gold": { "empire": { "flat": -150 } } }, "fires": "EVENT_FAUX_PAS_OTHER_2" }
     ]
    }
   }

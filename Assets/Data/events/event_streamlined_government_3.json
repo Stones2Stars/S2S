@@ -3,7 +3,7 @@
  "triggers": [
   {
    "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_3",
-   "action": { "grant": { "inflation": { "empire": { "percent": -5 } } } }
+   "action": { "inflation": { "empire": { "percent": -5 } } }
   }
  ]
 }

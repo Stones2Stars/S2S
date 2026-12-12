@@ -47,25 +47,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_RAY_EAGLE",
-     "toCity": true
-    },
-    "food": {
-     "base": 10,
-     "random": 15
-    },
-    "production": {
-     "base": 2,
-     "random": 2
-    },
-    "commerce": {
-     "base": 4,
-     "random": 1
+    "spawns": { "unit": "UNIT_TALESOF_RAY_EAGLE", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 10, "max": 24 } } },
+     "production": { "city": { "flat": { "min": 2, "max": 3 } } },
+     "commerce": { "city": { "flat": 4 } }
     }
    },
    {
@@ -78,21 +66,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 10,
-     "random": 15
-    },
-    "production": {
-     "base": 2,
-     "random": 2
-    },
-    "commerce": {
-     "base": 4,
-     "random": 1
+    "grant": {
+     "food": { "city": { "flat": { "min": 10, "max": 24 } } },
+     "production": { "city": { "flat": { "min": 2, "max": 3 } } },
+     "commerce": { "city": { "flat": 4 } }
     }
    }
   ]

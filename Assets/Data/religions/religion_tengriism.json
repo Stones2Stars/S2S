@@ -31,10 +31,7 @@
    ]
   }
  },
- "grants": {
-  "freeUnit": "UNIT_TENGRI_MISSIONARY",
-  "numFreeUnits": 1
- },
+ "grants": { "freeUnit": "UNIT_TENGRI_MISSIONARY", "numFreeUnits": { "empire": { "flat": 1 } } },
  "ai": {
   "flavours": [
    {

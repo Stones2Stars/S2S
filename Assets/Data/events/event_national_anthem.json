@@ -13,7 +13,7 @@
    "weight": 200,
    "text": "TXT_KEY_EVENT_NATIONAL_ANTHEM",
    "announcement": "TXT_KEY_EVENTTRIGGER_NATIONAL_ANTHEM",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_NATIONAL_ANTHEM_1", "grant": { "happiness": { "city": { "flat": 10 } } } } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_NATIONAL_ANTHEM_1", "happiness": { "city": { "flat": 10 } } } ] }
   }
  ]
 }

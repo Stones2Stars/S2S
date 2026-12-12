@@ -27,8 +27,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_MOTHER_LODE_SILVER",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_MOTHER_LODE_1", "gold": { "base": 200, "random": 401 } },
-     { "text": "TXT_KEY_EVENT_MOTHER_LODE_2", "gold": -100, "fires": { "value": "EVENT_MOTHER_LODE_3", "chance": 50 } }
+     { "text": "TXT_KEY_EVENT_MOTHER_LODE_1", "grant": { "gold": { "empire": { "flat": { "min": 200, "max": 600 } } } } },
+     { "text": "TXT_KEY_EVENT_MOTHER_LODE_2", "grant": { "gold": { "empire": { "flat": -100 } } }, "fires": { "value": "EVENT_MOTHER_LODE_3", "chance": 50 } }
     ]
    }
   }

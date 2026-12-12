@@ -48,10 +48,7 @@
    ]
   }
  },
- "grants": {
-  "freeUnit": "UNIT_ANDEAN_MISSIONARY",
-  "numFreeUnits": 1
- },
+ "grants": { "freeUnit": "UNIT_ANDEAN_MISSIONARY", "numFreeUnits": { "empire": { "flat": 1 } } },
  "ai": {
   "flavours": [
    {

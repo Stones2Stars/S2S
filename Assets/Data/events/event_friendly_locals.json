@@ -12,8 +12,8 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FRIENDLY_LOCALS_1", "grant": { "experience": 1 } },
-     { "text": "TXT_KEY_EVENT_FRIENDLY_LOCALS_2", "gold": -25, "grant": { "experience": 4 } }
+     { "text": "TXT_KEY_EVENT_FRIENDLY_LOCALS_1", "grant": { "experience": { "unit": { "flat": 1 } } } },
+     { "text": "TXT_KEY_EVENT_FRIENDLY_LOCALS_2", "grant": { "experience": { "unit": { "flat": 4 } }, "gold": { "empire": { "flat": -25 } } } }
     ]
    }
   }

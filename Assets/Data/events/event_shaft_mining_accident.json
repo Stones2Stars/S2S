@@ -8,9 +8,17 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_MINING_ACCIDENT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_MINING_ACCIDENT_1", "gold": -200 },
-     { "text": "TXT_KEY_EVENT_MINING_ACCIDENT_2", "gold": -125, "destroy": { "improvement": "IMPROVEMENT_SHAFT_MINE" } },
-     { "text": "TXT_KEY_EVENT_MINING_ACCIDENT_3", "hurryAnger": { "duration": 30 }, "destroy": { "improvement": "IMPROVEMENT_SHAFT_MINE" } }
+     { "text": "TXT_KEY_EVENT_MINING_ACCIDENT_1", "grant": { "gold": { "empire": { "flat": -200 } } } },
+     {
+      "text": "TXT_KEY_EVENT_MINING_ACCIDENT_2",
+      "grant": { "gold": { "empire": { "flat": -125 } } },
+      "destroy": { "improvement": "IMPROVEMENT_SHAFT_MINE" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MINING_ACCIDENT_3",
+      "hurryAnger": { "city": { "duration": 30 } },
+      "destroy": { "improvement": "IMPROVEMENT_SHAFT_MINE" }
+     }
     ]
    }
   }

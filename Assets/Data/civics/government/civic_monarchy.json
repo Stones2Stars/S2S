@@ -326,9 +326,7 @@
  "policies": {
   "fixedBorders": true
  },
- "grants": {
-  "revolution": 50
- },
+ "grants": { "revolution": { "empire": { "flat": 50 } } },
  "ai": {
   "flavours": [
    {

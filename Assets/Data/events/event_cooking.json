@@ -13,7 +13,7 @@
    "announcement": "TXT_KEY_EVENT_COOKING_WN",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_COOKING", "research": { "techs": { "TECH_COOKING": { "percent": 70 } } } }
+     { "text": "TXT_KEY_EVENT_COOKING", "grant": { "research": { "empire": { "techs": { "TECH_COOKING": { "percent": 70 } } } } } }
     ]
    }
   }

@@ -15,7 +15,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_ARCHERY_FOUNDED_1", "grant": { "units": [ { "unit": "UNIT_ARCHER", "count": 1 } ] } },
-     { "text": "TXT_KEY_EVENT_ARCHERY_FOUNDED_2", "gold": -1000, "grant": { "units": [ { "unit": "UNIT_ARCHER", "count": 5 } ] } }
+     { "text": "TXT_KEY_EVENT_ARCHERY_FOUNDED_2", "grant": { "units": [ { "unit": "UNIT_ARCHER", "count": 5 } ], "gold": { "empire": { "flat": -1000 } } } }
     ]
    }
   }

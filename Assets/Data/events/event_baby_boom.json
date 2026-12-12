@@ -11,8 +11,8 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BABY_BOOM_1", "food": { "empire": { "cities": { "flat": 150 } } } },
-     { "text": "TXT_KEY_EVENT_BABY_BOOM_2", "gold": -250, "food": { "empire": { "cities": { "flat": 350 } } } }
+     { "text": "TXT_KEY_EVENT_BABY_BOOM_1", "grant": { "food": { "empire": { "cities": { "flat": 150 } } } } },
+     { "text": "TXT_KEY_EVENT_BABY_BOOM_2", "grant": { "gold": { "empire": { "flat": -250 } }, "food": { "empire": { "cities": { "flat": 350 } } } } }
     ]
    }
   }

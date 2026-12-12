@@ -14,8 +14,13 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_TANNERY_GLUE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TANNERY_GLUE_1", "grant": { "commerce": { "buildings": { "BUILDING_TANNERY": 2 } } } },
-     { "text": "TXT_KEY_EVENT_TANNERY_GLUE_2", "gold": -125, "grant": { "commerce": { "buildings": { "BUILDING_TANNERY": 3 } }, "production": { "buildings": { "BUILDING_RIVER_PORT": 1 } } } }
+     { "text": "TXT_KEY_EVENT_TANNERY_GLUE_1", "commerce": { "city": { "buildings": { "BUILDING_TANNERY": { "flat": 2 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_TANNERY_GLUE_2",
+      "grant": { "gold": { "empire": { "flat": -125 } } },
+      "commerce": { "city": { "buildings": { "BUILDING_TANNERY": { "flat": 3 } } } },
+      "production": { "city": { "buildings": { "BUILDING_RIVER_PORT": { "flat": 1 } } } }
+     }
     ]
    }
   }

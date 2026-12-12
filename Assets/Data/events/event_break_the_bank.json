@@ -8,8 +8,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_BREAK_THE_BANK",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BREAK_THE_BANK_1", "gold": { "base": 300, "random": 1001 } },
-     { "text": "TXT_KEY_EVENT_BREAK_THE_BANK_2", "happiness": { "duration": 20 } }
+     { "text": "TXT_KEY_EVENT_BREAK_THE_BANK_1", "grant": { "gold": { "empire": { "flat": { "min": 300, "max": 1300 } } } } },
+     { "text": "TXT_KEY_EVENT_BREAK_THE_BANK_2", "happiness": { "city": { "duration": 20 } } }
     ]
    }
   }

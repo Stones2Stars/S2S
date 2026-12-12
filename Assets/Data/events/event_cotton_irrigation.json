@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_COTTON_IRRIGATION",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_COTTON_IRRIGATION_1", "grant": { "food": { "plot": { "flat": -1 } }, "production": { "plot": { "flat": 3 } } } },
+     { "text": "TXT_KEY_EVENT_COTTON_IRRIGATION_1", "food": { "plot": { "flat": -1 } }, "production": { "plot": { "flat": 3 } } },
      { "text": "TXT_KEY_EVENT_COTTON_IRRIGATION_2" }
     ]
    }

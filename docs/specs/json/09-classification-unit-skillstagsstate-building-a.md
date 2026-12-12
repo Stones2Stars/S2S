@@ -196,22 +196,24 @@ restricts nothing and is one. The question is whose property it is, never who is
   > by `unitAI`, or the engine's choice when absent; the engine places a spawn only on a plot holding no units — only
   > movement and combat keep warring units apart and the plot itself enforces nothing, so a created unit, which
   > neither moves nor fights to get there, is kept off other units by its placement. Warring units that share a plot
-  > anyway coexist until one moves off; that is accepted, never a defect to build around · **`places`** a bonus or a feature (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one), or one of
+  > anyway coexist until one moves off; that is accepted, never a defect to build around · **`places`** a bonus, a feature or an improvement on the plot (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one; a list places each, `[ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ]`), or one of
   > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice ·
   > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot · **`promote`** `{promotions}` ·
-  > **`fires`** a trigger · **`consumes`** the unit · reused families for one-shot yields
-  > (`food`/`production`/`commerce`/`gold`/…), `greatPeople`/`population`/`revolution`, `PROPERTY_*`;
+  > **`fires`** a trigger · **`consumes`** the unit · **`grant`** what the outcome hands over once, the §5 grant
+  > payload with each amount a full §6 address (`"grant": { "food": { "city": { "flat": { "min": 10, "max": 19 } } },
+  > "gold": { "empire": { "flat": 5 } } }`), handed over by the same applier every plane calls · `greatPeople`/
+  > `revolution`, `PROPERTY_*`;
   > `collateral` `{ damage, limit, maxUnits? }` as a one-shot damages the units on the plot it lands on as a siege
   > unit's or a nuke's collateral does — `damage` percent, never past `limit`, all units when `maxUnits` is absent;
-  > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { "duration": N }`**, N turns, landing on
-  > the object of its scope in the context: `happiness: { "duration": 5 }` is happy turns, `hurryAnger` hurry
-  > anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes ·
-  > a one-shot `research` lands on the research in progress, or on one tech by the §6 named-entity key
-  > (`"research": { "techs": { "TECH_X": { "percent": 70 } } }`); `{ "percent": N }` on any one-shot yield is N
-  > percent of what that yield holds — a tech's cost for `research`, the stored food for `food` · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
-  > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom` (the CvOutcome
-  > engine/dispatch is unchanged, just JSON-loaded; conditions eval through `cascadeEvalCondition`, no BoolExpr
-  > round-trip). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See
+  > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { <scope>: { "duration": N } }`**, N turns, landing on
+  > the object of its scope in the context: `happiness: { "city": { "duration": 5 } }` is happy turns, `hurryAnger`
+  > hurry anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes ·
+  > a granted `research` lands on the research in progress, or on one tech by the §6 named-entity key
+  > (`"research": { "empire": { "techs": { "TECH_X": { "percent": 70 } } } }`); a `percent` on a granted amount is
+  > N percent of what that channel holds — a tech's cost for `research`, the stored food for `food` · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
+  > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom`
+  > (conditions eval through `cascadeEvalCondition`, no BoolExpr round-trip; the `grant` parses and applies as every
+  > grant does). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See
   > [mission-outcome-system.md](../../reference/mission-outcome-system.md).
 
 A **building's** `grants.traits` (a whole trait conferred on the **OWNER** empire *while the building is active*, reverting

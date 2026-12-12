@@ -25,38 +25,19 @@
      {
       "text": "TXT_KEY_EVENT_LABOR_UNIONS_1",
       "announcement": "TXT_KEY_NEWS_EVENT_LABOR_UNIONS_1",
-      "gold": -500,
-      "grant": {
-       "health": {
-        "empire": {
-         "buildings": {
-          "BUILDING_FACTORY": 1,
-          "BUILDING_COAL_PLANT": 1
-         }
-        }
-       }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "health": {
+       "empire": { "buildings": { "BUILDING_FACTORY": { "flat": 1 }, "BUILDING_COAL_PLANT": { "flat": 1 } } }
       }
      },
      {
       "text": "TXT_KEY_EVENT_LABOR_UNIONS_2",
       "announcement": "TXT_KEY_NEWS_EVENT_LABOR_UNIONS_2",
-      "grant": {
-       "production": {
-        "empire": {
-         "buildings": {
-          "BUILDING_FACTORY": 2,
-          "BUILDING_COAL_PLANT": 2
-         }
-        }
-       },
-       "happiness": {
-        "empire": {
-         "buildings": {
-          "BUILDING_FACTORY": -2,
-          "BUILDING_COAL_PLANT": -2
-         }
-        }
-       }
+      "production": {
+       "empire": { "buildings": { "BUILDING_FACTORY": { "flat": 2 }, "BUILDING_COAL_PLANT": { "flat": 2 } } }
+      },
+      "happiness": {
+       "empire": { "buildings": { "BUILDING_FACTORY": { "flat": -2 }, "BUILDING_COAL_PLANT": { "flat": -2 } } }
       }
      }
     ]

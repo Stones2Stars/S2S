@@ -70,14 +70,10 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_RUNNING_BULLS",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_RUNNING_BULLS_1",
-      "culture": 1000
-     },
+     { "text": "TXT_KEY_EVENT_RUNNING_BULLS_1", "grant": { "culture": { "city": { "flat": 1000 } } } },
      {
       "text": "TXT_KEY_EVENT_RUNNING_BULLS_2",
-      "gold": -175,
-      "culture": 2000
+      "grant": { "gold": { "empire": { "flat": -175 } }, "culture": { "city": { "flat": 2000 } } }
      }
     ]
    }

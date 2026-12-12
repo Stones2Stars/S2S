@@ -94,25 +94,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CIGARETTE_SMOKER",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_1",
-      "gold": -150
-     },
-     {
-      "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_2",
-      "gold": -50,
-      "destroy": {
-       "building": "BUILDING_THEATRE"
-      }
-     },
+     { "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_1", "gold": -150 },
+     { "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_2", "gold": -50, "destroy": { "building": "BUILDING_THEATRE" } },
      {
       "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_3",
-      "destroy": {
-       "building": "BUILDING_THEATRE"
-      },
-      "hurryAnger": {
-       "duration": 50
-      }
+      "destroy": { "building": "BUILDING_THEATRE" },
+      "hurryAnger": { "city": { "duration": 50 } }
      }
     ]
    }

@@ -22,7 +22,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_BLIZZARD_1", "destroy": { "route": "ROUTE_MAGLEV" } },
-     { "text": "TXT_KEY_EVENT_BLIZZARD_2", "gold": -50 }
+     { "text": "TXT_KEY_EVENT_BLIZZARD_2", "grant": { "gold": { "empire": { "flat": -50 } } } }
     ]
    }
   }

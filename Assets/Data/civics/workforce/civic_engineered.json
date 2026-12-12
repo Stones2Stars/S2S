@@ -71,9 +71,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 15
- },
+ "grants": { "revolution": { "empire": { "flat": 15 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/labor_engineered.dds"

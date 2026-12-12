@@ -15,7 +15,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_BONUS_TAX",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BONUS_TAX_1", "gold": 20 }
+     { "text": "TXT_KEY_EVENT_BONUS_TAX_1", "grant": { "gold": { "empire": { "flat": 20 } } } }
     ]
    }
   }

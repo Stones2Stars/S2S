@@ -22,25 +22,15 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_PIRATE_MAP",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_PIRATE_MAP_1",
-      "hurryAnger": {
-       "duration": 10
-      }
-     },
+     { "text": "TXT_KEY_EVENT_PIRATE_MAP_1", "hurryAnger": { "city": { "duration": 10 } } },
      {
       "text": "TXT_KEY_EVENT_PIRATE_MAP_2",
-      "gold": -500,
-      "happiness": {
-       "duration": 3
-      }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "happiness": { "city": { "duration": 3 } }
      },
      {
       "text": "TXT_KEY_EVENT_PIRATE_MAP_3",
-      "gold": {
-       "base": -750,
-       "random": 2501
-      }
+      "grant": { "gold": { "empire": { "flat": { "min": -750, "max": 1750 } } } }
      }
     ]
    }

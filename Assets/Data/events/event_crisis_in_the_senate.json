@@ -14,9 +14,14 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CRISIS_IN_THE_SENATE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_1", "grant": { "espionage": { "empire": { "buildings": { "BUILDING_BARRACKS": 3, "BUILDING_GARRISON": 3 } } } } },
-     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_2", "gold": { "base": 200, "random": 3001 } },
-     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_3", "grant": { "happiness": { "empire": { "cities": { "flat": 1 } } } } }
+     {
+      "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_1",
+      "espionage": {
+       "empire": { "buildings": { "BUILDING_BARRACKS": { "flat": 3 }, "BUILDING_GARRISON": { "flat": 3 } } }
+      }
+     },
+     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_2", "grant": { "gold": { "empire": { "flat": { "min": 200, "max": 3200 } } } } },
+     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_3", "happiness": { "empire": { "cities": { "flat": 1 } } } }
     ]
    }
   }

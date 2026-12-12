@@ -3,18 +3,7 @@
  "triggers": [
   {
    "text": "TXT_KEY_NEWS_EVENT_HORTICULTURE_3",
-   "action": {
-    "grant": {
-     "health": {
-      "city": {
-       "flat": 3
-      }
-     },
-     "specialists": [
-      "SPECIALIST_SCIENTIST"
-     ]
-    }
-   }
+   "action": { "health": { "city": { "flat": 3 } }, "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ] } }
   }
  ]
 }

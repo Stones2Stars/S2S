@@ -29,7 +29,7 @@
      {
       "text": "TXT_KEY_EVENT_FUTBOL_WAR_2",
       "announcement": "TXT_KEY_EVENTWORLD_FUTBOL_WAR_2",
-      "gold": -750,
+      "grant": { "gold": { "empire": { "flat": -750 } } },
       "hurryAnger": { "empire": { "cities": { "duration": 10 } } },
       "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_FUTBOL_WAR_2" },
       "fires": "EVENT_FUTBOL_WAR_OTHER_2"
@@ -37,7 +37,7 @@
      {
       "text": "TXT_KEY_EVENT_FUTBOL_WAR_3",
       "announcement": "TXT_KEY_EVENTWORLD_FUTBOL_WAR_3",
-      "gold": { "base": -5000, "random": 5001 },
+      "grant": { "gold": { "empire": { "flat": { "min": -5000, "max": 0 } } } },
       "attitude": { "value": -3, "duration": 50, "reason": "TXT_KEY_EVENT_FUTBOL_WAR_3" },
       "fires": "EVENT_FUTBOL_WAR_OTHER_3"
      }

@@ -27,12 +27,22 @@
             "triggers": [
              {
               "trigger": "onUnitEnteredCity",
-              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_PINCH", "enabled": "UNIT_MUSKETMAN" } ], "units": "present" } }
+              "action": {
+               "promote": {
+                "promotions": [ { "promotion": "PROMOTION_PINCH", "enabled": "UNIT_MUSKETMAN" } ],
+                "units": "present"
+               }
+              }
              }
             ]
            }
           },
-          { "text": "TXT_KEY_EVENT_GUNS_BUTTER_DONE_2", "enabled": "CIVIC_VASSALAGE", "gold": 2000, "hurryAnger": { "duration": 50 } },
+          {
+           "text": "TXT_KEY_EVENT_GUNS_BUTTER_DONE_2",
+           "enabled": "CIVIC_VASSALAGE",
+           "grant": { "gold": { "empire": { "flat": 2000 } } },
+           "hurryAnger": { "city": { "duration": 50 } }
+          },
           {
            "text": "TXT_KEY_EVENT_GUNS_BUTTER_DONE_3",
            "enabled": { "type": "BUILDING_TAJ_MAHAL", "scope": "empire", "min": 1 },

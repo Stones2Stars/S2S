@@ -23,29 +23,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_IMPEACHMENT",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_IMPEACHMENT_1",
-      "happiness": {
-       "empire": {
-        "cities": {
-         "duration": 20
-        }
-       }
-      }
-     },
+     { "text": "TXT_KEY_EVENT_IMPEACHMENT_1", "happiness": { "empire": { "cities": { "duration": 20 } } } },
      {
       "text": "TXT_KEY_EVENT_IMPEACHMENT_2",
-      "gold": -500,
-      "grant": {
-       "production": {
-        "buildings": {
-         "BUILDING_COURTHOUSE": 2
-        }
-       }
-      },
-      "occupationTime": {
-       "duration": 2
-      }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "production": { "city": { "buildings": { "BUILDING_COURTHOUSE": { "flat": 2 } } } },
+      "occupationTime": { "city": { "duration": 2 } }
      }
     ]
    }

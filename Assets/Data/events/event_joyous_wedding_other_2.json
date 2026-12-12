@@ -3,9 +3,7 @@
  "triggers": [
   {
    "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_OTHER_2",
-   "action": {
-    "gold": 100
-   }
+   "action": { "grant": { "gold": { "empire": { "flat": 100 } } } }
   }
  ]
 }

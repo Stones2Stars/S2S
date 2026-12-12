@@ -48,7 +48,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_LEFT_AT_ALTAR_2",
-      "gold": -100,
+      "grant": { "gold": { "empire": { "flat": -100 } } },
       "fires": "EVENT_LEFT_AT_ALTAR_OTHER_2"
      }
     ]

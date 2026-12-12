@@ -25,7 +25,7 @@
        ]
       }
      },
-     { "text": "TXT_KEY_EVENT_CHARISMATIC_2", "grant": { "happiness": { "empire": { "cities": { "flat": 3 } } } } }
+     { "text": "TXT_KEY_EVENT_CHARISMATIC_2", "happiness": { "empire": { "cities": { "flat": 3 } } } }
     ]
    }
   }

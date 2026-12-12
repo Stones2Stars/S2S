@@ -15,7 +15,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_SUMMER_OF_LOVE_1",
-      "culture": { "empire": { "cities": { "flat": 1000 } } },
+      "grant": { "culture": { "empire": { "cities": { "flat": 1000 } } } },
       "hurryAnger": { "empire": { "cities": { "duration": 30 } } }
      }
     ]

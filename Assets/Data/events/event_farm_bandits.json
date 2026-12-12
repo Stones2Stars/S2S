@@ -20,9 +20,9 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FARM_BANDITS_1", "gold": -100 },
-     { "text": "TXT_KEY_EVENT_FARM_BANDITS_2", "grant": { "status": { "paralyze": 2 } }, "food": -50 },
-     { "text": "TXT_KEY_EVENT_FARM_BANDITS_3", "food": -100 }
+     { "text": "TXT_KEY_EVENT_FARM_BANDITS_1", "grant": { "gold": { "empire": { "flat": -100 } } } },
+     { "text": "TXT_KEY_EVENT_FARM_BANDITS_2", "grant": { "status": { "paralyze": 2 }, "food": { "city": { "flat": -50 } } } },
+     { "text": "TXT_KEY_EVENT_FARM_BANDITS_3", "grant": { "food": { "city": { "flat": -100 } } } }
     ]
    }
   }

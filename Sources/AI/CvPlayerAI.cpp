@@ -5622,7 +5622,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 			// The first-discoverer provisions the grants machine hands over: `grants` compiles onto the trigger
 			// plane as the CONSIDERED-ACTION entry ([triggers.md]).
 			const CvGrants* pTechGrants = kTech.getTriggers() ? kTech.getTriggers()->consideredGrant() : NULL;
-			const int iFirstFreeTechs = pTechGrants ? pTechGrants->pulse("freeTechs") : 0;
+			const int iFirstFreeTechs = pTechGrants ? pTechGrants->amount("freeTechs") : 0;
 
 			if (pTechGrants && pTechGrants->firstListId("firstFreeUnit") != -1)
 			{
@@ -25253,7 +25253,7 @@ bool CvPlayerAI::AI_isFirstTech(TechTypes eTech) const
 	&& (GC.getTechInfo(eTech).getTriggers() != NULL
 		&& GC.getTechInfo(eTech).getTriggers()->consideredGrant() != NULL
 		&& (GC.getTechInfo(eTech).getTriggers()->consideredGrant()->firstListId("firstFreeUnit") != -1
-			|| GC.getTechInfo(eTech).getTriggers()->consideredGrant()->pulse("freeTechs") > 0)))
+			|| GC.getTechInfo(eTech).getTriggers()->consideredGrant()->amount("freeTechs") > 0)))
 	{
 		return true;
 	}

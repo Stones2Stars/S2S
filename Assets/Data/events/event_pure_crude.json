@@ -30,26 +30,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_PURE_CRUDE",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_PURE_CRUDE_1",
-      "grant": {
-       "production": {
-        "plot": {
-         "flat": 2
-        }
-       }
-      }
-     },
+     { "text": "TXT_KEY_EVENT_PURE_CRUDE_1", "production": { "plot": { "flat": 2 } } },
      {
       "text": "TXT_KEY_EVENT_PURE_CRUDE_2",
-      "gold": -200,
-      "grant": {
-       "production": {
-        "plot": {
-         "flat": 3
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": -200 } } },
+      "production": { "plot": { "flat": 3 } }
      }
     ]
    }

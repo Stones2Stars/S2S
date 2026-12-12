@@ -34,39 +34,15 @@
      },
      {
       "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_2",
-      "gold": -600,
-      "grant": {
-       "units": [
-        {
-         "unit": "UNIT_MUSKETMAN",
-         "count": 3
-        }
-       ]
-      }
+      "grant": { "units": [ { "unit": "UNIT_MUSKETMAN", "count": 3 } ], "gold": { "empire": { "flat": -600 } } }
      },
      {
       "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_3",
-      "gold": -1500,
-      "grant": {
-       "units": [
-        {
-         "unit": "UNIT_MUSKETMAN",
-         "count": 6
-        }
-       ]
-      }
+      "grant": { "units": [ { "unit": "UNIT_MUSKETMAN", "count": 6 } ], "gold": { "empire": { "flat": -1500 } } }
      },
      {
       "text": "TXT_KEY_EVENT_RECRUITMENT_DRIVE_4",
-      "gold": -4000,
-      "grant": {
-       "units": [
-        {
-         "unit": "UNIT_MUSKETMAN",
-         "count": 12
-        }
-       ]
-      }
+      "grant": { "units": [ { "unit": "UNIT_MUSKETMAN", "count": 12 } ], "gold": { "empire": { "flat": -4000 } } }
      }
     ]
    }

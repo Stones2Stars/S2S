@@ -5,15 +5,9 @@
    "text": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_4",
    "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_4",
    "action": {
-    "destroy": {
-     "building": "BUILDING_FACTORY"
-    },
-    "hurryAnger": {
-     "duration": 200
-    },
-    "occupationTime": {
-     "duration": 2
-    }
+    "destroy": { "building": "BUILDING_FACTORY" },
+    "hurryAnger": { "city": { "duration": 200 } },
+    "occupationTime": { "city": { "duration": 2 } }
    }
   }
  ]

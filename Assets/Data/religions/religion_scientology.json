@@ -40,10 +40,7 @@
    ]
   }
  },
- "grants": {
-  "freeUnit": "UNIT_SCIENTOLOGY_MISSIONARY",
-  "numFreeUnits": 2
- },
+ "grants": { "freeUnit": "UNIT_SCIENTOLOGY_MISSIONARY", "numFreeUnits": { "empire": { "flat": 2 } } },
  "ai": {
   "flavours": [
    {

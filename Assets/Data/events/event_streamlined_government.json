@@ -14,10 +14,10 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_STREAMLINED_GOVERNMENT_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_1", "grant": { "inflation": { "empire": { "percent": -3 } } } },
+     { "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_1", "inflation": { "empire": { "percent": -3 } } },
      {
       "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_2",
-      "grant": { "inflation": { "empire": { "percent": -3 } } },
+      "inflation": { "empire": { "percent": -3 } },
       "fires": [
        { "value": "EVENT_STREAMLINED_GOVERNMENT_3", "chance": 50 },
        { "value": "EVENT_STREAMLINED_GOVERNMENT_4", "chance": 50 }

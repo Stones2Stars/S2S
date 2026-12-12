@@ -10,11 +10,11 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_1",
-      "grant": { "happiness": { "empire": { "cities": { "flat": 5 } } } },
+      "happiness": { "empire": { "cities": { "flat": 5 } } },
       "destroy": { "empire": { "units": { "enabled": "IS_DOOM" } } }
      },
-     { "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_2", "grant": { "happiness": { "city": { "flat": -3 } } } },
-     { "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_3", "gold": -1000 }
+     { "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_2", "happiness": { "city": { "flat": -3 } } },
+     { "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_3", "grant": { "gold": { "empire": { "flat": -1000 } } } }
     ]
    }
   }

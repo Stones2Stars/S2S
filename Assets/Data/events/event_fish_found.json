@@ -16,8 +16,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FISH_FOUND",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FISH_FOUND_1", "food": 50 },
-     { "text": "TXT_KEY_EVENT_FISH_FOUND_2", "food": 20, "gold": 5 }
+     { "text": "TXT_KEY_EVENT_FISH_FOUND_1", "grant": { "food": { "city": { "flat": 50 } } } },
+     { "text": "TXT_KEY_EVENT_FISH_FOUND_2", "grant": { "food": { "city": { "flat": 20 } }, "gold": { "empire": { "flat": 5 } } } }
     ]
    }
   }

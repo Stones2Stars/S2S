@@ -3,7 +3,7 @@
  "triggers": [
   {
    "text": "TXT_KEY_EVENTOTHER_FUTBOL_WAR_2",
-   "action": { "gold": 750 }
+   "action": { "grant": { "gold": { "empire": { "flat": 750 } } } }
   }
  ]
 }

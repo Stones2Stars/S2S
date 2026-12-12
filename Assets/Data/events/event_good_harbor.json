@@ -17,12 +17,28 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_GOOD_HARBOR_1",
-      "grant": { "commerce": { "buildings": { "BUILDING_PORT": 2, "BUILDING_HARBOR": 3, "BUILDING_COMMERCIAL_PORT": 4 } } }
+      "commerce": {
+       "city": {
+        "buildings": {
+         "BUILDING_PORT": { "flat": 2 },
+         "BUILDING_HARBOR": { "flat": 3 },
+         "BUILDING_COMMERCIAL_PORT": { "flat": 4 }
+        }
+       }
+      }
      },
      {
       "text": "TXT_KEY_EVENT_GOOD_HARBOR_2",
-      "gold": -2500,
-      "grant": { "commerce": { "buildings": { "BUILDING_PORT": 3, "BUILDING_HARBOR": 4, "BUILDING_COMMERCIAL_PORT": 5 } } }
+      "grant": { "gold": { "empire": { "flat": -2500 } } },
+      "commerce": {
+       "city": {
+        "buildings": {
+         "BUILDING_PORT": { "flat": 3 },
+         "BUILDING_HARBOR": { "flat": 4 },
+         "BUILDING_COMMERCIAL_PORT": { "flat": 5 }
+        }
+       }
+      }
      }
     ]
    }

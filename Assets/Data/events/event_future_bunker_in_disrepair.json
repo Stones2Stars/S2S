@@ -9,7 +9,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_FORT_IN_DISREPAIR_1", "destroy": { "improvement": "IMPROVEMENT_COMMAND_CENTER" } },
-     { "text": "TXT_KEY_EVENT_FORT_IN_DISREPAIR_2", "gold": -250 }
+     { "text": "TXT_KEY_EVENT_FORT_IN_DISREPAIR_2", "grant": { "gold": { "empire": { "flat": -250 } } } }
     ]
    }
   }

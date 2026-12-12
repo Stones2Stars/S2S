@@ -8,8 +8,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_TAX_COLLECTION_RECORDS_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TAX_COLLECTION_RECORDS_1", "gold": -2000 },
-     { "text": "TXT_KEY_EVENT_TAX_COLLECTION_RECORDS_2", "gold": 1000, "occupationTime": { "empire": { "cities": { "duration": 1 } } } }
+     { "text": "TXT_KEY_EVENT_TAX_COLLECTION_RECORDS_1", "grant": { "gold": { "empire": { "flat": -2000 } } } },
+     {
+      "text": "TXT_KEY_EVENT_TAX_COLLECTION_RECORDS_2",
+      "grant": { "gold": { "empire": { "flat": 1000 } } },
+      "occupationTime": { "empire": { "cities": { "duration": 1 } } }
+     }
     ]
    }
   }

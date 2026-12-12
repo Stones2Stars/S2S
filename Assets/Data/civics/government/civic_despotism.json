@@ -189,9 +189,7 @@
  "policies": {
   "fixedBorders": true
  },
- "grants": {
-  "revolution": -100
- },
+ "grants": { "revolution": { "empire": { "flat": -100 } } },
  "ai": {
   "flavours": [
    {

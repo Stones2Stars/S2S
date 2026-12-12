@@ -90,9 +90,7 @@
    }
   }
  },
- "grants": {
-  "revolution": -5
- },
+ "grants": { "revolution": { "empire": { "flat": -5 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/welfare_charity.dds"

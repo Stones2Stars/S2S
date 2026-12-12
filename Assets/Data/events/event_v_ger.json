@@ -18,21 +18,21 @@
      {
       "text": "TXT_KEY_EVENT_V_GER_1",
       "announcement": "TXT_KEY_EVENT_WORLD_V_GER_1",
-      "gold": -7000,
-      "grant": { "research": { "empire": { "buildings": { "BUILDING_OBSERVATORY": 10 } } } }
+      "grant": { "gold": { "empire": { "flat": -7000 } } },
+      "research": { "empire": { "buildings": { "BUILDING_OBSERVATORY": { "flat": 10 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_V_GER_2",
       "announcement": "TXT_KEY_EVENT_WORLD_V_GER_2",
-      "gold": -4000,
-      "grant": { "research": { "empire": { "buildings": { "BUILDING_OBSERVATORY": 5 } } } }
+      "grant": { "gold": { "empire": { "flat": -4000 } } },
+      "research": { "empire": { "buildings": { "BUILDING_OBSERVATORY": { "flat": 5 } } } }
      },
      { "text": "TXT_KEY_EVENT_V_GER_3", "announcement": "TXT_KEY_EVENT_WORLD_V_GER_3" },
      {
       "text": "TXT_KEY_EVENT_V_GER_4",
       "announcement": "TXT_KEY_EVENT_WORLD_V_GER_4",
-      "gold": 2250,
-      "grant": { "happiness": { "empire": { "flat": 10 } } }
+      "grant": { "gold": { "empire": { "flat": 2250 } } },
+      "happiness": { "empire": { "flat": 10 } }
      }
     ]
    }

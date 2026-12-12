@@ -34,16 +34,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_PRAIRIE_DOGS",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_PRAIRIE_DOGS_1",
-      "grant": {
-       "commerce": {
-        "plot": {
-         "flat": 2
-        }
-       }
-      }
-     }
+     { "text": "TXT_KEY_EVENT_PRAIRIE_DOGS_1", "commerce": { "plot": { "flat": 2 } } }
     ]
    }
   }

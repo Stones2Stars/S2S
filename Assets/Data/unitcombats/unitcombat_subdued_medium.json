@@ -13,63 +13,44 @@
     "mission": "MISSION_RECORD_TALE",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_ORAL"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_ORAL" },
       "chance": 100,
-      "culture": 8
+      "grant": { "culture": { "city": { "flat": 8 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_ORAL_STORY"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_ORAL_STORY" },
       "chance": 100,
-      "culture": 9
+      "grant": { "culture": { "city": { "flat": 9 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_ORAL_CAVE"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_ORAL_CAVE" },
       "chance": 100,
-      "culture": 10
+      "grant": { "culture": { "city": { "flat": 10 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_LASCAUX"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_LASCAUX" },
       "chance": 100,
-      "culture": 11
+      "grant": { "culture": { "city": { "flat": 11 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_FRESCO"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_FRESCO" },
       "chance": 100,
-      "culture": 12
+      "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_SCRIBE"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_SCRIBE" },
       "chance": 100,
-      "research": 9,
-      "culture": 12
+      "grant": { "research": { "empire": { "flat": 9 } }, "culture": { "city": { "flat": 12 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_LIBRARY"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_LIBRARY" },
       "chance": 100,
-      "research": 11,
-      "culture": 10
+      "grant": { "research": { "empire": { "flat": 11 } }, "culture": { "city": { "flat": 10 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_RECORD_TALE_UNIVERSITY"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_RECORD_TALE_UNIVERSITY" },
       "chance": 100,
-      "research": 13,
-      "culture": 8
+      "grant": { "research": { "empire": { "flat": 13 } }, "culture": { "city": { "flat": 8 } } }
      }
     ]
    }

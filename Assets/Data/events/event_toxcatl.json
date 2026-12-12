@@ -15,8 +15,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_TOXCATL",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TOXCATL_1", "hurryAnger": { "duration": 50 } },
-     { "text": "TXT_KEY_EVENT_TOXCATL_2", "gold": -350, "grant": { "status": { "paralyze": 3 } } }
+     { "text": "TXT_KEY_EVENT_TOXCATL_1", "hurryAnger": { "city": { "duration": 50 } } },
+     {
+      "text": "TXT_KEY_EVENT_TOXCATL_2",
+      "grant": { "status": { "paralyze": 3 }, "gold": { "empire": { "flat": -350 } } }
+     }
     ]
    }
   }

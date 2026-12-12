@@ -17,12 +17,10 @@
      { "text": "TXT_KEY_EVENT_WIZE_COUNCIL_1" },
      {
       "text": "TXT_KEY_EVENT_WIZE_COUNCIL_2",
-      "occupationTime": { "duration": 2 },
-      "happiness": { "duration": -50 },
-      "grant": {
-       "culture": { "buildings": { "BUILDING_ELDER_COUNCIL": 1 } },
-       "research": { "buildings": { "BUILDING_ELDER_COUNCIL": 1 } }
-      }
+      "occupationTime": { "city": { "duration": 2 } },
+      "happiness": { "city": { "duration": -50 } },
+      "culture": { "city": { "buildings": { "BUILDING_ELDER_COUNCIL": { "flat": 1 } } } },
+      "research": { "city": { "buildings": { "BUILDING_ELDER_COUNCIL": { "flat": 1 } } } }
      }
     ]
    }

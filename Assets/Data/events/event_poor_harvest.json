@@ -77,14 +77,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_POOR_HARVEST",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_POOR_HARVEST_1",
-      "food": -200
-     },
-     {
-      "text": "TXT_KEY_EVENT_POOR_HARVEST_2",
-      "gold": -25
-     }
+     { "text": "TXT_KEY_EVENT_POOR_HARVEST_1", "grant": { "food": { "city": { "flat": -200 } } } },
+     { "text": "TXT_KEY_EVENT_POOR_HARVEST_2", "grant": { "gold": { "empire": { "flat": -25 } } } }
     ]
    }
   }

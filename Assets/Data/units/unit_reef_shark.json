@@ -83,25 +83,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_REEF_SHARK",
-     "toCity": true
-    },
-    "food": {
-     "base": 5,
-     "random": 25
-    },
-    "production": {
-     "base": 1,
-     "random": 6
-    },
-    "commerce": {
-     "base": 2,
-     "random": 8
+    "spawns": { "unit": "UNIT_TALESOF_REEF_SHARK", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 5, "max": 29 } } },
+     "production": { "city": { "flat": { "min": 1, "max": 6 } } },
+     "commerce": { "city": { "flat": { "min": 2, "max": 9 } } }
     }
    },
    {
@@ -114,21 +102,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 5,
-     "random": 25
-    },
-    "production": {
-     "base": 1,
-     "random": 6
-    },
-    "commerce": {
-     "base": 2,
-     "random": 12
+    "grant": {
+     "food": { "city": { "flat": { "min": 5, "max": 29 } } },
+     "production": { "city": { "flat": { "min": 1, "max": 6 } } },
+     "commerce": { "city": { "flat": { "min": 2, "max": 13 } } }
     }
    }
   ]

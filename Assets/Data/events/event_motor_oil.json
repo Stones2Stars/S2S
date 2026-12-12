@@ -15,9 +15,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_MOTOR_OIL",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_MOTOR_OIL_1", "gold": 2500 },
-     { "text": "TXT_KEY_EVENT_MOTOR_OIL_2", "gold": -1000, "grant": { "upkeep": { "empire": { "freeCivilian": 15 } } } },
-     { "text": "TXT_KEY_EVENT_MOTOR_OIL_3", "gold": -2500, "grant": { "upkeep": { "empire": { "freeCivilian": 30 } } } }
+     { "text": "TXT_KEY_EVENT_MOTOR_OIL_1", "grant": { "gold": { "empire": { "flat": 2500 } } } },
+     { "text": "TXT_KEY_EVENT_MOTOR_OIL_2", "grant": { "gold": { "empire": { "flat": -1000 } } }, "upkeep": { "empire": { "freeCivilian": { "flat": 15 } } } },
+     { "text": "TXT_KEY_EVENT_MOTOR_OIL_3", "grant": { "gold": { "empire": { "flat": -2500 } } }, "upkeep": { "empire": { "freeCivilian": { "flat": 30 } } } }
     ]
    }
   }

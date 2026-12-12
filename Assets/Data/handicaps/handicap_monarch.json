@@ -214,12 +214,10 @@
   }
  },
  "grants": {
-  "startingGold": 12,
-  "ai": {
-   "startingDefenseUnits": 4,
-   "startingExploreUnits": 1,
-   "startingWorkerUnits": 1
-  }
+  "startingGold": { "empire": { "flat": 12 } },
+  "startingDefenseUnits": { "empire": { "ai": { "flat": 4 } } },
+  "startingExploreUnits": { "empire": { "ai": { "flat": 1 } } },
+  "startingWorkerUnits": { "empire": { "ai": { "flat": 1 } } }
  },
  "identity": {
   "description": "TXT_KEY_HANDICAP_MONARCH",

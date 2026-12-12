@@ -17,14 +17,15 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_1",
-      "occupationTime": { "duration": 3 },
-      "grant": { "production": { "buildings": { "BUILDING_CHILD_LABOR_CREW": -1 } } }
+      "occupationTime": { "city": { "duration": 3 } },
+      "production": { "city": { "buildings": { "BUILDING_CHILD_LABOR_CREW": { "flat": -1 } } } }
      },
-     { "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_2", "gold": -25 },
+     { "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_2", "grant": { "gold": { "empire": { "flat": -25 } } } },
      {
       "text": "TXT_KEY_EVENT_CHILD_LABOUR_INCIDENT_3",
-      "gold": -10,
-      "grant": { "production": { "empire": { "buildings": { "BUILDING_CHILD_LABOR_CREW": 1 } } }, "gold": { "empire": { "buildings": { "BUILDING_CHILD_LABOR_CREW": -1 } } } }
+      "grant": { "gold": { "empire": { "flat": -10 } } },
+      "gold": { "empire": { "buildings": { "BUILDING_CHILD_LABOR_CREW": { "flat": -1 } } } },
+      "production": { "empire": { "buildings": { "BUILDING_CHILD_LABOR_CREW": { "flat": 1 } } } }
      }
     ]
    }

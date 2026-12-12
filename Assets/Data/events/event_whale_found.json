@@ -16,8 +16,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_WHALE_FOUND",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_WHALE_FOUND_1", "food": 120 },
-     { "text": "TXT_KEY_EVENT_WHALE_FOUND_2", "enabled": "TECH_BARTER", "food": 40, "gold": 10 }
+     { "text": "TXT_KEY_EVENT_WHALE_FOUND_1", "grant": { "food": { "city": { "flat": 120 } } } },
+     { "text": "TXT_KEY_EVENT_WHALE_FOUND_2", "enabled": "TECH_BARTER", "grant": { "food": { "city": { "flat": 40 } }, "gold": { "empire": { "flat": 10 } } } }
     ]
    }
   }

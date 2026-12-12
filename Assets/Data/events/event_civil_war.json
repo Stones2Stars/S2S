@@ -14,7 +14,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_CIVIL_WAR", "newCivilization": { "cities": "self", "civilization": "either", "stance": "war" } },
-     { "text": "TXT_KEY_EVENT_CIVIL_WAR1", "gold": -250 }
+     { "text": "TXT_KEY_EVENT_CIVIL_WAR1", "grant": { "gold": { "empire": { "flat": -250 } } } }
     ]
    }
   }

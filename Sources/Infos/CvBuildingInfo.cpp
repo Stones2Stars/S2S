@@ -249,17 +249,14 @@ void CvBuildingInfo::mapFrom(const picojson::value& entity)
 		if (pAiMeta != NULL) { jsonReadFlavours(*pAiMeta, m_flavours); }
 	}
 
-	// The considered-action PULSES, materialized as HUMAN counts: `grants.population` per scope and
-	// `grants.freeTechs`. Interned key handles, resolved once (docs/architecture/patterns.md §Materialize at mapFrom); the pulses are
-	// ×100 at parse, so the /100 here is the single human boundary and no reader repeats it.
+	// The considered-action AMOUNTS, materialized as HUMAN counts: `grants.population` per scope and
+	// `grants.freeTechs`. The /100 here is the single human boundary and no reader repeats it.
 	{
 		static const int iKeyPopulation = CvGrants::key("population");
 		static const int iKeyFreeTechs  = CvGrants::key("freeTechs");
-		static const int iKeyScopeCity  = CvGrants::key("city");
-		static const int iKeyScopeEmpire = CvGrants::key("empire");
-		m_iPopulationChange       = grantScopedPulse(iKeyPopulation, iKeyScopeCity) / 100;
-		m_iGlobalPopulationChange = grantScopedPulse(iKeyPopulation, iKeyScopeEmpire) / 100;
-		m_iFreeTechs              = grantPulse(iKeyFreeTechs) / 100;
+		m_iPopulationChange       = grantAmount(iKeyPopulation, CASC_SCOPE_CITY) / 100;
+		m_iGlobalPopulationChange = grantAmount(iKeyPopulation, CASC_SCOPE_EMPIRE) / 100;
+		m_iFreeTechs              = grantAmount(iKeyFreeTechs) / 100;
 	}
 
 	m_iMilitaryWorth = jsonIdX100(identity, "militaryWorth");

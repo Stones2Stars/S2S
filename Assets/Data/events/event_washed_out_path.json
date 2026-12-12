@@ -9,7 +9,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_WASHED_OUT_1", "destroy": { "route": "ROUTE_PATH" } },
-     { "text": "TXT_KEY_EVENT_WASHED_OUT_2", "gold": -20 }
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_2", "grant": { "gold": { "empire": { "flat": -20 } } } }
     ]
    }
   }

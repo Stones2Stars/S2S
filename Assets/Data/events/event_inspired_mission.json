@@ -11,13 +11,13 @@
      { "text": "TXT_KEY_EVENT_INSPIRED_MISSION_1", "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 4 } } } } },
      {
       "text": "TXT_KEY_EVENT_INSPIRED_MISSION_2",
-      "gold": -75,
+      "grant": { "gold": { "empire": { "flat": -75 } } },
       "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 4 } } } },
       "fires": "EVENT_INSPIRED_MISSION_OTHER_2"
      },
      {
       "text": "TXT_KEY_EVENT_INSPIRED_MISSION_3",
-      "gold": -150,
+      "grant": { "gold": { "empire": { "flat": -150 } } },
       "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 4 } } } },
       "fires": "EVENT_INSPIRED_MISSION_OTHER_3"
      }

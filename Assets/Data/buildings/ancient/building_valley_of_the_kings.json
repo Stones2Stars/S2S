@@ -46,10 +46,7 @@
    "flat": 6
   }
  },
- "grants": {
-  "freeTechs": 1,
-  "goldenAge": true
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } }, "goldenAge": true },
  "attributes": {
   "destroyedOnCapture": true
  },

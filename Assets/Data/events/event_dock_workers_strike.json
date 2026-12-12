@@ -19,19 +19,22 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_DOCK_WORKERS_STRIKE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_1", "happiness": { "duration": 15 } },
-     { "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_2", "gold": { "base": -250, "random": 201 } },
+     { "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_1", "happiness": { "city": { "duration": 15 } } },
+     {
+      "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_2",
+      "grant": { "gold": { "empire": { "flat": { "min": -250, "max": -50 } } } }
+     },
      {
       "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_3",
-      "gold": { "base": -1625, "random": 1001 },
-      "grant": {
-       "production": {
+      "grant": { "gold": { "empire": { "flat": { "min": -1625, "max": -625 } } } },
+      "production": {
+       "city": {
         "buildings": {
-         "BUILDING_RIVER_PORT": 2,
-         "BUILDING_HARBOR": 2,
-         "BUILDING_PORT": 3,
-         "BUILDING_COMMERCIAL_PORT": 3,
-         "BUILDING_INTERNATIONAL_PORT": 4
+         "BUILDING_RIVER_PORT": { "flat": 2 },
+         "BUILDING_HARBOR": { "flat": 2 },
+         "BUILDING_PORT": { "flat": 3 },
+         "BUILDING_COMMERCIAL_PORT": { "flat": 3 },
+         "BUILDING_INTERNATIONAL_PORT": { "flat": 4 }
         }
        }
       }
@@ -39,8 +42,8 @@
      {
       "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_4",
       "announcement": "TXT_KEY_EVENTTRIGGER_DOCK_WORKERS_STRIKE_BADLY",
-      "hurryAnger": { "duration": 50 },
-      "occupationTime": { "duration": 10 }
+      "hurryAnger": { "city": { "duration": 50 } },
+      "occupationTime": { "city": { "duration": 10 } }
      }
     ]
    }

@@ -45,27 +45,19 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_1",
-      "gold": -25,
+      "grant": { "gold": { "empire": { "flat": -25 } } },
       "fires": "EVENT_JOYOUS_WEDDING_OTHER_1"
      },
      {
       "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_2",
-      "gold": -100,
-      "attitude": {
-       "value": 1,
-       "duration": 50,
-       "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD"
-      },
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
       "fires": "EVENT_JOYOUS_WEDDING_OTHER_2"
      },
      {
       "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_3",
-      "gold": -300,
-      "attitude": {
-       "value": 3,
-       "duration": 50,
-       "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD"
-      },
+      "grant": { "gold": { "empire": { "flat": -300 } } },
+      "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
       "fires": "EVENT_JOYOUS_WEDDING_OTHER_3"
      }
     ]

@@ -18,22 +18,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_KNOWLEDGE_INHERITANCE_1",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_KNOWLEDGE_INHERITANCE_1",
-      "research": {
-       "percent": 35
-      }
-     },
+     { "text": "TXT_KEY_EVENT_KNOWLEDGE_INHERITANCE_1", "grant": { "research": { "empire": { "percent": 35 } } } },
      {
       "text": "TXT_KEY_EVENT_KNOWLEDGE_INHERITANCE_2",
       "enabled": "TECH_TRIBALISM",
-      "grant": {
-       "research": {
-        "buildings": {
-         "BUILDING_KNOWLEDGE_INHERITANCE": 1
-        }
-       }
-      }
+      "research": { "city": { "buildings": { "BUILDING_KNOWLEDGE_INHERITANCE": { "flat": 1 } } } }
      }
     ]
    }

@@ -13,9 +13,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SPOILED_GRAIN",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_1", "food": { "percent": -100 } },
-     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_2", "gold": -40 },
-     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_3", "food": { "percent": -30 }, "gold": -15 }
+     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_1", "grant": { "food": { "city": { "percent": -100 } } } },
+     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_2", "grant": { "gold": { "empire": { "flat": -40 } } } },
+     { "text": "TXT_KEY_EVENT_SPOILED_GRAIN_3", "grant": { "food": { "city": { "percent": -30 } }, "gold": { "empire": { "flat": -15 } } } }
     ]
    }
   }

@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SEA_TURTLES",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SEA_TURTLES_1", "grant": { "food": { "plot": { "flat": 2 } } } }
+     { "text": "TXT_KEY_EVENT_SEA_TURTLES_1", "food": { "plot": { "flat": 2 } } }
     ]
    }
   }

@@ -11,13 +11,15 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BARDS_TALE_1", "culture": 500 },
-     { "text": "TXT_KEY_EVENT_BARDS_TALE_2", "gold": -125, "culture": 900 },
+     { "text": "TXT_KEY_EVENT_BARDS_TALE_1", "grant": { "culture": { "city": { "flat": 500 } } } },
+     { "text": "TXT_KEY_EVENT_BARDS_TALE_2", "grant": { "gold": { "empire": { "flat": -125 } }, "culture": { "city": { "flat": 900 } } } },
      {
       "text": "TXT_KEY_EVENT_BARDS_TALE_3",
       "enabled": "TECH_RADIO",
-      "gold": { "empire": { "cities": { "flat": -50 } } },
-      "culture": { "empire": { "cities": { "flat": 2500 } } }
+      "grant": {
+       "gold": { "empire": { "cities": { "flat": -50 } } },
+       "culture": { "empire": { "cities": { "flat": 2500 } } }
+      }
      }
     ]
    }

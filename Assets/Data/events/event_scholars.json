@@ -14,8 +14,16 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_SCHOLARS_1" },
-     { "text": "TXT_KEY_EVENT_SCHOLARS_2", "gold": -150, "grant": { "research": { "buildings": { "BUILDING_LIBRARY": 4 } } } },
-     { "text": "TXT_KEY_EVENT_SCHOLARS_3", "enabled": "TECH_ALCHEMY", "gold": -125, "grant": { "buildings": [ "BUILDING_GUILD_APOTHECARIES" ] } }
+     {
+      "text": "TXT_KEY_EVENT_SCHOLARS_2",
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "research": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 4 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SCHOLARS_3",
+      "enabled": "TECH_ALCHEMY",
+      "grant": { "buildings": [ "BUILDING_GUILD_APOTHECARIES" ], "gold": { "empire": { "flat": -125 } } }
+     }
     ]
    }
   }

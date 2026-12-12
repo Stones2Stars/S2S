@@ -214,11 +214,9 @@
   }
  },
  "grants": {
-  "startingGold": 16,
-  "ai": {
-   "startingDefenseUnits": 2,
-   "startingExploreUnits": 1
-  }
+  "startingGold": { "empire": { "flat": 16 } },
+  "startingDefenseUnits": { "empire": { "ai": { "flat": 2 } } },
+  "startingExploreUnits": { "empire": { "ai": { "flat": 1 } } }
  },
  "identity": {
   "description": "TXT_KEY_HANDICAP_PRINCE",

@@ -15,7 +15,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_ELECTRIC_COMPANY",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_ELECTRIC_COMPANY_1", "grant": { "happiness": { "empire": { "cities": { "flat": 1 } } } } }
+     { "text": "TXT_KEY_EVENT_ELECTRIC_COMPANY_1", "happiness": { "empire": { "cities": { "flat": 1 } } } }
     ]
    }
   }

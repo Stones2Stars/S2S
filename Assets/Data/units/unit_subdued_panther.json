@@ -39,80 +39,46 @@
   "actions": [
    {
     "mission": "MISSION_SLAY_ANIMAL",
-    "requires": {
-     "outcome": "OUTCOME_SLAY_ANIMAL"
-    },
+    "requires": { "outcome": "OUTCOME_SLAY_ANIMAL" },
     "chance": 100,
-    "food": {
-     "base": 10,
-     "random": 15
-    },
-    "production": {
-     "base": 2,
-     "random": 6
-    },
-    "commerce": {
-     "base": 46,
-     "random": 64
+    "grant": {
+     "food": { "city": { "flat": { "min": 10, "max": 24 } } },
+     "production": { "city": { "flat": { "min": 2, "max": 7 } } },
+     "commerce": { "city": { "flat": { "min": 46, "max": 109 } } }
     }
    },
    {
     "mission": "MISSION_ANIMAL_COMBAT",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_COMBAT1"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_COMBAT1" },
       "chance": 100,
-      "happiness": {
-       "duration": 5
-      },
-      "gold": 1,
-      "culture": 5
+      "happiness": { "city": { "duration": 5 } },
+      "grant": { "gold": { "empire": { "flat": 1 } }, "culture": { "city": { "flat": 5 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_COMBAT2"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_COMBAT2" },
       "chance": 100,
-      "happiness": {
-       "duration": 5
-      },
-      "gold": 2,
-      "culture": 5
+      "happiness": { "city": { "duration": 5 } },
+      "grant": { "gold": { "empire": { "flat": 2 } }, "culture": { "city": { "flat": 5 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_COMBAT3"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_COMBAT3" },
       "chance": 100,
-      "happiness": {
-       "duration": 5
-      },
-      "gold": 3,
-      "culture": 5
+      "happiness": { "city": { "duration": 5 } },
+      "grant": { "gold": { "empire": { "flat": 3 } }, "culture": { "city": { "flat": 5 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_COMBAT4"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_COMBAT4" },
       "chance": 100,
-      "happiness": {
-       "duration": 5
-      },
-      "gold": 4,
-      "culture": 5
+      "happiness": { "city": { "duration": 5 } },
+      "grant": { "gold": { "empire": { "flat": 4 } }, "culture": { "city": { "flat": 5 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ANIMAL_COMBAT5"
-      },
+      "requires": { "outcome": "OUTCOME_ANIMAL_COMBAT5" },
       "chance": 100,
-      "happiness": {
-       "duration": 5
-      },
-      "gold": 5,
-      "culture": 5
+      "happiness": { "city": { "duration": 5 } },
+      "grant": { "gold": { "empire": { "flat": 5 } }, "culture": { "city": { "flat": 5 } } }
      }
     ]
    }

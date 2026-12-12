@@ -15,9 +15,17 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_MONUMENTS_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_1", "grant": { "commerce": { "buildings": { "BUILDING_MONUMENT": 2 } } } },
-     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_2", "gold": -1500, "grant": { "commerce": { "buildings": { "BUILDING_MONUMENT": 6 } } } },
-     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_3", "gold": -1500, "grant": { "culture": { "buildings": { "BUILDING_MONUMENT": 6 } } } }
+     { "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_1", "commerce": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 2 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_2",
+      "grant": { "gold": { "empire": { "flat": -1500 } } },
+      "commerce": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 6 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_GREAT_MONUMENTS_3",
+      "grant": { "gold": { "empire": { "flat": -1500 } } },
+      "culture": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 6 } } } }
+     }
     ]
    }
   }

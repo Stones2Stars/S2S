@@ -2,8 +2,7 @@
 //	CvGrants -- see the header. The json.md §5 grants shape, grounded in the curated data:
 //	  lists      -- "techs":["TECH_X"] / single-id "shrine"-style strings append to their bucket; a list entry
 //	                may be the conditioned object form ({"building": "BUILDING_PALACE", "enabled": <cond>})
-//	  pulses     -- "population": 1 / "revolution": -100 (×100 at parse; readers ÷100)
-//	  scoped     -- "population": {"city": 3} (channel -> {scope: value×100})
+//	  amounts    -- "population": { "city": { "flat": 1 } } -- every object-valued channel, a §6 address
 //	  flags      -- "goldenAge": true
 //	No §5 KEY is ever "unknown" -- the key axis is open, so every authored key interns through the LOCAL
 //	load-minted table (CvGrants::key) and storage + the runtime readers are int-keyed
@@ -60,48 +59,62 @@ void CvGrants::clearParsed()
 			delete bucketIt->second[i];
 		}
 	}
-	for (std::map<int, std::vector<CvCondition*> >::iterator channelIt = m_pulseEntryConds.begin(); channelIt != m_pulseEntryConds.end(); ++channelIt)
-	{
-		for (size_t i = 0; i < channelIt->second.size(); ++i)
-		{
-			delete channelIt->second[i];
-		}
-	}
 	m_lists.clear();
 	m_listConds.clear();
 	m_listScopes.clear();
-	m_pulses.clear();
-	m_scopedPulses.clear();
-	m_pulseEntries.clear();
-	m_pulseEntryConds.clear();
-	m_pulseEntryScopes.clear();
+	m_amounts.clearParsed();
+	m_amountChannels.clear();
 	m_flags.clear();
 }
 
-int CvGrants::scopedPulseSumAllScopes(int iChannelKey) const
+// The plain amount: what a holder receives with no context to evaluate -- unconditioned, untargeted, unranged.
+static bool gr_isPlainAmount(const CvModEntry& kEntry)
 {
-	std::map<int, std::map<int, int> >::const_iterator channelIt = m_scopedPulses.find(iChannelKey);
-	if (channelIt == m_scopedPulses.end())
-	{
-		return 0;
-	}
+	return !kEntry.isConditioned() && !kEntry.hasRange && kEntry.targetSeg < 0 && kEntry.targetFk < 0
+		&& kEntry.unit == CASC_UNIT_FLAT;
+}
+
+int CvGrants::amount(int iChannelKey) const
+{
 	int iSum = 0;
-	for (std::map<int, int>::const_iterator scopeIt = channelIt->second.begin(); scopeIt != channelIt->second.end(); ++scopeIt)
+	const std::vector<CvModEntry*>& entries = m_amounts.entries();
+	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		iSum += scopeIt->second;
+		if (m_amountChannels[i] == iChannelKey && !entries[i]->aiOnly && gr_isPlainAmount(*entries[i]))
+		{
+			iSum += entries[i]->value;
+		}
 	}
 	return iSum;
 }
 
-int CvGrants::scopedPulse(int iChannelKey, int iScopeKey) const
+int CvGrants::amount(int iChannelKey, CvCascScope eScope, CvModAudience eAudience) const
 {
-	std::map<int, std::map<int, int> >::const_iterator channelIt = m_scopedPulses.find(iChannelKey);
-	if (channelIt == m_scopedPulses.end())
+	int iSum = 0;
+	const std::vector<CvModEntry*>& entries = m_amounts.entries();
+	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		return 0;
+		const CvModEntry& kEntry = *entries[i];
+		const bool bAudience = (eAudience == MOD_AUDIENCE_INCLUSIVE)
+			|| (eAudience == MOD_AUDIENCE_AI_ONLY ? kEntry.aiOnly : !kEntry.aiOnly);
+		if (m_amountChannels[i] == iChannelKey && kEntry.scope == eScope && bAudience && gr_isPlainAmount(kEntry))
+		{
+			iSum += kEntry.value;
+		}
 	}
-	std::map<int, int>::const_iterator scopeIt = channelIt->second.find(iScopeKey);
-	return (scopeIt != channelIt->second.end()) ? scopeIt->second : 0;
+	return iSum;
+}
+
+void CvGrants::amountEntries(int iChannelKey, std::vector<const CvModEntry*>& out) const
+{
+	const std::vector<CvModEntry*>& entries = m_amounts.entries();
+	for (size_t i = 0; i < entries.size(); ++i)
+	{
+		if (m_amountChannels[i] == iChannelKey)
+		{
+			out.push_back(entries[i]);
+		}
+	}
 }
 
 void CvGrants::parse(const picojson::value& v)
@@ -112,6 +125,7 @@ void CvGrants::parse(const picojson::value& v)
 		return;
 	}
 	const picojson::object& o = v.get<picojson::object>();
+	picojson::object amountChannels;
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
 		const int iKey = key(it->first.c_str());   // the one string->id boundary (parse-time intern)
@@ -146,20 +160,10 @@ void CvGrants::parse(const picojson::value& v)
 					const picojson::object& entryObj = a[i].get<picojson::object>();
 					int id = -1;
 					int iScopeKey = -1;
-					int iValue100 = 0;
-					bool bHasValue = false;
 					CvCondition* pCond = NULL;
 					for (picojson::object::const_iterator entryIt = entryObj.begin(); entryIt != entryObj.end(); ++entryIt)
 					{
-						// The NUMERIC-payload entry ({value: N, enabled: <cond>}) -- a conditioned PULSE rather
-						// than a conditioned id. It names no entity, so the id-based landing below cannot serve
-						// it; without this it resolves nothing and the whole entry is dropped.
-						if (entryIt->first == "value" && entryIt->second.is<double>())
-						{
-							iValue100 = jsonX100(entryIt->second.get<double>());
-							bHasValue = true;
-						}
-						else if (entryIt->first == "enabled")
+						if (entryIt->first == "enabled")
 						{
 							delete pCond;
 							pCond = cascadeParseCondition(entryIt->second);
@@ -192,15 +196,6 @@ void CvGrants::parse(const picojson::value& v)
 						m_listConds[iKey].push_back(pCond);
 						m_listScopes[iKey].push_back(iScopeKey);
 					}
-					else if (bHasValue)
-					{
-						// The conditioned PULSE tail. It deliberately does NOT fold into m_pulses: that map holds
-						// one summed number per channel with nowhere to put a condition, so folding would apply
-						// every entry to every holder -- plausible, silent and wrong.
-						m_pulseEntries[iKey].push_back(iValue100);
-						m_pulseEntryConds[iKey].push_back(pCond);
-						m_pulseEntryScopes[iKey].push_back(iScopeKey);
-					}
 					else
 					{
 						// A conditioned entry naming nothing resolvable and carrying no value -- dropped WITH its
@@ -217,7 +212,7 @@ void CvGrants::parse(const picojson::value& v)
 		}
 		else if (val.is<double>())
 		{
-			m_pulses[iKey] = jsonX100(val.get<double>());
+			jsonNoteUnconsumed(szBucket, "amountNotAnAddress");   // an amount is a §6 address, never a bare number
 		}
 		else if (val.is<std::string>())
 		{
@@ -242,20 +237,28 @@ void CvGrants::parse(const picojson::value& v)
 				m_flags.insert(iKey);
 			}
 		}
-		else if (val.is<picojson::object>())   // scoped pulse: "population": {"city": 3}
+		else if (val.is<picojson::object>())
 		{
-			const picojson::object& scopedObj = val.get<picojson::object>();
-			for (picojson::object::const_iterator scopeIt = scopedObj.begin(); scopeIt != scopedObj.end(); ++scopeIt)
-			{
-				if (scopeIt->second.is<double>())
-				{
-					m_scopedPulses[iKey][key(scopeIt->first.c_str())] = jsonX100(scopeIt->second.get<double>());
-				}
-				else
-				{
-					jsonNoteUnconsumed(szBucket, scopeIt->first);   // a scope carrying a non-number is dropped
-				}
-			}
+			amountChannels[it->first] = val;
+		}
+	}
+
+	// The amounts compile through the ONE §6 walk; each entry's channel is its first address segment.
+	m_amounts.parseChannels(amountChannels);
+	const std::vector<CvModEntry*>& entries = m_amounts.entries();
+	std::set<int> compiledChannels;
+	m_amountChannels.clear();
+	for (size_t i = 0; i < entries.size(); ++i)
+	{
+		const int iChannelKey = key(modSegmentSpell(entries[i]->seg[0]));
+		m_amountChannels.push_back(iChannelKey);
+		compiledChannels.insert(iChannelKey);
+	}
+	for (picojson::object::const_iterator channelIt = amountChannels.begin(); channelIt != amountChannels.end(); ++channelIt)
+	{
+		if (compiledChannels.count(key(channelIt->first.c_str())) == 0)
+		{
+			jsonNoteUnconsumed("grants." + channelIt->first, "amountNotAnAddress");   // the channel yielded nothing
 		}
 	}
 }

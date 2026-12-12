@@ -18,7 +18,10 @@
    "weight": { "value": 5, "per": { "anyOf": [ "UNIT_SCOUT", "UNIT_EXPLORER", "UNIT_ADVENTURER" ], "scope": "empire" } },
    "text": [ { "value": "TXT_KEY_EVENT_TRIGGER_MAN_NAMED_JED_1" }, { "value": "TXT_KEY_EVENT_TRIGGER_MAN_NAMED_JED_2" } ],
    "announcement": "TXT_KEY_EVENT_TRIGGER_MAN_NAMED_JED",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_MAN_NAMED_JED_1" }, { "text": "TXT_KEY_EVENT_MAN_NAMED_JED_2", "gold": -10 } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_MAN_NAMED_JED_1" }, {
+    "text": "TXT_KEY_EVENT_MAN_NAMED_JED_2",
+    "grant": { "gold": { "empire": { "flat": -10 } } }
+   } ] }
   }
  ]
 }

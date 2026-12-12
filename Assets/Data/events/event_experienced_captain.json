@@ -15,8 +15,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_EXPERIENCED_CAPTAIN",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_EXPERIENCED_CAPTAIN_1", "grant": { "gold": { "buildings": { "BUILDING_DRYDOCK": 5 } } } },
-     { "text": "TXT_KEY_EVENT_EXPERIENCED_CAPTAIN_2", "gold": -250, "grant": { "buildings": [ "BUILDING_NAVAL_ACADEMY" ] } }
+     { "text": "TXT_KEY_EVENT_EXPERIENCED_CAPTAIN_1", "gold": { "city": { "buildings": { "BUILDING_DRYDOCK": { "flat": 5 } } } } },
+     { "text": "TXT_KEY_EVENT_EXPERIENCED_CAPTAIN_2", "grant": { "buildings": [ "BUILDING_NAVAL_ACADEMY" ], "gold": { "empire": { "flat": -250 } } } }
     ]
    }
   }

@@ -33,14 +33,30 @@
             "triggers": [
              {
               "trigger": "onUnitEnteredCity",
-              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": { "all": [ "IS_MILITARY", "IS_WOODEN_SHIP" ] } } ], "units": "present" } }
+              "action": {
+               "promote": {
+                "promotions": [
+                 { "promotion": "PROMOTION_COMBAT1", "enabled": { "all": [ "IS_MILITARY", "IS_WOODEN_SHIP" ] } }
+                ],
+                "units": "present"
+               }
+              }
              }
             ]
            }
           },
           {
            "text": "TXT_KEY_EVENT_HARBORMASTER_DONE_2",
-           "grant": { "commerce": { "buildings": { "BUILDING_HARBOR": 2, "BUILDING_PORT": 2, "BUILDING_COMMERCIAL_PORT": 2, "BUILDING_INTERNATIONAL_PORT": 2 } } }
+           "commerce": {
+            "city": {
+             "buildings": {
+              "BUILDING_HARBOR": { "flat": 2 },
+              "BUILDING_PORT": { "flat": 2 },
+              "BUILDING_COMMERCIAL_PORT": { "flat": 2 },
+              "BUILDING_INTERNATIONAL_PORT": { "flat": 2 }
+             }
+            }
+           }
           },
           {
            "text": "TXT_KEY_EVENT_HARBORMASTER_DONE_3",
@@ -48,7 +64,14 @@
             "triggers": [
              {
               "trigger": "onUnitEnteredCity",
-              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_NAVIGATION1", "enabled": { "all": [ "IS_MILITARY", "IS_WOODEN_SHIP" ] } } ], "units": "present" } }
+              "action": {
+               "promote": {
+                "promotions": [
+                 { "promotion": "PROMOTION_NAVIGATION1", "enabled": { "all": [ "IS_MILITARY", "IS_WOODEN_SHIP" ] } }
+                ],
+                "units": "present"
+               }
+              }
              }
             ]
            }

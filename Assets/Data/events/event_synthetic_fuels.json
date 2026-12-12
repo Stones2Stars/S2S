@@ -24,13 +24,13 @@
      {
       "text": "TXT_KEY_EVENT_SYNTHETIC_FUELS_1",
       "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_1",
-      "gold": -3500,
+      "grant": { "gold": { "empire": { "flat": -3500 } } },
       "fires": { "value": "EVENT_SYNTHETIC_FUELS_4", "chance": 90 }
      },
      {
       "text": "TXT_KEY_EVENT_SYNTHETIC_FUELS_2",
       "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_2",
-      "gold": -1500,
+      "grant": { "gold": { "empire": { "flat": -1500 } } },
       "fires": { "value": "EVENT_SYNTHETIC_FUELS_4", "chance": 60 }
      },
      { "text": "TXT_KEY_EVENT_SYNTHETIC_FUELS_3", "announcement": "TXT_KEY_EVENT_WORLD_SYNTHETIC_FUELS_3" }

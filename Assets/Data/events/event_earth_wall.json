@@ -13,8 +13,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_EARTH_WALL",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_EARTH_WALL_1", "gold": -10 },
-     { "text": "TXT_KEY_EVENT_EARTH_WALL_2", "gold": -2, "fires": { "value": "EVENT_DESTROY_EARTH_WALL", "chance": 25 } },
+     { "text": "TXT_KEY_EVENT_EARTH_WALL_1", "grant": { "gold": { "empire": { "flat": -10 } } } },
+     { "text": "TXT_KEY_EVENT_EARTH_WALL_2", "grant": { "gold": { "empire": { "flat": -2 } } }, "fires": { "value": "EVENT_DESTROY_EARTH_WALL", "chance": 25 } },
      { "text": "TXT_KEY_EVENT_EARTH_WALL_3", "fires": { "value": "EVENT_DESTROY_EARTH_WALL", "chance": 50 } }
     ]
    }

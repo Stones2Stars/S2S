@@ -17,7 +17,7 @@
      {
       "text": "TXT_KEY_EVENT_TSUNAMI_2",
       "enabled": { "type": "POPULATION", "scope": "city", "min": 6 },
-      "population": -5
+      "grant": { "population": { "city": { "flat": -5 } } }
      }
     ]
    }

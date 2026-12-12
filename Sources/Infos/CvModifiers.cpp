@@ -533,6 +533,22 @@ namespace
 		return pEntry;
 	}
 
+	// The §3.9 range `{ "min": N, "max": M }` -- told from an entry object by carrying no `value`.
+	CvModEntry* mod_parseRange(const picojson::object& o, CvCascUnit eUnit, CvCascScope eScope)
+	{
+		picojson::object::const_iterator minIt = o.find("min");
+		picojson::object::const_iterator maxIt = o.find("max");
+		if (o.find("value") != o.end() || minIt == o.end() || maxIt == o.end()
+		 || !minIt->second.is<double>() || !maxIt->second.is<double>())
+		{
+			return NULL;
+		}
+		CvModEntry* pEntry = mod_makeBareEntry(mod_valueForUnit(minIt->second.get<double>(), eUnit), eUnit, eScope);
+		pEntry->hasRange = true;
+		pEntry->rangeMax = mod_valueForUnit(maxIt->second.get<double>(), eUnit);
+		return pEntry;
+	}
+
 	CvModEntry* mod_parseEntryAiSibling(const picojson::object& o, CvCascUnit eUnit, CvCascScope eScope)
 	{
 		picojson::object::const_iterator aiIt = o.find("ai");
@@ -575,6 +591,12 @@ void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascSco
 	}
 	else if (leaf.is<picojson::object>())   // a single `{value, unit?, per?, enabled?, disabled?, ai?}` entry (§3.9)
 	{
+		CvModEntry* pRange = mod_parseRange(leaf.get<picojson::object>(), eUnit, eScope);
+		if (pRange != NULL)
+		{
+			out.push_back(pRange);
+			return;
+		}
 		CvModEntry* pSingle = mod_parseEntryObject(leaf.get<picojson::object>(), eUnit, eScope);
 		if (pSingle != NULL)
 		{
@@ -964,6 +986,21 @@ void CvModifiers::parseEntity(const picojson::object& entity)
 		{
 			segments.push_back(it->first);
 			walk(segments, it->second, false);   // human audience until an `ai` hop flips it (json §3.9)
+			segments.pop_back();
+		}
+	}
+	finalizeCompiled();
+}
+
+void CvModifiers::parseChannels(const picojson::object& channels)
+{
+	std::vector<std::string> segments;
+	for (picojson::object::const_iterator it = channels.begin(); it != channels.end(); ++it)
+	{
+		if (it->second.is<picojson::object>())
+		{
+			segments.push_back(it->first);
+			walk(segments, it->second, false);
 			segments.pop_back();
 		}
 	}

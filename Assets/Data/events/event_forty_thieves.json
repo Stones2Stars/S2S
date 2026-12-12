@@ -15,7 +15,7 @@
    "weight": 12,
    "text": "TXT_KEY_EVENT_TRIGGER_FORTY_THIEVES_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_FORTY_THIEVES_1",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_FORTY_THIEVES_1", "grant": { "commerce": { "plot": { "flat": 3 } } } } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_FORTY_THIEVES_1", "commerce": { "plot": { "flat": 3 } } } ] }
   }
  ]
 }

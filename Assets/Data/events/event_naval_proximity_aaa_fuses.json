@@ -18,17 +18,33 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_NAVAL_PROXIMITY_AAA_FUSES_1",
-      "gold": -4500,
+      "grant": { "gold": { "empire": { "flat": -4500 } } },
       "promote": {
        "promotions": [
         {
          "promotion": "PROMOTION_INTERCEPTION1",
          "enabled": {
           "any": [
-           "UNIT_DESTROYER", "UNIT_BATTLESHIP", "UNIT_MISSILE_CRUISER", "UNIT_STEALTH_DESTROYER", "UNIT_CARRIER",
-           "UNIT_BATTLECRUISER", "UNIT_STEAM_DESTROYER", "UNIT_CRUISER", "UNIT_AEGIS_CRUISER", "UNIT_NUCLEAR_CARRIER",
-           "UNIT_FF_DESTROYER_I", "UNIT_FUSION_CRUISER", "UNIT_FUSION_BATTLESHIP", "UNIT_FUSION_CARRIER", "UNIT_HEAVY_CRUISER",
-           "UNIT_WW1_DESTROYER", "UNIT_PRE_DREADNOUGHT", "UNIT_DREADNOUGHT_SHIP", "UNIT_WW2_BATTLESHIP", "UNIT_EARLY_CARRIER",
+           "UNIT_DESTROYER",
+           "UNIT_BATTLESHIP",
+           "UNIT_MISSILE_CRUISER",
+           "UNIT_STEALTH_DESTROYER",
+           "UNIT_CARRIER",
+           "UNIT_BATTLECRUISER",
+           "UNIT_STEAM_DESTROYER",
+           "UNIT_CRUISER",
+           "UNIT_AEGIS_CRUISER",
+           "UNIT_NUCLEAR_CARRIER",
+           "UNIT_FF_DESTROYER_I",
+           "UNIT_FUSION_CRUISER",
+           "UNIT_FUSION_BATTLESHIP",
+           "UNIT_FUSION_CARRIER",
+           "UNIT_HEAVY_CRUISER",
+           "UNIT_WW1_DESTROYER",
+           "UNIT_PRE_DREADNOUGHT",
+           "UNIT_DREADNOUGHT_SHIP",
+           "UNIT_WW2_BATTLESHIP",
+           "UNIT_EARLY_CARRIER",
            "UNIT_LITTORAL_COMBAT_SHIP"
           ]
          }

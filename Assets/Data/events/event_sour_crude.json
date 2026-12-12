@@ -15,7 +15,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SOUR_CRUDE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SOUR_CRUDE_1", "grant": { "production": { "plot": { "flat": -1 } } } }
+     { "text": "TXT_KEY_EVENT_SOUR_CRUDE_1", "production": { "plot": { "flat": -1 } } }
     ]
    }
   }

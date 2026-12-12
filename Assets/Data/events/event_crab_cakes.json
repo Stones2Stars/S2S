@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CRAB_CAKES",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CRAB_CAKES_1", "gold": { "base": 150, "random": 2001 } }
+     { "text": "TXT_KEY_EVENT_CRAB_CAKES_1", "grant": { "gold": { "empire": { "flat": { "min": 150, "max": 2150 } } } } }
     ]
    }
   }

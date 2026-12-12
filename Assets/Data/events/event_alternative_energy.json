@@ -22,10 +22,23 @@
         "announcement": "TXT_KEY_EVENT_TRIGGER_WORLD_ALTERNATIVE_ENERGY_DONE",
         "action": {
          "choices": [
-          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_1", "grant": { "production": { "buildings": { "BUILDING_FACTORY": 5 } } } },
-          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_2", "grant": { "commerce": { "buildings": { "BUILDING_HYDRO_PLANT": 12 } } } },
-          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_3", "grant": { "commerce": { "buildings": { "BUILDING_NUCLEAR_PLANT": 12 } } } },
-          { "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_4", "enabled": "CIVIC_GREEN", "grant": { "health": { "buildings": { "BUILDING_FACTORY": 3 } } } }
+          {
+           "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_1",
+           "production": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": 5 } } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_2",
+           "commerce": { "city": { "buildings": { "BUILDING_HYDRO_PLANT": { "flat": 12 } } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_3",
+           "commerce": { "city": { "buildings": { "BUILDING_NUCLEAR_PLANT": { "flat": 12 } } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_ALTERNATIVE_ENERGY_DONE_4",
+           "enabled": "CIVIC_GREEN",
+           "health": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": 3 } } } }
+          }
          ]
         }
        },

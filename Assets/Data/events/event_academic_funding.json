@@ -17,8 +17,10 @@
      { "text": "TXT_KEY_EVENT_ACADEMIC_FUNDING_1", "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ] } },
      {
       "text": "TXT_KEY_EVENT_ACADEMIC_FUNDING_2",
-      "gold": -2500,
-      "grant": { "specialists": [ "SPECIALIST_SCIENTIST", "SPECIALIST_SCIENTIST", "SPECIALIST_SCIENTIST" ] }
+      "grant": {
+       "specialists": [ "SPECIALIST_SCIENTIST", "SPECIALIST_SCIENTIST", "SPECIALIST_SCIENTIST" ],
+       "gold": { "empire": { "flat": -2500 } }
+      }
      }
     ]
    }

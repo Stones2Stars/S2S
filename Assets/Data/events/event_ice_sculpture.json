@@ -32,18 +32,10 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_ICE_SCULPTURE",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_ICE_SCULPTURE_1",
-      "culture": 1000
-     },
+     { "text": "TXT_KEY_EVENT_ICE_SCULPTURE_1", "grant": { "culture": { "city": { "flat": 1000 } } } },
      {
       "text": "TXT_KEY_EVENT_ICE_SCULPTURE_2",
-      "gold": -250,
-      "grant": {
-       "specialists": [
-        "SPECIALIST_GREAT_ARTIST"
-       ]
-      }
+      "grant": { "specialists": [ "SPECIALIST_GREAT_ARTIST" ], "gold": { "empire": { "flat": -250 } } }
      }
     ]
    }

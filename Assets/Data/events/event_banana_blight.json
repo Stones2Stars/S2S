@@ -16,8 +16,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_BANANA_BLIGHT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_BANANA_BLIGHT_1", "grant": { "food": { "plot": { "flat": -1 } } } },
-     { "text": "TXT_KEY_EVENT_BANANA_BLIGHT_2", "gold": -1000 }
+     { "text": "TXT_KEY_EVENT_BANANA_BLIGHT_1", "food": { "plot": { "flat": -1 } } },
+     { "text": "TXT_KEY_EVENT_BANANA_BLIGHT_2", "grant": { "gold": { "empire": { "flat": -1000 } } } }
     ]
    }
   }

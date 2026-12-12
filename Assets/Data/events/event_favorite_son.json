@@ -8,8 +8,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FAVORITE_SON",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FAVORITE_SON_1", "gold": 400 },
-     { "text": "TXT_KEY_EVENT_FAVORITE_SON_2", "gold": -250, "grant": { "culture": { "buildings": { "BUILDING_COLOSSEUM": 4 } } } }
+     { "text": "TXT_KEY_EVENT_FAVORITE_SON_1", "grant": { "gold": { "empire": { "flat": 400 } } } },
+     {
+      "text": "TXT_KEY_EVENT_FAVORITE_SON_2",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "culture": { "city": { "buildings": { "BUILDING_COLOSSEUM": { "flat": 4 } } } }
+     }
     ]
    }
   }

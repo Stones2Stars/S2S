@@ -37,13 +37,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_RURAL_FARMERS_1",
-      "grant": {
-       "food": {
-        "buildings": {
-         "BUILDING_GROCER": 2
-        }
-       }
-      }
+      "food": { "city": { "buildings": { "BUILDING_GROCER": { "flat": 2 } } } }
      }
     ]
    }

@@ -14,7 +14,7 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_DUSTBOWL_1", "gold": -100, "destroy": { "improvement": "IMPROVEMENT_FARM" } },
+     { "text": "TXT_KEY_EVENT_DUSTBOWL_1", "grant": { "gold": { "empire": { "flat": -100 } } }, "destroy": { "improvement": "IMPROVEMENT_FARM" } },
      { "text": "TXT_KEY_EVENT_DUSTBOWL_2", "destroy": { "improvement": "IMPROVEMENT_FARM" } }
     ]
    }

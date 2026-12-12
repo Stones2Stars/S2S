@@ -28,10 +28,7 @@
        "route": "ROUTE_MAGLEV"
       }
      },
-     {
-      "text": "TXT_KEY_EVENT_SANDSTORM_2",
-      "gold": -50
-     }
+     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "grant": { "gold": { "empire": { "flat": -50 } } } }
     ]
    }
   }

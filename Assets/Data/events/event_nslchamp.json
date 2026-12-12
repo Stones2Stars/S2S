@@ -8,7 +8,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_NSLCHAMP",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_NSLCHAMP_1", "grant": { "happiness": { "city": { "flat": 1 } } }, "fires": "EVENT_NSL_CHAMP_2" }
+     { "text": "TXT_KEY_EVENT_NSLCHAMP_1", "happiness": { "city": { "flat": 1 } }, "fires": "EVENT_NSL_CHAMP_2" }
     ]
    }
   }

@@ -50,9 +50,7 @@
    "flat": 50
   }
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "cost": {
   "production": 47590,
   "hurryModifier": 10000

@@ -16,11 +16,11 @@
    "announcement": [ { "value": "TXT_KEY_EVENTTRIGGER_PAPYRUS_1" }, { "value": "TXT_KEY_EVENTTRIGGER_PAPYRUS_2" } ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_PAPYRUS_1", "research": { "percent": 80 } },
+     { "text": "TXT_KEY_EVENT_PAPYRUS_1", "grant": { "research": { "empire": { "percent": 80 } } } },
      {
       "text": "TXT_KEY_EVENT_PAPYRUS_2",
-      "gold": -500,
-      "grant": { "research": { "buildings": { "BUILDING_SCHOOL_OF_SCRIBES": 2 } } }
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "research": { "city": { "buildings": { "BUILDING_SCHOOL_OF_SCRIBES": { "flat": 2 } } } }
      }
     ]
    }

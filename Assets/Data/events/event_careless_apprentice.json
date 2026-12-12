@@ -12,9 +12,17 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CARELESS_APPRENTICE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_1", "gold": -250 },
-     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_2", "gold": -100, "destroy": { "building": "BUILDING_FORGE" } },
-     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_3", "destroy": { "building": "BUILDING_FORGE" }, "hurryAnger": { "duration": 30 } }
+     { "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_1", "grant": { "gold": { "empire": { "flat": -250 } } } },
+     {
+      "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_2",
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "destroy": { "building": "BUILDING_FORGE" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_CARELESS_APPRENTICE_3",
+      "destroy": { "building": "BUILDING_FORGE" },
+      "hurryAnger": { "city": { "duration": 30 } }
+     }
     ]
    }
   }

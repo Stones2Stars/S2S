@@ -66,22 +66,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_KANGAROO",
-    "food": {
-     "base": 25,
-     "random": 20
-    },
-    "production": {
-     "base": 3,
-     "random": 3
-    },
-    "commerce": {
-     "base": 5,
-     "random": 4
+    "grant": {
+     "food": { "city": { "flat": { "min": 25, "max": 44 } } },
+     "production": { "city": { "flat": { "min": 3, "max": 5 } } },
+     "commerce": { "city": { "flat": { "min": 5, "max": 8 } } }
     }
    },
    {
@@ -95,21 +86,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 25,
-     "random": 20
-    },
-    "production": {
-     "base": 3,
-     "random": 3
-    },
-    "commerce": {
-     "base": 5,
-     "random": 4
+    "grant": {
+     "food": { "city": { "flat": { "min": 25, "max": 44 } } },
+     "production": { "city": { "flat": { "min": 3, "max": 5 } } },
+     "commerce": { "city": { "flat": { "min": 5, "max": 8 } } }
     }
    }
   ]

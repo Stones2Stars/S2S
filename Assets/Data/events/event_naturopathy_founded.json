@@ -17,7 +17,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_NATUROPATHY_FOUNDED_1", "grant": { "buildings": [ "BUILDING_HEALERS_HUT" ] } },
-     { "text": "TXT_KEY_EVENT_NATUROPATHY_FOUNDED_2", "gold": { "base": 0, "random": 1501 } }
+     { "text": "TXT_KEY_EVENT_NATUROPATHY_FOUNDED_2", "grant": { "gold": { "empire": { "flat": { "min": 0, "max": 1500 } } } } }
     ]
    }
   }

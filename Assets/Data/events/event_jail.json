@@ -27,20 +27,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_JAIL",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_JAIL_1",
-      "grant": {
-       "happiness": {
-        "city": {
-         "flat": -1
-        }
-       }
-      }
-     },
-     {
-      "text": "TXT_KEY_EVENT_JAIL_2",
-      "gold": -500
-     }
+     { "text": "TXT_KEY_EVENT_JAIL_1", "happiness": { "city": { "flat": -1 } } },
+     { "text": "TXT_KEY_EVENT_JAIL_2", "grant": { "gold": { "empire": { "flat": -500 } } } }
     ]
    }
   }

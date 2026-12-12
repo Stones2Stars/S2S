@@ -91,18 +91,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_BLACK_DEATH",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_BLACK_DEATH_1",
-      "gold": -1500,
-      "population": -3
-     },
-     {
-      "text": "TXT_KEY_EVENT_BLACK_DEATH_3",
-      "population": -6,
-      "occupationTime": {
-       "duration": 10
-      }
-     }
+     { "text": "TXT_KEY_EVENT_BLACK_DEATH_1", "gold": -1500, "population": -3 },
+     { "text": "TXT_KEY_EVENT_BLACK_DEATH_3", "population": -6, "occupationTime": { "city": { "duration": 10 } } }
     ]
    }
   }

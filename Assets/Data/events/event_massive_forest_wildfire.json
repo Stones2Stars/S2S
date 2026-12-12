@@ -10,19 +10,22 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_1",
-      "gold": -15,
+      "grant": { "gold": { "empire": { "flat": -15 } } },
       "destroy": { "feature": "FEATURE_FOREST" },
-      "fires": [ { "value": "EVENT_FOREST_WILDFIRE_SAVED", "chance": 85 }, { "value": "EVENT_FOREST_BURNED", "chance": 10 } ]
+      "fires": [
+       { "value": "EVENT_FOREST_WILDFIRE_SAVED", "chance": 85 },
+       { "value": "EVENT_FOREST_BURNED", "chance": 10 }
+      ]
      },
      {
       "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_2",
-      "gold": -5,
+      "grant": { "gold": { "empire": { "flat": -5 } } },
       "destroy": { "feature": "FEATURE_FOREST" },
       "fires": { "value": "EVENT_FOREST_FIRE_END", "chance": 70 }
      },
      {
       "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_3",
-      "hurryAnger": { "duration": 30 },
+      "hurryAnger": { "city": { "duration": 30 } },
       "destroy": { "feature": "FEATURE_FOREST" },
       "places": "FEATURE_FOREST_BURNT"
      }

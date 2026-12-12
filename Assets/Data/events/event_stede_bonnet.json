@@ -27,7 +27,7 @@
        { "world": { "empires": { "unit": "UNIT_NETHERLANDS_OOSTINDIEVAARDER", "count": { "value": 2, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "promotions": [ "PROMOTION_NAVIGATION1" ], "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
       ]
      },
-     { "text": "TXT_KEY_EVENT_STEDE_BONNET_2", "gold": -2500 }
+     { "text": "TXT_KEY_EVENT_STEDE_BONNET_2", "grant": { "gold": { "empire": { "flat": -2500 } } } }
     ]
    }
   }

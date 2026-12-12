@@ -14,8 +14,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_ESTEEMED_PLAYWRIGHT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_1", "grant": { "commerce": { "buildings": { "BUILDING_THEATRE": 4 } } } },
-     { "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_2", "gold": -150, "grant": { "culture": { "buildings": { "BUILDING_THEATRE": 10 } } } }
+     { "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_1", "commerce": { "city": { "buildings": { "BUILDING_THEATRE": { "flat": 4 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_2",
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "culture": { "city": { "buildings": { "BUILDING_THEATRE": { "flat": 10 } } } }
+     }
     ]
    }
   }

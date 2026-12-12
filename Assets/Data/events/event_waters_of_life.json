@@ -14,7 +14,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_WATERS_OF_LIFE_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_WATERS_OF_LIFE_1", "grant": { "commerce": { "plot": { "flat": 2 } } } }
+     { "text": "TXT_KEY_EVENT_WATERS_OF_LIFE_1", "commerce": { "plot": { "flat": 2 } } }
     ]
    }
   }

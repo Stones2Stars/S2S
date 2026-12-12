@@ -60,30 +60,15 @@
       "text": "TXT_KEY_EVENT_INDUSTRIAL_ACTION_2",
       "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_2",
       "disabled": "CIVIC_PLANNED",
-      "gold": -3750,
-      "fires": {
-       "value": "EVENT_INDUSTRIAL_ACTION_5",
-       "chance": 60
-      }
+      "grant": { "gold": { "empire": { "flat": -3750 } } },
+      "fires": { "value": "EVENT_INDUSTRIAL_ACTION_5", "chance": 60 }
      },
      {
       "text": "TXT_KEY_EVENT_INDUSTRIAL_ACTION_3",
       "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_3",
-      "grant": {
-       "production": {
-        "buildings": {
-         "BUILDING_FACTORY": 4
-        }
-       },
-       "gold": {
-        "buildings": {
-         "BUILDING_FACTORY": -8
-        }
-       }
-      },
-      "happiness": {
-       "duration": 10
-      }
+      "production": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": 4 } } } },
+      "gold": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": -8 } } } },
+      "happiness": { "city": { "duration": 10 } }
      }
     ]
    }

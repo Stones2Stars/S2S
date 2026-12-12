@@ -69,25 +69,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_MINKIE_WHALE",
-     "toCity": true
-    },
-    "food": {
-     "base": 2000,
-     "random": 2000
-    },
-    "production": {
-     "base": 300,
-     "random": 300
-    },
-    "commerce": {
-     "base": 100,
-     "random": 100
+    "spawns": { "unit": "UNIT_TALESOF_MINKIE_WHALE", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 2000, "max": 3999 } } },
+     "production": { "city": { "flat": { "min": 300, "max": 599 } } },
+     "commerce": { "city": { "flat": { "min": 100, "max": 199 } } }
     }
    },
    {
@@ -100,21 +88,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 85,
-    "food": {
-     "base": 2000,
-     "random": 2000
-    },
-    "production": {
-     "base": 300,
-     "random": 300
-    },
-    "commerce": {
-     "base": 100,
-     "random": 100
+    "grant": {
+     "food": { "city": { "flat": { "min": 2000, "max": 3999 } } },
+     "production": { "city": { "flat": { "min": 300, "max": 599 } } },
+     "commerce": { "city": { "flat": { "min": 100, "max": 199 } } }
     }
    }
   ]

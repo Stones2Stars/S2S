@@ -50,15 +50,11 @@
     "mission": "MISSION_JOIN_CITY_POPULATION",
     "requires": {
      "outcome": "OUTCOME_JOIN_CITY_POPULATION",
-     "plot": {
-      "type": "POPULATION",
-      "scope": "city",
-      "max": 7
-     }
+     "plot": { "type": "POPULATION", "scope": "city", "max": 7 }
     },
     "chance": 100,
     "consumes": true,
-    "population": 1
+    "grant": { "population": { "city": { "flat": 1 } } }
    }
   ]
  },

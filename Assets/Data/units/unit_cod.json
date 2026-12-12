@@ -84,25 +84,16 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_FISH",
-    "food": 5,
-    "commerce": 2
+    "grant": { "food": { "city": { "flat": 5 } }, "commerce": { "city": { "flat": 2 } } }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 8,
-    "spawns": {
-     "unit": "UNIT_TALESOF_COD",
-     "toCity": true
-    },
-    "food": 5,
-    "commerce": 2
+    "spawns": { "unit": "UNIT_TALESOF_COD", "toCity": true },
+    "grant": { "food": { "city": { "flat": 5 } }, "commerce": { "city": { "flat": 2 } } }
    },
    {
     "requires": {
@@ -114,12 +105,9 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": 5,
-    "commerce": 2
+    "grant": { "food": { "city": { "flat": 5 } }, "commerce": { "city": { "flat": 2 } } }
    }
   ]
  },

@@ -15,36 +15,35 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_ANTIMONARCHISTS_1",
-      "grant": { "happiness": { "empire": { "buildings": { "BUILDING_PALACE": 3 } } }, "production": { "empire": { "buildings": { "BUILDING_PALACE": 5 } } } }
+      "happiness": { "empire": { "buildings": { "BUILDING_PALACE": { "flat": 3 } } } },
+      "production": { "empire": { "buildings": { "BUILDING_PALACE": { "flat": 5 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_ANTIMONARCHISTS_2",
-      "grant": {
-       "gold": {
-        "empire": {
-         "buildings": {
-          "BUILDING_JEWISH_SYNAGOGUE": 2,
-          "BUILDING_HINDU_MANDIR": 2,
-          "BUILDING_BUDDHIST_STUPA": 2,
-          "BUILDING_CONFUCIAN_ACADEMY": 2,
-          "BUILDING_CHRISTIAN_CATHEDRAL": 2,
-          "BUILDING_TAOIST_PAGODA": 2,
-          "BUILDING_ISLAMIC_MOSQUE": 2,
-          "BUILDING_HELLENIC_PANTHEON": 2,
-          "BUILDING_ZOROASTRIAN_PANTHEON": 2,
-          "BUILDING_TEMPLE_OF_TLALOC": 2,
-          "BUILDING_LDS_TEMPLE": 2,
-          "BUILDING_SCIENTOLOGY_CATHEDRAL": 2,
-          "BUILDING_SHINTO_JINGU": 2,
-          "BUILDING_SIKH_CATHEDRAL": 2,
-          "BUILDING_VOODOO_MARKET": 2,
-          "BUILDING_JAIN_CATHEDRAL": 2,
-          "BUILDING_CAO_DAI_CATHEDRAL": 2,
-          "BUILDING_CANAANITE_CATHEDRAL": 2,
-          "BUILDING_BAHAI_DAR_BE_MEHR": 2,
-          "BUILDING_ASATRU_CATHEDRAL": 2,
-          "BUILDING_ANDEAN_CATHEDRAL": 2
-         }
+      "gold": {
+       "empire": {
+        "buildings": {
+         "BUILDING_JEWISH_SYNAGOGUE": { "flat": 2 },
+         "BUILDING_HINDU_MANDIR": { "flat": 2 },
+         "BUILDING_BUDDHIST_STUPA": { "flat": 2 },
+         "BUILDING_CONFUCIAN_ACADEMY": { "flat": 2 },
+         "BUILDING_CHRISTIAN_CATHEDRAL": { "flat": 2 },
+         "BUILDING_TAOIST_PAGODA": { "flat": 2 },
+         "BUILDING_ISLAMIC_MOSQUE": { "flat": 2 },
+         "BUILDING_HELLENIC_PANTHEON": { "flat": 2 },
+         "BUILDING_ZOROASTRIAN_PANTHEON": { "flat": 2 },
+         "BUILDING_TEMPLE_OF_TLALOC": { "flat": 2 },
+         "BUILDING_LDS_TEMPLE": { "flat": 2 },
+         "BUILDING_SCIENTOLOGY_CATHEDRAL": { "flat": 2 },
+         "BUILDING_SHINTO_JINGU": { "flat": 2 },
+         "BUILDING_SIKH_CATHEDRAL": { "flat": 2 },
+         "BUILDING_VOODOO_MARKET": { "flat": 2 },
+         "BUILDING_JAIN_CATHEDRAL": { "flat": 2 },
+         "BUILDING_CAO_DAI_CATHEDRAL": { "flat": 2 },
+         "BUILDING_CANAANITE_CATHEDRAL": { "flat": 2 },
+         "BUILDING_BAHAI_DAR_BE_MEHR": { "flat": 2 },
+         "BUILDING_ASATRU_CATHEDRAL": { "flat": 2 },
+         "BUILDING_ANDEAN_CATHEDRAL": { "flat": 2 }
         }
        }
       }

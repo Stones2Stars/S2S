@@ -15,9 +15,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_PEAT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_PEAT_1", "grant": { "production": { "plot": { "flat": 2 } } } },
-     { "text": "TXT_KEY_EVENT_PEAT_2", "gold": -100, "grant": { "production": { "plot": { "flat": 3 } } } },
-     { "text": "TXT_KEY_EVENT_PEAT_3", "gold": -200, "grant": { "production": { "plot": { "flat": 4 } } } }
+     { "text": "TXT_KEY_EVENT_PEAT_1", "production": { "plot": { "flat": 2 } } },
+     { "text": "TXT_KEY_EVENT_PEAT_2", "grant": { "gold": { "empire": { "flat": -100 } } }, "production": { "plot": { "flat": 3 } } },
+     { "text": "TXT_KEY_EVENT_PEAT_3", "grant": { "gold": { "empire": { "flat": -200 } } }, "production": { "plot": { "flat": 4 } } }
     ]
    }
   }

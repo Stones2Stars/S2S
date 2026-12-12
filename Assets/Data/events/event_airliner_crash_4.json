@@ -1,4 +1,4 @@
 {
  "type": "EVENT_AIRLINER_CRASH_4",
- "triggers": [ { "action": { "research": { "percent": 20 } } } ]
+ "triggers": [ { "action": { "grant": { "research": { "empire": { "percent": 20 } } } } } ]
 }

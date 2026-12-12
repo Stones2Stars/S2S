@@ -32,8 +32,8 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_TRIGGER_MARBLE_STATUES_1",
-      "gold": { "base": -1250, "random": 1001 },
-      "grant": { "culture": { "buildings": { "BUILDING_SCULPTORS_WORKSHOP": 4 } } }
+      "grant": { "gold": { "empire": { "flat": { "min": -1250, "max": -250 } } } },
+      "culture": { "city": { "buildings": { "BUILDING_SCULPTORS_WORKSHOP": { "flat": 4 } } } }
      }
     ]
    }

@@ -74,10 +74,12 @@ OUT of the machine. Their C++ apply helpers (`receiveGoody`, `doEspionageMission
 a Python-driven system — do NOT read those as gaps to close; re-flagging them as "unmigrated grants" is a
 rediscovery loop. They move only if the Python boundary moves.
 
-⛔ **OUTCOMES ARE NOT GRANTS.** The `outcomes.kill[]`/`actions[]` reward payloads are their OWN system, already set
-up separately: the `CvOutcome`/`CvOutcomeMission`/`CvOutcomeList` classes and their `execute()`/dispatch are
-UNCHANGED, fed from JSON via `mapFrom` ([mission-outcome-system.md](../reference/mission-outcome-system.md)).
-`CvOutcome::execute` is that system's apply, NOT an unmigrated grant site — do not fold it into this machine.
+⛔ **THE OUTCOME SYSTEM KEEPS ITS OWN DISPATCH.** The `outcomes.kill[]`/`actions[]` rolls are their OWN system: the
+`CvOutcome`/`CvOutcomeMission`/`CvOutcomeList` classes pick and execute an outcome, fed from JSON via `mapFrom`
+([mission-outcome-system.md](../reference/mission-outcome-system.md)) — do not fold that dispatch into this machine.
+⚖ What an outcome hands over once is its `grant`, the same payload as every other, and it is applied by the same
+verb appliers ([json.md §1](json/01-the-big-picture.md)); the dispatch is the outcome system's, the vocabulary and
+the appliers are the language's.
 
 ⛔ **THE MACHINE REPLACES LEGACY — IT NEVER WIDENS IT.** The goal is a FULL replacement and a **vast reduction of
 endpoints**: many scattered apply sites collapse into one. So a change that *widens a legacy apply path to
@@ -155,7 +157,7 @@ lands on the object of its own scope in that context, as a deposit with no plura
 the unit, a bonus on the plot. An effect on every object of a kind takes its plural target, the ordinary §6 address
 ([json.md §6.1](json/07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on)):
 `"food": { "empire": { "cities": { "flat": 150 } } }` feeds every city of the empire. A relation verb (`attitude`,
-`war`, `gift`) acts between the empire in context and the counterpart, and a verb about a religion or a corporation
+`war`, `forcePeace`) acts between the empire in context and the counterpart, and a verb about a religion or a corporation
 (`spread`) acts on the one in context unless it names one.
 - **What an effect itself requires is the engine's to check, never the data's.** A placed bonus needs a plot that
   can hold it; the engine finds one where it can land, and the data names only the bonus
@@ -181,6 +183,10 @@ arrives, matched as every other entry on this plane is
 never by a sweep over every open quest each turn. It is the one thing on this plane that waits across turns, and every standing
 trigger an action leaves behind is a quest: a goal to reach, a repeatable handout, a trigger that gets worse each
 time it applies. The name is what sets it apart from an ordinary `triggers` entry, which fires and is done.
+⛔ **The quest is the ONLY new structure the event port brings, and it is a convenience of naming**: its entries
+are ordinary trigger entries, applied by the handlers the plane already has. It has no handler of its own; every
+other event need is the existing vocabulary and machinery, with a verb added only for a genuinely new effect
+(`forcePeace`).
 - **`triggers`** — ordinary trigger entries (`trigger` → `action`). While it stands open the quest is a carrier
   like any entity, so each entry applies whenever its trigger holds, and it stays open.
 - **`success`** and **`fail`** — optional, each an ordinary trigger entry. The first of them to fire applies its

@@ -10,7 +10,8 @@ Every deposit, grant, or conditioned value is the same shape:
 
 - **payload** — a unit magnitude: a **bare number**, or `{ "value": N, … }` when conditioned or in a list — the
   **unit** (`flat`/`percent`/`multiplier`) is the key *above* the entry, and `value` carries the magnitude inside
-  it. OR a grant (`type`+`count`), OR a predicate.
+  it. OR a grant (`type`+`count`), OR a predicate. OR a **range** `{ "min": N, "max": M }`, an amount the engine
+  draws within, both ends included, when it is handed over; a random amount is always authored as its range.
 - **`scope`** default = the containing scope · **`per`** default ×1 · **`enabled`** default true (applies only
   while the condition holds) · **`disabled`** default false (suppressed while it holds) · **`ai`** an optional
   sibling block applied for AI players only (same inner shape).

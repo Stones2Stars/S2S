@@ -3,7 +3,7 @@
  "triggers": [
   {
    "text": "TXT_KEY_EVENT_NSLCHAMP_2",
-   "action": { "grant": { "commerce": { "empire": { "buildings": { "BUILDING_DISNEYLAND": 5 } } } } }
+   "action": { "commerce": { "empire": { "buildings": { "BUILDING_DISNEYLAND": { "flat": 5 } } } } }
   }
  ]
 }

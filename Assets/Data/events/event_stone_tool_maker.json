@@ -15,8 +15,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_STONE_TOOL_MAKER",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_STONE_TOOL_MAKER_1", "gold": -10, "grant": { "production": { "buildings": { "BUILDING_STONE_TOOL_MAKER": 2 } } } },
-     { "text": "TXT_KEY_EVENT_STONE_TOOL_MAKER_2", "grant": { "production": { "buildings": { "BUILDING_STONE_TOOL_MAKER": 1 } } } }
+     {
+      "text": "TXT_KEY_EVENT_STONE_TOOL_MAKER_1",
+      "grant": { "gold": { "empire": { "flat": -10 } } },
+      "production": { "city": { "buildings": { "BUILDING_STONE_TOOL_MAKER": { "flat": 2 } } } }
+     },
+     { "text": "TXT_KEY_EVENT_STONE_TOOL_MAKER_2", "production": { "city": { "buildings": { "BUILDING_STONE_TOOL_MAKER": { "flat": 1 } } } } }
     ]
    }
   }

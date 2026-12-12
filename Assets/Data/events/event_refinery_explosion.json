@@ -19,37 +19,18 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_REFINERY_EXPLOSION",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_REFINERY_EXPLOSION_1",
-      "gold": -2500
-     },
+     { "text": "TXT_KEY_EVENT_REFINERY_EXPLOSION_1", "grant": { "gold": { "empire": { "flat": -2500 } } } },
      {
       "text": "TXT_KEY_EVENT_REFINERY_EXPLOSION_2",
-      "gold": -1000,
-      "destroy": {
-       "building": "BUILDING_OIL_REFINERY"
-      }
+      "grant": { "gold": { "empire": { "flat": -1000 } } },
+      "destroy": { "building": "BUILDING_OIL_REFINERY" }
      },
      {
       "text": "TXT_KEY_EVENT_REFINERY_EXPLOSION_3",
-      "destroy": {
-       "building": "BUILDING_OIL_REFINERY"
-      },
-      "grant": {
-       "happiness": {
-        "city": {
-         "flat": -5
-        }
-       },
-       "health": {
-        "city": {
-         "flat": -5
-        }
-       }
-      },
-      "hurryAnger": {
-       "duration": 100
-      }
+      "destroy": { "building": "BUILDING_OIL_REFINERY" },
+      "happiness": { "city": { "flat": -5 } },
+      "health": { "city": { "flat": -5 } },
+      "hurryAnger": { "city": { "duration": 100 } }
      }
     ]
    }

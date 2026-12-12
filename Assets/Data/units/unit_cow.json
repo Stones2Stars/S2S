@@ -74,22 +74,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_COW",
-    "food": {
-     "base": 180,
-     "random": 180
-    },
-    "production": {
-     "base": 27,
-     "random": 27
-    },
-    "commerce": {
-     "base": 13,
-     "random": 5
+    "grant": {
+     "food": { "city": { "flat": { "min": 180, "max": 359 } } },
+     "production": { "city": { "flat": { "min": 27, "max": 53 } } },
+     "commerce": { "city": { "flat": { "min": 13, "max": 17 } } }
     }
    },
    {
@@ -103,21 +94,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 180,
-     "random": 180
-    },
-    "production": {
-     "base": 27,
-     "random": 27
-    },
-    "commerce": {
-     "base": 13,
-     "random": 5
+    "grant": {
+     "food": { "city": { "flat": { "min": 180, "max": 359 } } },
+     "production": { "city": { "flat": { "min": 27, "max": 53 } } },
+     "commerce": { "city": { "flat": { "min": 13, "max": 17 } } }
     }
    }
   ]

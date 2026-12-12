@@ -22,9 +22,9 @@
    ],
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_GOLD_RUSH_1", "population": 2 },
-     { "text": "TXT_KEY_EVENT_GOLD_RUSH_2", "gold": -1000, "population": 3 },
-     { "text": "TXT_KEY_EVENT_GOLD_RUSH_3", "gold": 1000, "population": 1 }
+     { "text": "TXT_KEY_EVENT_GOLD_RUSH_1", "grant": { "population": { "city": { "flat": 2 } } } },
+     { "text": "TXT_KEY_EVENT_GOLD_RUSH_2", "grant": { "gold": { "empire": { "flat": -1000 } }, "population": { "city": { "flat": 3 } } } },
+     { "text": "TXT_KEY_EVENT_GOLD_RUSH_3", "grant": { "gold": { "empire": { "flat": 1000 } }, "population": { "city": { "flat": 1 } } } }
     ]
    }
   }

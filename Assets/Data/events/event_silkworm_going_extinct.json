@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SILKWORM_GOING_EXTINCT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SILKWORM_GOING_EXTINCT_1", "gold": { "base": -1375, "random": 1001 } },
+     { "text": "TXT_KEY_EVENT_SILKWORM_GOING_EXTINCT_1", "grant": { "gold": { "empire": { "flat": { "min": -1375, "max": -375 } } } } },
      { "text": "TXT_KEY_EVENT_SILKWORM_GOING_EXTINCT_2", "destroy": { "improvement": "IMPROVEMENT_SILK_FARM", "bonus": "BONUS_SILK" } }
     ]
    }

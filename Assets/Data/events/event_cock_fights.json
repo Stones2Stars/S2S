@@ -16,16 +16,20 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_COCK_FIGHTS_1",
-      "grant": { "culture": { "buildings": { "BUILDING_CHICKEN_COOP": -2 } }, "happiness": { "buildings": { "BUILDING_CHICKEN_COOP": 1 } } }
+      "culture": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": -2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 1 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_COCK_FIGHTS_2",
-      "grant": { "culture": { "buildings": { "BUILDING_CHICKEN_COOP": 2 } }, "happiness": { "buildings": { "BUILDING_CHICKEN_COOP": -1 } } }
+      "culture": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": -1 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_COCK_FIGHTS_3",
       "enabled": "TECH_LEGALIZED_GAMBLING",
-      "grant": { "culture": { "buildings": { "BUILDING_CHICKEN_COOP": 1 } }, "gold": { "buildings": { "BUILDING_CHICKEN_COOP": 3 } }, "happiness": { "buildings": { "BUILDING_CHICKEN_COOP": -1 } } }
+      "culture": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 1 } } } },
+      "gold": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 3 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": -1 } } } }
      }
     ]
    }

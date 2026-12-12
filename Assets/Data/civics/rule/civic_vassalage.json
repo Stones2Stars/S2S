@@ -206,9 +206,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 35
- },
+ "grants": { "revolution": { "empire": { "flat": 35 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/rule_vassalage.dds"

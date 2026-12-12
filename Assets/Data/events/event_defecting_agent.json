@@ -14,8 +14,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_DEFECTING_AGENT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_DEFECTING_AGENT_1", "grant": { "espionage": -300 } },
-     { "text": "TXT_KEY_EVENT_DEFECTING_AGENT_2", "gold": -250, "fires": { "value": "EVENT_DEFECTING_AGENT_3", "chance": 50 } }
+     { "text": "TXT_KEY_EVENT_DEFECTING_AGENT_1", "grant": { "espionage": { "empire": { "flat": -300 } } } },
+     {
+      "text": "TXT_KEY_EVENT_DEFECTING_AGENT_2",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "fires": { "value": "EVENT_DEFECTING_AGENT_3", "chance": 50 }
+     }
     ]
    }
   }

@@ -47,21 +47,12 @@
   "actions": [
    {
     "mission": "MISSION_SLAY_ANIMAL",
-    "requires": {
-     "outcome": "OUTCOME_SLAY_ANIMAL"
-    },
+    "requires": { "outcome": "OUTCOME_SLAY_ANIMAL" },
     "chance": 100,
-    "food": {
-     "base": 10000,
-     "random": 5000
-    },
-    "production": {
-     "base": 1000,
-     "random": 500
-    },
-    "commerce": {
-     "base": 80,
-     "random": 220
+    "grant": {
+     "food": { "city": { "flat": { "min": 10000, "max": 14999 } } },
+     "production": { "city": { "flat": { "min": 1000, "max": 1499 } } },
+     "commerce": { "city": { "flat": { "min": 80, "max": 299 } } }
     }
    }
   ]

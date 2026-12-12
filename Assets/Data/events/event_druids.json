@@ -16,7 +16,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_DRUIDS_1",
-      "grant": { "culture": { "buildings": { "BUILDING_STONEHENGE": 5 } } },
+      "culture": { "city": { "buildings": { "BUILDING_STONEHENGE": { "flat": 5 } } } },
       "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_DRUIDS_ATTITUDE_1" }
      },
      {
@@ -26,13 +26,10 @@
      },
      {
       "text": "TXT_KEY_EVENT_DRUIDS_3",
-      "gold": 1500,
+      "grant": { "gold": { "empire": { "flat": 1500 } } },
       "attitude": { "value": -4, "duration": 50, "reason": "TXT_KEY_EVENT_DRUIDS_ATTITUDE_3" }
      },
-     {
-      "text": "TXT_KEY_EVENT_DRUIDS_4",
-      "grant": { "gold": { "buildings": { "BUILDING_STONEHENGE": 3 } } }
-     }
+     { "text": "TXT_KEY_EVENT_DRUIDS_4", "gold": { "city": { "buildings": { "BUILDING_STONEHENGE": { "flat": 3 } } } } }
     ]
    }
   }

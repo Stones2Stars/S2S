@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FULLERENES_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FULLERENES_1", "grant": { "research": { "buildings": { "BUILDING_CHEMISTRY_LAB": 10 } } } }
+     { "text": "TXT_KEY_EVENT_FULLERENES_1", "research": { "city": { "buildings": { "BUILDING_CHEMISTRY_LAB": { "flat": 10 } } } } }
     ]
    }
   }

@@ -16,7 +16,13 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_TRADE_FOUNDED_1", "grant": { "units": [ { "unit": "UNIT_TRADE_CARAVAN", "count": 1 } ] } },
-     { "text": "TXT_KEY_EVENT_TRADE_FOUNDED_2", "gold": { "base": -1000, "random": 501 }, "grant": { "units": [ { "unit": "UNIT_TRADE_CARAVAN", "count": 4 } ] } }
+     {
+      "text": "TXT_KEY_EVENT_TRADE_FOUNDED_2",
+      "grant": {
+       "units": [ { "unit": "UNIT_TRADE_CARAVAN", "count": 4 } ],
+       "gold": { "empire": { "flat": { "min": -1000, "max": -500 } } }
+      }
+     }
     ]
    }
   }

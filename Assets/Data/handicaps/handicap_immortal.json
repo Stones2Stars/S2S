@@ -291,12 +291,10 @@
   }
  },
  "grants": {
-  "startingGold": 4,
-  "ai": {
-   "startingDefenseUnits": 8,
-   "startingExploreUnits": 2,
-   "startingWorkerUnits": 2
-  }
+  "startingGold": { "empire": { "flat": 4 } },
+  "startingDefenseUnits": { "empire": { "ai": { "flat": 8 } } },
+  "startingExploreUnits": { "empire": { "ai": { "flat": 2 } } },
+  "startingWorkerUnits": { "empire": { "ai": { "flat": 2 } } }
  },
  "ai": {
   "unitUpkeepEraModifier": -2

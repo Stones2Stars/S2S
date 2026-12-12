@@ -12,7 +12,7 @@
    "weight": { "value": 5, "per": { "type": "BUILDING_OFFICIUM", "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_BONUS_TAX_2",
    "announcement": "TXT_KEY_EVENTTRIGGER_BONUS_TAX",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BONUS_TAX_1", "gold": 60 } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BONUS_TAX_1", "grant": { "gold": { "empire": { "flat": 60 } } } } ] }
   }
  ]
 }

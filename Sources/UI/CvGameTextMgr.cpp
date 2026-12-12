@@ -4505,7 +4505,7 @@ void CvGameTextMgr::buildFreeTechString(CvWStringBuffer &szBuffer, TechTypes eTe
 	}
 	static const int iFreeTechsKey = CvGrants::key("freeTechs");
 	// A pulse is stored ×100 like every amount, so the READER reduces at its point of use (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)).
-	const int iFreeTechs = pGrants->pulse(iFreeTechsKey) / 100;
+	const int iFreeTechs = pGrants->amount(iFreeTechsKey) / 100;
 	if (iFreeTechs <= 0)
 	{
 		return;

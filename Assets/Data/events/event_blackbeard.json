@@ -27,7 +27,7 @@
        { "world": { "empires": { "unit": "UNIT_FRIGATE", "count": { "value": 2, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
       ]
      },
-     { "text": "TXT_KEY_EVENT_BLACKBEARD_2", "gold": -2000 }
+     { "text": "TXT_KEY_EVENT_BLACKBEARD_2", "grant": { "gold": { "empire": { "flat": -2000 } } } }
     ]
    }
   }

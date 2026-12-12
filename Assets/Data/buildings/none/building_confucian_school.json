@@ -118,11 +118,7 @@
    "flat": 4
   }
  },
- "grants": {
-  "population": {
-   "empire": 1
-  }
- },
+ "grants": { "population": { "empire": { "flat": 1 } } },
  "cost": {
   "production": 1512,
   "complexityModifier": 2,

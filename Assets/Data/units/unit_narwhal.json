@@ -86,25 +86,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_NARWHAL",
-     "toCity": true
-    },
-    "food": {
-     "base": 400,
-     "random": 400
-    },
-    "production": {
-     "base": 40,
-     "random": 40
-    },
-    "commerce": {
-     "base": 25,
-     "random": 25
+    "spawns": { "unit": "UNIT_TALESOF_NARWHAL", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 400, "max": 799 } } },
+     "production": { "city": { "flat": { "min": 40, "max": 79 } } },
+     "commerce": { "city": { "flat": { "min": 25, "max": 49 } } }
     }
    },
    {
@@ -117,21 +105,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 400,
-     "random": 400
-    },
-    "production": {
-     "base": 40,
-     "random": 40
-    },
-    "commerce": {
-     "base": 25,
-     "random": 25
+    "grant": {
+     "food": { "city": { "flat": { "min": 400, "max": 799 } } },
+     "production": { "city": { "flat": { "min": 40, "max": 79 } } },
+     "commerce": { "city": { "flat": { "min": 25, "max": 49 } } }
     }
    }
   ]

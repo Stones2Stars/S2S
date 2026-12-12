@@ -50,13 +50,7 @@
      "toCity": "TECH_SEDENTARY_LIFESTYLE"
     }
    },
-   {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
-    "chance": 95,
-    "food": 1
-   }
+   { "requires": { "outcome": "OUTCOME_HUNTING_KILL" }, "chance": 95, "grant": { "food": { "city": { "flat": 1 } } } }
   ]
  },
  "world": {

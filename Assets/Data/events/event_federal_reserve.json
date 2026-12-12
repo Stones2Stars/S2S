@@ -8,8 +8,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FEDERAL_RESERVE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FEDERAL_RESERVE_1", "grant": { "inflation": -10 } },
-     { "text": "TXT_KEY_EVENT_FEDERAL_RESERVE_2", "gold": { "base": -1000, "random": 751 }, "grant": { "inflation": -25 } }
+     { "text": "TXT_KEY_EVENT_FEDERAL_RESERVE_1", "inflation": { "empire": { "percent": -10 } } },
+     {
+      "text": "TXT_KEY_EVENT_FEDERAL_RESERVE_2",
+      "inflation": { "empire": { "percent": -25 } },
+      "grant": { "gold": { "empire": { "flat": { "min": -1000, "max": -250 } } } }
+     }
     ]
    }
   }

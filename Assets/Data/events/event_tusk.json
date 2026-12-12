@@ -14,9 +14,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_TUSK",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TUSK_1", "grant": { "commerce": { "plot": { "flat": 3 } } } },
-     { "text": "TXT_KEY_EVENT_TUSK_2", "gold": -150, "grant": { "commerce": { "plot": { "flat": 6 } } } },
-     { "text": "TXT_KEY_EVENT_TUSK_3", "gold": -300, "grant": { "commerce": { "plot": { "flat": 9 } } } }
+     { "text": "TXT_KEY_EVENT_TUSK_1", "commerce": { "plot": { "flat": 3 } } },
+     { "text": "TXT_KEY_EVENT_TUSK_2", "grant": { "gold": { "empire": { "flat": -150 } } }, "commerce": { "plot": { "flat": 6 } } },
+     { "text": "TXT_KEY_EVENT_TUSK_3", "grant": { "gold": { "empire": { "flat": -300 } } }, "commerce": { "plot": { "flat": 9 } } }
     ]
    }
   }

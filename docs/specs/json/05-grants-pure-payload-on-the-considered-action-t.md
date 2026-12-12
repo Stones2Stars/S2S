@@ -52,8 +52,7 @@
 >   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, filtered by its
 >   `enabled`, it changes the attitude with each of them ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
 >   where that declaration is allowed) / **`forcePeace`** (`"forcePeace": true` — the carrier and its counterpart
->   make peace, the vote effect's own name; it can land only where that peace is allowed) / **`gift`** (`"gift": { "bonuses": [ "BONUS_X" ] }` — the carrier hands the
->   counterpart these resources as a deal, through the ordinary deal code; the bucket names are `canTrade`'s) /
+>   make peace, the vote effect's own name; it can land only where that peace is allowed) /
 >   **`spread`** (`"spread": { "religion": 100 }` — the unit's [§9 `spread`](10-auxiliary-bespoke-sections.md) block
 >   as an action: the religion or corporation in context spreads into the city with that strength, as a missionary
 >   spreads it; a keyed `{ "RELIGION_X": 100 }` names one, and a plural target spreads it into several cities,
@@ -129,7 +128,7 @@
 ```jsonc
 "grants": {
   "techs": ["TECH_POTTERY"], "units": ["UNIT_WARRIOR"],   // entity lists
-  "population": 1, "revolution": -100,                     // numeric pulses: grants.<channel>: value
+  "population": { "city": { "flat": 1 } },                 // amounts: each channel a §6 address
   "buildings": [ { "building": "BUILDING_PALACE" } ]       // on a SETTLER: the considered action IS founding
 }
 ```
@@ -150,12 +149,18 @@
   city's **UNATTRIBUTED** typed-free ledger, so losing the trait does not take it back. ⛔ So the question to
   ask is never "is this a specialist?" but "does removing the source remove it?" — if it does, it is the
   modifier family and belongs nowhere near `grants`.
-- **numeric pulses** — `grants.<channel>: value` (`grants.revolution: -100`, `grants.goldenAge`).
-- **⚖ An action's `grant` lands on the action's SUBJECT and stays.** Whatever an event leaves behind is a grant:
-  extra happiness or health in a city, a yield on a plot, espionage points with another player, a specialist, a
-  promotion. It is handed over once and kept in the receiver's saved grant store, never in a value
-  the engine derives ([cascade](../../cascade/05-three-planes.md)). A grant onto one building of a city takes the
-  §6 named-entity key: `"grant": { "gold": { "buildings": { "BUILDING_TEMPLE": 2 } } }`.
+- **amounts** — every amount a grant hands over is its channel's full §6 address (§6), never a bare number:
+  `"gold": { "empire": { "flat": 40 } }`, `"population": { "city": { "flat": 1 } }`; a random amount is the §3.9
+  range, `"food": { "city": { "flat": { "min": 10, "max": 19 } } }`. The same holds on every plane that hands
+  something over -- an entity's `grants`, an action's `grant`, an outcome's `grant`. Flags stay booleans
+  (`"goldenAge": true`).
+- **⚖ An action's `grant` lands on the action's SUBJECT and is handed over ONCE** — gold into the treasury,
+  espionage points with another player, a specialist, a promotion.
+- **⚖ AN ACTION MAY ADD A MODIFIER, AND THAT DOES NOT MAKE IT A GRANT.** A per-turn change an event leaves
+  behind — a yield on a plot or on one building, extra happiness or health in a city — is a regular modifier: a
+  deposit in its family's §6 address, combined like any other ([cascade](../../cascade.md)). ⛔ The test is the
+  grant/modifier line of [triggers.md](../triggers.md#the-classification-that-decides-ownership): what is handed
+  over once is a grant; what changes a magnitude every turn is a modifier, whatever set it off.
 - **Founder buildings are PLAIN `grants.buildings` on the settler** — the settler's considered action IS
   founding, so no bespoke section exists; an entry may carry `enabled` (`{ "building": BUILDING_X, "enabled"?:
   <condition> }`). **A settler granting buildings at settle time is a NEW mechanic coined for this rework

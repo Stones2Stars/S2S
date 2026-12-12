@@ -34,14 +34,35 @@
             "triggers": [
              {
               "trigger": "onUnitEnteredCity",
-              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": { "any": [ "UNIT_DESTROYER", "UNIT_BATTLESHIP", "UNIT_CARRIER", "UNIT_FIGHTER", "UNIT_JET_FIGHTER" ] } } ], "units": "present" } }
+              "action": {
+               "promote": {
+                "promotions": [
+                 {
+                  "promotion": "PROMOTION_COMBAT1",
+                  "enabled": {
+                   "any": [ "UNIT_DESTROYER", "UNIT_BATTLESHIP", "UNIT_CARRIER", "UNIT_FIGHTER", "UNIT_JET_FIGHTER" ]
+                  }
+                 }
+                ],
+                "units": "present"
+               }
+              }
              }
             ]
            }
           },
           {
            "text": "TXT_KEY_EVENT_OVERWHELM_DONE_2",
-           "grant": { "commerce": { "buildings": { "BUILDING_HARBOR": 5, "BUILDING_PORT": 5, "BUILDING_COMMERCIAL_PORT": 5, "BUILDING_INTERNATIONAL_PORT": 5 } } }
+           "commerce": {
+            "city": {
+             "buildings": {
+              "BUILDING_HARBOR": { "flat": 5 },
+              "BUILDING_PORT": { "flat": 5 },
+              "BUILDING_COMMERCIAL_PORT": { "flat": 5 },
+              "BUILDING_INTERNATIONAL_PORT": { "flat": 5 }
+             }
+            }
+           }
           },
           {
            "text": "TXT_KEY_EVENT_OVERWHELM_DONE_3",

@@ -2,12 +2,7 @@
  "type": "EVENT_VOLCANO_ASH_FADES",
  "triggers": [
   {
-   "action": {
-    "on": "plot",
-    "relation": "near",
-    "distance": 1,
-    "grant": { "food": { "plot": { "flat": -1 } } }
-   }
+   "action": { "on": "plot", "relation": "near", "distance": 1, "food": { "plot": { "flat": -1 } } }
   }
  ]
 }

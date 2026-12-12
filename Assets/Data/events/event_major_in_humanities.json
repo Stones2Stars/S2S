@@ -30,34 +30,14 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_MAJOR_IN_HUMANITIES_1",
-      "grant": {
-       "culture": {
-        "buildings": {
-         "BUILDING_UNIVERSITY": 2
-        }
-       },
-       "happiness": {
-        "buildings": {
-         "BUILDING_UNIVERSITY": 1
-        }
-       }
-      }
+      "culture": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 1 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_MAJOR_IN_HUMANITIES_2",
-      "gold": -2500,
-      "grant": {
-       "culture": {
-        "buildings": {
-         "BUILDING_UNIVERSITY": 6
-        }
-       },
-       "happiness": {
-        "buildings": {
-         "BUILDING_UNIVERSITY": 2
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": -2500 } } },
+      "culture": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 6 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 2 } } } }
      }
     ]
    }

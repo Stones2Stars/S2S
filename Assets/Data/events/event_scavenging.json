@@ -13,7 +13,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SCAVENGING",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SCAVENGING", "research": { "techs": { "TECH_SCAVENGING": { "percent": 70 } } } }
+     { "text": "TXT_KEY_EVENT_SCAVENGING", "grant": { "research": { "empire": { "techs": { "TECH_SCAVENGING": { "percent": 70 } } } } } }
     ]
    }
   }

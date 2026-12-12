@@ -22,8 +22,11 @@
       "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_1",
       "spawns": { "world": { "empires": { "unit": "UNIT_AXEMAN", "count": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
      },
-     { "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_2", "gold": -100, "happiness": { "duration": 2 } },
-     { "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_3", "gold": -250, "grant": { "units": [ { "unit": "UNIT_AXEMAN", "count": 5 } ] } }
+     { "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_2", "grant": { "gold": { "empire": { "flat": -100 } } }, "happiness": { "city": { "duration": 2 } } },
+     {
+      "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_3",
+      "grant": { "units": [ { "unit": "UNIT_AXEMAN", "count": 5 } ], "gold": { "empire": { "flat": -250 } } }
+     }
     ]
    }
   }

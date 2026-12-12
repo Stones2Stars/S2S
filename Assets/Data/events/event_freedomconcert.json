@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FREEDOMCONCERT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FREEDOMCONCERT_1", "population": 1, "grant": { "happiness": { "city": { "flat": 1 } } } },
+     { "text": "TXT_KEY_EVENT_FREEDOMCONCERT_1", "grant": { "population": { "city": { "flat": 1 } } }, "happiness": { "city": { "flat": 1 } } },
      {
       "text": "TXT_KEY_EVENT_FREEDOMCONCERT_2",
       "spread": {

@@ -28,10 +28,7 @@
        "route": "ROUTE_HIGHWAY"
       }
      },
-     {
-      "text": "TXT_KEY_EVENT_SANDSTORM_2",
-      "gold": -35
-     }
+     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "grant": { "gold": { "empire": { "flat": -35 } } } }
     ]
    }
   }

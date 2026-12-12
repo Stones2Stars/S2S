@@ -24,7 +24,7 @@
       "text": "TXT_KEY_EVENT_ILLYRIAN_PIRATES_1",
       "spawns": { "world": { "empires": { "unit": "UNIT_WARGALLEY", "count": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
      },
-     { "text": "TXT_KEY_EVENT_ILLYRIAN_PIRATES_2", "gold": -1500 }
+     { "text": "TXT_KEY_EVENT_ILLYRIAN_PIRATES_2", "grant": { "gold": { "empire": { "flat": -1500 } } } }
     ]
    }
   }

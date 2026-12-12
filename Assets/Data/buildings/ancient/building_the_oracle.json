@@ -67,9 +67,7 @@
    "flat": 8
   }
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "cost": {
   "production": 1008,
   "sizeModifier": 2,

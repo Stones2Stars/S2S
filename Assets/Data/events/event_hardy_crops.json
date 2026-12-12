@@ -27,7 +27,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_HARDY_CROPS",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_HARDY_CROPS_1", "grant": { "food": { "plot": { "flat": 4 } } } }
+     { "text": "TXT_KEY_EVENT_HARDY_CROPS_1", "food": { "plot": { "flat": 4 } } }
     ]
    }
   }

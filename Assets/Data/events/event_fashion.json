@@ -29,7 +29,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FASHION",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TRIGGER_FASHION_1", "gold": { "base": 900, "random": 4501 } }
+     { "text": "TXT_KEY_EVENT_TRIGGER_FASHION_1", "grant": { "gold": { "empire": { "flat": { "min": 900, "max": 5400 } } } } }
     ]
    }
   }

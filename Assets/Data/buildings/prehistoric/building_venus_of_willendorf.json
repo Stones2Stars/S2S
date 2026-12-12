@@ -45,11 +45,7 @@
    "SPECIALIST_PRIEST": 1
   }
  },
- "grants": {
-  "population": {
-   "empire": 1
-  }
- },
+ "grants": { "population": { "empire": { "flat": 1 } } },
  "cost": {
   "production": 240,
   "countModifier": 1,

@@ -76,11 +76,9 @@
   "actions": [
    {
     "mission": "MISSION_HURRY_PRODUCTION_CARAVAN",
-    "requires": {
-     "outcome": "OUTCOME_HURRY_PRODUCTION_CARAVAN"
-    },
+    "requires": { "outcome": "OUTCOME_HURRY_PRODUCTION_CARAVAN" },
     "chance": 100,
-    "production": 81
+    "grant": { "production": { "city": { "flat": 81 } } }
    }
   ]
  },

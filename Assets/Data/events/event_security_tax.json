@@ -14,7 +14,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SECURITY_TAX",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SECURITY_TAX_1", "gold": { "base": 250, "random": 301 } }
+     { "text": "TXT_KEY_EVENT_SECURITY_TAX_1", "grant": { "gold": { "empire": { "flat": { "min": 250, "max": 550 } } } } }
     ]
    }
   }

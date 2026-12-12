@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_GIRLS_BEST_FRIEND",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_TRIGGER_GIRLS_BEST_FRIEND_1", "gold": { "base": 500, "random": 3001 } }
+     { "text": "TXT_KEY_EVENT_TRIGGER_GIRLS_BEST_FRIEND_1", "grant": { "gold": { "empire": { "flat": { "min": 500, "max": 3500 } } } } }
     ]
    }
   }

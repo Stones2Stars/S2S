@@ -16,7 +16,11 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_HINDENBERG_1", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
-     { "text": "TXT_KEY_EVENT_HINDENBERG_2", "gold": -225, "grant": { "happiness": { "empire": { "buildings": { "BUILDING_AIRPORT": 1 } } } } }
+     {
+      "text": "TXT_KEY_EVENT_HINDENBERG_2",
+      "grant": { "gold": { "empire": { "flat": -225 } } },
+      "happiness": { "empire": { "buildings": { "BUILDING_AIRPORT": { "flat": 1 } } } }
+     }
     ]
    }
   }

@@ -38,16 +38,8 @@
      {
       "text": "TXT_KEY_EVENT_PRIME_STUD_2",
       "announcement": "TXT_KEY_PRIME_STUD",
-      "gold": -25,
-      "grant": {
-       "production": {
-        "empire": {
-         "buildings": {
-          "BUILDING_FARM_ANIMAL_HORSE": 1
-         }
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": -25 } } },
+      "production": { "empire": { "buildings": { "BUILDING_FARM_ANIMAL_HORSE": { "flat": 1 } } } }
      }
     ]
    }

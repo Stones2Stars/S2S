@@ -7,7 +7,7 @@
    "text": "TXT_KEY_EVENT_TRIGGER_MASTER_SMITH_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_MASTER_SMITH",
    "action": {
-    "choices": [ { "text": "TXT_KEY_EVENT_MASTER_SMITH_1", "grant": { "production": { "buildings": { "BUILDING_FORGE": 2 } } } } ]
+    "choices": [ { "text": "TXT_KEY_EVENT_MASTER_SMITH_1", "production": { "city": { "buildings": { "BUILDING_FORGE": { "flat": 2 } } } } } ]
    }
   }
  ]

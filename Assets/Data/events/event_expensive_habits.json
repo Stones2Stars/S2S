@@ -15,8 +15,16 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_EXPENSIVE_HABITS_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_EXPENSIVE_HABITS_1", "gold": -250, "grant": { "culture": { "empire": { "buildings": { "BUILDING_PALACE": 2 } } } } },
-     { "text": "TXT_KEY_EVENT_EXPENSIVE_HABITS_2", "gold": -2500, "grant": { "culture": { "empire": { "buildings": { "BUILDING_PALACE": 10 } } } } }
+     {
+      "text": "TXT_KEY_EVENT_EXPENSIVE_HABITS_1",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "culture": { "empire": { "buildings": { "BUILDING_PALACE": { "flat": 2 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_EXPENSIVE_HABITS_2",
+      "grant": { "gold": { "empire": { "flat": -2500 } } },
+      "culture": { "empire": { "buildings": { "BUILDING_PALACE": { "flat": 10 } } } }
+     }
     ]
    }
   }

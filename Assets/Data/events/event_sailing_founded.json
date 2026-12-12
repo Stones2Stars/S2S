@@ -47,15 +47,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_SAILING_FOUNDED_2",
-      "gold": -1500,
-      "grant": {
-       "units": [
-        {
-         "unit": "UNIT_GALLEY",
-         "count": 5
-        }
-       ]
-      }
+      "grant": { "units": [ { "unit": "UNIT_GALLEY", "count": 5 } ], "gold": { "empire": { "flat": -1500 } } }
      }
     ]
    }

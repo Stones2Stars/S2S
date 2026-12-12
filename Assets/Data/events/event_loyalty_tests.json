@@ -31,13 +31,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_LOYALTY_TESTS_1",
-      "grant": {
-       "espionage": {
-        "buildings": {
-         "BUILDING_PALACE": 4
-        }
-       }
-      }
+      "espionage": { "city": { "buildings": { "BUILDING_PALACE": { "flat": 4 } } } }
      }
     ]
    }

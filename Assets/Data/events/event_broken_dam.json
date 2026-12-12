@@ -11,19 +11,20 @@
      {
       "text": "TXT_KEY_EVENT_BROKEN_DAM_1",
       "destroy": { "building": "BUILDING_HYDRO_PLANT" },
-      "hurryAnger": { "duration": 50 },
-      "population": -2
+      "hurryAnger": { "city": { "duration": 50 } },
+      "grant": { "population": { "city": { "flat": -2 } } }
      },
      {
       "text": "TXT_KEY_EVENT_BROKEN_DAM_2",
-      "gold": -300,
-      "hurryAnger": { "duration": 30 },
-      "population": -1
+      "grant": { "gold": { "empire": { "flat": -300 } }, "population": { "city": { "flat": -1 } } },
+      "hurryAnger": { "city": { "duration": 30 } }
      },
      {
       "text": "TXT_KEY_EVENT_BROKEN_DAM_3",
-      "gold": { "base": -5000, "random": 5001 },
-      "population": -1
+      "grant": {
+       "gold": { "empire": { "flat": { "min": -5000, "max": 0 } } },
+       "population": { "city": { "flat": -1 } }
+      }
      }
     ]
    }

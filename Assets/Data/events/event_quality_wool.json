@@ -38,10 +38,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_QUALITY_WOOL_1",
-      "gold": {
-       "base": 500,
-       "random": 2501
-      }
+      "grant": { "gold": { "empire": { "flat": { "min": 500, "max": 3000 } } } }
      }
     ]
    }

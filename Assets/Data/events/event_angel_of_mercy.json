@@ -14,11 +14,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_ANGEL_OF_MERCY",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_ANGEL_OF_MERCY_1", "grant": { "gold": { "buildings": { "BUILDING_HOSPITAL": 3 } } } },
+     { "text": "TXT_KEY_EVENT_ANGEL_OF_MERCY_1", "gold": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 3 } } } } },
      {
       "text": "TXT_KEY_EVENT_ANGEL_OF_MERCY_2",
-      "gold": -100,
-      "grant": { "happiness": { "buildings": { "BUILDING_HOSPITAL": 2 } }, "health": { "buildings": { "BUILDING_HOSPITAL": 2 } } }
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "happiness": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 2 } } } },
+      "health": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 2 } } } }
      }
     ]
    }

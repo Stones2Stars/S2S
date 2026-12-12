@@ -8,9 +8,19 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FOREST_FIRE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_FOREST_FIRE_1", "gold": -15 },
-     { "text": "TXT_KEY_EVENT_FOREST_FIRE_2", "gold": -5, "destroy": { "feature": "FEATURE_FOREST" }, "places": "FEATURE_FOREST_BURNT" },
-     { "text": "TXT_KEY_EVENT_FOREST_FIRE_3", "hurryAnger": { "duration": 30 }, "destroy": { "feature": "FEATURE_FOREST" }, "places": "FEATURE_FOREST_BURNT" }
+     { "text": "TXT_KEY_EVENT_FOREST_FIRE_1", "grant": { "gold": { "empire": { "flat": -15 } } } },
+     {
+      "text": "TXT_KEY_EVENT_FOREST_FIRE_2",
+      "grant": { "gold": { "empire": { "flat": -5 } } },
+      "destroy": { "feature": "FEATURE_FOREST" },
+      "places": "FEATURE_FOREST_BURNT"
+     },
+     {
+      "text": "TXT_KEY_EVENT_FOREST_FIRE_3",
+      "hurryAnger": { "city": { "duration": 30 } },
+      "destroy": { "feature": "FEATURE_FOREST" },
+      "places": "FEATURE_FOREST_BURNT"
+     }
     ]
    }
   }

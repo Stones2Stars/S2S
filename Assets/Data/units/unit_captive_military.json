@@ -38,20 +38,15 @@
   "actions": [
    {
     "mission": "MISSION_FREE_CAPTIVE",
-    "requires": {
-     "outcome": "OUTCOME_SET_CAPTIVE_FREE"
-    },
+    "requires": { "outcome": "OUTCOME_SET_CAPTIVE_FREE" },
     "chance": 100,
-    "food": 55
+    "grant": { "food": { "city": { "flat": 55 } } }
    },
    {
     "mission": "MISSION_SELL_CAPTIVE",
-    "requires": {
-     "outcome": "OUTCOME_SLAVE_SALE_NOT_SLAVERY",
-     "plot": "IS_OWNED"
-    },
+    "requires": { "outcome": "OUTCOME_SLAVE_SALE_NOT_SLAVERY", "plot": "IS_OWNED" },
     "chance": 100,
-    "commerce": 3
+    "grant": { "commerce": { "city": { "flat": 3 } } }
    },
    {
     "mission": "MISSION_CAPTIVE_UPGRADE_TO_GATHERER",
@@ -394,20 +389,14 @@
     "mission": "MISSION_SELL_CAPTIVE",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_SLAVE_SALE_SLAVERY",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SLAVE_SALE_SLAVERY", "plot": "IS_OWNED" },
       "chance": 100,
-      "commerce": 6
+      "grant": { "commerce": { "city": { "flat": 6 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SLAVE_SALE_SLAVE_MARKET",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SLAVE_SALE_SLAVE_MARKET", "plot": "IS_OWNED" },
       "chance": 100,
-      "commerce": 12
+      "grant": { "commerce": { "city": { "flat": 12 } } }
      }
     ]
    },
@@ -415,40 +404,24 @@
     "mission": "MISSION_BUTCHER_HUMAN",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 8,
-      "production": 2
+      "grant": { "food": { "city": { "flat": 8 } }, "production": { "city": { "flat": 2 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 10,
-      "production": 4
+      "grant": { "food": { "city": { "flat": 10 } }, "production": { "city": { "flat": 4 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT1",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT1", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 10,
-      "production": 4
+      "grant": { "food": { "city": { "flat": 10 } }, "production": { "city": { "flat": 4 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT2",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT2", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 10,
-      "production": 4
+      "grant": { "food": { "city": { "flat": 10 } }, "production": { "city": { "flat": 4 } } }
      }
     ]
    },
@@ -456,103 +429,58 @@
     "mission": "MISSION_SACRIFICE_CAPTIVE",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 1
-      },
-      "culture": 3
+      "happiness": { "city": { "duration": 1 } },
+      "grant": { "culture": { "city": { "flat": 3 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_ALTER_I",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_ALTER_I", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 2
-      },
-      "culture": 6
+      "happiness": { "city": { "duration": 2 } },
+      "grant": { "culture": { "city": { "flat": 6 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_ALTER_II",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_ALTER_II", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 3
-      },
-      "culture": 12
+      "happiness": { "city": { "duration": 3 } },
+      "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 2
-      },
-      "culture": 6
+      "happiness": { "city": { "duration": 2 } },
+      "grant": { "culture": { "city": { "flat": 6 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID_ALTER_I",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID_ALTER_I", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 4
-      },
-      "culture": 12
+      "happiness": { "city": { "duration": 4 } },
+      "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID_ALTER_II",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID_ALTER_II", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 6
-      },
-      "culture": 24
+      "happiness": { "city": { "duration": 6 } },
+      "grant": { "culture": { "city": { "flat": 24 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 2
-      },
-      "culture": 6
+      "happiness": { "city": { "duration": 2 } },
+      "grant": { "culture": { "city": { "flat": 6 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN_ALTER_I",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN_ALTER_I", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 4
-      },
-      "culture": 12
+      "happiness": { "city": { "duration": 4 } },
+      "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN_ALTER_II",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN_ALTER_II", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": {
-       "duration": 6
-      },
-      "culture": 24
+      "happiness": { "city": { "duration": 6 } },
+      "grant": { "culture": { "city": { "flat": 24 } } }
      }
     ]
    }

@@ -12,7 +12,7 @@
    "weight": { "value": 5, "per": { "type": "BUILDING_FACTORY", "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_BOILERS_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_BOILERS",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_TRIGGER_BOILERS_1", "gold": { "base": 450, "random": 2501 } } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_TRIGGER_BOILERS_1", "grant": { "gold": { "empire": { "flat": { "min": 450, "max": 2950 } } } } } ] }
   }
  ]
 }

@@ -9,7 +9,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_ANTELOPE_1", "places": "BONUS_DEER" },
-     { "text": "TXT_KEY_EVENT_ANTELOPE_2", "gold": -50, "places": [ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ] }
+     { "text": "TXT_KEY_EVENT_ANTELOPE_2", "grant": { "gold": { "empire": { "flat": -50 } } }, "places": [ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ] }
     ]
    }
   }

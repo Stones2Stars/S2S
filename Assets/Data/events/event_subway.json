@@ -15,7 +15,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SUBWAY",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SUBWAY_1", "grant": { "commerce": { "buildings": { "BUILDING_PUBLIC_TRANSPORTATION": 5 } } } }
+     { "text": "TXT_KEY_EVENT_SUBWAY_1", "commerce": { "city": { "buildings": { "BUILDING_PUBLIC_TRANSPORTATION": { "flat": 5 } } } } }
     ]
    }
   }

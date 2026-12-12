@@ -28,19 +28,34 @@
             "triggers": [
              {
               "trigger": "onUnitEnteredCity",
-              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_CITY_GARRISON1", "enabled": "IS_MELEE" } ], "units": "present" } }
+              "action": {
+               "promote": {
+                "promotions": [ { "promotion": "PROMOTION_CITY_GARRISON1", "enabled": "IS_MELEE" } ],
+                "units": "present"
+               }
+              }
              }
             ]
            }
           },
           {
            "text": "TXT_KEY_EVENT_BEST_DEFENSE_DONE_2",
-           "attitude": { "world": { "empires": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD", "mutual": false, "enabled": { "HAS_MET": "self" } } } }
+           "attitude": {
+            "world": {
+             "empires": {
+              "value": 3,
+              "duration": 50,
+              "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD",
+              "mutual": false,
+              "enabled": { "HAS_MET": "self" }
+             }
+            }
+           }
           },
           {
            "text": "TXT_KEY_EVENT_BEST_DEFENSE_DONE_3",
            "enabled": { "type": "BUILDING_GREAT_WALL_OF_CHINA", "scope": "empire", "min": 1 },
-           "grant": { "espionage": { "buildings": { "BUILDING_GREAT_WALL_OF_CHINA": 25 } } }
+           "espionage": { "city": { "buildings": { "BUILDING_GREAT_WALL_OF_CHINA": { "flat": 25 } } } }
           }
          ]
         }

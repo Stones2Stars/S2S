@@ -17,7 +17,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_FUGITIVE_2",
-      "grant": { "espionage": 1000 },
+      "grant": { "espionage": { "empire": { "flat": 1000 } } },
       "fires": { "value": "EVENT_FUGITIVE_5", "chance": 50 }
      },
      { "text": "TXT_KEY_EVENT_FUGITIVE_3" }

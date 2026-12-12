@@ -25,7 +25,9 @@
          "choices": [
           {
            "text": "TXT_KEY_EVENT_HORSE_WHISPERING_DONE_1",
-           "grant": { "units": [ { "unit": "UNIT_HORSE_ARCHER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" } } ] }
+           "grant": {
+            "units": [ { "unit": "UNIT_HORSE_ARCHER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" } } ]
+           }
           },
           {
            "text": "TXT_KEY_EVENT_HORSE_WHISPERING_DONE_2",
@@ -33,14 +35,21 @@
             "triggers": [
              {
               "trigger": "onUnitEnteredCity",
-              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_SENTRY", "enabled": "IS_MOUNTED" } ], "units": "present" } }
+              "action": {
+               "promote": {
+                "promotions": [ { "promotion": "PROMOTION_SENTRY", "enabled": "IS_MOUNTED" } ],
+                "units": "present"
+               }
+              }
              }
             ]
            }
           },
           {
            "text": "TXT_KEY_EVENT_HORSE_WHISPERING_DONE_3",
-           "grant": { "food": { "buildings": { "BUILDING_STABLE": 2, "BUILDING_KNIGHTS_STABLE": 2 } } }
+           "food": {
+            "city": { "buildings": { "BUILDING_STABLE": { "flat": 2 }, "BUILDING_KNIGHTS_STABLE": { "flat": 2 } } }
+           }
           }
          ]
         }

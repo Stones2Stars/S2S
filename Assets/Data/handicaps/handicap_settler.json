@@ -205,10 +205,10 @@
   }
  },
  "grants": {
-  "startingGold": 32,
-  "startingDefenseUnits": 6,
-  "startingExploreUnits": 2,
-  "startingWorkerUnits": 1
+  "startingGold": { "empire": { "flat": 32 } },
+  "startingDefenseUnits": { "empire": { "flat": 6 } },
+  "startingExploreUnits": { "empire": { "flat": 2 } },
+  "startingWorkerUnits": { "empire": { "flat": 1 } }
  },
  "identity": {
   "description": "TXT_KEY_HANDICAP_SETTLER",

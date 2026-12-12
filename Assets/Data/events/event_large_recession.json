@@ -27,26 +27,11 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_LARGE_RECESSION",
    "action": {
     "choices": [
-     {
-      "text": "TXT_KEY_EVENT_LARGE_RECESSION_1",
-      "grant": {
-       "inflation": {
-        "empire": {
-         "percent": 15
-        }
-       }
-      }
-     },
+     { "text": "TXT_KEY_EVENT_LARGE_RECESSION_1", "inflation": { "empire": { "percent": 15 } } },
      {
       "text": "TXT_KEY_EVENT_LARGE_RECESSION_2",
-      "gold": -12500,
-      "grant": {
-       "inflation": {
-        "empire": {
-         "percent": 1
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": -12500 } } },
+      "inflation": { "empire": { "percent": 1 } }
      }
     ]
    }

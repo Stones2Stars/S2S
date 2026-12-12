@@ -15,7 +15,15 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_CHILLY_FLIGHT_1",
-      "grant": { "commerce": { "buildings": { "BUILDING_AIRFIELD": 3, "BUILDING_AIRPORT": 3, "BUILDING_COMMERCIAL_AIRPORT": 3 } } }
+      "commerce": {
+       "city": {
+        "buildings": {
+         "BUILDING_AIRFIELD": { "flat": 3 },
+         "BUILDING_AIRPORT": { "flat": 3 },
+         "BUILDING_COMMERCIAL_AIRPORT": { "flat": 3 }
+        }
+       }
+      }
      }
     ]
    }

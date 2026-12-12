@@ -61,25 +61,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_SALTWATER_CROCS",
-     "toCity": true
-    },
-    "food": {
-     "base": 50,
-     "random": 150
-    },
-    "production": {
-     "base": 4,
-     "random": 12
-    },
-    "commerce": {
-     "base": 15,
-     "random": 30
+    "spawns": { "unit": "UNIT_TALESOF_SALTWATER_CROCS", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 50, "max": 199 } } },
+     "production": { "city": { "flat": { "min": 4, "max": 15 } } },
+     "commerce": { "city": { "flat": { "min": 15, "max": 44 } } }
     }
    },
    {
@@ -92,21 +80,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 50,
-     "random": 150
-    },
-    "production": {
-     "base": 4,
-     "random": 12
-    },
-    "commerce": {
-     "base": 15,
-     "random": 30
+    "grant": {
+     "food": { "city": { "flat": { "min": 50, "max": 199 } } },
+     "production": { "city": { "flat": { "min": 4, "max": 15 } } },
+     "commerce": { "city": { "flat": { "min": 15, "max": 44 } } }
     }
    }
   ]

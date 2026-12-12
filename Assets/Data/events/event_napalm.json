@@ -19,7 +19,7 @@
      {
       "text": "TXT_KEY_EVENT_NAPALM_1",
       "announcement": "TXT_KEY_WORLD_NAPALM_1",
-      "gold": -5000,
+      "grant": { "gold": { "empire": { "flat": -5000 } } },
       "promote": {
        "promotions": [
         {

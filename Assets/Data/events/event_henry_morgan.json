@@ -28,7 +28,7 @@
        { "world": { "empires": { "unit": "UNIT_PRIVATEER", "count": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
       ]
      },
-     { "text": "TXT_KEY_EVENT_HENRY_MORGAN_2", "gold": -2500 }
+     { "text": "TXT_KEY_EVENT_HENRY_MORGAN_2", "grant": { "gold": { "empire": { "flat": -2500 } } } }
     ]
    }
   }

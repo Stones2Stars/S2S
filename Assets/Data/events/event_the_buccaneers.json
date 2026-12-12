@@ -22,7 +22,7 @@
       "announcement": "TXT_KEY_EVENT_WORLD_THE_BUCCANEERS_1",
       "spawns": { "world": { "empires": { "unit": "UNIT_FRENCH_MUSKETEER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
      },
-     { "text": "TXT_KEY_EVENT_THE_BUCCANEERS_2", "gold": -1500, "fires": "EVENT_THE_BUCCANEERS_2" }
+     { "text": "TXT_KEY_EVENT_THE_BUCCANEERS_2", "grant": { "gold": { "empire": { "flat": -1500 } } }, "fires": "EVENT_THE_BUCCANEERS_2" }
     ]
    }
   }

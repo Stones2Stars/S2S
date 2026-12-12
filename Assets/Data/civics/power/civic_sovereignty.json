@@ -103,9 +103,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 25
- },
+ "grants": { "revolution": { "empire": { "flat": 25 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/power_sovereignty.dds"

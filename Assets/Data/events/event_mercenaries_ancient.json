@@ -22,8 +22,8 @@
       "text": "TXT_KEY_EVENT_MERCENARIES_ANCIENT_1",
       "spawns": { "world": { "empires": { "unit": "UNIT_OBSIDIAN_SWORDSMAN", "count": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
      },
-     { "text": "TXT_KEY_EVENT_MERCENARIES_ANCIENT_2", "gold": -50, "happiness": { "duration": 2 } },
-     { "text": "TXT_KEY_EVENT_MERCENARIES_ANCIENT_3", "gold": -200, "grant": { "units": [ { "unit": "UNIT_ATLATL", "count": 5 } ] } }
+     { "text": "TXT_KEY_EVENT_MERCENARIES_ANCIENT_2", "grant": { "gold": { "empire": { "flat": -50 } } }, "happiness": { "city": { "duration": 2 } } },
+     { "text": "TXT_KEY_EVENT_MERCENARIES_ANCIENT_3", "grant": { "units": [ { "unit": "UNIT_ATLATL", "count": 5 } ], "gold": { "empire": { "flat": -200 } } } }
     ]
    }
   }

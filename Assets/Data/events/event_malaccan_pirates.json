@@ -24,7 +24,7 @@
       "text": "TXT_KEY_EVENT_MALACCAN_PIRATES_1",
       "spawns": { "world": { "empires": { "unit": "UNIT_STEAM_DESTROYER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "promotions": [ "PROMOTION_NAVIGATION1", "PROMOTION_COMBAT4", "PROMOTION_COASTAL_ASSAULT1" ], "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
      },
-     { "text": "TXT_KEY_EVENT_MALACCAN_PIRATES_2", "gold": -3000 }
+     { "text": "TXT_KEY_EVENT_MALACCAN_PIRATES_2", "grant": { "gold": { "empire": { "flat": -3000 } } } }
     ]
    }
   }

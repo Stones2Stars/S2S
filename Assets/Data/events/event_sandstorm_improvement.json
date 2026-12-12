@@ -73,10 +73,7 @@
        "improvement": "random"
       }
      },
-     {
-      "text": "TXT_KEY_EVENT_SANDSTORM_2",
-      "gold": -40
-     }
+     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "grant": { "gold": { "empire": { "flat": -40 } } } }
     ]
    }
   }

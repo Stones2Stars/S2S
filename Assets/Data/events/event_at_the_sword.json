@@ -17,7 +17,7 @@
    "weight": { "value": 100, "per": { "anyOf": [ "UNIT_LIGHT_SWORDSMAN", "UNIT_SWORDSMAN", "UNIT_HEAVY_SWORDSMAN" ], "scope": "empire" } },
    "text": "TXT_KEY_EVENT_TRIGGER_AT_THE_SWORD_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_AT_THE_SWORD",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_AT_THE_SWORD_1", "grant": { "experience": 10 } } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_AT_THE_SWORD_1", "grant": { "experience": { "unit": { "flat": 10 } } } } ] }
   }
  ]
 }

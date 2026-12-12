@@ -26,8 +26,18 @@
      { "text": "TXT_KEY_EVENT_ANCIENTOLYMPICS_1" },
      {
       "text": "TXT_KEY_EVENT_ANCIENTOLYMPICS_2",
-      "gold": -100,
-      "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_GOOD_TO_US", "mutual": false, "enabled": { "SHARES_BORDER": "self" } } } },
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "attitude": {
+       "world": {
+        "empires": {
+         "value": 1,
+         "duration": 50,
+         "reason": "TXT_KEY_MEMORY_EVENT_GOOD_TO_US",
+         "mutual": false,
+         "enabled": { "SHARES_BORDER": "self" }
+        }
+       }
+      },
       "quest": {
        "success": {
         "trigger": "TECH_LAWN_SPORTS",
@@ -37,7 +47,17 @@
          "choices": [
           {
            "text": "TXT_KEY_EVENT_MODERNOLYMPICS_1",
-           "attitude": { "world": { "empires": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD", "mutual": false, "enabled": { "HAS_MET": "self" } } } }
+           "attitude": {
+            "world": {
+             "empires": {
+              "value": 1,
+              "duration": 50,
+              "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD",
+              "mutual": false,
+              "enabled": { "HAS_MET": "self" }
+             }
+            }
+           }
           }
          ]
         }

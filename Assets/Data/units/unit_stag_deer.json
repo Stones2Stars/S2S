@@ -68,22 +68,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_DEER",
-    "food": {
-     "base": 80,
-     "random": 40
-    },
-    "production": {
-     "base": 8,
-     "random": 8
-    },
-    "commerce": {
-     "base": 8,
-     "random": 15
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 119 } } },
+     "production": { "city": { "flat": { "min": 8, "max": 15 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 22 } } }
     }
    },
    {
@@ -97,21 +88,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 80,
-     "random": 40
-    },
-    "production": {
-     "base": 8,
-     "random": 8
-    },
-    "commerce": {
-     "base": 8,
-     "random": 15
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 119 } } },
+     "production": { "city": { "flat": { "min": 8, "max": 15 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 22 } } }
     }
    }
   ]

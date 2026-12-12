@@ -17,11 +17,14 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_HERESY_1",
-      "hurryAnger": { "duration": 20 },
+      "hurryAnger": { "city": { "duration": 20 } },
       "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 2 } } } }
      },
-     { "text": "TXT_KEY_EVENT_HERESY_2", "gold": -200, "research": { "percent": 45 } },
-     { "text": "TXT_KEY_EVENT_HERESY_3", "grant": { "happiness": { "empire": { "flat": -1 } } } }
+     {
+      "text": "TXT_KEY_EVENT_HERESY_2",
+      "grant": { "gold": { "empire": { "flat": -200 } }, "research": { "empire": { "percent": 45 } } }
+     },
+     { "text": "TXT_KEY_EVENT_HERESY_3", "happiness": { "empire": { "flat": -1 } } }
     ]
    }
   }

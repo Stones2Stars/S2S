@@ -13,9 +13,9 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_HIGH_WARLORD",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_1", "gold": 500 },
+     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_1", "grant": { "gold": { "empire": { "flat": 500 } } } },
      { "text": "TXT_KEY_EVENT_HIGH_WARLORD_2", "grant": { "units": [ { "unit": "UNIT_PIKEMAN", "count": 5 } ] } },
-     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_3", "gold": -500, "grant": { "specialists": [ "SPECIALIST_GREAT_MILITARY_INSTRUCTOR" ] } }
+     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_3", "grant": { "specialists": [ "SPECIALIST_GREAT_MILITARY_INSTRUCTOR" ], "gold": { "empire": { "flat": -500 } } } }
     ]
    }
   }

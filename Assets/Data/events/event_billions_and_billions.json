@@ -18,13 +18,13 @@
      {
       "text": "TXT_KEY_EVENT_BILLIONS_AND_BILLIONS_1",
       "announcement": "TXT_KEY_EVENT_WORLD_BILLIONS_AND_BILLIONS_1",
-      "grant": { "research": { "empire": { "buildings": { "BUILDING_BROADCAST_TOWER": 8 } } } }
+      "research": { "empire": { "buildings": { "BUILDING_BROADCAST_TOWER": { "flat": 8 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_BILLIONS_AND_BILLIONS_2",
       "announcement": "TXT_KEY_EVENT_WORLD_BILLIONS_AND_BILLIONS_2",
-      "gold": -1000,
-      "grant": { "research": { "empire": { "buildings": { "BUILDING_THEATRE": 5 } } } }
+      "grant": { "gold": { "empire": { "flat": -1000 } } },
+      "research": { "empire": { "buildings": { "BUILDING_THEATRE": { "flat": 5 } } } }
      }
     ]
    }

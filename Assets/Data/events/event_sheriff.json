@@ -14,10 +14,22 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SHERIFF",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SHERIFF_1", "hurryAnger": { "duration": 10 } },
-     { "text": "TXT_KEY_EVENT_SHERIFF_2", "gold": -250, "happiness": { "duration": 5 } },
-     { "text": "TXT_KEY_EVENT_SHERIFF_3", "gold": { "base": -1100, "random": 1001 }, "happiness": { "duration": 30 } },
-     { "text": "TXT_KEY_EVENT_SHERIFF_4", "gold": -300, "grant": { "units": [ { "unit": "UNIT_SHERIFF", "count": 1 } ] }, "hurryAnger": { "duration": 10 } }
+     { "text": "TXT_KEY_EVENT_SHERIFF_1", "hurryAnger": { "city": { "duration": 10 } } },
+     {
+      "text": "TXT_KEY_EVENT_SHERIFF_2",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "happiness": { "city": { "duration": 5 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SHERIFF_3",
+      "grant": { "gold": { "empire": { "flat": { "min": -1100, "max": -100 } } } },
+      "happiness": { "city": { "duration": 30 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SHERIFF_4",
+      "grant": { "units": [ { "unit": "UNIT_SHERIFF", "count": 1 } ], "gold": { "empire": { "flat": -300 } } },
+      "hurryAnger": { "city": { "duration": 10 } }
+     }
     ]
    }
   }

@@ -9,7 +9,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_NO_JUSTICE_1", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
-     { "text": "TXT_KEY_EVENT_NO_JUSTICE_2", "gold": { "base": -650, "random": 501 } }
+     { "text": "TXT_KEY_EVENT_NO_JUSTICE_2", "grant": { "gold": { "empire": { "flat": { "min": -650, "max": -150 } } } } }
     ]
    }
   }

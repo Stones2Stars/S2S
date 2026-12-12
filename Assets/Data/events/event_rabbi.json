@@ -50,27 +50,12 @@
      },
      {
       "text": "TXT_KEY_EVENT_RABBI_2",
-      "gold": -125,
-      "grant": {
-       "specialists": [
-        "SPECIALIST_SCIENTIST"
-       ]
-      }
+      "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ], "gold": { "empire": { "flat": -125 } } }
      },
      {
       "text": "TXT_KEY_EVENT_RABBI_3",
-      "grant": {
-       "culture": {
-        "buildings": {
-         "BUILDING_JEWISH_MONASTERY": 8
-        }
-       },
-       "gold": {
-        "buildings": {
-         "BUILDING_JEWISH_MONASTERY": 5
-        }
-       }
-      }
+      "culture": { "city": { "buildings": { "BUILDING_JEWISH_MONASTERY": { "flat": 8 } } } },
+      "gold": { "city": { "buildings": { "BUILDING_JEWISH_MONASTERY": { "flat": 5 } } } }
      }
     ]
    }

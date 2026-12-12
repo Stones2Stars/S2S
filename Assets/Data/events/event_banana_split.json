@@ -27,7 +27,7 @@
    "weight": 9,
    "text": "TXT_KEY_EVENT_TRIGGER_BANANA_SPLIT_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_BANANA_SPLIT",
-   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BANANA_SPLIT_1", "gold": { "base": 750, "random": 4001 } } ] }
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BANANA_SPLIT_1", "grant": { "gold": { "empire": { "flat": { "min": 750, "max": 4750 } } } } } ] }
   }
  ]
 }

@@ -36,29 +36,13 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_PREACHING_RESEARCHER_1",
-      "grant": {
-       "culture": {
-        "buildings": {
-         "BUILDING_CHRISTIAN_MONASTERY": 3
-        }
-       }
-      }
+      "culture": { "city": { "buildings": { "BUILDING_CHRISTIAN_MONASTERY": { "flat": 3 } } } }
      },
      {
       "text": "TXT_KEY_EVENT_PREACHING_RESEARCHER_2",
-      "gold": -600,
-      "grant": {
-       "research": {
-        "buildings": {
-         "BUILDING_CHRISTIAN_MONASTERY": 4
-        }
-       },
-       "culture": {
-        "buildings": {
-         "BUILDING_CHRISTIAN_MONASTERY": 2
-        }
-       }
-      }
+      "grant": { "gold": { "empire": { "flat": -600 } } },
+      "research": { "city": { "buildings": { "BUILDING_CHRISTIAN_MONASTERY": { "flat": 4 } } } },
+      "culture": { "city": { "buildings": { "BUILDING_CHRISTIAN_MONASTERY": { "flat": 2 } } } }
      }
     ]
    }

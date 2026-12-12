@@ -63,9 +63,7 @@
    "SPECIALIST_SCIENTIST": 2
   }
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "cost": {
   "production": 8070,
   "sizeModifier": 2,
