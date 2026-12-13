@@ -128,6 +128,9 @@ public:
 	/// -- any it holds that is neither a wonder nor placed by the engine -- picked off the synchronized stream.
 	/// Answers how many it lost.</summary>
 	static int destroyBuildings(CvCity& city, int eBuilding, int iMin, int iMax);
+	///<summary>The buildings a `random` building destroy picks among: any the city holds that is neither a wonder
+	/// nor placed by the engine (a band's effect building, an autoBuild).</summary>
+	static void destroyableBuildings(const CvCity& city, std::vector<BuildingTypes>& out);
 	///<summary>`collateral` as a one-shot: iDamage percent of their health to the units on the plot, never past
 	/// iLimit percent, at most iMaxUnits of them (0 = all) picked off the synchronized stream. Answers how many it
 	/// hit.</summary>

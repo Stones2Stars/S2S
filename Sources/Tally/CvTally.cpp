@@ -223,6 +223,20 @@ int CvCascadeTally::specialistCount(int iEntity, CascadeCountScope eScope)
 }
 
 
+int CvCascadeTally::eventCount(int iEntity, int iEvent, CascadeCountScope eScope)
+{
+	int iSum = 0;
+	for (int iP = 0; iP < MAX_PLAYERS; ++iP)
+	{
+		const CvPlayer& kP = GET_PLAYER((PlayerTypes)iP);
+		if (tallyPlayerInScope(kP, eScope, iEntity))
+		{
+			iSum += kP.getEventOccurrences((EventTypes)iEvent);
+		}
+	}
+	return iSum;
+}
+
 int CvCascadeTally::countUnitsWithTag(int iEntity, int iTagId, CascadeCountScope eScope)
 {
 	if (iTagId < 0)

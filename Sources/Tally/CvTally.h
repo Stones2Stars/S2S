@@ -65,6 +65,9 @@ public:
 	// yet. The tally never grows a side-store to compensate -- when the count is wanted often enough to matter,
 	// the fix is to give the PLAYER the aggregate ("let an object care about itself") and read it here instead.
 	static int specialistCount(int iEntity, CascadeCountScope eScope = CASCADE_COUNT_EMPIRE);
+	///<summary>How many times EVENT has happened to the in-scope players: each player's own saved occurrence count,
+	/// summed (tally.md §5).</summary>
+	static int eventCount(int iEntity, int iEvent, CascadeCountScope eScope = CASCADE_COUNT_EMPIRE);
 };
 
 #endif // CV_CASCADE_TALLY_H

@@ -454,5 +454,12 @@ CvCondition* cascadeParseCondition(const picojson::value& v)
 {
 	if (v.is<std::string>()) return cp_parseBareString(v.get<std::string>());
 	if (v.is<picojson::object>()) return cp_parseObject(v.get<picojson::object>());
+	// A literal: `true` is the empty group, which holds; `false` is a group whose noneOf holds the empty group.
+	if (v.is<bool>())
+	{
+		CvCondition* pGroup = cp_group();
+		if (!v.get<bool>()) pGroup->noneOf.push_back(cp_group());
+		return pGroup;
+	}
 	return cp_predicate(CASC_PRED_UNKNOWN, "", -1, -1);
 }

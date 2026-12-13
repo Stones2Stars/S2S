@@ -398,6 +398,13 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 			iOut = CvCascadeTally::countUnitsWithTag(ent, id, sc);
 			return true;
 		}
+		if (en_starts(t, "EVENT_"))
+		{
+			const int iEventId = id >= 0 ? id : GC.getInfoTypeForString(t.c_str(), /*bHideAssert*/true);
+			if (iEventId < 0) return false;
+			iOut = CvCascadeTally::eventCount(ent, iEventId, sc);
+			return true;
+		}
 	}
 	return false;   // not a countable domain -> the caller's presence fallback
 }

@@ -156,9 +156,7 @@ bool CvVerbs::destroyOnPlot(CvPlot& plot, int eKind, int iId)
 	return false;
 }
 
-// The buildings a `random` building destroy picks among: any the city holds that is neither a wonder nor placed by
-// the engine (a band's effect building, an autoBuild).
-static void vb_destroyableBuildings(const CvCity& city, std::vector<BuildingTypes>& out)
+void CvVerbs::destroyableBuildings(const CvCity& city, std::vector<BuildingTypes>& out)
 {
 	const std::vector<BuildingTypes> held = city.getHasBuildings();
 	for (size_t i = 0; i < held.size(); ++i)
@@ -182,7 +180,7 @@ int CvVerbs::destroyBuildings(CvCity& city, int eBuilding, int iMin, int iMax)
 		return 1;
 	}
 	std::vector<BuildingTypes> candidates;
-	vb_destroyableBuildings(city, candidates);
+	destroyableBuildings(city, candidates);
 	const int iHigh = std::min<int>(iMax, (int)candidates.size());
 	if (iHigh < iMin || iHigh <= 0)
 	{
@@ -1237,7 +1235,7 @@ static bool vb_buildingDestroysLand(const CvTriggerAction& action, const CvActio
 			continue;
 		}
 		std::vector<BuildingTypes> candidates;
-		vb_destroyableBuildings(*context.city, candidates);
+		CvVerbs::destroyableBuildings(*context.city, candidates);
 		if ((int)candidates.size() < kDestroy.min)
 		{
 			return false;

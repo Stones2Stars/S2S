@@ -124,22 +124,15 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - An event a choice `fires` for the counterpart runs in the same context with the roles swapped; an event with no
   `weight` is never a random candidate ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - Ending another event or quest.
-- The AI's pick among a fired event's `choices` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - A carrier trigger's `choices` (the four flammability fires, plague, smallpox, Blarney Castle): the carrier passes
   apply only the entry's own action, so a trigger whose effect is all in its choices fires and does nothing. Its
   choice needs a record and a popup as an event's does, and its picture with it.
 - The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
-- The per-turn random pick ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
-- The player's count of each event's occurrences, saved on the player, and the tally's `EVENT_` domain that
-  reads it ([tally.md §5](../specs/tally.md#5-domain-coverage)); `m_triggersFired` is its `min: 1` case and goes.
-  The saved record of the events that have occurred (`m_mapEventsOccured`) is that count's store, so an old save's
-  history loads into it; an old `EVENT_` id with no JSON event drops as any removed type does.
 - The cut keeps every old save loading ([save.md §3](../specs/save.md)): the countdowns, the fired-trigger list and
   the free-promotion registry are drained, never read into anything, and a fired-event record whose id names no
   `EVENT_` drops at load as an orphan does today. An event that was in flight when the save was made is lost, and
   one may fire again once after the load.
-- The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
   is that civilization, and `TAG_` as a count atom read through the per-tag tally (`countUnitsWithTag`).
 - `spawns` takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude` does

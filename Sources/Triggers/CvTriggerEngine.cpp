@@ -22,6 +22,7 @@
 #include "Infos/CvEventInfo.h"    // InfoRepo<CvEventInfo> (an event set off)
 #include "CvPopupInfo.h"          // the choice popup a fired event puts up for a human
 #include "AI/CvPlayerAI.h"        // GET_PLAYER -- the player's civ/era/handicap for the game-start resolve
+#include "AI/CvEventChoiceAI.h"   // the AI's pick among an event's choices
 #include "AI/CvTeamAI.h"          // GET_TEAM -- the obsolete-building guard on a granted placement
 #include "Engine/CvGame.h"        // GC.getGame().getStartEra() -- the era the game-start grants key on
 #include "Engine/CvGameSpeedScale.h" // the ONE consuming-system speed calc -- never re-read the raw scalar
@@ -41,7 +42,7 @@
 #include <vector>
 
 // ===================== [GRANTS] spine domain (logging.md §4: logging is a spine CONSUMER) =====================
-enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT };
+enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT, TRE_EVENT_PICK, TRE_EVENT_AI_PICK };
 enum GrFld
 {
 	TF_PLAYER = 1, TF_BUILDING, TF_UNIT, TF_TECH, TF_RELIGION, TF_CIVIC,
@@ -68,7 +69,9 @@ enum GrFld
 	TF_GRANTED,                                              // the civics, resources and specialists its grant handed over
 	TF_HELD,                                                 // the places an event's condition held in, landable or not
 	TF_RELATIONS, TF_SPREAD,                                 // its wars, peaces and attitudes; cities a faith or company spread to
-	TF_COLLATERAL, TF_TIMERS, TF_OCCUPATION_REDUCED          // units its collateral hit; timers it ran; unrest turns run down
+	TF_COLLATERAL, TF_TIMERS, TF_OCCUPATION_REDUCED,         // units its collateral hit; timers it ran; unrest turns run down
+	TF_ROLL, TF_ODDS, TF_CANDIDATES,                         // the turn's random pick: its draw against the era's odds, the events in it
+	TF_WORTH, TF_UNVALUED                                    // the AI's pick: the chosen choice's worth in gold, the verbs it could not value
 };
 static const char* tr_prefix(int evt)
 {
@@ -84,6 +87,8 @@ static const char* tr_prefix(int evt)
 	case TRE_FOUND:    return "[TRIGGERS/cityFounded]";
 	case TRE_ERA:      return "[TRIGGERS/era]";
 	case TRE_EVENT:    return "[TRIGGERS/event]";
+	case TRE_EVENT_PICK: return "[TRIGGERS/eventPick]";
+	case TRE_EVENT_AI_PICK: return "[TRIGGERS/eventAIPick]";
 	default:           return "[GRANTS]";
 	}
 }
@@ -144,6 +149,11 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_COLLATERAL:     return "collateral";
 	case TF_TIMERS:         return "timers";
 	case TF_OCCUPATION_REDUCED: return "occupationReduced";
+	case TF_ROLL:           return "roll";
+	case TF_ODDS:           return "odds";
+	case TF_CANDIDATES:     return "candidates";
+	case TF_WORTH:          return "worth";
+	case TF_UNVALUED:       return "unvalued";
 	default:                return NULL;
 	}
 }
@@ -1391,6 +1401,54 @@ static void tr_announce(const std::vector<CvTriggerText*>& texts, const CvPlayer
 	}
 }
 
+static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice);
+
+// THE AI'S PICK (triggers.md, what a choice offers): every choice offered where the event fired, valued by what its
+// action does (CvEventChoiceAI), the best applied at once through the same pick a human's travels; equal values go to
+// the first. No draw: the valuation decides.
+static void tr_aiPickChoice(int iPlayer, int iEvent, const CvTriggerEntry& kEntry, int iRecord, CvCity* pCity, const CvPlot* pPlot)
+{
+	CvCascadeEvalCtx ec;
+	tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), pCity, pPlot, ec);
+	const CvActionContext context = tr_eventActionCtx(iPlayer, iEvent, pCity, pPlot, ec);
+	int iBestChoice = -1;
+	int iBestWorth = 0;
+	int iBestUnvalued = 0;
+	int iOffered = 0;
+	for (size_t i = 0; i < kEntry.choices.size(); ++i)
+	{
+		if (!tr_eventChoiceOffered(*kEntry.choices[i], context))
+		{
+			continue;
+		}
+		++iOffered;
+		int iUnvalued = 0;
+		const int iWorth = CvEventChoiceAI::actionValue(kEntry.choices[i]->action, context, 0, iUnvalued);
+		if (iBestChoice < 0 || iWorth > iBestWorth)
+		{
+			iBestChoice = (int)i;
+			iBestWorth = iWorth;
+			iBestUnvalued = iUnvalued;
+		}
+	}
+	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT_AI_PICK, 1)
+		.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, iEvent).addI(TF_CHOICES, iOffered).addI(TF_CHOICE, iBestChoice)
+		.addI(TF_WORTH, iBestWorth).addI(TF_UNVALUED, iBestUnvalued));
+	if (iBestChoice >= 0)
+	{
+		tr_applyEventChoice(iPlayer, iRecord, iBestChoice);
+	}
+}
+
+// Whether the event is in this game: its entity-level `enabled` / `disabled` (json §2, the applicability row),
+// which reads game options and no scope, so it is asked with a bare evaluation.
+static bool tr_eventInGame(const CvInfo& kEvent)
+{
+	const CvCascadeEvalCtx ec;
+	const CvCascadeEvalFlags kFlags;
+	return cascadeGateOk(kEvent.getGate(), ec, kFlags);
+}
+
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
 // the contexts the event's condition holds in and its action can land in -- each city of the player with each plot
 // of its vicinity -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
@@ -1403,6 +1461,12 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
 	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
 	if (pEvent == NULL || pEvent->getTriggers() == NULL) return;
+	if (!tr_eventInGame(*pEvent))
+	{
+		eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1)
+			.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, iEvent).addI(TF_SUPPRESSED, 1));
+		return;
+	}
 
 	// the candidate places: the carried one, or every city of the player with each plot of its vicinity the player
 	// owns or borders -- another empire's plot is the counterpart's (triggers.md, step 3)
@@ -1480,15 +1544,20 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			pRecord->m_iPlotX = pPlot->getX();
 			pRecord->m_iPlotY = pPlot->getY();
 			ev.addI(TF_CHOICES, (int)pEntry->choices.size());
-			// A human answers in the popup; the AI's pick waits on its valuation (event-port.md), so its record
-			// stands until it expires.
+			CvCascadeEvalCtx ec;
+			tr_fillEventCtx(player, pCity, pPlot, ec);
+			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
+			// A human answers in the popup; the AI answers now.
 			if (player.isHumanPlayer())
 			{
 				player.addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, pRecord->getID()));
 			}
-			CvCascadeEvalCtx ec;
-			tr_fillEventCtx(player, pCity, pPlot, ec);
-			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
+			else
+			{
+				eventSpine().emit(ev);
+				tr_aiPickChoice(iPlayer, iEvent, *pEntry, pRecord->getID(), pCity, pPlot);
+				continue;
+			}
 		}
 		else if (s_iEventDepth >= TR_EVENT_MAX_DEPTH)
 		{
@@ -1500,6 +1569,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			tr_fillEventCtx(player, pCity, pPlot, ec);
 			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, iEvent, pCity, pPlot, ec), kApplied);
 			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
+			player.addEventOccurrence((EventTypes)iEvent);
 		}
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
 		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_DESTROYED, kApplied.iDestroyed).addI(TF_DEPOSITED, kApplied.iDeposited).addI(TF_GRANTED, kApplied.iGranted)
@@ -1508,6 +1578,71 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		  .addI(TF_UNAPPLIED, kApplied.iUnapplied);
 		eventSpine().emit(ev);
 	}
+}
+
+// THE TURN'S RANDOM EVENT (triggers.md, how an event is chosen, steps 1 and 2): one draw against the era's
+// `eventChance`, never on the game's first turn; on a hit, ONE event among those that author a `weight`, picked by
+// its weight in the player's evaluation, which then takes steps 3 and 4 like any event set off. Every draw is off
+// the synchronized stream; a weight is read with no draw of its own (a range counts as its middle).
+static void tr_randomEvent(int iPlayer)
+{
+	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
+	const CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	if (!player.isAlive() || player.isNPC() || GC.getGame().isOption(GAMEOPTION_NO_EVENTS)) return;
+	if (GC.getGame().getElapsedGameTurns() <= 0) return;
+
+	CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT_PICK, 1);
+	const int iOdds = GC.getEraInfo(player.getCurrentEra()).getScalar(SCALAR_EVENT_CHANCE, CASC_SCOPE_WORLD, CASC_UNIT_FLAT) / 100;
+	const int iRoll = GC.getGame().getSorenRandNum(GC.getDefineINT("EVENT_PROBABILITY_ROLL_SIDES"), "Global event check");
+	ev.addI(TF_PLAYER, iPlayer).addI(TF_ROLL, iRoll).addI(TF_ODDS, iOdds);
+	if (iRoll >= iOdds)
+	{
+		eventSpine().emit(ev);
+		return;
+	}
+
+	CvCascadeEvalCtx ec;
+	player.getEmpireContext().fillEvalCtx(ec);
+	std::vector<std::pair<int, int> > aWeights;   // (event, running total)
+	int iTotal = 0;
+	for (int iEvent = 0; iEvent < GC.getNumEventInfos(); ++iEvent)
+	{
+		const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
+		if (pEvent == NULL || pEvent->getTriggers() == NULL || !tr_eventInGame(*pEvent)) continue;
+		int iWeight = 0;
+		const std::vector<CvTriggerEntry*>& entries = pEvent->getTriggers()->entries();
+		for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
+		{
+			const std::vector<CvModEntry*>& weight = entries[iEntry]->weight;
+			for (size_t iPart = 0; iPart < weight.size(); ++iPart)
+			{
+				iWeight += CvVerbs::expectedAmount(*weight[iPart], ec);
+			}
+		}
+		if (iWeight > 0)
+		{
+			iTotal += iWeight;
+			aWeights.push_back(std::make_pair(iEvent, iTotal));
+		}
+	}
+	ev.addI(TF_CANDIDATES, (int)aWeights.size());
+	if (iTotal <= 0)
+	{
+		eventSpine().emit(ev);
+		return;
+	}
+	const int iDraw = GC.getGame().getSorenRandNum(iTotal, "Event trigger");
+	int iPicked = -1;
+	for (size_t i = 0; i < aWeights.size() && iPicked < 0; ++i)
+	{
+		if (iDraw < aWeights[i].second)
+		{
+			iPicked = aWeights[i].first;
+		}
+	}
+	ev.addI(TF_EVENT, iPicked);
+	eventSpine().emit(ev);
+	tr_setOffEvent(iPlayer, iPicked, -1, -1);
 }
 
 // THE PICK (triggers.md: the pick travels as the choice's INDEX and is checked against the list before it applies).
@@ -1546,6 +1681,7 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	{
 		ev.addI(TF_SUPPRESSED, 1);   // a pick the list does not offer, or a context that no longer stands: nothing applies
 	}
+	player.addEventOccurrence(pRecord->m_eEvent);
 	player.deleteEventTriggered(iRecord);
 	eventSpine().emit(ev);
 }
@@ -1570,6 +1706,7 @@ static void tr_expireEventChoices(int iPlayer)
 		const EventTriggeredData* pRecord = player.getEventTriggered(aExpired[i]);
 		eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1)
 			.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, (int)pRecord->m_eEvent).addI(TF_EXPIRED, 1));
+		player.addEventOccurrence(pRecord->m_eEvent);
 		player.deleteEventTriggered(aExpired[i]);
 	}
 }
@@ -1732,7 +1869,7 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	// The per-turn provisions (increment 5). PLAYER-scoped only -- the GAME-scope boundary carries iC = -1 and is
 	// the perf/observability fact, not a grant trigger. Legacy ran the per-turn spawn inside CvCity::doTurn within
 	// CvPlayer::doTurn, so the player boundary is the ordering-faithful grain.
-	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); } break;
+	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); tr_randomEvent(e.iC); } break;
 	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType, e.iA, e.iB); break;
 	case SEVT_EVENT_CHOICE_MADE: tr_applyEventChoice(e.iC, e.iA, e.iB); break;
 	// The city GREW -- its own plot's feature may have a population threshold it has now crossed.

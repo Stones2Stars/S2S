@@ -65,7 +65,6 @@ typedef std::list<CvTalkingHeadMessage> CvMessageQueue;
 typedef std::list<CvPopupInfo*> CvPopupQueue;
 typedef std::list<CvDiploParameters*> CvDiploQueue;
 typedef stdext::hash_map<int, int64_t> CvTurnScoreMap;
-typedef stdext::hash_map<EventTypes, EventTriggeredData> CvEventMap;
 typedef std::vector< std::pair<CivilizationTypes, LeaderHeadTypes> > CivLeaderArray;
 typedef std::vector<TechTypes> techPath;
 
@@ -1332,9 +1331,10 @@ public:
 	int getAttitudeRecordTotal(PlayerTypes eToward) const;
 	const std::vector<AttitudeRecord>& getAttitudeRecords() const { return m_attitudeRecords; }
 
-	const EventTriggeredData* getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents = false) const;
-	void setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered);
-	void resetEventOccured(EventTypes eEvent);
+	///<summary>How many times the event has happened to this player (tally.md §5, the `EVENT_` domain).</summary>
+	int getEventOccurrences(EventTypes eEvent) const;
+	///<summary>The event happened to this player once more.</summary>
+	void addEventOccurrence(EventTypes eEvent);
 
 	PlayerVoteTypes getVote(int iId) const;
 	void setVote(int iId, PlayerVoteTypes ePlayerVote);
@@ -1848,7 +1848,7 @@ protected:
 #endif 
 
 	FFreeListTrashArray<EventTriggeredData> m_eventsTriggered;
-	CvEventMap m_mapEventsOccured;
+	std::map<EventTypes, int> m_eventOccurrences;
 	std::vector<AttitudeRecord> m_attitudeRecords;   // serialized: what an action left is state nothing re-derives
 	///<summary>Each record runs down a turn; one with none left ends, and the AI's attitude loses it.</summary>
 	void tickAttitudeRecords();

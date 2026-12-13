@@ -112,6 +112,13 @@ response.
   precondition, the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)'s own `enabled` / `disabled`
   pair beside its verbs. Its help text is generated from the action, and the AI values it by what the action does; no
   authored AI weight.
+- **The AI answers on the turn the event fires**: it values each offered choice in gold (`CvEventChoiceAI`) and
+  applies the best, the first of equals, with no draw. Gold is the one scale because the choices of one event mix
+  gold with buildings, units and values left on cities, and a gold amount is what most of them hand out: a building
+  or a unit is worth twice its production cost, a value left on a city counts each turn over a 20-turn horizon, and a
+  `fires` counts its event by its odds. A verb with no worth in gold adds nothing and is counted on the pick's line
+  (`[TRIGGERS/eventAIPick] … unvalued=`). It compares one event's choices with each other and with nothing else, so
+  it stands apart from the production valuations.
 - **A trigger entry and a choice each carry an optional `text`**: the flavour the player reads, as a text key. On
   the entry it is what the moment says (the popup's body); on a choice it is that option's own line, beside its verbs —
   `{ "text": "TXT_KEY_…", "grant": { … } }`. The generated help text describes what the action does and stands
@@ -262,6 +269,8 @@ that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-v
 event's occurrences, and the [tally](tally.md) reads it like any other count, so an event's `weight`, its
 prerequisites or one of its `choices` names `{ "type": "EVENT_<NAME>", "scope": "empire", "min": 1 }` to act
 differently once it has happened before. A second entry for "the same thing, again" is never authored.
+An occurrence counts once the event is over — its action applied, or its choice picked or expired — so while it
+plays out, its own text and choices still read the count from before it.
 
 ⚖ **WHAT AN EVENT DID STAYS IN THE GAME STATE, NEVER TIED BACK TO THE EVENT.** Its results land on the objects
 they changed and are saved there; nothing reads them through the event. Removing an event therefore stops it
@@ -278,7 +287,8 @@ It is a new entity type, so it takes everything that requires
 player-scoped turn event like the rest of the per-turn work
 ([the spine is its only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)):
 1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
-   era's `eventChance`, never on the game's first turn. If it misses, no event is chosen.
+   era's `eventChance`, never on the game's first turn, for every player but the NPCs, unless the game is set to
+   no events. If it misses, no event is chosen.
 2. **Which event?** ONE, picked by its `weight` off the synchronized stream among the events that author one
    ([at most one per player per turn](#choices-fires-and-quests)); the `per` scaler on it
    ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the

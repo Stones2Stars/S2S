@@ -434,10 +434,7 @@ void CvPlayer::init(PlayerTypes eID)
 			updateLessYieldThreshold((YieldTypes)iI);
 		}
 
-		for (int iI = 0; iI < GC.getNumEventInfos(); iI++)
-		{
-			resetEventOccured((EventTypes)iI);
-		}
+		m_eventOccurrences.clear();
 	}
 
 	if (GC.getGame().isOption(GAMEOPTION_LEADER_DEVELOPING))
@@ -527,10 +524,7 @@ void CvPlayer::initInGame(PlayerTypes eID, bool bSetAlive)
 			updateLessYieldThreshold((YieldTypes)iI);
 		}
 
-		for (int iI = 0; iI < GC.getNumEventInfos(); iI++)
-		{
-			resetEventOccured((EventTypes)iI);
-		}
+		m_eventOccurrences.clear();
 	}
 	resetPlotAndCityData();
 	m_contractBroker.init(eID);
@@ -1392,7 +1386,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		m_aiModderOptions[MODDEROPTION_BASE_WEIGHT_HAMMER] = 8;
 		m_aiModderOptions[MODDEROPTION_BASE_WEIGHT_COMMERCE] = 6;
 		m_aiModderOptions[MODDEROPTION_UPDATE_UNIT_NAME_ON_UPGRADE] = 1;
-		m_mapEventsOccured.clear();
+		m_eventOccurrences.clear();
 		m_attitudeRecords.clear();
 		m_aVote.clear();
 	}
@@ -1495,10 +1489,7 @@ void CvPlayer::resetCivTypeEffects()
 			setCivics((CivicOptionTypes)iI, GC.getCivilizationInfo(getCivilizationType()).getInitialCivic((CivicOptionTypes)iI));
 		}
 
-		for (int iI = 0; iI < GC.getNumEventInfos(); iI++)
-		{
-			resetEventOccured((EventTypes)iI);
-		}
+		m_eventOccurrences.clear();
 	}
 }
 
@@ -2318,8 +2309,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 	CvPlot* pCityPlot = pOldCity->plot();
 	CvCity* pNewCity = NULL;
 
-	const int iOldCityId = pOldCity->getID();
-
 	algo::for_each(pCityPlot->units_safe()
 		| filtered(bind(CvUnit::getTeam, _1) != getTeam() && bind(CvUnit::getDomainType, _1) == DOMAIN_IMMOBILE)
 		, bind(CvUnit::kill, _1, false, eNewOwner, true)
@@ -2842,16 +2831,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 			}
 		}
 		else AI_conquerCity(eOldOwner, pNewCity, bConquest, bTrade); // could delete the pNewCity pointer...
-	}
-
-	// Forcing events that deal with the old city not to expire just because we conquered that city
-	for (CvEventMap::iterator it = m_mapEventsOccured.begin(); it != m_mapEventsOccured.end(); ++it)
-	{
-		EventTriggeredData &triggerData = it->second;
-		if((triggerData.m_eOtherPlayer == eOldOwner) && (triggerData.m_iOtherPlayerCityId == iOldCityId))
-		{
-			triggerData.m_iOtherPlayerCityId = -1;
-		}
 	}
 }
 
@@ -17542,9 +17521,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		// RevolutionDCM end
 
 		{
-			m_mapEventsOccured.clear();
-			uint iSize;
-			iSize = 0;
+			m_eventOccurrences.clear();
+			// An old save's record of each event that occurred loads as one occurrence of it (event-port.md).
+			uint iSize = 0;
 			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numEventsOcurred");
 			for (uint i = 0; i < iSize; i++)
 			{
@@ -17555,7 +17534,21 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				kData.read(pStream);
 				if (eEvent != NO_EVENT)
 				{
-					m_mapEventsOccured[eEvent] = kData;
+					m_eventOccurrences[eEvent] = 1;
+				}
+			}
+
+			uint iOccurrenceCount = 0;
+			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iOccurrenceCount, "numEventOccurrences");
+			for (uint i = 0; i < iOccurrenceCount; i++)
+			{
+				EventTypes eEvent = NO_EVENT;
+				int iOccurrences = 0;
+				WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_EVENTS, (int*)&eEvent);
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iOccurrences, "eventOccurrences");
+				if (eEvent != NO_EVENT && iOccurrences > 0)
+				{
+					m_eventOccurrences[eEvent] = iOccurrences;
 				}
 			}
 		}
@@ -18405,13 +18398,12 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		// RevolutionDCM - end
 
 		{
-			uint iSize = m_mapEventsOccured.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numEventsOcurred");
-			CvEventMap::iterator it;
-			for (it = m_mapEventsOccured.begin(); it != m_mapEventsOccured.end(); ++it)
+			const uint iOccurrenceCount = m_eventOccurrences.size();
+			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iOccurrenceCount, "numEventOccurrences");
+			for (std::map<EventTypes, int>::const_iterator it = m_eventOccurrences.begin(); it != m_eventOccurrences.end(); ++it)
 			{
 				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_EVENTS, it->first, "eEvent");
-				it->second.write(pStream);
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->second, "eventOccurrences");
 			}
 		}
 
@@ -18713,37 +18705,15 @@ void CvPlayer::tickAttitudeRecords()
 	m_attitudeRecords.swap(kept);
 }
 
-const EventTriggeredData* CvPlayer::getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents) const
+int CvPlayer::getEventOccurrences(EventTypes eEvent) const
 {
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	CvEventMap::const_iterator it = m_mapEventsOccured.find(eEvent);
-
-	if (it == m_mapEventsOccured.end() || ((it->second).m_bExpired && !bIncludeExpiredEvents) )
-	{
-		return NULL;
-	}
-
-	return &(it->second);
+	const std::map<EventTypes, int>::const_iterator it = m_eventOccurrences.find(eEvent);
+	return (it != m_eventOccurrences.end()) ? it->second : 0;
 }
 
-void CvPlayer::resetEventOccured(EventTypes eEvent)
+void CvPlayer::addEventOccurrence(EventTypes eEvent)
 {
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	CvEventMap::iterator it = m_mapEventsOccured.find(eEvent);
-
-	if (it != m_mapEventsOccured.end())
-	{
-		m_mapEventsOccured.erase(it);
-	}
-}
-
-void CvPlayer::setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered)
-{
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	m_mapEventsOccured[eEvent] = kEventTriggered;
+	++m_eventOccurrences[eEvent];
 }
 
 PlayerTypes CvPlayer::getSplitEmpirePlayer(int iAreaId) const
