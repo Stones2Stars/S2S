@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CARELESS_APPRENTICE",
+ "ui": { "art": { "image": "Art/Event_Images/CarelessApprenticeEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_FORGE", "VICINITY", { "noneOf": [ "TECH_SATELLITES", "TECH_ECOLOGY" ] } ] },

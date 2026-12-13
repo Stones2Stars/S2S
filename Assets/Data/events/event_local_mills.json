@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LOCAL_MILLS",
+ "ui": { "art": { "image": "Art/Event_Images/LocalMills.dds" } },
  "triggers": [
   {
    "trigger": {

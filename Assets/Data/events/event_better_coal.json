@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BETTER_COAL",
+ "ui": { "art": { "image": "Art/Event_Images/BetterCoal.dds" } },
  "triggers": [
   {
    "trigger": {

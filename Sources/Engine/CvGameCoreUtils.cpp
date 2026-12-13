@@ -459,14 +459,23 @@ TechTypes getDiscoveryTech(const UnitTypes eUnit, const PlayerTypes ePlayer)
 		{
 			int iValue = 0;
 
-			for (int iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
+			// a unit's discovery leans to its flavours; with no unit (an action's `discover`) every tech is weighed
+			// on the player's own value alone
+			if (eUnit != NO_UNIT)
 			{
-				iValue += GC.getTechInfo(eTechX).getFlavorValue(iJ) * GC.getUnitInfo(eUnit).getFlavour(iJ);
+				for (int iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
+				{
+					iValue += GC.getTechInfo(eTechX).getFlavorValue(iJ) * GC.getUnitInfo(eUnit).getFlavour(iJ);
+				}
+				iValue *= 10;
+			}
+			else
+			{
+				iValue = 1;
 			}
 
 			if (iValue > 0)
 			{
-				iValue *= 10;
 				iValue += player.AI_TechValueCached(eTechX, player.isHumanPlayer());
 
 				if (iValue > iBestValue)

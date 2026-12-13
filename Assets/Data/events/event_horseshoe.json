@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HORSESHOE",
+ "ui": { "art": { "image": "Art/Event_Images/HorseshoeEvent.dds" } },
  "triggers": [
   {
    "trigger": {

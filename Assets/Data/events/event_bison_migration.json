@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BISON_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/bisonmigration.dds" } },
  "triggers": [
   {
    "trigger": {

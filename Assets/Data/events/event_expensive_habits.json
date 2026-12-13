@@ -1,5 +1,6 @@
 {
  "type": "EVENT_EXPENSIVE_HABITS",
+ "ui": { "art": { "image": "Art/Event_Images/ExpensiveHabits.dds" } },
  "triggers": [
   {
    "trigger": {

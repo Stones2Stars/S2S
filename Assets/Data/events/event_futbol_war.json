@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FUTBOL_WAR",
+ "ui": { "art": { "image": "Art/Event_Images/FutbolWar.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BEST_DEFENSE",
+ "ui": { "art": { "image": "Art/Event_Images/BestDefense.dds" } },
  "triggers": [
   {
    "trigger": {

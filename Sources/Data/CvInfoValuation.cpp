@@ -844,6 +844,9 @@ void InfoValuation::rolledLegsAtCity(const CvCity& city, int iChannel, int64_t& 
 	}
 	cityFlatSum += city.getBuildingYields().readFlat(iChannel);
 	percentSum += city.getCityPercents().readPercent(iChannel);
+	// what events and votes left on the city: persisted beside the packages, summed here (cascade §03)
+	cityFlatSum += city.eventBuildingFlat(iChannel);
+	percentSum += city.eventPercent(iChannel);
 }
 
 void InfoValuation::rolledLegsAtCity(const CvCity& city, int iChannel, int64_t& flatSum, int64_t& percentSum)
@@ -880,6 +883,8 @@ void InfoValuation::rolledLegsAtCity(const CvCity& city, int iChannel, int64_t& 
 	//	SPECIALIST_DOCTOR +1.5 health, the settled citizen/slave penalties), and not one reached a city.
 	flatSum += city.getSpecialistYields().readFlat(iChannel);
 	percentSum += city.getCityPercents().readPercent(iChannel);
+	flatSum += city.eventBuildingFlat(iChannel);
+	percentSum += city.eventPercent(iChannel);
 }
 
 

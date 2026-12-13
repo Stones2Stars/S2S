@@ -486,6 +486,8 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_CITY_GOVERNMENT_CENTER_DISTANCE_REMOVED: return "[SPINE/CITY] cityGovernmentCenterDistanceRemoved";
 	case SEVT_CITY_AREA_SIZE_ADDED:             return "[SPINE/CITY] cityAreaSizeAdded";
 	case SEVT_CITY_AREA_SIZE_REMOVED:           return "[SPINE/CITY] cityAreaSizeRemoved";
+	case SEVT_PLOT_EVENT_YIELD_ADDED:           return "[SPINE/PLOT] plotEventYieldAdded";
+	case SEVT_PLOT_EVENT_YIELD_REMOVED:         return "[SPINE/PLOT] plotEventYieldRemoved";
 	case SEVT_CITY_BUILDING_ADDED:              return "[SPINE/CITY] cityBuildingAdded";
 	case SEVT_CITY_BUILDING_REMOVED:            return "[SPINE/CITY] cityBuildingRemoved";
 	case SEVT_CITY_BUILDING_ACTIVATED:          return "[SPINE/CITY] cityBuildingActivated";
@@ -1308,6 +1310,22 @@ void emitPlotLandmarkRemoved(int iPlot, int iOwner, int iLandmark)
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_PLOT_LANDMARK_REMOVED, iLandmark, 0, 0, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
 	e.addI(SPF_OWNER, iOwner).addI(SPF_PLOT, iPlot).addI(SPF_VALUE, iLandmark);
+	eventSpine().emit(e);
+}
+
+void emitPlotEventYieldAdded(int iPlot, int iOwner, int iYield, int iAmount)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_PLOT_EVENT_YIELD_ADDED, iYield, iAmount, 0, iOwner, iPlot);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_OWNER, iOwner).addI(SPF_PLOT, iPlot).addI(SPF_VALUE, iYield).addI(SPF_COUNT, iAmount);
+	eventSpine().emit(e);
+}
+
+void emitPlotEventYieldRemoved(int iPlot, int iOwner, int iYield, int iAmount)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_PLOT_EVENT_YIELD_REMOVED, iYield, iAmount, 0, iOwner, iPlot);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_OWNER, iOwner).addI(SPF_PLOT, iPlot).addI(SPF_VALUE, iYield).addI(SPF_COUNT, iAmount);
 	eventSpine().emit(e);
 }
 

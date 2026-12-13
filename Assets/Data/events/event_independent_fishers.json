@@ -1,5 +1,6 @@
 {
  "type": "EVENT_INDEPENDENT_FISHERS",
+ "ui": { "art": { "image": "Art/Event_Images/IndependentFishers.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -10324,6 +10324,50 @@
 		<Spanish>[ICON_BULLET]%d1 [NUM1:turno:turnos] de desórdenes en %s2_city</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_EVENT_REVOLT_TURNS_ALL</Tag>
+		<English>[ICON_BULLET]%d1 [NUM1:turn:turns] of disorder in all cities</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_REVOLT_REDUCED</Tag>
+		<English>[ICON_BULLET]%d1 fewer [NUM1:turn:turns] of disorder in %s2_city</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_HURRY_ANGER_TURNS_CITY</Tag>
+		<English>[ICON_BULLET]%d1 [NUM1:turn:turns] of anger at hurried production in %s2_city</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_HURRY_ANGER_TURNS</Tag>
+		<English>[ICON_BULLET]%d1 [NUM1:turn:turns] of anger at hurried production in all cities</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_ANARCHY_TURNS</Tag>
+		<English>[ICON_BULLET]%d1 [NUM1:turn:turns] of anarchy</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_REMOVE_BUILDINGS</Tag>
+		<English>[ICON_BULLET]Lose %d1 [NUM1:building:buildings]</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_TERRAFORM</Tag>
+		<English>[ICON_BULLET]The terrain becomes %s1_terrain</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_COLLATERAL</Tag>
+		<English>[ICON_BULLET]Units nearby take up to %d1%% damage</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_SPREAD_CITY</Tag>
+		<English>[ICON_BULLET]%s1 spreads to %s2_city</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_SPREAD_CITIES</Tag>
+		<English>[ICON_BULLET]%s1 spreads to up to %d2 [NUM2:city:cities]</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_EVERY_EMPIRE_MET</Tag>
+		<English>every empire you have met</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EVENT_REVOLUTION_INDEX</Tag>
 		<English>Lowers risk of Revolution in all cities</English>
 		<French>Diminue le risque de Révolution dans toutes les Villes</French>

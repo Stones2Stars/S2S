@@ -12,13 +12,18 @@
 class CvEventInfo : public CvInfo
 {
 public:
+	virtual void mapFrom(const picojson::value& entity);
 	virtual const CvTriggers* getTriggers() const { return &m_triggers; }
+
+	///<summary>The picture the event's popup shows above its text (`ui.art.image`); empty when it has none.</summary>
+	const char* getImage() const { return m_szImage.c_str(); }
 
 protected:
 	virtual CvTriggers* mutTriggers() { return &m_triggers; }
 
 private:
 	CvTriggers m_triggers;
+	std::string m_szImage;
 };
 
 #endif // CV_EVENT_INFO_H

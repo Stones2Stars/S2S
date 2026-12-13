@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HERESY",
+ "ui": { "art": { "image": "Art/Event_Images/Heresy.dds" } },
  "triggers": [
   {
    "trigger": {

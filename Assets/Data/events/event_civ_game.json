@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CIV_GAME",
+ "ui": { "art": { "image": "Art/Event_Images/CivGame.dds" } },
  "triggers": [
   {
    "trigger": {

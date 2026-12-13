@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MONEY_CHANGERS",
+ "ui": { "art": { "image": "Art/Event_Images/MoneyChangersEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_MARKET", { "noneOf": [ { "type": "EVENT_MONEY_CHANGERS", "scope": "empire", "min": 1 } ] } ] },

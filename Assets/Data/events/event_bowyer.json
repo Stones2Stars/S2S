@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BOWYER",
+ "ui": { "art": { "image": "Art/Event_Images/BowyerEvent.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WAR_MEMORIAL",
+ "ui": { "art": { "image": "Art/Event_Images/WarMemorial.dds" } },
  "triggers": [
   {
    "trigger": {

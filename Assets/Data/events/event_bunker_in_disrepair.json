@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BUNKER_IN_DISREPAIR",
+ "ui": { "art": { "image": "Art/Event_Images/FortInDisrepair.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "improvement": [ "IMPROVEMENT_COMMAND_BUNKER" ] } ] },

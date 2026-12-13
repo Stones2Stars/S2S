@@ -1,5 +1,6 @@
 {
  "type": "EVENT_QUALITY_WOOL",
+ "ui": { "art": { "image": "Art/Event_Images/QualityWool.dds" } },
  "triggers": [
   {
    "trigger": {

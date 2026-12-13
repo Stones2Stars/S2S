@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SPOILED_GRAIN",
+ "ui": { "art": { "image": "Art/Event_Images/SpoiledGrain.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FAVORITE_SON",
+ "ui": { "art": { "image": "Art/Event_Images/FavoriteSon.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_COLOSSEUM", { "noneOf": [ "TECH_ARTILLERY" ] } ] },

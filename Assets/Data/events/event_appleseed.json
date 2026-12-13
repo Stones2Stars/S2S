@@ -1,5 +1,6 @@
 {
  "type": "EVENT_APPLESEED",
+ "ui": { "art": { "image": "Art/Event_Images/AppleSeedEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "IS_FLATLANDS", { "terrain": [ "TERRAIN_PLAINS" ] } ] },

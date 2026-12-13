@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SUBWAY",
+ "ui": { "art": { "image": "Art/Event_Images/SubwayEvent.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NO_JUSTICE",
+ "ui": { "art": { "image": "Art/Event_Images/NoJustice.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_JUNTA", { "noneOf": [ "TECH_CODE_OF_LAWS" ] } ] },

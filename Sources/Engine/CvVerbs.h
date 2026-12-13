@@ -26,12 +26,14 @@ struct CvActionContext
 	CvPlot* plot;                        // the plot a plot verb lands on; NULL = none in hand
 	CvUnit* unit;                        // the acting unit; NULL = none
 	int counterpartTeam;                 // NO_TEAM = none
+	int counterpartPlayer;               // the counterpart empire; NO_PLAYER = none
 	const CvCascadeEvalCtx* evalCtx;     // the evaluation a verb's own condition is asked in
 	bool spawnToCity;                    // the engine sends every spawn to the city (the teleport-awards option)
 	CvPlayer* unitReceiver;              // who a spawned or granted unit belongs to; NULL = the player
 	CvPlot* selfFeature;                 // the plot whose feature is the action's own carrier (`destroy: self`)
-	CvActionContext() : player(NULL), city(NULL), plot(NULL), unit(NULL), counterpartTeam(-1), evalCtx(NULL),
-		spawnToCity(false), unitReceiver(NULL), selfFeature(NULL) {}
+	int eventId;                         // the event whose action this is, which the store a value is left in records; -1 = none
+	CvActionContext() : player(NULL), city(NULL), plot(NULL), unit(NULL), counterpartTeam(-1), counterpartPlayer(-1), evalCtx(NULL),
+		spawnToCity(false), unitReceiver(NULL), selfFeature(NULL), eventId(-1) {}
 };
 
 ///<summary>What an action did where it landed, for its caller's message and its diagnostic line. `unapplied`
@@ -51,9 +53,17 @@ struct CvActionReport
 	bool terraformed;
 	bool founded;
 	bool destroyedSelf;
+	int destroyed;                               // things a `destroy` removed: buildings, plot things, units
+	int collateralHit;                           // units `collateral` damaged
+	int relations;                               // wars declared and peaces made
+	int spread;                                  // cities a religion or corporation spread into
+	int deposited;                               // values the action left in a store (json §5)
+	int granted;                                 // civics, resources and specialists a grant handed over
+	int timers;                                  // timers a duration ran: a city's, or the empire's anarchy
 	int unapplied;
 	CvActionReport() : buildings(0), occupationReduced(0), happinessTurns(0), healed(0), terraformed(false),
-		founded(false), destroyedSelf(false), unapplied(0) {}
+		founded(false), destroyedSelf(false), destroyed(0), collateralHit(0), relations(0), spread(0), deposited(0),
+		granted(0), timers(0), unapplied(0) {}
 };
 
 //
@@ -103,9 +113,59 @@ public:
 
 	///<summary>Whether the plot can hold this bonus, feature or improvement -- the ONE home of the rule its placer
 	/// obeys.</summary>
-	static bool canPlaceBonus(const CvPlot& plot, int eBonus);
-	static bool canPlaceFeature(const CvPlot& plot, int eFeature);
+	static bool canPlaceBonus(const CvPlot& plot, int eBonus, int eAsTerrain = -1, int eAsFeature = -1,
+		bool bAsNoBonus = false);
+	///<summary>The feature's rule, optionally asked of the plot as the action leaves it before placing: with
+	/// eAsTerrain as its terrain (-1 = its own), and its bonus or improvement destroyed.</summary>
+	static bool canPlaceFeature(const CvPlot& plot, int eFeature, int eAsTerrain = -1, bool bAsNoBonus = false,
+		bool bAsNoImprovement = false);
 	static bool canPlaceImprovement(const CvPlot& plot, int eImprovement);
+
+	///<summary>`destroy` on a plot: its improvement, bonus, feature or route (eKind, a CvTriggerDestroyKind) -- iId,
+	/// or whatever is there when -1. False when the plot holds none.</summary>
+	static bool destroyOnPlot(CvPlot& plot, int eKind, int iId);
+	///<summary>`destroy` of a city's buildings: eBuilding, or with -1 between iMin and iMax of the ones it may lose
+	/// -- any it holds that is neither a wonder nor placed by the engine -- picked off the synchronized stream.
+	/// Answers how many it lost.</summary>
+	static int destroyBuildings(CvCity& city, int eBuilding, int iMin, int iMax);
+	///<summary>`collateral` as a one-shot: iDamage percent of their health to the units on the plot, never past
+	/// iLimit percent, at most iMaxUnits of them (0 = all) picked off the synchronized stream. Answers how many it
+	/// hit.</summary>
+	static int collateral(CvPlot& plot, int iDamage, int iLimit, int iMaxUnits);
+
+	///<summary>`war`: the player's team declares war on the counterpart team, where that declaration is allowed.
+	/// False when it is not, or there is no counterpart.</summary>
+	static bool declareWar(const CvPlayer& player, int eCounterpartTeam);
+	///<summary>`forcePeace`: the player's team and the counterpart team make peace, where they are at war and may.
+	/// False when they are not, or there is no counterpart.</summary>
+	static bool forcePeace(const CvPlayer& player, int eCounterpartTeam);
+	static bool canDeclareWar(const CvPlayer& player, int eCounterpartTeam);
+	static bool canForcePeace(const CvPlayer& player, int eCounterpartTeam);
+
+	///<summary>`spread`: a founded religion (or corporation) into the city, as a missionary spreads it -- certain at
+	/// strength 100, else that percent off the synchronized stream. False when the city already has it, it is not
+	/// founded, or the roll misses.</summary>
+	static bool spreadInto(CvCity& city, bool bCorporation, int iId, int iStrength);
+
+	///<summary>
+	/// `purge` -- the inquisition, for a religion or a corporation (json §5): at the inquisition's odds, which a holy
+	/// city (a headquarters) lowers, the city loses every religion but eActor's state religion -- or every
+	/// corporation but the one it is the headquarters of -- or the one iId names, with the buildings that require
+	/// them; a removed holy city moves to the player with most of that religion. Players who see it and hold a
+	/// removed faith remember it. Answers whether the roll succeeded; iCompensationGold gains what was removed is
+	/// worth, which the caller hands out or not.
+	///</summary>
+	static bool purge(CvCity& city, PlayerTypes eActor, bool bCorporation, int iId, int& iCompensationGold);
+	///<summary>A great person's discovery research for a team: iBase plus iMultiplier per citizen of the team,
+	/// scaled by game speed, and no more than eTech has left (NO_TECH = no cap). The one formula the great person's
+	/// mission and the `discover` verb both read.</summary>
+	static int discoverResearch(TeamTypes eTeam, int iBase, int iMultiplier, TechTypes eTech);
+	///<summary>`discover` (json §5, as a great person authors it): that research into the tech the engine picks
+	/// for the player (getDiscoveryTech). Answers the research handed over; 0 when there is no tech to pick.</summary>
+	static int discover(CvPlayer& player, int iBase, int iMultiplier);
+
+	///<summary>Whether a purge finds something to take from the city.</summary>
+	static bool canPurge(const CvCity& city, PlayerTypes eActor, bool bCorporation, int iId);
 
 	///<summary>`places`: a bonus, a feature or an improvement onto the plot, where the plot can hold it (json §8).
 	/// The id's kind is the info it names. False when the plot cannot hold it, so nothing was placed.</summary>

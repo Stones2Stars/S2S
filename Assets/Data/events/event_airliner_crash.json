@@ -1,5 +1,6 @@
 {
  "type": "EVENT_AIRLINER_CRASH",
+ "ui": { "art": { "image": "Art/Event_Images/AirlinerCrashEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ { "SHARES_BORDER": "self" }, { "counterpart": "TECH_FLIGHT" } ] },

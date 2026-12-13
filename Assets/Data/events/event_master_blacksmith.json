@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MASTER_BLACKSMITH",
+ "ui": { "art": { "image": "Art/Event_Images/MasterBlacksmith.dds" } },
  "triggers": [
   {
    "trigger": {

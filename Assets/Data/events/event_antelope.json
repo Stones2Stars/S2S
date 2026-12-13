@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ANTELOPE",
+ "ui": { "art": { "image": "Art/Event_Images/AntelopeEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_HUNTING", "VICINITY", { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT" ] } ] },

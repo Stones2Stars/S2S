@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ANCIENT_TEXTS",
+ "ui": { "art": { "image": "Art/Event_Images/AncientTexts.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_SCIENTIFIC_METHOD", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_DESERT", "TERRAIN_DUNES" ] } ] },

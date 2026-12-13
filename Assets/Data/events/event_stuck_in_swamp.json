@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STUCK_IN_SWAMP",
+ "ui": { "art": { "image": "Art/Event_Images/StuckInSwamp.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", "!HAS_ROUTE", { "feature": [ "FEATURE_FLOOD_PLAINS", "FEATURE_PEAT_BOG", "FEATURE_MANGROVE" ] } ] },

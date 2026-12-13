@@ -95,32 +95,21 @@ the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstags
 here is new vocabulary. What is missing is the trigger engine APPLYING them, which today covers `grant`
 (buildings, civics, culture, techs, units, golden age, population, promotions, revolution, specialists, starting
 gold, and the amounts gold, research, food, production, culture and population), `places`, `terraform`,
-`spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal` and property
-deltas.
+`spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
+deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
+on a building, a city or the empire, inflation, free civilian upkeep).
 - Giving something is a `grant`, landing on the object of its own scope in the context
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
-  yet: experience, a bonus, espionage points with another player (they need the counterpart), unit support, a
-  `units` entry's `count` (the parse reads only the unit, so one is granted, and the dropped count is not reported
-  to the load census), and an amount on a plural or named target (`research` onto one tech by its key) or a
-  percent of a channel other than research and food. Attitude is not a grant: it is the `attitude` action below.
-- The modifiers an event adds ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)): a
-  yield on a plot or on one building, happiness and health in a city.
-- `destroy` on a bonus, feature, improvement or route.
-- Whether an action can land judges its `places` against the plot as the action's own `terraform` (applied before
-  `places`) and `destroy` (to apply before them, once it has its applier) leave it: `EVENT_VOLCANO_FORMS` clears
-  the bonus, the improvement and the terrain its volcano cannot stand on, and is refused everywhere while the check
-  reads the plot before them.
-- A choice's hover line for `terraform`: no text key names a terrain change.
-- Timed effects, `<family>: { "duration": N }` on `hurryAnger`, `occupationTime` and `anarchy`, and timed happiness
-  in every city (`happiness: { "empire": { "cities": { "duration": N } } }`)
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); immobile turns are
-  `grant.status.paralyze`. Legacy hurry anger N is `"hurryAnger": { "duration": 10×N }` (`HURRY_ANGER_DIVISOR`).
-- `spread` (the religion or corporation in context into a city, through the missionary's spread)
-  ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
-- `purge` through `CvUnit::performInquisition`'s removal, generalized to take a religion or a corporation, so the
-  inquisitor and the lawyer's outcome share it; `doEventLawyer` is deleted with the event Python.
-- The outcome plane reads the effect verbs it carries (`purge` on the lawyer's outcome), and the great person's
-  construct carries the achievement reward; the outcome's `triggers` key then has no user left and goes.
+  yet: experience and `status` (each on a unit, which an event does not have in context yet), espionage points
+  with another player (they need the counterpart), unit support, and an amount on a named target
+  (`research` onto one tech by its key) or a percent of a channel other than research and food. Attitude is not a
+  grant: it is the `attitude` action below.
+- The values an event leaves that have no store to land in: a value on a `buildingGroups` target (Secret
+  Knowledge), and a `flat` beside a `duration` in one scope (two authorings, read as the timer alone).
+- Immobile turns, `grant.status.paralyze`
+  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
+- The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
+  and goes.
 - The quest ([triggers.md](../specs/triggers.md#choices-fires-and-quests)): one saved object, placed by `quest`
   on the empire, a city, a unit or a plot, holding its `triggers`, its optional `success` / `fail`, its
   `APPLICATIONS` count and the context it was placed in (the counterpart, religion or corporation), all saved. It
@@ -132,19 +121,13 @@ deltas.
 - The engine picks a religion or a corporation for an event that is about one, into the eval context's source
   slots, and the counterpart for which a `counterpart` node holds
   ([json §3.4](../specs/json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)).
-- `war`: the carrier declares war on its counterpart ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
-- `forcePeace`: the carrier makes peace with its counterpart ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
 - An event a choice `fires` for the counterpart runs in the same context with the roles swapped; an event with no
   `weight` is never a random candidate ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
-- Attitude changed by an action: `"attitude": { "value": -2, "duration": 50, "reason": <text key> }` changes the
-  attitude between the carrier and its counterpart, both ways unless `"mutual": false` limits it to the
-  counterpart's attitude toward the carrier. Each change is state its holder keeps
-  as its own record — the amount, the turns left and the reason — never folded into the AI memory counts. The
-  diplomacy list shows the reason beside the amount, and the record ends when its turns run out.
 - Ending another event or quest.
-- A `fires` with a `delay`; the `announcement`
-  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The AI's pick among a fired event's `choices` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- A carrier trigger's `choices` (the four flammability fires, plague, smallpox, Blarney Castle): the carrier passes
+  apply only the entry's own action, so a trigger whose effect is all in its choices fires and does nothing. Its
+  choice needs a record and a popup as an event's does, and its picture with it.
 - The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
 - The per-turn random pick ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
@@ -159,17 +142,11 @@ deltas.
 - The condition parser takes a literal `true` / `false`, so `"disabled": true` parses.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
   is that civilization, and `TAG_` as a count atom read through the per-tag tally (`countUnitsWithTag`).
-- `spawns` reads `count` and `promotions`
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)), and takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude`
-  does.
+- `spawns` takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude` does
+  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the
   empire can train, or the building whose requirements hold where it lands, carrying those tags
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md); Crusade).
-- An action's plot address (`"on": "plot", "relation": "near", "distance": N`) applies to every verb in it, not
-  only to property pulses, and its `count` (exactly), `min` (at least) and `max` (up to) let the engine choose how
-  many of the plots ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)); `collateral` applies as a
-  one-shot, and `destroy` takes entry lists with `enabled`
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md); the volcanoes).
 - The grant channel `noNukes` (`"grant": { "noNukes": true }`, the UN vote's effect name), applied as a permanent
   ban on the world's no-nukes count, as the legacy event's `changeNoNukesCount(1)` did (Overwhelm).
 - The fold-target reader takes `features` beside `terrains` (`FOLDTARGET_IS_IMPASSABLE` names `FEATURE_ICE`), and
@@ -278,3 +255,7 @@ deltas.
 - `EVENTTRIGGER_EXPERIENCED_CAPTAIN`, `EVENTTRIGGER_PAPYRUS` and `EVENTTRIGGER_TEA` are each defined twice; the
   loader merges the second into the first, so each runs as one trigger mixing two (`TEA` recurs at weight 1 yet
   keeps the first entry's Commercial Port requirement and `canTriggerTea`). Authored afresh, each is two events.
+- Oil's condition asks for hills (`HAS_HILLS`) while `BONUS_OIL` places on flatlands only, so the place it
+  authors lands nowhere its condition holds.
+- A feature never stands on a peak (`CvPlot::canHaveFeature`), so a volcano never forms where Volcano Eruption
+  finds its Obsidian or Sulphur on a peak.

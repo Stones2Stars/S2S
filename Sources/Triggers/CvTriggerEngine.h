@@ -37,13 +37,20 @@ struct EventTriggeredData;
 class CvTriggerAction;
 struct CvCascadeEvalCtx;
 class CvCity;
+class CvPlot;
 CvWString triggerEventText(const EventTriggeredData& kRecord);
+///<summary>The picture the record's event shows in its popup (`ui.art.image`); empty when it has none.</summary>
+const char* triggerEventImage(const EventTriggeredData& kRecord);
 int triggerEventChoiceCount(const EventTriggeredData& kRecord);
 CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice);
 bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice);
-///<summary>A choice's action and the context the event fired in -- its city and the evaluation there -- for the
-/// choice's help text. False when the record names no such choice, or its city or plot is gone.</summary>
+///<summary>A choice's action and the context the event fired in -- its city, its plot and the evaluation there --
+/// for the choice's help text. False when the record names no such choice, or its city or plot is gone.</summary>
 bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,
-	CvCascadeEvalCtx& ec, CvCity*& pCity);
+	CvCascadeEvalCtx& ec, CvCity*& pCity, const CvPlot*& pPlot);
+
+///<summary>The action an event applies when it fires with no choice: its first entry's; NULL when the event has
+/// none or offers choices. For the help text of an event another one fires.</summary>
+const CvTriggerAction* triggerEventAction(int iEvent);
 
 #endif // CV_TRIGGER_ENGINE_H

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BREAKTHROUGH",
+ "ui": { "art": { "image": "Art/Event_Images/SetbackEvent.dds" } },
  "triggers": [
   {
    "trigger": "VICINITY",

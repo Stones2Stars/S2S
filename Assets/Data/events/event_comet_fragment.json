@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COMET_FRAGMENT",
+ "ui": { "art": { "image": "Art/Event_Images/CometFragmentEvent.dds" } },
  "triggers": [
   {
    "trigger": {

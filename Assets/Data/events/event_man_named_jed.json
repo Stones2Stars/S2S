@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MAN_NAMED_JED",
+ "ui": { "art": { "image": "Art/Event_Images/JedEvent.dds" } },
  "triggers": [
   {
    "trigger": {

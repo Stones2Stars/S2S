@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MONSOON",
+ "ui": { "art": { "image": "Art/Event_Images/MonsoonEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "!HAS_COAST", { "feature": [ "FEATURE_JUNGLE" ] } ] },

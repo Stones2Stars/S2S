@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LOOTERS",
+ "ui": { "art": { "image": "Art/Event_Images/LootersEvent.dds" } },
  "triggers": [
   {
    "trigger": {

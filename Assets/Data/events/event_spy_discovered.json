@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SPY_DISCOVERED",
+ "ui": { "art": { "image": "Art/Event_Images/SpyDiscovered.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SEAL_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/sealmigration.dds" } },
  "triggers": [
   {
    "trigger": {

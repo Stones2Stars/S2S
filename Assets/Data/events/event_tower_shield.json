@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TOWER_SHIELD",
+ "ui": { "art": { "image": "Art/Event_Images/Towershield.dds" } },
  "triggers": [
   {
    "trigger": {

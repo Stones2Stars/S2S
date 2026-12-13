@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CONTROVERSIAL_PHILOSOPHER",
+ "ui": { "art": { "image": "Art/Event_Images/ControversialPhilosopher.dds" } },
  "triggers": [
   {
    "trigger": {

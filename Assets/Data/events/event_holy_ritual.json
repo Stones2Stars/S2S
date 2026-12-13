@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HOLY_RITUAL",
+ "ui": { "art": { "image": "Art/Event_Images/HolyRitual.dds" } },
  "triggers": [
   {
    "trigger": {

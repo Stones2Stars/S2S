@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HYMNS_AND_SCULPTURES",
+ "ui": { "art": { "image": "Art/Event_Images/HymnsAndSculpturesEvent.dds" } },
  "triggers": [
   {
    "trigger": {

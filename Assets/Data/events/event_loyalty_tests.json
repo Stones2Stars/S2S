@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LOYALTY_TESTS",
+ "ui": { "art": { "image": "Art/Event_Images/LoyaltyTests.dds" } },
  "triggers": [
   {
    "trigger": {

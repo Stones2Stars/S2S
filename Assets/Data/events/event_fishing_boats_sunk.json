@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FISHING_BOATS_SUNK",
+ "ui": { "art": { "image": "Art/Event_Images/FishingBoatsSunk.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_CALENDAR", "VICINITY", { "improvement": [ "IMPROVEMENT_FISHING_BOATS" ] } ] },

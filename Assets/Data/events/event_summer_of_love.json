@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SUMMER_OF_LOVE",
+ "ui": { "art": { "image": "Art/event_images/summeroflove.dds" } },
  "triggers": [
   {
    "trigger": {

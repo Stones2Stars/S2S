@@ -335,8 +335,8 @@ bool CvInfo::hasTriggerFullHeal() const
 	const std::vector<CvTriggerEntry*>& entries = pTriggers->entries();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		// healCount is the unit cap; healFull is what makes it the set-to-100% shape rather than an amount.
-		if (entries[i]->action.healFull && entries[i]->action.healCount > 0) return true;
+		// the action's reach is the unit cap; healFull is what makes it the set-to-100% shape rather than an amount.
+		if (entries[i]->action.healFull && entries[i]->action.reachMax > 0) return true;
 	}
 	return false;
 }

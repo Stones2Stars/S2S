@@ -1,5 +1,6 @@
 {
  "type": "EVENT_JOYOUS_WEDDING",
+ "ui": { "art": { "image": "Art/Event_Images/JoyousWeddingEvent.dds" } },
  "triggers": [
   {
    "trigger": {

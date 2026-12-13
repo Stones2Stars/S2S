@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_VEDIC_ARYANS",
+ "ui": { "art": { "image": "Art/Event_Images/TheVedicAryans.dds" } },
  "triggers": [
   {
    "trigger": {

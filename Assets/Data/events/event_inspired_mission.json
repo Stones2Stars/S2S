@@ -1,5 +1,6 @@
 {
  "type": "EVENT_INSPIRED_MISSION",
+ "ui": { "art": { "image": "Art/Event_Images/InspiredMissionEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "IS_STATE_RELIGION", { "HAS_MET": "self" } ] },

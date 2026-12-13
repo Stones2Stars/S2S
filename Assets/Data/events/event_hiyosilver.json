@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HIYOSILVER",
+ "ui": { "art": { "image": "Art/Event_Images/HiYoSilverEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_MINING", "VICINITY", "HAS_HILLS", "!HAS_FEATURE" ] },

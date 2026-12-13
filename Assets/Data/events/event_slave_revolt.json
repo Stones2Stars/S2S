@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SLAVE_REVOLT",
+ "ui": { "art": { "image": "Art/Event_Images/SlaveRevoltEvent.dds" } },
  "triggers": [
   {
    "trigger": {

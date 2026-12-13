@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GOLDEN_BUDDHA",
+ "ui": { "art": { "image": "Art/Event_Images/GoldenBuddha.dds" } },
  "triggers": [
   {
    "trigger": {

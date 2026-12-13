@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CLAY",
+ "ui": { "art": { "image": "Art/Event_Images/clayevent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_POTTERY", "VICINITY", { "feature": [ "FEATURE_FLOOD_PLAINS" ] } ] },

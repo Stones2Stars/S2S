@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WALRUS_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/walrusmigration.dds" } },
  "triggers": [
   {
    "trigger": {

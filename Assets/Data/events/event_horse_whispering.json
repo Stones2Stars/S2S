@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HORSE_WHISPERING",
+ "ui": { "art": { "image": "Art/Event_Images/HorseWhispering.dds" } },
  "triggers": [
   {
    "trigger": {

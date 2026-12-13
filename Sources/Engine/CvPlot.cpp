@@ -77,13 +77,7 @@ void CvPlot::getYields(int (&yields)[NUM_YIELD_TYPES]) const
 	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 	{
 		const int iChannel = CascadeChannelRegistry::channelLookup(infoYieldFamily(iYield), (int)CHANNEL_AMOUNT, -1);
-		// ⛔ THE READER SUMS DERIVABLE + PERSISTED ([three-planes.md] § WHY DELTA-DERIVING FAILED BEFORE). A
-		// random event's plot yield has no live source to re-derive it from, so it is NOT a deposit and is never
-		// folded into the accumulator -- it is its own persisted store, and this read is where the two meet.
-		// ⚠ That store holds WHOLE yields: the event infos are XML and pass through no readJson conversion, so
-		// the authored `<iExtraYield>2</iExtraYield>` arrives unscaled and is lifted onto the ×100 plane here,
-		// at the boundary it crosses (docs/specs/curators/fixed-point-and-scales.md §4d).
-		yields[iYield] = InfoValuation::realizedAtPlot(*this, iChannel) + m_aExtraYield[iYield] * 100;
+		yields[iYield] = InfoValuation::realizedAtPlot(*this, iChannel);
 	}
 }
 
@@ -2833,7 +2827,8 @@ void CvPlot::updateSeeFromSight(bool bIncrement, bool bUpdatePlotGroups)
 }
 
 
-bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
+bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude, TerrainTypes eAsTerrain, FeatureTypes eAsFeature,
+	bool bAsNoBonus) const
 {
 	FAssertMsg(getTerrainType() != NO_TERRAIN, "TerrainType is not assigned a valid value");
 
@@ -2841,12 +2836,13 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
 	{
 		return true;
 	}
-	if (getBonusType() != NO_BONUS || !isPotentialCityWork())
+	if ((!bAsNoBonus && getBonusType() != NO_BONUS) || !isPotentialCityWork())
 	{
 		return false;
 	}
 
-	const FeatureTypes eFeature = getFeatureType();
+	const FeatureTypes eFeature = (eAsFeature != NO_FEATURE) ? eAsFeature : getFeatureType();
+	const TerrainTypes eTerrain = (eAsTerrain != NO_TERRAIN) ? eAsTerrain : getTerrainType();
 
 	if (eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS))
 	{
@@ -2854,8 +2850,8 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
 	}
 	const CvBonusInfo& bonus = GC.getBonusInfo(eBonus);
 
-	if (!bonus.isTerrain(getTerrainType())
-	&& (eFeature == NO_FEATURE || !bonus.isFeature(eFeature) || !bonus.isFeatureTerrain(getTerrainType())))
+	if (!bonus.isTerrain(eTerrain)
+	&& (eFeature == NO_FEATURE || !bonus.isFeature(eFeature) || !bonus.isFeatureTerrain(eTerrain)))
 	{
 		return false;
 	}
@@ -5286,7 +5282,8 @@ bool CvPlot::isBattle() const
 }
 
 
-bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature) const
+bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature, TerrainTypes eAsTerrain,
+	bool bAsNoBonus, bool bAsNoImprovement) const
 {
 	FAssertMsg(getTerrainType() != NO_TERRAIN, "TerrainType is not assigned a valid value");
 
@@ -5294,10 +5291,13 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature) co
 	{
 		return true;
 	}
+	const TerrainTypes eTerrain = (eAsTerrain != NO_TERRAIN) ? eAsTerrain : getTerrainType();
+	const ImprovementTypes eImprovement = bAsNoImprovement ? NO_IMPROVEMENT : getImprovementType();
+	const BonusTypes eBonus = bAsNoBonus ? NO_BONUS : getBonusType();
 	if (!bOverExistingFeature
 	&& getFeatureType() != NO_FEATURE
-	|| getImprovementType() != NO_IMPROVEMENT
-	&& !GC.getImprovementInfo(getImprovementType()).getFeatureMakesValid(eFeature)
+	|| eImprovement != NO_IMPROVEMENT
+	&& !GC.getImprovementInfo(eImprovement).getFeatureMakesValid(eFeature)
 	|| isPeak())
 	{
 		return false;
@@ -5305,8 +5305,8 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature) co
 	const CvFeatureInfo& feature = GC.getFeatureInfo(eFeature);
 
 	if (feature.hasCharacteristic(CLS_CHARACTERISTIC_UNFOUNDABLE) && isCity()
-	|| !feature.isTerrain(getTerrainType())
-	||  feature.hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS) && getBonusType() != NO_BONUS
+	|| !feature.isTerrain(eTerrain)
+	||  feature.hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS) && eBonus != NO_BONUS
 	||  feature.isRequiresFlatlands() && isHills()
 	||  feature.isNoCoast() && isCoastal()
 	||  feature.isCoastalOnly() && !isCoastal()
@@ -8008,7 +8008,14 @@ void CvPlot::setExtraYield(YieldTypes eYield, short iExtraYield)
 	FAssertMsg(iExtraYield != 0, "Redundant function call");
 
 	m_aExtraYield[eYield] += iExtraYield;
-
+	if (iExtraYield > 0)
+	{
+		emitPlotEventYieldAdded(GC.getMap().plotNum(getX(), getY()), (int)getOwner(), (int)eYield, iExtraYield);
+	}
+	else if (iExtraYield < 0)
+	{
+		emitPlotEventYieldRemoved(GC.getMap().plotNum(getX(), getY()), (int)getOwner(), (int)eYield, -iExtraYield);
+	}
 }
 
 int CvPlot::getEventYield(YieldTypes eYield) const
@@ -11423,6 +11430,18 @@ void CvPlot::read(FDataStreamBase* pStream)
 		m_aExtraYield[eYield] += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);
 	}
 	// ! SAVEBREAK
+	// THE RESEED EMIT (docs/spine.md §5 (the load reseed)): the stored event yield is the plot's own output.
+	foreach_(const YieldTypes eYield, YieldTypesRange())
+	{
+		if (m_aExtraYield[eYield] > 0)
+		{
+			emitPlotEventYieldAdded(GC.getMap().plotNum(m_iX, m_iY), (int)m_eOwner, (int)eYield, m_aExtraYield[eYield]);
+		}
+		else if (m_aExtraYield[eYield] < 0)
+		{
+			emitPlotEventYieldRemoved(GC.getMap().plotNum(m_iX, m_iY), (int)m_eOwner, (int)eYield, -m_aExtraYield[eYield]);
+		}
+	}
 
 	//Example of how to Skip Element
 	//WRAPPER_SKIP_ELEMENT(wrapper, "CvPlot", m_bPeaks, SAVE_VALUE_ANY);

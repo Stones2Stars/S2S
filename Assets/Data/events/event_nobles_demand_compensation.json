@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NOBLES_DEMAND_COMPENSATION",
+ "ui": { "art": { "image": "Art/Event_Images/NoblesDemandCompensation.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_FEUDAL", "TECH_VASSALAGE", { "noneOf": [ "TECH_CONSTITUTION" ] } ] },

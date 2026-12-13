@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TARPIT",
+ "ui": { "art": { "image": "Art/Event_Images/tarpit.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_TAR_PIT" ] } ] },

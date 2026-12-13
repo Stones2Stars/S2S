@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MINING_ACCIDENT",
+ "ui": { "art": { "image": "Art/Event_Images/MiningAccidentEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_BRONZE_WORKING", "VICINITY", { "improvement": [ "IMPROVEMENT_MINE" ] } ] },

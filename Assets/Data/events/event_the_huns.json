@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_HUNS",
+ "ui": { "art": { "image": "Art/Event_Images/TheHuns.dds" } },
  "triggers": [
   {
    "trigger": {

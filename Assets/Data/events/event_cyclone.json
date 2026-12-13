@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CYCLONE",
+ "ui": { "art": { "image": "Art/Event_Images/CycloneEvent.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FARM_PLOWS",
+ "ui": { "art": { "image": "Art/Event_Images/FarmPlow.dds" } },
  "triggers": [
   {
    "trigger": {

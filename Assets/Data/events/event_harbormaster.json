@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HARBORMASTER",
+ "ui": { "art": { "image": "Art/Event_Images/Harbormaster.dds" } },
  "triggers": [
   {
    "trigger": {

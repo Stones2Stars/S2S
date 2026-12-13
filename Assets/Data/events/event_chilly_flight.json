@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CHILLY_FLIGHT",
+ "ui": { "art": { "image": "Art/Event_Images/ChillyFlight.dds" } },
  "triggers": [
   {
    "trigger": {

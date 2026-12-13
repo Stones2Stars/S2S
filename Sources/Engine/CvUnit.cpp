@@ -11,6 +11,7 @@
 
 #include "Data/CvInfoValuation.h"   // InfoValuation::collectHealByUnitCombat + HealByUnitCombat
 #include "Engine/CvGameSpeedScale.h"
+#include "Engine/CvVerbs.h"         // purge -- the inquisition's removal, one applier for every plane
 #include "AI/BetterBTSAI.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -8818,22 +8819,7 @@ TechTypes CvUnit::getDiscoveryTech() const
 
 int CvUnit::getDiscoverResearch(const TechTypes eTech) const
 {
-	int iResearch = (
-		m_pUnitInfo->getDiscoverBase() +
-		m_pUnitInfo->getDiscoverMultiplier() * GET_TEAM(getTeam()).getTotalPopulation()
-	);
-	if (iResearch > 0)
-	{
-		iResearch *= CvGameSpeedScale::speedPercent();
-		iResearch /= 100;
-
-		if (eTech != NO_TECH)
-		{
-			return std::min(GET_TEAM(getTeam()).getResearchLeft(eTech), iResearch);
-		}
-		return iResearch;
-	}
-	return 0;
+	return CvVerbs::discoverResearch(getTeam(), m_pUnitInfo->getDiscoverBase(), m_pUnitInfo->getDiscoverMultiplier(), eTech);
 }
 
 
@@ -20990,158 +20976,11 @@ bool CvUnit::performInquisition()
 			}
 		}
 
-		int iHolyCityVal = 0;
-		int iReligionCount = 0;
-		for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
-		{
-			if ((ReligionTypes)iI != GET_PLAYER(getOwner()).getStateReligion() && pCity->isHasReligion((ReligionTypes)iI))
-			{
-				iReligionCount++;
-				if (pCity->isHolyCity((ReligionTypes)iI))
-				{
-					iHolyCityVal = 50;
-				}
-			}
-		}
 		int iCompensationGold = 0;
 
-		if (GC.getGame().getSorenRandNum(100, "Inquisition Persection Chance") < std::max(25, (95 - iHolyCityVal - (5 * iReligionCount))))
+		// the removal is the `purge` verb's, one applier for the inquisitor and every action that purges
+		if (CvVerbs::purge(*pCity, getOwner(), false, -1, iCompensationGold))
 		{
-			// Change memory if we are removing a religion that is another player's state religion
-			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
-			{
-				CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iI);
-				if (kLoopPlayer.isAlive()
-				&& (pPlot->isVisible(kLoopPlayer.getTeam(), false) || pPlot->isRevealed(kLoopPlayer.getTeam(), false))
-				&& GET_TEAM(kLoopPlayer.getTeam()).isHasMet(GET_PLAYER(getOwner()).getTeam()))
-				{
-					for (int iJ = 0; iJ < GC.getNumReligionInfos(); iJ++)
-					{
-						if (GET_PLAYER(getOwner()).getStateReligion() != (ReligionTypes)iJ
-						// if the player has the holy city, or has the religion as a state religion.
-						&& (kLoopPlayer.hasHolyCity((ReligionTypes)iJ) || pCity->isHasReligion((ReligionTypes)iJ) && kLoopPlayer.getStateReligion() == (ReligionTypes)iJ))
-						{
-							kLoopPlayer.AI_changeMemoryCount(getOwner(), MEMORY_INQUISITION, 1);
-							break;
-						}
-					}
-				}
-			}
-			//Remove temples, monasteries, etc...
-			{
-				std::vector<BuildingTypes> temp;
-
-				//	A building's religion PREREQ is an ordinary `requires` atom now (the curator emits it as the
-				//	reversible MEANS it always was -- a religion can leave via exactly this inquisition), so the
-				//	building's own tree names the religions it depends on. Asking every religion in the registry
-				//	whether THIS building named it was the own-data inversion.
-				//	⚠ The structural walk reports what a tree MENTIONS, not what it REQUIRES, so a religion named
-				//	under a `noneOf` would read as a dependency here. Nothing authors one, and a gate VERDICT is
-				//	the enabler's, never this walk's ([CvConditionQuery.h]).
-				const ReligionTypes eStateReligion = GET_PLAYER(getOwner()).getStateReligion();
-
-				foreach_(const BuildingTypes eType, pCity->getHasBuildings())
-				{
-					const CvBuildingInfo& buildingX = GC.getBuildingInfo(eType);
-					const CvRequires* pRequires = buildingX.getRequires();
-					if (pRequires == NULL)
-					{
-						continue;
-					}
-					std::vector<int> requiredReligions;
-					CvConditionQuery::collectIds(pRequires->build, EDGEB_RELIGIONS, requiredReligions);
-					CvConditionQuery::collectIds(pRequires->operate, EDGEB_RELIGIONS, requiredReligions);
-					if (requiredReligions.empty())
-					{
-						continue;
-					}
-					//	A building the STATE religion satisfies survives the purge, however many faiths it names.
-					bool bKeepsStateReligion = false;
-					for (size_t iReligion = 0; iReligion < requiredReligions.size(); ++iReligion)
-					{
-						if (requiredReligions[iReligion] == (int)eStateReligion)
-						{
-							bKeepsStateReligion = true;
-							break;
-						}
-					}
-					if (bKeepsStateReligion)
-					{
-						continue;
-					}
-					temp.push_back(eType);
-					iCompensationGold += buildingX.getCost() * CvGameSpeedScale::hammerCostPercent() / std::max(1, GC.getDefineINT("INQUISITION_BUILDING_GOLD_DIVISOR"));
-				}
-				foreach_(const BuildingTypes eType, temp)
-				{
-					pCity->changeHasBuilding(eType, false);
-				}
-			}
-			//Remove the Religion & Holy Cities
-			for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
-			{
-				if (GET_PLAYER(getOwner()).getStateReligion() != (ReligionTypes)iI)
-				{
-					if (pCity->isHolyCity((ReligionTypes)iI))
-					{
-						//TODO: This value needs to be set from python
-						if (GC.getDefineINT("OC_RESPAWN_HOLY_CITIES"))
-						{
-							GC.getGame().setHolyCity((ReligionTypes)iI, NULL , false);
-							iCompensationGold += GC.getDefineINT("HOLYCITY_REMOVAL_GOLD");
-							pCity->setHasReligion((ReligionTypes)iI, false, false, false);
-
-							//Find the best place to replace the holy city
-							PlayerTypes eBestPlayer = NO_PLAYER;
-							int iBestCount = 0;
-							for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
-							{
-								const CvPlayerAI& kLoopPlayer = GET_PLAYER((PlayerTypes)iJ);
-
-								if (kLoopPlayer.isAlive())
-								{
-									const int iCount = kLoopPlayer.getHasReligionCount((ReligionTypes)iI);
-									if (iCount > iBestCount)
-									{
-										iBestCount = iCount;
-										eBestPlayer = (PlayerTypes)iJ;
-									}
-								}
-							}
-							//Relocate the holy city
-							if (eBestPlayer != NO_PLAYER)
-							{
-								const CvPlayerAI& kPlayer = GET_PLAYER(eBestPlayer);
-								foreach_(const CvCity* pLoopCity, kPlayer.cities())
-								{
-									if (pLoopCity->isHasReligion((ReligionTypes)iI))
-									{
-										GC.getGame().setHolyCity((ReligionTypes)iI, pLoopCity, true);
-										//TODO: Create a text entry: "A Holy City Religion has been Respawned"
-										{
-
-											szBuffer = gDLL->getText("TXT_KEY_MSG_HOLY_CITY_RESPAWNED");
-											AddDLLMessage(
-												GC.getGame().getActivePlayer(), true, GC.getEVENT_MESSAGE_TIME(),
-												szBuffer, "AS2D_DISCOVERBONUS", MESSAGE_TYPE_MAJOR_EVENT,
-												"Art/Interface/Buttons/TerrainFeatures/Forest.dds",
-												ColorTypes(8), getX(), getY(), false, false
-											);
-										}
-										break;
-									}
-								}
-							}
-						}
-					}
-					else if (pCity->isHasReligion((ReligionTypes)iI))
-					{
-						pCity->setHasReligion((ReligionTypes)iI, false, false, false);
-						iCompensationGold += GC.getDefineINT("RELIGION_REMOVAL_GOLD");
-					}
-				}
-			}
-
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
 				const CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iI);

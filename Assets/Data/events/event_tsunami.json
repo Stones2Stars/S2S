@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TSUNAMI",
+ "ui": { "art": { "image": "Art/Event_Images/TsunamiEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_BRONZE_WORKING", "HAS_COAST" ] },

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HARRY_POTTER",
+ "ui": { "art": { "image": "Art/Event_Images/Harry_Potter.dds" } },
  "triggers": [
   {
    "trigger": {

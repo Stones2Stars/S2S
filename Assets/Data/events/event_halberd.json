@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HALBERD",
+ "ui": { "art": { "image": "Art/Event_Images/Halberd.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WAR_CHARIOTS",
+ "ui": { "art": { "image": "Art/Event_Images/WarChariots.dds" } },
  "triggers": [
   {
    "trigger": {

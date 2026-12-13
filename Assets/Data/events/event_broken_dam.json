@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BROKEN_DAM",
+ "ui": { "art": { "image": "Art/Event_Images/BrokenDam.dds" } },
  "triggers": [
   {
    "trigger": "BUILDING_HYDRO_PLANT",

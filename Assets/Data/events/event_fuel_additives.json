@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FUEL_ADDITIVES",
+ "ui": { "art": { "image": "Art/Event_Images/FuelAdditives.dds" } },
  "triggers": [
   {
    "trigger": {

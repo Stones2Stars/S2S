@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NAPALM",
+ "ui": { "art": { "image": "Art/Event_Images/Napalm.dds" } },
  "triggers": [
   {
    "trigger": {

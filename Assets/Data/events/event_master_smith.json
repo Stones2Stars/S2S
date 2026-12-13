@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MASTER_SMITH",
+ "ui": { "art": { "image": "Art/Event_Images/MasterSmithEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_FORGE", "VICINITY", { "noneOf": [ { "type": "EVENT_MASTER_SMITH", "scope": "empire", "min": 1 } ] } ] },

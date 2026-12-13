@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MERCENARIES_CLASSICAL",
+ "ui": { "art": { "image": "Art/Event_Images/ClassicalMercenariesEvent.dds" } },
  "triggers": [
   {
    "trigger": {

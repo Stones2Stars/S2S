@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DINO_ATTACK",
+ "ui": { "art": { "image": "Art/event_images/DinoAttack.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_DINOSAUR_PARK" ] },

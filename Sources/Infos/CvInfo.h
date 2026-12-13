@@ -200,7 +200,7 @@ public:
 	bool hasTriggerPromotions() const;
 
 	// The FULL-HEAL payload -- the herbalist shape: a trigger that sets N units to 100% HP. The compiled entry
-	// already carries both halves (healFull + healCount), so this is a bare presence read for a consumer that
+	// already carries both halves (healFull + the action's reach), so this is a bare presence read for a consumer that
 	// SCORES or DISPLAYS the effect, exactly as hasTriggerPromotions is.
 	// ⚠ The heal MECHANIC is a KEEP-legacy carve-out (roadmap § Scope decisions) and nothing here changes it --
 	// the arithmetic that consumes the payload is untouched. What moved is the FEED: the legacy point getter this

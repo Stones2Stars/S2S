@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FUGITIVE",
+ "ui": { "art": { "image": "Art/Event_Images/FugitiveEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_FEUDALISM", "PREDICATE_MET_AT_PEACE", "VICINITY" ] },

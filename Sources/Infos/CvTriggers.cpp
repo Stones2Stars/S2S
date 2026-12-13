@@ -26,11 +26,16 @@
 const char* const TRIGGER_UNIT_ENTERED_CITY = "onUnitEnteredCity";
 
 CvTriggerAction::CvTriggerAction()
-	: destroySelf(false), grant(NULL),
-	  heal(0), healFull(false), healUnitCombatId(-1), healCount(0),
+	: destroySelf(false), reachMin(-1), reachMax(-1), grant(NULL),
+	  heal(0), healFull(false), healUnitCombatId(-1),
 	  propertyId(-1), propertyAmount(0), spatialDistance(0),
-	  placesAny(false), found(false), consumes(false), reduceOccupation(0), happinessTurns(0), unreadVerbs(0)
+	  placesAny(false), found(false), consumes(false), war(false), forcePeace(false),
+	  purge(false), purgeCorporation(false), purgeId(-1), discover(false), discoverBase(0), discoverMultiplier(0),
+	  reduceOccupation(0), deposits(NULL), unreadVerbs(0)
 {
+	collateral.damage = 0;
+	collateral.limit = 0;
+	collateral.maxUnits = 0;
 }
 
 CvTriggerAction::~CvTriggerAction()
@@ -42,6 +47,8 @@ void CvTriggerAction::clear()
 {
 	delete grant;
 	grant = NULL;
+	delete deposits;
+	deposits = NULL;
 	for (size_t i = 0; i < promotePromotions.size(); ++i)
 	{
 		delete promotePromotions[i];
@@ -54,10 +61,19 @@ void CvTriggerAction::clear()
 	}
 	spawns.clear();
 	destroySelf = false;
+	for (size_t i = 0; i < destroys.size(); ++i)
+	{
+		delete destroys[i];
+	}
+	destroys.clear();
+	reachMin = -1;
+	reachMax = -1;
+	collateral.damage = 0;
+	collateral.limit = 0;
+	collateral.maxUnits = 0;
 	heal = 0;
 	healFull = false;
 	healUnitCombatId = -1;
-	healCount = 0;
 	propertyId = -1;
 	propertyAmount = 0;
 	spatialOn.clear();
@@ -77,9 +93,45 @@ void CvTriggerAction::clear()
 	terraforms.clear();
 	found = false;
 	consumes = false;
+	war = false;
+	forcePeace = false;
+	spreads.clear();
+	for (size_t i = 0; i < attitudes.size(); ++i)
+	{
+		delete attitudes[i];
+	}
+	attitudes.clear();
+	purge = false;
+	purgeCorporation = false;
+	purgeId = -1;
+	discover = false;
+	discoverBase = 0;
+	discoverMultiplier = 0;
 	reduceOccupation = 0;
-	happinessTurns = 0;
+	for (size_t i = 0; i < durations.size(); ++i)
+	{
+		delete durations[i];
+	}
+	durations.clear();
 	unreadVerbs = 0;
+}
+
+CvTriggerDuration::~CvTriggerDuration()
+{
+	delete entry;
+}
+
+int CvTriggerAction::durationTurns(CvTriggerTimer eTimer) const
+{
+	for (size_t i = 0; i < durations.size(); ++i)
+	{
+		const CvModEntry& entry = *durations[i]->entry;
+		if (durations[i]->timer == eTimer && !entry.isConditioned() && !entry.hasPer)
+		{
+			return entry.value / 100;
+		}
+	}
+	return 0;
 }
 
 static void triggersDeleteTexts(std::vector<CvTriggerText*>& texts)
@@ -451,6 +503,201 @@ static int triggersParsePlaces(std::vector<CvTriggerPlace*>& out, const picojson
 	return iDropped;
 }
 
+// One `destroy` entry other than "self" (json §5): `{ <kind>: ID | "random", enabled?, min?, max? }`, an entry naming
+// two kinds being one entry for each, or the plural `{ "empire": { "units": { "enabled": <which> } } }`. Answers how
+// many of its parts were dropped, each reported.
+static int triggersParseDestroy(CvTriggerAction* pAction, const picojson::value& v)
+{
+	static const char* const szVerb = "triggers.action.destroy";
+	if (!v.is<picojson::object>())
+	{
+		jsonNoteUnconsumed(szVerb, "entryNotAnObject");
+		return 1;
+	}
+	const picojson::object& o = v.get<picojson::object>();
+	picojson::object::const_iterator empireIt = o.find("empire");
+	if (empireIt != o.end())
+	{
+		const picojson::value* pWhich = NULL;
+		if (empireIt->second.is<picojson::object>())
+		{
+			const picojson::object& empire = empireIt->second.get<picojson::object>();
+			picojson::object::const_iterator unitsIt = empire.find("units");
+			if (unitsIt != empire.end() && unitsIt->second.is<picojson::object>())
+			{
+				picojson::object::const_iterator whichIt = unitsIt->second.get<picojson::object>().find("enabled");
+				if (whichIt != unitsIt->second.get<picojson::object>().end())
+				{
+					pWhich = &whichIt->second;
+				}
+			}
+		}
+		if (pWhich == NULL)
+		{
+			jsonNoteUnconsumed(szVerb, "empireNotUnits");
+			return 1;
+		}
+		CvTriggerDestroy* pDestroy = new CvTriggerDestroy(TRIGGER_DESTROY_UNITS, -1);
+		pDestroy->enabled = cascadeParseCondition(*pWhich);
+		pAction->destroys.push_back(pDestroy);
+		return 0;
+	}
+	struct DestroyKey
+	{
+		const char* szKey;
+		CvTriggerDestroyKind eKind;
+	};
+	static const DestroyKey akKeys[] =
+	{
+		{ "building",    TRIGGER_DESTROY_BUILDING },
+		{ "improvement", TRIGGER_DESTROY_IMPROVEMENT },
+		{ "bonus",       TRIGGER_DESTROY_BONUS },
+		{ "feature",     TRIGGER_DESTROY_FEATURE },
+		{ "route",       TRIGGER_DESTROY_ROUTE },
+	};
+	int iDropped = 0;
+	int iKinds = 0;
+	for (int iKey = 0; iKey < (int)(sizeof(akKeys) / sizeof(akKeys[0])); ++iKey)
+	{
+		picojson::object::const_iterator kindIt = o.find(akKeys[iKey].szKey);
+		if (kindIt == o.end())
+		{
+			continue;
+		}
+		++iKinds;
+		if (!kindIt->second.is<std::string>())
+		{
+			jsonNoteUnconsumed(szVerb, "idNotAString");
+			++iDropped;
+			continue;
+		}
+		const std::string& szId = kindIt->second.get<std::string>();
+		const int iId = (szId == "random") ? -1 : jsonResolveId(szId);
+		if (szId != "random" && iId < 0)
+		{
+			++iDropped;   // jsonResolveId reported the unresolved id
+			continue;
+		}
+		CvTriggerDestroy* pDestroy = new CvTriggerDestroy(akKeys[iKey].eKind, iId);
+		picojson::object::const_iterator enabledIt = o.find("enabled");
+		if (enabledIt != o.end())
+		{
+			pDestroy->enabled = cascadeParseCondition(enabledIt->second);
+		}
+		picojson::object::const_iterator minIt = o.find("min");
+		picojson::object::const_iterator maxIt = o.find("max");
+		if (minIt != o.end() && minIt->second.is<double>())
+		{
+			pDestroy->min = (int)minIt->second.get<double>();
+		}
+		if (maxIt != o.end() && maxIt->second.is<double>())
+		{
+			pDestroy->max = (int)maxIt->second.get<double>();
+		}
+		if (pDestroy->max < pDestroy->min)
+		{
+			pDestroy->max = pDestroy->min;
+		}
+		pAction->destroys.push_back(pDestroy);
+	}
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		bool bKnown = (it->first == "enabled" || it->first == "min" || it->first == "max");
+		for (int iKey = 0; !bKnown && iKey < (int)(sizeof(akKeys) / sizeof(akKeys[0])); ++iKey)
+		{
+			bKnown = (it->first == akKeys[iKey].szKey);
+		}
+		if (!bKnown)
+		{
+			jsonNoteUnconsumed(szVerb, it->first);
+			++iDropped;
+		}
+	}
+	if (iKinds == 0)
+	{
+		jsonNoteUnconsumed(szVerb, "entryNamesNoKind");
+		++iDropped;
+	}
+	return iDropped;
+}
+
+// A family's value the action leaves where it lands (json §5): a deposit at its §6 address, compiled by the ONE §6
+// parse a grant's amounts also go through.
+static void triggersParseDeposit(CvTriggerAction* pAction, const std::string& szFamily, const picojson::object& scopes)
+{
+	if (scopes.empty())
+	{
+		return;
+	}
+	if (pAction->deposits == NULL)
+	{
+		pAction->deposits = new CvModifiers();
+	}
+	picojson::object channels;
+	channels[szFamily] = picojson::value(scopes);
+	pAction->deposits->parseChannels(channels);
+}
+
+// The node a timed family's scope reaches (json §8): its `duration` is the turns, an ordinary §3.9 entry, and the
+// node's own `enabled` / `disabled` apply to it (§3.9: a qualifier on the node is shorthand for its entries'). Any
+// other key beside it -- a `flat` is a deposit, the value plane -- is reported and counted unread.
+static void triggersParseDurationNode(CvTriggerAction* pAction, CvTriggerTimer eTimer, bool bEveryCity,
+	CvCascScope eScope, const picojson::value& node, const std::string& szPath)
+{
+	if (!node.is<picojson::object>())
+	{
+		jsonNoteUnconsumed(szPath, "nodeNotAnObject");
+		++pAction->unreadVerbs;
+		return;
+	}
+	const picojson::object& o = node.get<picojson::object>();
+	picojson::object::const_iterator durationIt = o.find("duration");
+	if (durationIt == o.end())
+	{
+		jsonNoteUnconsumed(szPath, "noDuration");
+		++pAction->unreadVerbs;
+		return;
+	}
+	picojson::value leaf = durationIt->second;
+	picojson::object::const_iterator enabledIt = o.find("enabled");
+	picojson::object::const_iterator disabledIt = o.find("disabled");
+	if (enabledIt != o.end() || disabledIt != o.end())
+	{
+		picojson::object entry;
+		if (leaf.is<picojson::object>())
+		{
+			entry = leaf.get<picojson::object>();
+		}
+		else
+		{
+			entry["value"] = leaf;
+		}
+		if (enabledIt != o.end() && entry.count("enabled") == 0)
+		{
+			entry["enabled"] = enabledIt->second;
+		}
+		if (disabledIt != o.end() && entry.count("disabled") == 0)
+		{
+			entry["disabled"] = disabledIt->second;
+		}
+		leaf = picojson::value(entry);
+	}
+	std::vector<CvModEntry*> entries;
+	jsonParseEntryLeaf(leaf, CASC_UNIT_FLAT, eScope, entries);
+	for (size_t i = 0; i < entries.size(); ++i)
+	{
+		pAction->durations.push_back(new CvTriggerDuration(eTimer, bEveryCity, entries[i]));
+	}
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		if (it->first != "duration" && it->first != "enabled" && it->first != "disabled")
+		{
+			jsonNoteUnconsumed(szPath, it->first);
+			++pAction->unreadVerbs;
+		}
+	}
+}
+
 // One `spawns` entry. A key the action does not hold yet drops the whole spawn, reported, rather than spawning
 // something other than what was authored; that counts as an unread verb.
 static void triggersParseSpawn(CvTriggerAction* pAction, const picojson::value& v)
@@ -562,37 +809,245 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 		pAction->consumes = val.get<bool>();
 		return true;
 	}
+	// `spread` (json §5): `{ <religion | corporation | RELIGION_X | CORPORATION_X>: <strength> }` into the city in
+	// context, or `{ <kind>: { <empire | world>: { "cities": { "value": <strength>, "max": N } } } }` into several.
+	// `religion` / `corporation` name the one in context; a keyed id names one.
+	if (szKey == "spread" && val.is<picojson::object>())
+	{
+		const picojson::object& kinds = val.get<picojson::object>();
+		for (picojson::object::const_iterator kindIt = kinds.begin(); kindIt != kinds.end(); ++kindIt)
+		{
+			CvTriggerSpread kSpread;
+			kSpread.corporation = (kindIt->first == "corporation" || kindIt->first.compare(0, 12, "CORPORATION_") == 0);
+			kSpread.id = (kindIt->first == "religion" || kindIt->first == "corporation") ? -1 : jsonResolveId(kindIt->first);
+			kSpread.strength = 100;
+			kSpread.plural = false;
+			kSpread.world = false;
+			kSpread.maxCities = 0;
+			if (kSpread.id < 0 && kindIt->first != "religion" && kindIt->first != "corporation")
+			{
+				++pAction->unreadVerbs;   // jsonResolveId reported the unresolved id
+				continue;
+			}
+			bool bRead = true;
+			if (kindIt->second.is<double>())
+			{
+				kSpread.strength = (int)kindIt->second.get<double>();
+			}
+			else if (kindIt->second.is<picojson::object>())
+			{
+				const picojson::object& scopes = kindIt->second.get<picojson::object>();
+				picojson::object::const_iterator scopeIt = scopes.begin();
+				const picojson::object* pCities = NULL;
+				if (scopes.size() == 1 && (scopeIt->first == "empire" || scopeIt->first == "world")
+				&& scopeIt->second.is<picojson::object>() && scopeIt->second.get<picojson::object>().count("cities") != 0
+				&& scopeIt->second.get<picojson::object>().find("cities")->second.is<picojson::object>())
+				{
+					pCities = &scopeIt->second.get<picojson::object>().find("cities")->second.get<picojson::object>();
+					kSpread.world = (scopeIt->first == "world");
+					kSpread.plural = true;
+				}
+				if (pCities == NULL)
+				{
+					jsonNoteUnconsumed("triggers.action.spread", "notACityTarget");
+					bRead = false;
+				}
+				else
+				{
+					for (picojson::object::const_iterator leafIt = pCities->begin(); leafIt != pCities->end(); ++leafIt)
+					{
+						if (leafIt->first == "value" && leafIt->second.is<double>())
+						{
+							kSpread.strength = (int)leafIt->second.get<double>();
+						}
+						else if (leafIt->first == "max" && leafIt->second.is<double>())
+						{
+							kSpread.maxCities = (int)leafIt->second.get<double>();
+						}
+						else
+						{
+							// a token `max` (DEFAULT_PLAYER_COUNT) waits on the world tokens' resolver
+							jsonNoteUnconsumed("triggers.action.spread.cities", leafIt->first);
+							bRead = false;
+						}
+					}
+				}
+			}
+			else
+			{
+				jsonNoteUnconsumed("triggers.action.spread", kindIt->first);
+				bRead = false;
+			}
+			if (bRead)
+			{
+				pAction->spreads.push_back(kSpread);
+			}
+			else
+			{
+				++pAction->unreadVerbs;
+			}
+		}
+		return true;
+	}
+	// `attitude` (json §5): `{ "value", "duration", "reason"?, "mutual"? }`, or that entry under the plural
+	// `{ "world": { "empires": { …, "enabled": <which> } } }`
+	if (szKey == "attitude" && val.is<picojson::object>())
+	{
+		const picojson::object* pEntry = &val.get<picojson::object>();
+		CvTriggerAttitude* pAttitude = new CvTriggerAttitude();
+		picojson::object::const_iterator worldIt = pEntry->find("world");
+		if (worldIt != pEntry->end())
+		{
+			const picojson::value* pEmpires = (worldIt->second.is<picojson::object>()
+				&& worldIt->second.get<picojson::object>().count("empires") != 0)
+				? &worldIt->second.get<picojson::object>().find("empires")->second : NULL;
+			if (pEmpires == NULL || !pEmpires->is<picojson::object>())
+			{
+				jsonNoteUnconsumed("triggers.action.attitude", "worldNotEmpires");
+				++pAction->unreadVerbs;
+				delete pAttitude;
+				return true;
+			}
+			pEntry = &pEmpires->get<picojson::object>();
+			pAttitude->plural = true;
+		}
+		for (picojson::object::const_iterator it = pEntry->begin(); it != pEntry->end(); ++it)
+		{
+			if (it->first == "value" && it->second.is<double>())          pAttitude->value = (int)it->second.get<double>();
+			else if (it->first == "duration" && it->second.is<double>())  pAttitude->duration = (int)it->second.get<double>();
+			else if (it->first == "reason" && it->second.is<std::string>()) pAttitude->reasonKey = it->second.get<std::string>();
+			else if (it->first == "mutual" && it->second.is<bool>())      pAttitude->mutual = it->second.get<bool>();
+			else if (it->first == "enabled" && pAttitude->plural)
+			{
+				delete pAttitude->enabled;
+				pAttitude->enabled = cascadeParseCondition(it->second);
+			}
+			else
+			{
+				jsonNoteUnconsumed("triggers.action.attitude", it->first);
+				++pAction->unreadVerbs;
+			}
+		}
+		pAction->attitudes.push_back(pAttitude);
+		return true;
+	}
+	// `discover` (as a great person authors it): `{ "base": N, "multiplier": M }`
+	if (szKey == "discover" && val.is<picojson::object>())
+	{
+		const picojson::object& o = val.get<picojson::object>();
+		for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+		{
+			if (it->first == "base" && it->second.is<double>())
+			{
+				pAction->discoverBase = (int)it->second.get<double>();
+			}
+			else if (it->first == "multiplier" && it->second.is<double>())
+			{
+				pAction->discoverMultiplier = (int)it->second.get<double>();
+			}
+			else
+			{
+				jsonNoteUnconsumed("triggers.action.discover", it->first);
+				++pAction->unreadVerbs;
+			}
+		}
+		pAction->discover = true;
+		return true;
+	}
+	// `purge` (json §5): "religion" or "corporation" -- every one but the state religion, or every corporation -- or
+	// the RELIGION_ / CORPORATION_ id of one
+	if (szKey == "purge" && val.is<std::string>())
+	{
+		const std::string& szWhat = val.get<std::string>();
+		pAction->purgeCorporation = (szWhat == "corporation" || szWhat.compare(0, 12, "CORPORATION_") == 0);
+		pAction->purgeId = (szWhat == "religion" || szWhat == "corporation") ? -1 : jsonResolveId(szWhat);
+		if (szWhat != "religion" && szWhat != "corporation" && pAction->purgeId < 0)
+		{
+			++pAction->unreadVerbs;   // jsonResolveId reported the unresolved id
+			return true;
+		}
+		pAction->purge = true;
+		return true;
+	}
+	if (szKey == "war" && val.is<bool>())
+	{
+		pAction->war = val.get<bool>();
+		return true;
+	}
+	if (szKey == "forcePeace" && val.is<bool>())
+	{
+		pAction->forcePeace = val.get<bool>();
+		return true;
+	}
 	if (szKey == "revolution" && val.is<double>())
 	{
 		pAction->reduceOccupation = (int)val.get<double>();
 		return true;
 	}
-	if (szKey == "happiness" && val.is<picojson::object>())
+	// A timed family (json §8): `<family>: { <scope>: { "duration": N } }` is one shape whatever the family, and the
+	// family names the engine timer it runs. A family is a value, never a verb (triggers.md), so this is the one
+	// duration parse over them all, never a branch per family.
+	struct TimedFamily
 	{
-		// The city's timed happy turns; any other leaf the action does not hold yet is reported by its path.
+		const char* szFamily;
+		CvTriggerTimer eTimer;
+	};
+	static const TimedFamily akTimed[] =
+	{
+		{ "happiness",      TRIGGER_TIMER_HAPPY },
+		{ "hurryAnger",     TRIGGER_TIMER_HURRY_ANGER },
+		{ "occupationTime", TRIGGER_TIMER_OCCUPATION },
+		{ "anarchy",        TRIGGER_TIMER_ANARCHY },
+	};
+	for (int iTimed = 0; iTimed < (int)(sizeof(akTimed) / sizeof(akTimed[0])); ++iTimed)
+	{
+		if (szKey != akTimed[iTimed].szFamily)
+		{
+			continue;
+		}
+		const std::string szPath = std::string("triggers.action.") + szKey;
+		if (!val.is<picojson::object>())
+		{
+			jsonNoteUnconsumed(szPath, "notAnAddress");
+			++pAction->unreadVerbs;
+			return true;
+		}
 		const picojson::object& scopes = val.get<picojson::object>();
+		picojson::object depositScopes;
 		for (picojson::object::const_iterator scopeIt = scopes.begin(); scopeIt != scopes.end(); ++scopeIt)
 		{
-			if (scopeIt->first != "city" || !scopeIt->second.is<picojson::object>())
+			const picojson::value& node = scopeIt->second;
+			// the scope's leaf: the node itself, or the empire's `cities`
+			const picojson::value* pLeaf = &node;
+			if (scopeIt->first == "empire" && node.is<picojson::object>() && node.get<picojson::object>().count("cities") != 0)
 			{
-				jsonNoteUnconsumed("triggers.action.happiness", scopeIt->first);
-				++pAction->unreadVerbs;
+				pLeaf = &node.get<picojson::object>().find("cities")->second;
+			}
+			if (!pLeaf->is<picojson::object>() || pLeaf->get<picojson::object>().count("duration") == 0)
+			{
+				depositScopes[scopeIt->first] = node;   // no turns: a value the action leaves, not a timer
 				continue;
 			}
-			const picojson::object& leaves = scopeIt->second.get<picojson::object>();
-			for (picojson::object::const_iterator leafIt = leaves.begin(); leafIt != leaves.end(); ++leafIt)
+			if (scopeIt->first == "city")
 			{
-				if (leafIt->first == "duration" && leafIt->second.is<double>())
-				{
-					pAction->happinessTurns = (int)leafIt->second.get<double>();
-				}
-				else
-				{
-					jsonNoteUnconsumed("triggers.action.happiness.city", leafIt->first);
-					++pAction->unreadVerbs;
-				}
+				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, false, CASC_SCOPE_CITY, node, szPath + ".city");
+			}
+			else if (scopeIt->first == "empire" && node.is<picojson::object>() && node.get<picojson::object>().count("cities") != 0)
+			{
+				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, true, CASC_SCOPE_CITY,
+					node.get<picojson::object>().find("cities")->second, szPath + ".empire.cities");
+			}
+			else if (scopeIt->first == "empire")
+			{
+				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, false, CASC_SCOPE_EMPIRE, node, szPath + ".empire");
+			}
+			else
+			{
+				jsonNoteUnconsumed(szPath, scopeIt->first);
+				++pAction->unreadVerbs;
 			}
 		}
+		triggersParseDeposit(pAction, szKey, depositScopes);
 		return true;
 	}
 	if (szKey == "promote" && val.is<picojson::object>())
@@ -638,18 +1093,62 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 		pAction->healUnitCombatId = jsonResolveId(val.get<std::string>());
 		return true;
 	}
+	// how many the action reaches (json §5): `count` exactly, `min` at least, `max` up to
 	if (szKey == "count" && val.is<double>())
 	{
-		pAction->healCount = (int)val.get<double>();
+		pAction->reachMin = (int)val.get<double>();
+		pAction->reachMax = pAction->reachMin;
 		return true;
 	}
-	if (szKey == "destroy" && val.is<std::string>())
+	if (szKey == "min" && val.is<double>())
 	{
-		// "self" is the only string subject: the action's subject is the entity the entry is authored on.
-		pAction->destroySelf = (val.get<std::string>() == "self");
-		if (!pAction->destroySelf)
+		pAction->reachMin = (int)val.get<double>();
+		return true;
+	}
+	if (szKey == "max" && val.is<double>())
+	{
+		pAction->reachMax = (int)val.get<double>();
+		return true;
+	}
+	if (szKey == "destroy")
+	{
+		if (val.is<std::string>())
 		{
-			jsonNoteUnconsumed("triggers.action.destroy", val.get<std::string>());
+			// "self" is the only string subject: the action's subject is the entity the entry is authored on.
+			pAction->destroySelf = (val.get<std::string>() == "self");
+			if (!pAction->destroySelf)
+			{
+				jsonNoteUnconsumed("triggers.action.destroy", val.get<std::string>());
+				++pAction->unreadVerbs;
+			}
+		}
+		else if (val.is<picojson::array>())
+		{
+			const picojson::array& list = val.get<picojson::array>();
+			for (size_t i = 0; i < list.size(); ++i)
+			{
+				pAction->unreadVerbs += triggersParseDestroy(pAction, list[i]);
+			}
+		}
+		else
+		{
+			pAction->unreadVerbs += triggersParseDestroy(pAction, val);
+		}
+		return true;
+	}
+	if (szKey == "collateral" && val.is<picojson::object>())
+	{
+		const picojson::object& o = val.get<picojson::object>();
+		for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+		{
+			if (it->first == "damage" && it->second.is<double>())        pAction->collateral.damage = (int)it->second.get<double>();
+			else if (it->first == "limit" && it->second.is<double>())    pAction->collateral.limit = (int)it->second.get<double>();
+			else if (it->first == "maxUnits" && it->second.is<double>()) pAction->collateral.maxUnits = (int)it->second.get<double>();
+			else
+			{
+				jsonNoteUnconsumed("triggers.action.collateral", it->first);
+				++pAction->unreadVerbs;
+			}
 		}
 		return true;
 	}
@@ -688,6 +1187,12 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 	{
 		pAction->propertyId = jsonResolveId(szKey);
 		pAction->propertyAmount = jsonX100(val.get<double>());
+		return true;
+	}
+	// any other family is a value the action leaves where it lands (json §5), never a verb
+	if (infoFamilyFromKey(szKey) != MODFAM_NONE && val.is<picojson::object>())
+	{
+		triggersParseDeposit(pAction, szKey, val.get<picojson::object>());
 		return true;
 	}
 	return false;

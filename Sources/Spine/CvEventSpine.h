@@ -499,6 +499,12 @@ enum SpineDomainEvent
 	/// iSrcLoc = cityId. DOMAIN.</summary>
 	SEVT_CITY_AREA_SIZE_ADDED         = 219,
 	SEVT_CITY_AREA_SIZE_REMOVED       = 220,
+	/// <summary>The plot's event-granted yield grew / shrank (CvPlot::setExtraYield, and the load reseed from the
+	/// stored value). A plot owns its own output, so the consumer applies it into the plot's own package. A PLOT
+	/// fact; it sits here because the plot block's numbers are used up. iType = Yield, iA = HOW MUCH, iC = owner,
+	/// iSrcLoc = plotId. DOMAIN.</summary>
+	SEVT_PLOT_EVENT_YIELD_ADDED       = 221,
+	SEVT_PLOT_EVENT_YIELD_REMOVED     = 222,
 	// A city's PROPERTY value crossed one of the band BOUNDARIES the authored `requires.operate` clauses declare
 	// -- the value ROSE across one (_ADDED) or FELL across one (_REMOVED). iType = the PROPERTY_, iC = owner,
 	// iSrcLoc = cityId. DOMAIN.
@@ -1007,6 +1013,8 @@ void emitPlotTypeAdded(int iPlot, int iOwner, int iPlotType);
 void emitPlotTypeRemoved(int iPlot, int iOwner, int iPlotType);
 void emitPlotLandmarkAdded(int iPlot, int iOwner, int iLandmark);
 void emitPlotLandmarkRemoved(int iPlot, int iOwner, int iLandmark);
+void emitPlotEventYieldAdded(int iPlot, int iOwner, int iYield, int iAmount);
+void emitPlotEventYieldRemoved(int iPlot, int iOwner, int iYield, int iAmount);
 void emitPlotRiverAdded(int iPlot, int iOwner, int iCrossingCount);
 void emitPlotRiverRemoved(int iPlot, int iOwner, int iCrossingCount);
 void emitPlotIrrigationAdded(int iPlot, int iOwner);

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PURE_COAL",
+ "ui": { "art": { "image": "Art/Event_Images/ClunkerCoalEvent.dds" } },
  "triggers": [
   {
    "trigger": {

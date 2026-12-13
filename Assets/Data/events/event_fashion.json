@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FASHION",
+ "ui": { "art": { "image": "Art/Event_Images/Fashion.dds" } },
  "triggers": [
   {
    "trigger": {

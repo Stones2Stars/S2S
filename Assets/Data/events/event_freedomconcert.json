@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FREEDOMCONCERT",
+ "ui": { "art": { "image": "Art/Event_Images/FreedomConcert.dds" } },
  "triggers": [
   {
    "trigger": {

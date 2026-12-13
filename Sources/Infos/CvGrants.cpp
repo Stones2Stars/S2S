@@ -62,6 +62,7 @@ void CvGrants::clearParsed()
 	m_lists.clear();
 	m_listConds.clear();
 	m_listScopes.clear();
+	m_listCounts.clear();
 	m_amounts.clearParsed();
 	m_amountChannels.clear();
 	m_flags.clear();
@@ -144,6 +145,7 @@ void CvGrants::parse(const picojson::value& v)
 						m_lists[iKey].push_back(id);
 						m_listConds[iKey].push_back(NULL);
 						m_listScopes[iKey].push_back(-1);   // unscoped: the considered action's own target
+						m_listCounts[iKey].push_back(1);
 					}
 					else
 					{
@@ -160,6 +162,7 @@ void CvGrants::parse(const picojson::value& v)
 					const picojson::object& entryObj = a[i].get<picojson::object>();
 					int id = -1;
 					int iScopeKey = -1;
+					int iCount = 1;
 					CvCondition* pCond = NULL;
 					for (picojson::object::const_iterator entryIt = entryObj.begin(); entryIt != entryObj.end(); ++entryIt)
 					{
@@ -167,6 +170,18 @@ void CvGrants::parse(const picojson::value& v)
 						{
 							delete pCond;
 							pCond = cascadeParseCondition(entryIt->second);
+						}
+						else if (entryIt->first == "count")
+						{
+							// how many are handed over (json §5)
+							if (entryIt->second.is<double>())
+							{
+								iCount = (int)entryIt->second.get<double>();
+							}
+							else
+							{
+								jsonNoteUnconsumed(szBucket, "countNotANumber");
+							}
 						}
 						else if (entryIt->first == "scope")
 						{
@@ -195,6 +210,7 @@ void CvGrants::parse(const picojson::value& v)
 						m_lists[iKey].push_back(id);
 						m_listConds[iKey].push_back(pCond);
 						m_listScopes[iKey].push_back(iScopeKey);
+						m_listCounts[iKey].push_back(iCount);
 					}
 					else
 					{
@@ -224,6 +240,7 @@ void CvGrants::parse(const picojson::value& v)
 				m_lists[iKey].push_back(id);
 				m_listConds[iKey].push_back(NULL);
 				m_listScopes[iKey].push_back(-1);
+				m_listCounts[iKey].push_back(1);
 			}
 			else
 			{

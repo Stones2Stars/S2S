@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LONG_RANGE_FIGHTERS",
+ "ui": { "art": { "image": "Art/Event_Images/LongRangeFighter.dds" } },
  "triggers": [
   {
    "trigger": {

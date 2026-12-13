@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MUSICOFGODS",
+ "ui": { "art": { "image": "Art/Event_Images/musicofgods.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_ELECTRONICS", { "noneOf": [ { "type": "EVENT_MUSICOFGODS", "scope": "world", "min": 1 } ] } ] },

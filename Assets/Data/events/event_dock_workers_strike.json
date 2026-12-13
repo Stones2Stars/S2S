@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DOCK_WORKERS_STRIKE",
+ "ui": { "art": { "image": "Art/Event_Images/Strike.dds" } },
  "triggers": [
   {
    "trigger": {

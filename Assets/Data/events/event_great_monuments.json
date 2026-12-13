@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREAT_MONUMENTS",
+ "ui": { "art": { "image": "Art/Event_Images/GreatMonuments.dds" } },
  "triggers": [
   {
    "trigger": {

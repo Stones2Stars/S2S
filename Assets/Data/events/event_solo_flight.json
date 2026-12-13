@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SOLO_FLIGHT",
+ "ui": { "art": { "image": "Art/Event_Images/SoloFlightEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_FLIGHT", { "noneOf": [ { "type": "EVENT_SOLO_FLIGHT", "scope": "world", "min": 1 } ] } ] },

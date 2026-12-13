@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DEFECTING_AGENT",
+ "ui": { "art": { "image": "Art/Event_Images/DefectingAgent.dds" } },
  "triggers": [
   {
    "trigger": {

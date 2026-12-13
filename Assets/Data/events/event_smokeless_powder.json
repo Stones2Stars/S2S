@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SMOKELESS_POWDER",
+ "ui": { "art": { "image": "Art/Event_Images/SmokelessPowder.dds" } },
  "triggers": [
   {
    "trigger": {

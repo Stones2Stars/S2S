@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_GOTHS",
+ "ui": { "art": { "image": "Art/Event_Images/TheGoths.dds" } },
  "triggers": [
   {
    "trigger": {

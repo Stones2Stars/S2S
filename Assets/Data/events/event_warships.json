@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WARSHIPS",
+ "ui": { "art": { "image": "Art/Event_Images/Warships.dds" } },
  "triggers": [
   {
    "trigger": {

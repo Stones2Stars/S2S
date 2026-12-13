@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COTTON_IRRIGATION",
+ "ui": { "art": { "image": "Art/Event_Images/CottonIrrigation.dds" } },
  "triggers": [
   {
    "trigger": {

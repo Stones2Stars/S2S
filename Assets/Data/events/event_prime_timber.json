@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PRIME_TIMBER",
+ "ui": { "art": { "image": "Art/Event_Images/PrimeTimber.dds" } },
  "triggers": [
   {
    "trigger": {

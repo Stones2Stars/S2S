@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREAT_MEDIATOR",
+ "ui": { "art": { "image": "Art/Event_Images/GreatMediator.dds" } },
  "triggers": [
   {
    "trigger": { "IS_AT_WAR": "self" },

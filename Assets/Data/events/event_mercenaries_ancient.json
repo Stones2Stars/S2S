@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MERCENARIES_ANCIENT",
+ "ui": { "art": { "image": "Art/Event_Images/AncientMercenariesEvent.dds" } },
  "triggers": [
   {
    "trigger": {

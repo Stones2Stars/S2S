@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SPICY",
+ "ui": { "art": { "image": "Art/Event_Images/SpicyEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_CALENDAR", "VICINITY" ] },

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BABY_BOOM",
+ "ui": { "art": { "image": "Art/Event_Images/BabyBoomEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_WARFARE", "!IS_AT_WAR" ] },

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LLAMA_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/llamamigration.dds" } },
  "triggers": [
   {
    "trigger": {

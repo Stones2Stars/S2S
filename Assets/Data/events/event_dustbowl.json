@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DUSTBOWL",
+ "ui": { "art": { "image": "Art/Event_Images/DustbowlEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "terrain": [ "TERRAIN_PLAINS" ] }, { "improvement": [ "IMPROVEMENT_FARM" ] } ] },

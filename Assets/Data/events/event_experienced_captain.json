@@ -1,5 +1,6 @@
 {
  "type": "EVENT_EXPERIENCED_CAPTAIN",
+ "ui": { "art": { "image": "Art/Event_Images/ExperiencedCaptain.dds" } },
  "triggers": [
   {
    "trigger": {

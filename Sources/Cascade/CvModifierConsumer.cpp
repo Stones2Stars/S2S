@@ -2553,6 +2553,21 @@ namespace
 				mc_refreshCityPlotYields(mc_plot(kEvent.iSrcLoc));
 				break;
 			}
+			// A plot owns its own output: the yield an event left on it is a part of its own package, so the
+			// worked-plot base of whichever city works it carries it like any other plot output (cascade §03).
+			case SEVT_PLOT_EVENT_YIELD_ADDED:
+			case SEVT_PLOT_EVENT_YIELD_REMOVED:
+			{
+				const CvPlot* pPlot = mc_plot(kEvent.iSrcLoc);
+				const int iChannel = CascadeChannelRegistry::channelLookup(infoYieldFamily(kEvent.iType), (int)CHANNEL_AMOUNT, -1);
+				if (pPlot != NULL && iChannel >= 0)
+				{
+					const int64_t iAmount = 100 * (int64_t)kEvent.iA;
+					foldPlotSegment(*pPlot, CvCascadePackage<CvPlot>::PLOTSEG_REST, iChannel,
+						kEvent.iEventId == SEVT_PLOT_EVENT_YIELD_ADDED ? iAmount : -iAmount);
+				}
+				break;
+			}
 			case SEVT_PLOT_IMPROVEMENT_ADDED:
 			case SEVT_PLOT_IMPROVEMENT_REMOVED:
 			case SEVT_PLOT_TERRAIN_ADDED:

@@ -222,7 +222,7 @@ const CvProperties* CvOutcome::getProperties() const
 
 int CvOutcome::getHappinessTimer() const
 {
-	return m_action.happinessTurns;
+	return m_action.durationTurns(TRIGGER_TIMER_HAPPY);
 }
 
 int CvOutcome::getReduceAnarchyLength(const CvUnit&) const
@@ -613,7 +613,7 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 
 	// The city verbs land on the nearest own city (a coastal one where the outcome says so).
 	CvCity* pCity = NULL;
-	if (grantAmountCount() > 0 || bUnitToCity || m_action.happinessTurns != 0 || m_action.reduceOccupation > 0)
+	if (grantAmountCount() > 0 || bUnitToCity || m_action.durationTurns(TRIGGER_TIMER_HAPPY) != 0 || m_action.reduceOccupation > 0)
 	{
 		pCity = GC.getMap().findCity(kUnit.getX(), kUnit.getY(), kUnit.getOwner(), NO_TEAM, true, bToCoastalCity);
 		if (!pCity)
@@ -628,6 +628,7 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 	context.plot = kUnit.plot();
 	context.unit = &kUnit;
 	context.counterpartTeam = (eDefeatedUnitPlayer != NO_PLAYER) ? (int)GET_PLAYER(eDefeatedUnitPlayer).getTeam() : (int)NO_TEAM;
+	context.counterpartPlayer = (int)eDefeatedUnitPlayer;
 	context.evalCtx = &ctx;
 	context.spawnToCity = bForcedToCity;
 	CvActionReport report;
@@ -828,11 +829,11 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 				iValue += pCity->AI_yieldValue(aiYields, aiCommerces, false, false);
 			}
 
-			if (m_action.happinessTurns)
+			if (m_action.durationTurns(TRIGGER_TIMER_HAPPY))
 			{
 				if (pCity->netHappiness(1) < 0)
 				{
-					iValue += m_action.happinessTurns * 10;
+					iValue += m_action.durationTurns(TRIGGER_TIMER_HAPPY) * 10;
 				}
 			}
 
@@ -990,18 +991,18 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 		bCityAmounts = bCityAmounts || oc_landsOnCity(m_action.grant->amountChannel(i));
 	}
 
-	if (bCityAmounts || (bUnitToCity && getUnitType() > NO_UNIT) || m_action.happinessTurns != 0 || m_action.reduceOccupation > 0)
+	if (bCityAmounts || (bUnitToCity && getUnitType() > NO_UNIT) || m_action.durationTurns(TRIGGER_TIMER_HAPPY) != 0 || m_action.reduceOccupation > 0)
 	{
 		if (!m_Properties.isEmpty())
 		{
 			m_Properties.buildCompactChangesString(szBuffer);
 		}
 
-		if (m_action.happinessTurns != 0)
+		if (m_action.durationTurns(TRIGGER_TIMER_HAPPY) != 0)
 		{
 			const int iHappy = GC.getTEMP_HAPPY();
 			szBuffer.append(L" ");
-			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", iHappy, m_action.happinessTurns));
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", iHappy, m_action.durationTurns(TRIGGER_TIMER_HAPPY)));
 		}
 
 		if (m_action.reduceOccupation > 0)
@@ -1103,7 +1104,7 @@ void CvOutcome::getCheckSum(uint32_t& iSum) const
 			CheckSum(iSum, amounts[i]->rangeMax);
 		}
 	}
-	CheckSum(iSum, m_action.happinessTurns);
+	CheckSum(iSum, m_action.durationTurns(TRIGGER_TIMER_HAPPY));
 	CheckSum(iSum, m_action.reduceOccupation);
 	m_Properties.getCheckSum(iSum);
 	CheckSumC(iSum, m_szPythonCallback);

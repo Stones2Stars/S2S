@@ -1,5 +1,6 @@
 {
  "type": "EVENT_RECRUITMENT_DRIVE",
+ "ui": { "art": { "image": "Art/Event_Images/RecruitmentDrive.dds" } },
  "triggers": [
   {
    "trigger": {

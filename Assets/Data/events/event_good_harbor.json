@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GOOD_HARBOR",
+ "ui": { "art": { "image": "Art/Event_Images/GoodHarbor.dds" } },
  "triggers": [
   {
    "trigger": {

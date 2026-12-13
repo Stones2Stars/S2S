@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ELEPHANT_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/elephantmigration.dds" } },
  "triggers": [
   {
    "trigger": {

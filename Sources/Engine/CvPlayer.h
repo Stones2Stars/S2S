@@ -587,6 +587,10 @@ public:
 
 	int getFreeUnitUpkeepCivilian() const;
 	int getFreeUnitUpkeepMilitary() const;
+	///<summary>Changes the free civilian upkeep events have granted this empire.</summary>
+	void changeFreeUnitUpkeepCivilianEvents(int iChange);
+	///<summary>Changes the inflation percent events have granted this empire.</summary>
+	void changeInflationModifier(int iChange);
 
 	int getTypicalUnitValue(UnitAITypes eUnitAI) const;
 
@@ -1312,6 +1316,22 @@ public:
 	DllExport const CvString getSmtpHost() const;
 	void setSmtpHost(const char* szHost);
 
+	///<summary>One change to this player's attitude toward another that an action left (json §5 `attitude`): how
+	/// much, the turns it has left, and the text key of its reason. It is this player's own record, never folded
+	/// into the AI's memory counts, and it ends when its turns run out.</summary>
+	struct AttitudeRecord
+	{
+		PlayerTypes eToward;
+		int iAmount;
+		int iTurnsLeft;
+		std::string szReasonKey;
+	};
+	///<summary>Records a change to this player's attitude toward eToward for iTurns turns.</summary>
+	void addAttitudeRecord(PlayerTypes eToward, int iAmount, int iTurns, const std::string& szReasonKey);
+	///<summary>What the records add to this player's attitude toward eToward.</summary>
+	int getAttitudeRecordTotal(PlayerTypes eToward) const;
+	const std::vector<AttitudeRecord>& getAttitudeRecords() const { return m_attitudeRecords; }
+
 	const EventTriggeredData* getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents = false) const;
 	void setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered);
 	void resetEventOccured(EventTypes eEvent);
@@ -1829,6 +1849,9 @@ protected:
 
 	FFreeListTrashArray<EventTriggeredData> m_eventsTriggered;
 	CvEventMap m_mapEventsOccured;
+	std::vector<AttitudeRecord> m_attitudeRecords;   // serialized: what an action left is state nothing re-derives
+	///<summary>Each record runs down a turn; one with none left ends, and the AI's attitude loses it.</summary>
+	void tickAttitudeRecords();
 
 	std::vector< std::pair<int, PlayerVoteTypes> > m_aVote;
 

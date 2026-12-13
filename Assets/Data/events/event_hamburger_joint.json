@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HAMBURGER_JOINT",
+ "ui": { "art": { "image": "Art/Event_Images/HamburgerJoint.dds" } },
  "triggers": [
   {
    "trigger": {

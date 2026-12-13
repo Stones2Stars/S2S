@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BATTLE_LASERS",
+ "ui": { "art": { "image": "Art/Event_Images/BattleLasers.dds" } },
  "triggers": [
   {
    "trigger": {

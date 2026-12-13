@@ -1,5 +1,6 @@
 {
  "type": "EVENT_IMPACT_CRATER",
+ "ui": { "art": { "image": "Art/Event_Images/ImpactCrater.dds" } },
  "triggers": [
   {
    "trigger": {

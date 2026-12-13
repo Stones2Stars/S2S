@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FAUX_PAS",
+ "ui": { "art": { "image": "Art/Event_Images/FauxPasEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_DIPLOMACY", "PREDICATE_MET_AT_PEACE" ] },

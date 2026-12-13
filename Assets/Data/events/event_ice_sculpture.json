@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ICE_SCULPTURE",
+ "ui": { "art": { "image": "Art/Event_Images/IceSculptureEvent.dds" } },
  "triggers": [
   {
    "trigger": {

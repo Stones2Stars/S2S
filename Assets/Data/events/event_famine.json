@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FAMINE",
+ "ui": { "art": { "image": "Art/Event_Images/FamineEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "SHARES_BORDER": "self" } ] },

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_KANGAROO_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/kangaroomigration.dds" } },
  "triggers": [
   {
    "trigger": {

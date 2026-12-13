@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREENSPACE",
+ "ui": { "art": { "image": "Art/Event_Images/Greenspace.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_ECOLOGY", "VICINITY", "!HAS_FEATURE", { "improvement": [ "IMPROVEMENT_VILLAGE", "IMPROVEMENT_TOWN" ] } ] },

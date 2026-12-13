@@ -1,5 +1,6 @@
 {
  "type": "EVENT_EARTHDAY",
+ "ui": { "art": { "image": "Art/Event_Images/EarthDayEvent.dds" } },
  "triggers": [
   {
    "trigger": {

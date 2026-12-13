@@ -62,7 +62,13 @@ enum GrFld
 	TF_UNAPPLIED,                                            // verbs the event carries that the engine does not apply yet
 	TF_PLOT,                                                 // the plot an event picked to happen on
 	TF_CHOICE, TF_EXPIRED,                                   // the pick among an event's choices; 1 = it went unanswered
-	TF_PLACED, TF_AMOUNTS                                    // an event's plot things set, and its grant amounts handed over
+	TF_PLACED, TF_AMOUNTS,                                   // an event's plot things set, and its grant amounts handed over
+	TF_DESTROYED,                                            // the buildings, plot things and units its destroy removed
+	TF_DEPOSITED,                                            // the values it left in a store (json §5)
+	TF_GRANTED,                                              // the civics, resources and specialists its grant handed over
+	TF_HELD,                                                 // the places an event's condition held in, landable or not
+	TF_RELATIONS, TF_SPREAD,                                 // its wars, peaces and attitudes; cities a faith or company spread to
+	TF_COLLATERAL, TF_TIMERS, TF_OCCUPATION_REDUCED          // units its collateral hit; timers it ran; unrest turns run down
 };
 static const char* tr_prefix(int evt)
 {
@@ -129,6 +135,15 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_EXPIRED:        return "expired";
 	case TF_PLACED:         return "placed";
 	case TF_AMOUNTS:        return "amounts";
+	case TF_DESTROYED:      return "destroyed";
+	case TF_DEPOSITED:      return "deposited";
+	case TF_GRANTED:        return "granted";
+	case TF_HELD:           return "held";
+	case TF_RELATIONS:      return "relations";
+	case TF_SPREAD:         return "spread";
+	case TF_COLLATERAL:     return "collateral";
+	case TF_TIMERS:         return "timers";
+	case TF_OCCUPATION_REDUCED: return "occupationReduced";
 	default:                return NULL;
 	}
 }
@@ -1128,8 +1143,17 @@ struct TrEventApplied
 	int iPlaced;
 	int iAmounts;
 	int iFired;
+	int iDestroyed;
+	int iDeposited;
+	int iGranted;
+	int iRelations;
+	int iSpread;
+	int iCollateral;
+	int iTimers;
+	int iOccupationReduced;
 	int iUnapplied;
-	TrEventApplied() : iBuildings(0), iUnits(0), iPlaced(0), iAmounts(0), iFired(0), iUnapplied(0) {}
+	TrEventApplied() : iBuildings(0), iUnits(0), iPlaced(0), iAmounts(0), iFired(0), iDestroyed(0), iDeposited(0), iGranted(0),
+		iRelations(0), iSpread(0), iCollateral(0), iTimers(0), iOccupationReduced(0), iUnapplied(0) {}
 };
 
 // `fires` sets another event off for the same player, now, through the same fact a hand fire announces, carrying
@@ -1185,9 +1209,10 @@ static void tr_fillEventCtx(const CvPlayer& player, const CvCity* pCity, const C
 }
 
 // Where an event's action lands: the player, the city and the plot it happens in, asked in its evaluation.
-static CvActionContext tr_eventActionCtx(int iPlayer, CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
+static CvActionContext tr_eventActionCtx(int iPlayer, int iEvent, CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
 {
 	CvActionContext context;
+	context.eventId = iEvent;
 	context.player = &GET_PLAYER((PlayerTypes)iPlayer);
 	context.city = pCity;
 	context.plot = GC.getMap().plot(pPlot->getX(), pPlot->getY());
@@ -1206,6 +1231,14 @@ static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, con
 	kApplied.iPlaced += (int)(report.placedBonuses.size() + report.placedFeatures.size() + report.placedImprovements.size())
 		+ (report.terraformed ? 1 : 0);
 	kApplied.iAmounts += (int)report.amounts.size();
+	kApplied.iDestroyed += report.destroyed;
+	kApplied.iDeposited += report.deposited;
+	kApplied.iGranted += report.granted;
+	kApplied.iRelations += report.relations;
+	kApplied.iSpread += report.spread;
+	kApplied.iCollateral += report.collateralHit;
+	kApplied.iTimers += report.timers;
+	kApplied.iOccupationReduced += report.occupationReduced;
 	kApplied.iUnapplied += report.unapplied;
 	if (kAction.consumes)
 	{
@@ -1268,6 +1301,96 @@ static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec
 	return true;
 }
 
+// One of a list of texts whose condition holds in the event's context, drawn at random off the ASYNC stream: the
+// draw only decides what is shown (triggers.md). NULL when none holds.
+static const CvTriggerText* tr_pickText(const std::vector<CvTriggerText*>& texts, const CvCascadeEvalCtx& ec)
+{
+	const CvCascadeEvalFlags kFlags;
+	std::vector<const CvTriggerText*> aHolding;
+	for (size_t i = 0; i < texts.size(); ++i)
+	{
+		const CvTriggerText* pText = texts[i];
+		if (pText->enabled != NULL && !cascadeEvalCondition(pText->enabled, ec, kFlags)) continue;
+		if (pText->disabled != NULL && cascadeEvalCondition(pText->disabled, ec, kFlags)) continue;
+		aHolding.push_back(pText);
+	}
+	if (aHolding.empty()) return NULL;
+	const int iPick = (aHolding.size() == 1) ? 0 : GC.getASyncRand().get((unsigned short)aHolding.size(), "Event text");
+	return aHolding[iPick];
+}
+
+// What the player an event happens to reads -- its text and a choice's line -- with the arguments the authored keys
+// are written against, in their order: the other player's adjective, the city, the unit, the religion's adjective,
+// the building, the other player's city, then the plot's terrain, improvement, bonus and route, then the
+// corporation. ⛔ `getText` is varargs, so every argument a key can name is passed; one the context does not hold
+// is empty. The bonus is the one the reading player sees.
+static CvWString tr_playerText(const CvTriggerText* pText, TeamTypes eReader, const CvCity* pCity, const CvPlot* pPlot)
+{
+	if (pText == NULL)
+	{
+		return CvWString();
+	}
+	const BonusTypes eBonus = (pPlot != NULL) ? pPlot->getBonusType(eReader) : NO_BONUS;
+	return gDLL->getText(pText->key.c_str(),
+		L"",
+		pCity != NULL ? pCity->getNameKey() : L"",
+		L"",
+		L"",
+		L"",
+		L"",
+		pPlot != NULL && pPlot->getTerrainType() != NO_TERRAIN ? GC.getTerrainInfo(pPlot->getTerrainType()).getTextKeyWide() : L"",
+		pPlot != NULL && pPlot->getImprovementType() != NO_IMPROVEMENT ? GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide() : L"",
+		eBonus != NO_BONUS ? GC.getBonusInfo(eBonus).getTextKeyWide() : L"",
+		pPlot != NULL && pPlot->getRouteType() != NO_ROUTE ? GC.getRouteInfo(pPlot->getRouteType()).getTextKeyWide() : L"",
+		L"");
+}
+
+// What the other players read when it happens (an `announcement`), against its own order: the empire's adjective, the
+// city, the religion's adjective, the other player's adjective, the other player's city, the corporation.
+static CvWString tr_announcementText(const CvTriggerText* pText, const CvPlayer& player, const CvCity* pCity)
+{
+	if (pText == NULL)
+	{
+		return CvWString();
+	}
+	return gDLL->getText(pText->key.c_str(),
+		player.getCivilizationAdjectiveKey(),
+		pCity != NULL ? pCity->getNameKey() : L"",
+		L"",
+		L"",
+		L"",
+		L"");
+}
+
+// The announcement goes to every other player who has met the empire, pointing at the plot where they have seen it.
+static void tr_announce(const std::vector<CvTriggerText*>& texts, const CvPlayer& player, const CvCity* pCity,
+	const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
+{
+	const CvTriggerText* pText = tr_pickText(texts, ec);
+	if (pText == NULL)
+	{
+		return;
+	}
+	const CvWString szText = tr_announcementText(pText, player, pCity);
+	for (int iOther = 0; iOther < MAX_PC_PLAYERS; ++iOther)
+	{
+		const CvPlayer& other = GET_PLAYER((PlayerTypes)iOther);
+		if (!other.isAlive() || other.getID() == player.getID() || !GET_TEAM(other.getTeam()).isHasMet(player.getTeam()))
+		{
+			continue;
+		}
+		if (pPlot != NULL && pPlot->isRevealed(other.getTeam(), false))
+		{
+			AddDLLMessage(other.getID(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_CIVIC_ADOPT",
+				MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE(), pPlot->getX(), pPlot->getY(), true, true);
+		}
+		else
+		{
+			AddDLLMessage(other.getID(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT);
+		}
+	}
+}
+
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
 // the contexts the event's condition holds in and its action can land in -- each city of the player with each plot
 // of its vicinity -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
@@ -1281,7 +1404,8 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
 	if (pEvent == NULL || pEvent->getTriggers() == NULL) return;
 
-	// the candidate places: the carried one, or every city of the player with each plot of its vicinity
+	// the candidate places: the carried one, or every city of the player with each plot of its vicinity the player
+	// owns or borders -- another empire's plot is the counterpart's (triggers.md, step 3)
 	std::vector<TrEventContext> aCandidates;
 	if (iCarriedCity >= 0)
 	{
@@ -1301,6 +1425,10 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		{
 			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
 			{
+				if (pLoopPlot->getOwner() != NO_PLAYER && pLoopPlot->getOwner() != player.getID())
+				{
+					continue;
+				}
 				TrEventContext kContext;
 				kContext.pCity = pLoopCity;
 				kContext.pPlot = pLoopPlot;
@@ -1315,6 +1443,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		const CvTriggerEntry* pEntry = entries[iEntry];
 		const CvCascadeEvalFlags kFlags;
 		std::vector<TrEventContext> aContexts;
+		int iHeld = 0;   // the contexts its condition holds in, whether or not its action lands there
 		for (size_t iCandidate = 0; iCandidate < aCandidates.size(); ++iCandidate)
 		{
 			CvCity* pLoopCity = aCandidates[iCandidate].pCity;
@@ -1322,12 +1451,13 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			CvCascadeEvalCtx ec;
 			tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
 			if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
-			if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, pLoopCity, pLoopPlot, ec))) continue;
+			++iHeld;
+			if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, iEvent, pLoopCity, pLoopPlot, ec))) continue;
 			aContexts.push_back(aCandidates[iCandidate]);
 		}
 
 		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
-		ev.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, iEvent).addI(TF_CONTEXTS, (int)aContexts.size());
+		ev.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, iEvent).addI(TF_HELD, iHeld).addI(TF_CONTEXTS, (int)aContexts.size());
 		if (aContexts.empty())
 		{
 			eventSpine().emit(ev);
@@ -1356,6 +1486,9 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			{
 				player.addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, pRecord->getID()));
 			}
+			CvCascadeEvalCtx ec;
+			tr_fillEventCtx(player, pCity, pPlot, ec);
+			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
 		}
 		else if (s_iEventDepth >= TR_EVENT_MAX_DEPTH)
 		{
@@ -1365,10 +1498,14 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		{
 			CvCascadeEvalCtx ec;
 			tr_fillEventCtx(player, pCity, pPlot, ec);
-			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, pCity, pPlot, ec), kApplied);
+			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, iEvent, pCity, pPlot, ec), kApplied);
+			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
 		}
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
-		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
+		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_DESTROYED, kApplied.iDestroyed).addI(TF_DEPOSITED, kApplied.iDeposited).addI(TF_GRANTED, kApplied.iGranted)
+		  .addI(TF_RELATIONS, kApplied.iRelations).addI(TF_SPREAD, kApplied.iSpread).addI(TF_COLLATERAL, kApplied.iCollateral)
+		  .addI(TF_TIMERS, kApplied.iTimers).addI(TF_OCCUPATION_REDUCED, kApplied.iOccupationReduced)
+		  .addI(TF_UNAPPLIED, kApplied.iUnapplied);
 		eventSpine().emit(ev);
 	}
 }
@@ -1394,12 +1531,16 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	// line says so rather than claiming it applied.
 	if (pEntry != NULL && iChoice >= 0 && iChoice < (int)pEntry->choices.size()
 	&&  tr_recordCtx(*pRecord, ec, &pCity, &pPlot)
-	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, pCity, pPlot, ec)))
+	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, pCity, pPlot, ec)))
 	{
 		ev.addI(TF_CITY, pCity->getID());
-		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, tr_eventActionCtx(iPlayer, pCity, pPlot, ec), kApplied);
+		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, pCity, pPlot, ec), kApplied);
+		tr_announce(pEntry->choices[iChoice]->announcement, player, pCity, pPlot, ec);
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
-		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_UNAPPLIED, kApplied.iUnapplied);
+		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_DESTROYED, kApplied.iDestroyed).addI(TF_DEPOSITED, kApplied.iDeposited).addI(TF_GRANTED, kApplied.iGranted)
+		  .addI(TF_RELATIONS, kApplied.iRelations).addI(TF_SPREAD, kApplied.iSpread).addI(TF_COLLATERAL, kApplied.iCollateral)
+		  .addI(TF_TIMERS, kApplied.iTimers).addI(TF_OCCUPATION_REDUCED, kApplied.iOccupationReduced)
+		  .addI(TF_UNAPPLIED, kApplied.iUnapplied);
 	}
 	else
 	{
@@ -1435,30 +1576,20 @@ static void tr_expireEventChoices(int iPlayer)
 
 // ===================== the choice popup's reads (CvDLLButtonPopup) =====================
 
-// One of a list of texts whose condition holds in the record's context, drawn at random off the ASYNC stream: the
-// draw only decides what is shown (triggers.md). Empty when none holds.
-static CvWString tr_eventTextOf(const std::vector<CvTriggerText*>& texts, const CvCascadeEvalCtx& ec)
-{
-	const CvCascadeEvalFlags kFlags;
-	std::vector<const CvTriggerText*> aHolding;
-	for (size_t i = 0; i < texts.size(); ++i)
-	{
-		const CvTriggerText* pText = texts[i];
-		if (pText->enabled != NULL && !cascadeEvalCondition(pText->enabled, ec, kFlags)) continue;
-		if (pText->disabled != NULL && cascadeEvalCondition(pText->disabled, ec, kFlags)) continue;
-		aHolding.push_back(pText);
-	}
-	if (aHolding.empty()) return CvWString();
-	const int iPick = (aHolding.size() == 1) ? 0 : GC.getASyncRand().get((unsigned short)aHolding.size(), "Event text");
-	return gDLL->getText(aHolding[iPick]->key.c_str());
-}
-
 CvWString triggerEventText(const EventTriggeredData& kRecord)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, NULL, NULL)) return CvWString();
-	return tr_eventTextOf(pEntry->text, ec);
+	CvCity* pCity = NULL;
+	const CvPlot* pPlot = NULL;
+	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, &pCity, &pPlot)) return CvWString();
+	return tr_playerText(tr_pickText(pEntry->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), pCity, pPlot);
+}
+
+const char* triggerEventImage(const EventTriggeredData& kRecord)
+{
+	const CvEventInfo* pEvent = static_cast<const CvEventInfo*>(InfoRepo<CvEventInfo>::get().get((int)kRecord.m_eEvent));
+	return (pEvent != NULL) ? pEvent->getImage() : "";
 }
 
 int triggerEventChoiceCount(const EventTriggeredData& kRecord)
@@ -1471,11 +1602,13 @@ CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, NULL, NULL))
+	CvCity* pCity = NULL;
+	const CvPlot* pPlot = NULL;
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, &pPlot))
 	{
 		return CvWString();
 	}
-	return tr_eventTextOf(pEntry->choices[iChoice]->text, ec);
+	return tr_playerText(tr_pickText(pEntry->choices[iChoice]->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), pCity, pPlot);
 }
 
 bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
@@ -1488,19 +1621,30 @@ bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
 	{
 		return false;
 	}
-	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, pCity, pPlot, ec));
+	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, (int)kRecord.m_eEvent, pCity, pPlot, ec));
 }
 
 bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,
-	CvCascadeEvalCtx& ec, CvCity*& pCity)
+	CvCascadeEvalCtx& ec, CvCity*& pCity, const CvPlot*& pPlot)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, NULL))
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, &pPlot))
 	{
 		return false;
 	}
 	pAction = &pEntry->choices[iChoice]->action;
 	return true;
+}
+
+const CvTriggerAction* triggerEventAction(int iEvent)
+{
+	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
+	if (pEvent == NULL || pEvent->getTriggers() == NULL || pEvent->getTriggers()->entries().empty())
+	{
+		return NULL;
+	}
+	const CvTriggerEntry* pEntry = pEvent->getTriggers()->entries()[0];
+	return pEntry->choices.empty() ? &pEntry->action : NULL;
 }
 
 void CvTriggerEngine::onEvent(const CvSpineEvent& e)

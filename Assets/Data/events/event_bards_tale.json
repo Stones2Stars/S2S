@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BARDS_TALE",
+ "ui": { "art": { "image": "Art/Event_Images/BardsTaleEvent.dds" } },
  "triggers": [
   {
    "trigger": "TECH_MUSICAL_NOTATION",

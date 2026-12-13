@@ -268,7 +268,10 @@ public:
 	void updateSight(bool bIncrement, bool bUpdatePlotGroups);
 	void updateSeeFromSight(bool bIncrement, bool bUpdatePlotGroups);
 
-	bool canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude = false) const;
+	///<summary>Whether the bonus can stand here -- or, with the as-if arguments, on this plot as a change about to land
+	///leaves it: that terrain, that feature, no bonus.</summary>
+	bool canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude = false, TerrainTypes eAsTerrain = NO_TERRAIN,
+		FeatureTypes eAsFeature = NO_FEATURE, bool bAsNoBonus = false) const;
 
 	bool canBuildImprovement(ImprovementTypes eImprovement, TeamTypes eTeam) const;
 	bool canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam = NO_TEAM, bool bPotential = false, bool bUpgradeCheck = false) const;
@@ -498,7 +501,10 @@ public:
 	bool isVisibleEnemyUnit(const CvUnit* pUnit) const;
 	bool isVisibleOtherUnit(PlayerTypes ePlayer) const;
 
-	bool canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature = false) const;
+	///<summary>Can the plot hold the feature? The optional inputs ask it of the plot as an action will leave it before
+	/// placing the feature: with eAsTerrain as its terrain, and its bonus or improvement destroyed.</summary>
+	bool canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature = false, TerrainTypes eAsTerrain = NO_TERRAIN,
+		bool bAsNoBonus = false, bool bAsNoImprovement = false) const;
 
 	DllExport bool isRoute() const;
 

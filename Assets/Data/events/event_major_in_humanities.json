@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MAJOR_IN_HUMANITIES",
+ "ui": { "art": { "image": "Art/Event_Images/MajorInHumanities.dds" } },
  "triggers": [
   {
    "trigger": {

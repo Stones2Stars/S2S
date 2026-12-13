@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NSLCHAMP",
+ "ui": { "art": { "image": "Art/event_images/nslchamp.dds" } },
  "triggers": [
   {
    "trigger": { "type": "BUILDING_DISNEYLAND", "scope": "world", "min": 2 },

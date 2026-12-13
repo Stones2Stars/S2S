@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SOCIAL_STAGNATION",
+ "ui": { "art": { "image": "Art/Event_Images/SocialStagnation.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_CASTE_SYSTEM", { "type": "POPULATION", "scope": "city", "min": 5 } ] },

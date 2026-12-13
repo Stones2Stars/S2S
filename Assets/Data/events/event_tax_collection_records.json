@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TAX_COLLECTION_RECORDS",
+ "ui": { "art": { "image": "Art/Event_Images/TaxCollectionRecords.dds" } },
  "triggers": [
   {
    "trigger": "CIVIC_BUREAUCRACY",

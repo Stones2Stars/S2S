@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TOLERANCE",
+ "ui": { "art": { "image": "Art/Event_Images/Tolerance.dds" } },
  "triggers": [
   {
    "trigger": {

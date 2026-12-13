@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HERETICAL_RESEARCH2",
+ "ui": { "art": { "image": "Art/Event_Images/HereticalResearch.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_INQUISITORIAL", "VICINITY" ] },

@@ -1393,6 +1393,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		m_aiModderOptions[MODDEROPTION_BASE_WEIGHT_COMMERCE] = 6;
 		m_aiModderOptions[MODDEROPTION_UPDATE_UNIT_NAME_ON_UPGRADE] = 1;
 		m_mapEventsOccured.clear();
+		m_attitudeRecords.clear();
 		m_aVote.clear();
 	}
 	for (int i = 0; i < NUM_MAPS; i++)
@@ -3718,6 +3719,8 @@ void CvPlayer::doTurn()
 {
 	PROFILE_FUNC();
 	PERF_SCOPE("CvPlayer::doTurn", getID());
+
+	tickAttitudeRecords();
 
 	// Only decrement the GA counter at the end of this function if GA started before this point, i.e last turn.
 	const bool bWasGoldenAgeLastTurn = getGoldenAgeTurns() > 0; 
@@ -9449,6 +9452,16 @@ int CvPlayer::getFreeUnitUpkeepMilitary() const
 		InfoValuation::realizedAtEmpire(*this,
 			CascadeChannelRegistry::channelLookup(MODFAM_UPKEEP, (int)UPKEEP_FREE_MILITARY, -1)));
 	return static_cast<int>(iFloored / 100);
+}
+
+void CvPlayer::changeFreeUnitUpkeepCivilianEvents(int iChange)
+{
+	m_iFreeUnitUpkeepCivilianEvents += iChange;
+}
+
+void CvPlayer::changeInflationModifier(int iChange)
+{
+	m_iInflationModifier += iChange;
 }
 
 // PERCENT kinds -- an additive stack, never x100 scaled (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)).
@@ -17547,6 +17560,28 @@ void CvPlayer::read(FDataStreamBase* pStream)
 			}
 		}
 
+		{
+			m_attitudeRecords.clear();
+			uint iCount = 0;
+			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iCount, "numAttitudeRecords");
+			for (uint i = 0; i < iCount; ++i)
+			{
+				AttitudeRecord kRecord;
+				int iToward = -1;
+				kRecord.iAmount = 0;
+				kRecord.iTurnsLeft = 0;
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iToward, "attitudeRecordToward");
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &kRecord.iAmount, "attitudeRecordAmount");
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &kRecord.iTurnsLeft, "attitudeRecordTurnsLeft");
+				WRAPPER_READ_STRING_DECORATED(wrapper, "CvPlayer", kRecord.szReasonKey, "attitudeRecordReason");
+				kRecord.eToward = (PlayerTypes)iToward;
+				if (iToward >= 0 && iToward < MAX_PLAYERS)
+				{
+					m_attitudeRecords.push_back(kRecord);
+				}
+			}
+		}
+
 		// Drains: the event countdowns and the event free-promotion registry are retired (event-port.md). An old
 		// save's entries are read into locals and discarded; a new save writes no count, so each count reads 0.
 		{
@@ -18381,6 +18416,19 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		}
 
 		{
+			const uint iCount = m_attitudeRecords.size();
+			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iCount, "numAttitudeRecords");
+			for (size_t i = 0; i < m_attitudeRecords.size(); ++i)
+			{
+				const AttitudeRecord& kRecord = m_attitudeRecords[i];
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", (int)kRecord.eToward, "attitudeRecordToward");
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", kRecord.iAmount, "attitudeRecordAmount");
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", kRecord.iTurnsLeft, "attitudeRecordTurnsLeft");
+				WRAPPER_WRITE_STRING_DECORATED(wrapper, "CvPlayer", kRecord.szReasonKey, "attitudeRecordReason");
+			}
+		}
+
+		{
 			uint iSize = m_aVote.size();
 			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numVotes");
 			std::vector< std::pair<int, PlayerVoteTypes> >::iterator it;
@@ -18617,6 +18665,53 @@ void CvPlayer::createGreatPeople(UnitTypes eGreatPersonUnit, bool bIncrementThre
 	}
 }
 
+
+void CvPlayer::addAttitudeRecord(PlayerTypes eToward, int iAmount, int iTurns, const std::string& szReasonKey)
+{
+	if (eToward == NO_PLAYER || eToward == getID() || iAmount == 0 || iTurns <= 0)
+	{
+		return;
+	}
+	AttitudeRecord kRecord;
+	kRecord.eToward = eToward;
+	kRecord.iAmount = iAmount;
+	kRecord.iTurnsLeft = iTurns;
+	kRecord.szReasonKey = szReasonKey;
+	m_attitudeRecords.push_back(kRecord);
+	GET_PLAYER(getID()).AI_changeAttitudeCache(eToward, iAmount);
+}
+
+int CvPlayer::getAttitudeRecordTotal(PlayerTypes eToward) const
+{
+	int iTotal = 0;
+	for (size_t i = 0; i < m_attitudeRecords.size(); ++i)
+	{
+		if (m_attitudeRecords[i].eToward == eToward)
+		{
+			iTotal += m_attitudeRecords[i].iAmount;
+		}
+	}
+	return iTotal;
+}
+
+void CvPlayer::tickAttitudeRecords()
+{
+	std::vector<AttitudeRecord> kept;
+	for (size_t i = 0; i < m_attitudeRecords.size(); ++i)
+	{
+		AttitudeRecord kRecord = m_attitudeRecords[i];
+		--kRecord.iTurnsLeft;
+		if (kRecord.iTurnsLeft > 0)
+		{
+			kept.push_back(kRecord);
+		}
+		else
+		{
+			GET_PLAYER(getID()).AI_changeAttitudeCache(kRecord.eToward, -kRecord.iAmount);
+		}
+	}
+	m_attitudeRecords.swap(kept);
+}
 
 const EventTriggeredData* CvPlayer::getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents) const
 {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MEGA_ATTACK",
+ "ui": { "art": { "image": "Art/event_images/MegaAttack.dds" } },
  "triggers": [
   {
    "trigger": "BUILDING_PLEISTOCENE_PARK",

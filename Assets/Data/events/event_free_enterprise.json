@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FREE_ENTERPRISE",
+ "ui": { "art": { "image": "Art/Event_Images/FreeEnterprise.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_SPACE_TOURISM", "CIVIC_FREE_MARKET" ] },

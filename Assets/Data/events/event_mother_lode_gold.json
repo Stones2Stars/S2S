@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MOTHER_LODE_GOLD",
+ "ui": { "art": { "image": "Art/Event_Images/MotherlodeEvent.dds" } },
  "triggers": [
   {
    "trigger": {

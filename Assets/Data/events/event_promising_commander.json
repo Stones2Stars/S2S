@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PROMISING_COMMANDER",
+ "ui": { "art": { "image": "Art/Event_Images/PromisingCommander.dds" } },
  "triggers": [
   {
    "trigger": {

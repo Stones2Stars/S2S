@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PRESIDENT_ASSASSINATED",
+ "ui": { "art": { "image": "Art/Event_Images/PresidentAssassinated.dds" } },
  "triggers": [
   {
    "trigger": {

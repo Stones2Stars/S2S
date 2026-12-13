@@ -1385,6 +1385,10 @@ public:
 	void setBuildingHappyChange(BuildingTypes eType, int iChange);
 	int getBuildingHealthChange(BuildingTypes eType) const;
 	void setBuildingHealthChange(BuildingTypes eType, int iChange);
+	///<summary>The flat the event and vote stores put on one channel through the buildings this city operates.</summary>
+	int64_t eventBuildingFlat(int iChannel) const;
+	///<summary>The percent the event store puts on one channel of this city.</summary>
+	int eventPercent(int iChannel) const;
 
 	// What ONE building delivers to this city's wellbeing, resolved through the ONE valuation against this
 	// city's contexts (modifier.md §2b: four channels, the sign routing applied at fill). The two health
@@ -1840,6 +1844,9 @@ protected:
 	CvEventGrantStore m_eventGrants;
 	BuildingChangeArray m_aBuildingHappyChange;
 	BuildingChangeArray m_aBuildingHealthChange;
+	///<summary>One of the building happiness or health stores, over the buildings this city operates, split by
+	///sign into whole citizens of good and bad.</summary>
+	void eventBuildingWellbeing(const BuildingChangeArray& changes, int& iGood, int& iBad) const;
 
 	// CACHE: cache frequently used values
 	mutable int	m_iPopulationRank;

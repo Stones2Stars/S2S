@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FARM_BANDITS",
+ "ui": { "art": { "image": "Art/Event_Images/FarmBanditsEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "improvement": [ "IMPROVEMENT_FARM" ] }, { "type": "ROUTE_ROAD", "scope": "plot" } ] },

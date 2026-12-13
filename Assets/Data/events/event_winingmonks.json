@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WININGMONKS",
+ "ui": { "art": { "image": "Art/Event_Images/WiningMonksEvent.dds" } },
  "triggers": [
   {
    "trigger": {

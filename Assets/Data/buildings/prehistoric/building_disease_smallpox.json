@@ -85,8 +85,8 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_SMALLPOX",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_SMALLPOX_1", "gold": -500, "population": -1 },
-     { "text": "TXT_KEY_EVENT_SMALLPOX_3", "population": -3, "occupationTime": { "city": { "duration": 10 } } }
+     { "text": "TXT_KEY_EVENT_SMALLPOX_1", "grant": { "gold": { "empire": { "flat": -500 } }, "population": { "city": { "flat": -1 } } } },
+     { "text": "TXT_KEY_EVENT_SMALLPOX_3", "grant": { "population": { "city": { "flat": -3 } } }, "occupationTime": { "city": { "duration": 10 } } }
     ]
    }
   }

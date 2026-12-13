@@ -27498,6 +27498,14 @@ feindliche Einheit scrollen[COLOR_REVERT][\BOLD]Anzeige der Siegchance
 		<English>[COLOR_HIGHLIGHT_TEXT]Grants units:[COLOR_REVERT]</English>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GRANTHELP_SPECIALISTS</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Grants free specialists:[COLOR_REVERT]</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GRANTHELP_BONUSES</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Grants resources:[COLOR_REVERT]</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GRANTHELP_PROMOTIONS</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Grants promotions:[COLOR_REVERT]</English>
 	</TEXT>

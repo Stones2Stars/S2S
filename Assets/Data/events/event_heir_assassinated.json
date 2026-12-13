@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HEIR_ASSASSINATED",
+ "ui": { "art": { "image": "Art/Event_Images/HeirAssassinated.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_MONARCHY", "TECH_RIFLING" ] },

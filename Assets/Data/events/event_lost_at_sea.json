@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LOST_AT_SEA",
+ "ui": { "art": { "image": "Art/Event_Images/BermudaTriangleEvent.dds" } },
  "triggers": [
   {
    "trigger": { "terrain": [ "TERRAIN_OCEAN", "TERRAIN_OCEAN_POLAR", "TERRAIN_OCEAN_TROPICAL", "TERRAIN_TRENCH", "TERRAIN_TRENCH_POLAR", "TERRAIN_TRENCH_TROPICAL" ] },

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREEK_FIRE",
+ "ui": { "art": { "image": "Art/Event_Images/GreekFire.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WEDDING_FEUD",
+ "ui": { "art": { "image": "Art/Event_Images/WeddingFeudEvent.dds" } },
  "triggers": [
   {
    "trigger": {

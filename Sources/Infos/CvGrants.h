@@ -84,6 +84,16 @@ public:
 		}
 		return bucketIt->second[i];
 	}
+	///<summary>How many of bucket[i] are handed over: the entry's `count`, 1 when it authors none.</summary>
+	int listCount(int iBucketKey, size_t i) const
+	{
+		std::map<int, std::vector<int> >::const_iterator bucketIt = m_listCounts.find(iBucketKey);
+		if (bucketIt == m_listCounts.end() || i >= bucketIt->second.size())
+		{
+			return 1;
+		}
+		return bucketIt->second[i];
+	}
 	// The per-entry SCOPE key for bucket[i] (-1 = unscoped). Index-parallel to list(bucket).
 	// ⚖ `scope` is part of the UNIVERSAL entry grammar (json §3.9), so a list entry carries it exactly as it
 	// carries `enabled`: it says WHERE the provision lands, not merely WHAT is handed over. Absent means the
@@ -123,6 +133,8 @@ private:
 	std::map<int, std::vector<CvCondition*> > m_listConds;
 	// The per-entry scope key, index-parallel to m_lists (-1 = unscoped). See listScope().
 	std::map<int, std::vector<int> > m_listScopes;
+	// The per-entry count, index-parallel to m_lists (1 = the entry authors none). See listCount().
+	std::map<int, std::vector<int> > m_listCounts;
 	CvModifiers m_amounts;                // the amount channels, each a §6 address (gold.empire.flat, population.city.flat)
 	std::vector<int> m_amountChannels;    // the grant channel key of m_amounts.entries()[i], index-parallel
 	std::set<int> m_flags;                                 // bool flags ("goldenAge")

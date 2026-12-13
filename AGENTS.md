@@ -348,6 +348,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "../Tools/_Build.ps1" <C
   that reads as current and gets built on. ⚖ Advisory because the verdict needs a human: naming a dead symbol is
   CORRECT in a tombstone (`superseded-ideas.md`, `parked/` — both exempt) and a LIE anywhere else. Per entry,
   either repoint the citation or DELETE the passage — the second is usually right, and it shrinks the corpus.
+- **Action verbs: `python Tools/verify-verbs.py [--list]`** — every key authored inside an action (a trigger's
+  `action`, its `choices`, a quest's entries, an outcome entry) is a VERB the one parse reads, a FAMILY (a value:
+  [triggers.md](docs/specs/triggers.md), a family is never a verb), or part of the entry shape. It fails on an
+  authored verb no parse reads, a parsed verb `CvVerbs.cpp` never applies, and a verb key compared outside
+  `CvTriggers.cpp` in a file that builds a `CvTriggerAction` — a second parse. ⚑ **It is the inventory, so a verb's home is never re-derived from memory:**
+  before adding a verb, run it; the verb either has its parse branch and its applier already, or it is listed. ⚠ It
+  judges by KEY: a verb whose parse reads only some of its forms (`spread` with a token `max`) passes here, and its
+  dropped forms are in the load census's unconsumed counts.
 - **Whole-registry scans: `python Tools/verify-registry-scans.py [--list]`** — enumerates every
   `GC.getNum<X>Infos()`-bounded loop in `Sources/AI` + `Sources/Engine`, split into ENABLER-DOMAIN (re-point onto
   the maintained frontier) and OTHER-REGISTRY (the own-data inversion). ⚑ The compiler can NEVER name one — they

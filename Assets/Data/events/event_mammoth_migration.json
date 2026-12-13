@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MAMMOTH_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/mammothmigration.dds" } },
  "triggers": [
   {
    "trigger": {

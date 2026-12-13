@@ -1757,10 +1757,6 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool b
 		const int64_t iObserverDelta = (int64_t)aiObserverBonusDelta[iYield];
 		// Floored like the package's own max(0,·) -- withdrawing a hidden bonus from an already-floored tile is
 		// the one way this arithmetic can go under zero, and a negative yield is not a thing to show a player.
-		// A random event's grant is a PERSISTED store beside the cascade, never a deposit in it, so it appears
-		// in neither the substrate nor the improvement nor the rest -- it is summed by the reader
-		// ([three-planes.md] § WHY DELTA-DERIVING FAILED BEFORE, which is also what CvPlot::getYields does).
-		// ⚠ It has to be in the TOTAL here or the hover and the tile disagree about the same number.
 		// ⚖ ON A FOGGED TILE ONLY THE NATURE SEGMENT IS SHOWN. The improvement, route and event parts are what the
 		// tile holds now, and the observer has only seen its revealed improvement and route; nature is the terrain,
 		// the feature and the revealed bonus, which the map itself shows.
@@ -1769,7 +1765,7 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool b
 		const int64_t iImprovement = bVisible ? pPlot->getCascadePackage().readImprovementFlat(iChannel) : 0;
 		const int64_t iRest = bVisible ? pPlot->getCascadePackage().readRestFlat(iChannel) : 0;
 		const int64_t iTotal = bVisible
-			? std::max<int64_t>(0, pPlot->getCascadePackage().readFlat(iChannel) + iObserverDelta + iEvent)
+			? std::max<int64_t>(0, pPlot->getCascadePackage().readFlat(iChannel) + iObserverDelta)
 			: iNature;
 		if (iTotal == 0 && iNature == 0 && iImprovement == 0 && iRest == 0 && iEvent == 0)
 		{
@@ -1785,9 +1781,7 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool b
 				amountText(iImprovement).GetCString(),
 				amountText(iRest).GetCString()));
 
-			// Named separately because it belongs to no segment above: the three the breakdown names are the
-			// package's, and this one is the persisted store. Shown only when a tile actually carries one, so
-			// an ordinary tile's breakdown is unchanged.
+			// the part of route/other a past event left
 			if (iEvent != 0)
 			{
 				szYieldBreakdown.append(gDLL->getText("TXT_KEY_PLOTHELP_YIELD_EVENT",
@@ -4914,6 +4908,7 @@ enum GrantRegistry
 	GRANTREG_PROMOTION,
 	GRANTREG_SPECIALIST,
 	GRANTREG_UNIT,
+	GRANTREG_BONUS,
 };
 
 //	A granted id resolved through the registry its bucket names.
@@ -4941,6 +4936,8 @@ static CvWString gt_grantedEntityName(int eRegistry, int iId)
 		return (iId < GC.getNumSpecialistInfos()) ? GC.getSpecialistInfo((SpecialistTypes)iId).getDescription() : CvWString();
 	case GRANTREG_UNIT:
 		return (iId < GC.getNumUnitInfos()) ? GC.getUnitInfo((UnitTypes)iId).getDescription() : CvWString();
+	case GRANTREG_BONUS:
+		return (iId < GC.getNumBonusInfos()) ? GC.getBonusInfo((BonusTypes)iId).getDescription() : CvWString();
 	}
 	return CvWString();
 }
@@ -5305,6 +5302,8 @@ void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvGrants& 
 		{ "civics",      "TXT_KEY_GRANTHELP_CIVICS",      GRANTREG_CIVIC },
 		{ "buildings",   "TXT_KEY_GRANTHELP_BUILDINGS",   GRANTREG_BUILDING },
 		{ "units",       "TXT_KEY_GRANTHELP_UNITS",       GRANTREG_UNIT },
+		{ "specialists", "TXT_KEY_GRANTHELP_SPECIALISTS", GRANTREG_SPECIALIST },
+		{ "bonuses",     "TXT_KEY_GRANTHELP_BONUSES",     GRANTREG_BONUS },
 		{ "promotions",  "TXT_KEY_GRANTHELP_PROMOTIONS",  GRANTREG_PROMOTION },
 		{ "greatPeople", "TXT_KEY_GRANTHELP_GREATPEOPLE", GRANTREG_SPECIALIST },
 	};
@@ -5382,12 +5381,47 @@ void CvGameTextMgr::setEventChoiceHelp(CvWStringBuffer& szBuffer, int iRecord, i
 	const CvTriggerAction* pAction = NULL;
 	CvCascadeEvalCtx ec;
 	CvCity* pCity = NULL;
-	if (pRecord == NULL || !triggerEventChoiceAction(*pRecord, iChoice, pAction, ec, pCity))
+	const CvPlot* pPlot = NULL;
+	if (pRecord == NULL || !triggerEventChoiceAction(*pRecord, iChoice, pAction, ec, pCity, pPlot))
 	{
 		return;
 	}
-	const CvTriggerAction& action = *pAction;
+	appendEventActionLines(szBuffer, *pAction, player, pCity, pPlot, ec, 2);
+}
 
+//	The name of what one `destroy` takes: the thing it names, or with `random` what the plot holds now.
+static CvWString gt_destroyedName(const CvTriggerDestroy& kDestroy, const CvPlot* pPlot)
+{
+	int iId = kDestroy.id;
+	if (iId < 0 && pPlot != NULL)
+	{
+		switch (kDestroy.kind)
+		{
+		case TRIGGER_DESTROY_IMPROVEMENT: iId = pPlot->getImprovementType(); break;
+		case TRIGGER_DESTROY_BONUS:       iId = pPlot->getBonusType(); break;
+		case TRIGGER_DESTROY_FEATURE:     iId = pPlot->getFeatureType(); break;
+		case TRIGGER_DESTROY_ROUTE:       iId = pPlot->getRouteType(); break;
+		default: break;
+		}
+	}
+	if (iId < 0)
+	{
+		return CvWString();
+	}
+	switch (kDestroy.kind)
+	{
+	case TRIGGER_DESTROY_BUILDING:    return GC.getBuildingInfo((BuildingTypes)iId).getDescription();
+	case TRIGGER_DESTROY_IMPROVEMENT: return GC.getImprovementInfo((ImprovementTypes)iId).getDescription();
+	case TRIGGER_DESTROY_BONUS:       return GC.getBonusInfo((BonusTypes)iId).getDescription();
+	case TRIGGER_DESTROY_FEATURE:     return GC.getFeatureInfo((FeatureTypes)iId).getDescription();
+	case TRIGGER_DESTROY_ROUTE:       return GC.getRouteInfo((RouteTypes)iId).getDescription();
+	default:                          return CvWString();
+	}
+}
+
+void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTriggerAction& action,
+	const CvPlayer& player, const CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec, int iDepth) const
+{
 	if (action.grant != NULL)
 	{
 		const CvGrants& grant = *action.grant;
@@ -5476,11 +5510,175 @@ void CvGameTextMgr::setEventChoiceHelp(CvWStringBuffer& szBuffer, int iRecord, i
 		}
 	}
 
-	//	happy turns in the event's city
-	if (action.happinessTurns > 0 && pCity != NULL)
+	//	the timed families: happy turns and turns of unrest, in the event's city or in every city
+	for (size_t i = 0; i < action.durations.size(); ++i)
+	{
+		const CvTriggerDuration& kDuration = *action.durations[i];
+		const int iTurns = CvVerbs::expectedAmount(*kDuration.entry, ec) / 100;
+		if (iTurns <= 0)
+		{
+			continue;
+		}
+		const bool bInCity = !kDuration.everyCity && pCity != NULL;
+		switch (kDuration.timer)
+		{
+		case TRIGGER_TIMER_HAPPY:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(bInCity
+				? gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", GC.getTEMP_HAPPY(), iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY", GC.getTEMP_HAPPY(), iTurns));
+			break;
+		case TRIGGER_TIMER_HURRY_ANGER:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(bInCity
+				? gDLL->getText("TXT_KEY_EVENT_HURRY_ANGER_TURNS_CITY", iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_HURRY_ANGER_TURNS", iTurns));
+			break;
+		case TRIGGER_TIMER_OCCUPATION:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(bInCity
+				? gDLL->getText("TXT_KEY_EVENT_REVOLT_TURNS", iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_REVOLT_TURNS_ALL", iTurns));
+			break;
+		case TRIGGER_TIMER_ANARCHY:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ANARCHY_TURNS", iTurns));
+			break;
+		}
+	}
+
+	//	the values it leaves, as the entry renderer reads every §6 value
+	if (action.deposits != NULL)
+	{
+		const std::vector<CvModEntry*>& entries = action.deposits->entries();
+		for (size_t i = 0; i < entries.size(); ++i)
+		{
+			if (!entryHiddenByGameOptions(*entries[i]))
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(entryDetailLine(*entries[i]));
+			}
+		}
+	}
+	if (action.propertyId >= 0 && action.propertyAmount != 0)
 	{
 		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", GC.getTEMP_HAPPY(), action.happinessTurns, pCity->getNameKey()));
+		szBuffer.append(propertySourceLine((PropertyTypes)action.propertyId, action.propertyAmount / 100,
+			action.spatialOn == "plot"));
+	}
+
+	//	what it destroys: a building of the city, the things of a plot -- improvements around the plot when its
+	//	address reaches past it -- and the terrain it sets
+	for (size_t i = 0; i < action.destroys.size(); ++i)
+	{
+		const CvTriggerDestroy& kDestroy = *action.destroys[i];
+		if (kDestroy.kind == TRIGGER_DESTROY_BUILDING && kDestroy.id < 0)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REMOVE_BUILDINGS", std::max(1, kDestroy.max)));
+			continue;
+		}
+		if (kDestroy.kind == TRIGGER_DESTROY_IMPROVEMENT && kDestroy.id < 0
+		&& action.spatialOn == "plot" && action.spatialRelation == "near")
+		{
+			szBuffer.append(NEWLINE);
+			if (action.reachMin > 0 && action.reachMax > action.reachMin)
+			{
+				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE_RANGE", action.reachMin, action.reachMax));
+			}
+			else
+			{
+				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE",
+					action.reachMax > 0 ? action.reachMax : std::max(1, action.reachMin)));
+			}
+			continue;
+		}
+		const CvWString szName = gt_destroyedName(kDestroy, pPlot);
+		const char* szKey = NULL;
+		switch (kDestroy.kind)
+		{
+		case TRIGGER_DESTROY_BUILDING:    szKey = "TXT_KEY_EVENT_REMOVE_BUILDING"; break;
+		case TRIGGER_DESTROY_IMPROVEMENT: szKey = "TXT_KEY_EVENT_IMPROVEMENT_REMOVE"; break;
+		case TRIGGER_DESTROY_BONUS:       szKey = "TXT_KEY_EVENT_BONUS_REMOVE"; break;
+		case TRIGGER_DESTROY_FEATURE:     szKey = "TXT_KEY_EVENT_FEATURE_REMOVE"; break;
+		case TRIGGER_DESTROY_ROUTE:       szKey = "TXT_KEY_EVENT_ROUTE_REMOVE"; break;
+		default: break;
+		}
+		if (szKey != NULL && !szName.empty())
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText(szKey, szName.GetCString()));
+		}
+	}
+	for (size_t i = 0; i < action.terraforms.size(); ++i)
+	{
+		const int iTerrain = action.terraforms[i]->id;
+		if (iTerrain >= 0 && iTerrain < GC.getNumTerrainInfos()
+		&& (action.terraforms[i]->enabled == NULL || cascadeEvalCondition(action.terraforms[i]->enabled, ec, CvCascadeEvalFlags())))
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TERRAFORM", GC.getTerrainInfo((TerrainTypes)iTerrain).getTextKeyWide()));
+		}
+	}
+	if (action.collateral.damage > 0)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_COLLATERAL", action.collateral.damage));
+	}
+
+	//	the city verbs and the relations
+	if (action.reduceOccupation > 0 && pCity != NULL)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REVOLT_REDUCED", action.reduceOccupation, pCity->getNameKey()));
+	}
+	for (size_t i = 0; i < action.spreads.size(); ++i)
+	{
+		const CvTriggerSpread& kSpread = action.spreads[i];
+		if (kSpread.id < 0)
+		{
+			continue;
+		}
+		const CvWString szFaith = kSpread.corporation
+			? CvWString(GC.getCorporationInfo((CorporationTypes)kSpread.id).getDescription())
+			: CvWString(GC.getReligionInfo((ReligionTypes)kSpread.id).getDescription());
+		szBuffer.append(NEWLINE);
+		if (kSpread.plural)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPREAD_CITIES", szFaith.GetCString(), std::max(1, kSpread.maxCities)));
+		}
+		else if (pCity != NULL)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPREAD_CITY", szFaith.GetCString(), pCity->getNameKey()));
+		}
+	}
+	for (size_t i = 0; i < action.attitudes.size(); ++i)
+	{
+		const CvTriggerAttitude& kAttitude = *action.attitudes[i];
+		if (kAttitude.value == 0 || !kAttitude.plural)
+		{
+			continue;   // toward the counterpart, which an event does not have in context yet
+		}
+		const CvWString szWho = gDLL->getText("TXT_KEY_EVENT_EVERY_EMPIRE_MET");
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(kAttitude.value > 0 ? "TXT_KEY_EVENT_ATTITUDE_GOOD" : "TXT_KEY_EVENT_ATTITUDE_BAD",
+			kAttitude.value, szWho.GetCString()));
+	}
+
+	//	the events it sets off, each under the legacy heading and then what it does
+	for (size_t i = 0; i < action.fires.size() && iDepth > 0; ++i)
+	{
+		const CvTriggerFire& kFire = action.fires[i];
+		const CvTriggerAction* pFired = triggerEventAction(kFire.eventId);
+		if (pFired == NULL)
+		{
+			continue;
+		}
+		const CvWString szDelay = (kFire.delay > 0) ? gDLL->getText("TXT_KEY_EVENT_DELAY_TURNS", kFire.delay) : CvWString();
+		szBuffer.append(kFire.chance > 0
+			? gDLL->getText("TXT_KEY_EVENT_ADDITIONAL_CHANCE", kFire.chance / 100, szDelay.GetCString())
+			: gDLL->getText("TXT_KEY_EVENT_DELAY", szDelay.GetCString()));
+		appendEventActionLines(szBuffer, *pFired, player, pCity, pPlot, ec, iDepth - 1);
 	}
 }
 
@@ -5806,6 +6004,23 @@ void CvGameTextMgr::getAttitudeString(CvWStringBuffer& szBuffer, PlayerTypes ePl
 	gt_attitudeTerm(szBuffer, kPlayer.AI_getTraitAttitude(eTargetPlayer), "TXT_KEY_MISC_ATTITUDE_TRAIT_GOOD", "TXT_KEY_MISC_ATTITUDE_TRAIT_BAD");
 	gt_attitudeTerm(szBuffer, kPlayer.AI_getCivicShareAttitude(eTargetPlayer), "TXT_KEY_MISC_ATTITUDE_CIVIC_SHARE_GOOD", "TXT_KEY_MISC_ATTITUDE_CIVIC_SHARE_BAD");
 	gt_attitudeTerm(szBuffer, kPlayer.AI_getEmbassyAttitude(eTargetPlayer), "TXT_KEY_EMBASSY_DIPLOMACY_BONUS", "TXT_KEY_EMBASSY_DIPLOMACY_MALUS");
+	//	what actions left (json §5 `attitude`): each record's amount and the reason its action authored, which reads
+	//	the amount and the other player's name where it names them
+	const std::vector<CvPlayer::AttitudeRecord>& records = kPlayer.getAttitudeRecords();
+	for (size_t iRecord = 0; iRecord < records.size(); ++iRecord)
+	{
+		if (records[iRecord].eToward != eTargetPlayer)
+		{
+			continue;
+		}
+		szBuffer.append(NEWLINE);
+		szBuffer.append(CvWString::format(L"%+d: ", records[iRecord].iAmount));
+		if (!records[iRecord].szReasonKey.empty())
+		{
+			szBuffer.append(gDLL->getText(records[iRecord].szReasonKey.c_str(), records[iRecord].iAmount,
+				GET_PLAYER(eTargetPlayer).getNameKey()));
+		}
+	}
 
 	//	WHO THEY ANSWER TO. A vassal's attitude is not a leader opinion at all -- it is a standing relationship,
 	//	so it is stated rather than scored, and only for teams the target has actually met.

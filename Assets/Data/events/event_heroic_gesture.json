@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HEROIC_GESTURE",
+ "ui": { "art": { "image": "Art/Event_Images/HeroicGesture.dds" } },
  "triggers": [
   {
    "trigger": {

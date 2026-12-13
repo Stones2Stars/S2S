@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LITERACY",
+ "ui": { "art": { "image": "Art/Event_Images/Literacy.dds" } },
  "triggers": [
   {
    "trigger": {

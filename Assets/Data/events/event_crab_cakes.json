@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CRAB_CAKES",
+ "ui": { "art": { "image": "Art/Event_Images/CrabCakes.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PRAIRIE_DOGS",
+ "ui": { "art": { "image": "Art/Event_Images/PrairieDogsEvent.dds" } },
  "triggers": [
   {
    "trigger": {

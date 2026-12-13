@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GUNS_BUTTER",
+ "ui": { "art": { "image": "Art/Event_Images/GunsButter.dds" } },
  "triggers": [
   {
    "trigger": {

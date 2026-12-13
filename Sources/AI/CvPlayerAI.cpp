@@ -6875,6 +6875,7 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 
 	iAttitude += AI_getColonyAttitude(ePlayer);
 	iAttitude += AI_getAttitudeExtra(ePlayer);
+	iAttitude += getAttitudeRecordTotal(ePlayer);   // what actions left (json §5 `attitude`), while their turns run
 
 	if (GET_TEAM(GET_PLAYER(ePlayer).getTeam()).isRebelAgainst(getTeam()))
 	{

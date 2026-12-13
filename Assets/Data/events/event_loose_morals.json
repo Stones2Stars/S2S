@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LOOSE_MORALS",
+ "ui": { "art": { "image": "Art/Event_Images/LooseMorals.dds" } },
  "triggers": [
   {
    "trigger": {

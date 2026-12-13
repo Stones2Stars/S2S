@@ -47,6 +47,9 @@ class CvInfo;
 class CvClassificationBlock;   // appendClassificationLines renders an entity's §8/§9 block keys
 class CvCondition;             // buildRequiresClauses renders one requires tree, clause by clause
 class CvGrants;                // appendGrantLines renders an action's grant as well as an entity's
+class CvTriggerAction;         // appendEventActionLines renders an event's action
+class CvPlot;
+struct CvCascadeEvalCtx;
 class CvPopupInfo;
 class CvPlayer;
 
@@ -210,9 +213,12 @@ public:
 	///<summary>The same lists for a grant an action carries, such as an event choice's `grant`.</summary>
 	void appendGrantLines(CvWStringBuffer& szBuffer, const CvGrants& grants) const;
 	///<summary>A fired event's choice, as its hover shows it (WIDGET_CHOOSE_EVENT): what its action does, one line
-	/// each, in the context the event fired in -- what it grants, each amount it hands over resolved there, and its
-	/// places, spawns and happy turns.</summary>
+	/// each, in the context the event fired in.</summary>
 	void setEventChoiceHelp(CvWStringBuffer& szBuffer, int iRecord, int iChoice);
+	///<summary>What one action does, one line per verb and value, read in the context it lands in; an event it
+	/// fires follows under its own heading, to iDepth levels.</summary>
+	void appendEventActionLines(CvWStringBuffer& szBuffer, const CvTriggerAction& action, const CvPlayer& player,
+		const CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec, int iDepth) const;
 	///<summary>A unit's blocks after its name. Without a live unit, the TYPE's: the price, its own strength, moves
 	/// and sight on one stat line, its upkeep, its modifier lines, skills and hideAndSeek rows, the promotions it is
 	/// created with, and the edge and requires blocks. With pLiveUnit, that unit's: its upkeep, then the modifier

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HORSE_MIGRATION",
+ "ui": { "art": { "image": "Art/Event_Images/horsemigration.dds" } },
  "triggers": [
   {
    "trigger": {

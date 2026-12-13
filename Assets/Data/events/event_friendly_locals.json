@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FRIENDLY_LOCALS",
+ "ui": { "art": { "image": "Art/Event_Images/FriendlyLocals.dds" } },
  "triggers": [
   {
    "trigger": { "noneOf": [ "TECH_NATIONALISM" ] },

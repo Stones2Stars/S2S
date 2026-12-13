@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STAINED_GLASS",
+ "ui": { "art": { "image": "Art/Event_Images/StainedGlass.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TRUFFLES",
+ "ui": { "art": { "image": "Art/Event_Images/TrufflesEvent.dds" } },
  "triggers": [
   {
    "trigger": {

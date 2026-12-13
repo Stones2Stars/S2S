@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TEA",
+ "ui": { "art": { "image": "Art/Event_Images/Tea.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS" ] },

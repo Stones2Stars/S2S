@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CHARISMATIC",
+ "ui": { "art": { "image": "Art/Event_Images/Charismatic.dds" } },
  "triggers": [
   {
    "trigger": {

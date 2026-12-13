@@ -4519,7 +4519,10 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 	// The event-granted accumulators are one signed quantity that splits across the pair by SIGN (§2b: a
 	// sanctioned read of genuine one-shot event state, not a ride-in).
 	const int iEventGranted = getExtraHappiness() + owner.getExtraHappiness();
-	kTerms.eventGrantedHappiness = 100 * std::max(0, iEventGranted);
+	int iBuildingHappy = 0;
+	int iBuildingAnger = 0;
+	eventBuildingWellbeing(m_aBuildingHappyChange, iBuildingHappy, iBuildingAnger);
+	kTerms.eventGrantedHappiness = 100 * (std::max(0, iEventGranted) + iBuildingHappy);
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.revSuccessHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.vassalHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.militaryHappiness;
@@ -4556,7 +4559,7 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 		kTerms.vassalUnhappiness = 100 * std::max(0, getVassalUnhappiness());
 		kTerms.espionageHappinessCounter = 100 * std::max(0, getEspionageHappinessCounter());
 		kTerms.eventAnger = 100 * std::max(0, getEventAnger());
-		kTerms.eventGrantedAnger = -100 * std::min(0, iEventGranted);
+		kTerms.eventGrantedAnger = 100 * (iBuildingAnger - std::min(0, iEventGranted));
 		wellbeing[WELLBEING_ANGER] += kTerms.angerFromPercents;
 		wellbeing[WELLBEING_ANGER] += kTerms.vassalUnhappiness;
 		wellbeing[WELLBEING_ANGER] += kTerms.espionageHappinessCounter;
@@ -4575,8 +4578,15 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 	// espionage counter, and the POPULATION term, which §2b states as max(0, pop − angryPop). That term is why
 	// this pair is folded second: it reads the happiness pair's completed verdict.
 	const int iEventGrantedHealth = getExtraHealth() + GET_PLAYER(getOwner()).getExtraHealth();
-	kTerms.eventGrantedHealth = 100 * std::max(0, iEventGrantedHealth);
-	kTerms.eventGrantedUnhealth = -100 * std::min(0, iEventGrantedHealth);
+	int iBuildingHealth = 0;
+	int iBuildingUnhealth = 0;
+	eventBuildingWellbeing(m_aBuildingHealthChange, iBuildingHealth, iBuildingUnhealth);
+	if (isBuildingOnlyHealthy())
+	{
+		iBuildingUnhealth = 0;
+	}
+	kTerms.eventGrantedHealth = 100 * (std::max(0, iEventGrantedHealth) + iBuildingHealth);
+	kTerms.eventGrantedUnhealth = 100 * (iBuildingUnhealth - std::min(0, iEventGrantedHealth));
 	kTerms.espionageHealthCounter = 100 * std::max(0, getEspionageHealthCounter());
 	wellbeing[WELLBEING_HEALTH] += kTerms.eventGrantedHealth;
 	wellbeing[WELLBEING_UNHEALTH] += kTerms.eventGrantedUnhealth;
@@ -14385,8 +14395,6 @@ void CvCity::changeBuildingYieldChange(BuildingTypes eBuilding, YieldTypes eYiel
 int CvCity::getBuildingCommerceChange(BuildingTypes eBuilding, CommerceTypes eCommerce) const
 {
 	PROFILE_EXTRA_FUNC();
-	// The derivable half, plus what EVENTS granted -- the two are stored apart because only the first can be
-	// recomputed from live sources; a rebuild would wipe the second if they shared a home.
 	int iChange = m_eventGrants.sum(EVENTGRANT_BUILDING_COMMERCE, eCommerce, eBuilding);
 	foreach_(const BuildingCommerceChange& it, m_aBuildingCommerceChange)
 	{
@@ -14455,6 +14463,73 @@ void CvCity::recordBuildingCommerceGrant(EventTypes eEvent, BuildingTypes eBuild
 	}
 }
 
+
+int64_t CvCity::eventBuildingFlat(int iChannel) const
+{
+	int64_t iFlat = 0;
+	foreach_(const BuildingYieldChange& kChange, m_aBuildingYieldChange)
+	{
+		if (hasFullyActiveBuilding(kChange.eBuilding)
+		&& CascadeChannelRegistry::channelLookup(infoYieldFamily(kChange.eYield), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iFlat += kChange.iChange;
+		}
+	}
+	foreach_(const BuildingCommerceChange& kChange, m_aBuildingCommerceChange)
+	{
+		if (hasFullyActiveBuilding(kChange.eBuilding)
+		&& CascadeChannelRegistry::channelLookup(infoCommerceFamily(kChange.eCommerce), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iFlat += kChange.iChange;
+		}
+	}
+	for (int iGrant = 0; iGrant < m_eventGrants.size(); ++iGrant)
+	{
+		const CvEventGrant& kGrant = m_eventGrants.record(iGrant);
+		if (kGrant.eDomain == EVENTGRANT_BUILDING_COMMERCE
+		&& hasFullyActiveBuilding((BuildingTypes)kGrant.eTarget)
+		&& CascadeChannelRegistry::channelLookup(infoCommerceFamily(kGrant.eKind), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iFlat += kGrant.iValue;
+		}
+	}
+	return iFlat * 100;
+}
+
+int CvCity::eventPercent(int iChannel) const
+{
+	int iPercent = 0;
+	for (int iGrant = 0; iGrant < m_eventGrants.size(); ++iGrant)
+	{
+		const CvEventGrant& kGrant = m_eventGrants.record(iGrant);
+		if (kGrant.eDomain == EVENTGRANT_COMMERCE_RATE_MODIFIER
+		&& CascadeChannelRegistry::channelLookup(infoCommerceFamily(kGrant.eKind), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iPercent += kGrant.iValue;
+		}
+	}
+	return iPercent;
+}
+
+void CvCity::eventBuildingWellbeing(const BuildingChangeArray& changes, int& iGood, int& iBad) const
+{
+	iGood = 0;
+	iBad = 0;
+	for (BuildingChangeArray::const_iterator it = changes.begin(); it != changes.end(); ++it)
+	{
+		if (hasFullyActiveBuilding(it->first))
+		{
+			if (it->second > 0)
+			{
+				iGood += it->second;
+			}
+			else
+			{
+				iBad -= it->second;
+			}
+		}
+	}
+}
 
 void CvCity::setBuildingHappyChange(BuildingTypes eBuilding, int iChange)
 {

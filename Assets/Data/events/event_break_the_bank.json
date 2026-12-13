@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BREAK_THE_BANK",
+ "ui": { "art": { "image": "Art/event_images/jackpot.dds" } },
  "triggers": [
   {
    "trigger": "BUILDING_MONTE_CARLO",

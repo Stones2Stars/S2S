@@ -57,19 +57,14 @@ flight — retry once after ~1s. A second concurrent data request gets `503`. �
 recompute and is SLOW BY DESIGN; a whole-empire `packages/oracle` on a mature save can blow the mailbox's ~18 s
 budget and come back `503 … retry`. Ask it **one city at a time** (`&city=M`) — same rows, in fetches that fit.
 
-## Game logs — ⛔ DO NOT read the `.log` files while the game is RUNNING (owner ruling 2026-06-18)
-**The running game holds its `.log` files OPEN, so a live read is UNRELIABLE** — the tail is buffered/unflushed and what
-you read is stale/partial. (This is one of the core motivations for the `/events` endpoint.) So:
-- **LIVE = `/events`.** To see per-turn log lines as they happen, capture the SSE stream ACROSS the moment of interest:
-  `curl -s --max-time <N> http://127.0.0.1:7227/events > <your_own_tmp_file>` — then grep YOUR captured file (it's flushed
-  + game-independent). NB the stream has **no replay**: only frames emitted WHILE connected are captured, so the capture
-  must be open during the turn/event (e.g. across an end-turn boundary for the `CvGame::doTurn` cameras).
-- **`.log` files are reliable ONLY after the game is CLOSED** (handle released + flushed) — use them for post-mortem
-  analysis, never for live state.
-Folder (post-close only): `C:/Users/<user>/Documents/My Games/Beyond The Sword/Logs/` — `Cascade.log`
-([READJSON]/[PLACEMENT]/[DORMANCY]/[STATE/*]/[SPINE/*]), `HunterAI.log` ([HAI/*]), `BuildEvaluation.log` ([WAI/*]),
-`Performance.log` ([PERF]), `Asserts.log`, plus the other per-domain AI logs. Tag taxonomy:
-docs/dev/reference/ai-logging-reference.md. Grep by tag + aggregate; never read whole files into the reply.
+## Game logs — whether a log is readable while the game runs is decided by its SINK
+The rule is [AGENTS.md § Cascade observability](../../AGENTS.md#cascade-observability--the-total-observability-orwell-bar):
+a log a spine domain writes (`Cascade.log` with its `[SPINE/*]`, `[TRIGGERS/*]`, `[GRANTS]`, `[CASCADE]` lines, and
+the other registered domain logs) is flushed off-thread per batch and is READ LIVE; a legacy `gDLL->logMsg` log is held
+open by the game and is reliable only after it closes. For what happened, read the spine log — it holds the load
+reseed, which an `/events` capture (no replay; it sees only what fires while connected) structurally misses.
+Folder: `C:/Users/<user>/Documents/My Games/Beyond The Sword/Logs/`. Grep by tag and aggregate; never read whole
+files into the reply.
 
 ## When the read fails (report it cleanly — the orchestrator has a fallback)
 You can fail in two ways and the caller must be able to tell them apart, so be explicit:

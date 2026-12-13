@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SALT_MINE",
+ "ui": { "art": { "image": "Art/Event_Images/SaltMine.dds" } },
  "triggers": [
   {
    "trigger": {

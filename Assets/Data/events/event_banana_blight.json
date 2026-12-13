@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BANANA_BLIGHT",
+ "ui": { "art": { "image": "Art/Event_Images/BananaBlight.dds" } },
  "triggers": [
   {
    "trigger": {

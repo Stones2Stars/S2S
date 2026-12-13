@@ -1,5 +1,6 @@
 {
  "type": "EVENT_IDITAROD",
+ "ui": { "art": { "image": "Art/Event_Images/iditarod.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HAPPY_HUNTING",
+ "ui": { "art": { "image": "Art/Event_Images/HappyHuntingEvent.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -21,6 +21,7 @@
 namespace picojson { class value; }
 class CvGrants;
 class CvModEntry;
+class CvModifiers;
 
 // The FREE-PROMOTION happening, in ONE place because three sites string-match it and a typo in any of them
 // silently grants nothing. It is the unit ENTERING the city: the applier is targeted propagation off
@@ -123,6 +124,103 @@ struct CvTriggerFire
 	int chance;    // percent ×100 (0 = always)
 };
 
+///<summary>What one `destroy` entry removes: a building of the city, or the improvement, bonus, feature or route of
+/// a plot, or the empire's units a condition picks (the plural `{ "empire": { "units": { "enabled": … } } }`).</summary>
+enum CvTriggerDestroyKind
+{
+	TRIGGER_DESTROY_BUILDING,
+	TRIGGER_DESTROY_IMPROVEMENT,
+	TRIGGER_DESTROY_BONUS,
+	TRIGGER_DESTROY_FEATURE,
+	TRIGGER_DESTROY_ROUTE,
+	TRIGGER_DESTROY_UNITS
+};
+
+///<summary>One `destroy` entry (json §5): its kind, the id it names or -1 for `random` (the engine's pick among what
+/// is there), the condition it lands under, and for a building how many (`min` / `max`).</summary>
+class CvTriggerDestroy
+{
+public:
+	CvTriggerDestroy(CvTriggerDestroyKind eKind, int iId) : kind(eKind), id(iId), enabled(NULL), min(1), max(1) {}
+	~CvTriggerDestroy() { delete enabled; }
+	CvTriggerDestroyKind kind;
+	int id;                 // the FK id; -1 = random
+	CvCondition* enabled;   // owned; NULL = always. For TRIGGER_DESTROY_UNITS, which units.
+	int min;
+	int max;
+private:
+	CvTriggerDestroy(const CvTriggerDestroy&);              // noncopyable -- owns its condition
+	CvTriggerDestroy& operator=(const CvTriggerDestroy&);
+};
+
+///<summary>The timer a family's `duration` runs: a timed effect is one shape whatever its family (json §8), and the
+/// family says which of the engine's timers it is.</summary>
+enum CvTriggerTimer
+{
+	TRIGGER_TIMER_HAPPY,          // `happiness`: happy turns in a city
+	TRIGGER_TIMER_HURRY_ANGER,    // `hurryAnger`
+	TRIGGER_TIMER_OCCUPATION,     // `occupationTime`: turns of unrest
+	TRIGGER_TIMER_ANARCHY,        // `anarchy`: the empire's anarchy turns
+	NUM_TRIGGER_TIMERS
+};
+
+///<summary>One `<family>: { <scope>: { "duration": N } }` (json §8): the timer, whether it runs in the city in
+/// context or in every city of the empire, and the turns as an ordinary §3.9 entry (its `enabled`, its `per`).</summary>
+class CvTriggerDuration
+{
+public:
+	CvTriggerDuration(CvTriggerTimer eTimer, bool bEveryCity, CvModEntry* pEntry) : timer(eTimer), everyCity(bEveryCity), entry(pEntry) {}
+	~CvTriggerDuration();
+	CvTriggerTimer timer;
+	bool everyCity;
+	CvModEntry* entry;   // owned; the turns, ×100
+private:
+	CvTriggerDuration(const CvTriggerDuration&);              // noncopyable -- owns its entry
+	CvTriggerDuration& operator=(const CvTriggerDuration&);
+};
+
+///<summary>One `spread` (json §5): a religion or a corporation into cities, as a missionary spreads it -- the one
+/// it names, or with -1 the religion in context -- at `strength` percent, into the city in context or, through
+/// the plural target, into up to `maxCities` cities of the empire or the world (0 = every city).</summary>
+struct CvTriggerSpread
+{
+	bool corporation;
+	int id;
+	int strength;
+	bool plural;
+	bool world;
+	int maxCities;
+};
+
+///<summary>One `attitude` (json §5): `value` for `duration` turns, with the text key of its reason, between the
+/// empire in context and its counterpart -- both ways, or with `mutual: false` only the counterpart's toward the
+/// empire -- or, through the plural `{ "world": { "empires": { … } } }`, with every empire its `enabled` holds
+/// for, asked with that empire as the counterpart.</summary>
+class CvTriggerAttitude
+{
+public:
+	CvTriggerAttitude() : value(0), duration(0), mutual(true), plural(false), enabled(NULL) {}
+	~CvTriggerAttitude() { delete enabled; }
+	int value;
+	int duration;
+	std::string reasonKey;
+	bool mutual;
+	bool plural;
+	CvCondition* enabled;   // owned; the plural form's filter (NULL = every empire)
+private:
+	CvTriggerAttitude(const CvTriggerAttitude&);              // noncopyable -- owns its condition
+	CvTriggerAttitude& operator=(const CvTriggerAttitude&);
+};
+
+///<summary>`collateral` as a one-shot (json §8): `damage` percent to the units on the plot, never past `limit`
+/// percent, at most `maxUnits` of them (0 = all).</summary>
+struct CvTriggerCollateral
+{
+	int damage;
+	int limit;
+	int maxUnits;
+};
+
 ///<summary>
 /// The verbs one action carries (json.md §5, the open verb registry). An entry's `action` is one; each of its
 /// `choices` is another.
@@ -136,6 +234,13 @@ public:
 	// the authored population -- the containment chain is ordinary (a city knows its plot, the plot carries the
 	// feature), so the feature reads the city's POPULATION fact and goes.
 	bool destroySelf;
+	std::vector<CvTriggerDestroy*> destroys;   // owned; every other `destroy` entry
+	// --- how many the action reaches (json §5: `count` exactly, `min` at least, `max` up to; -1 = not authored):
+	// the plots its address reaches, the units a full heal sets to full health ---
+	int reachMin;
+	int reachMax;
+	// --- collateral (damage = 0: none) ---
+	CvTriggerCollateral collateral;
 	// --- promote (units in scope gain promotions) ---
 	std::vector<CvTriggerPromotion*> promotePromotions;   // owned; promote.promotions, each with its gate
 	std::string promoteUnits;             // promote.units target selector ("present")
@@ -145,10 +250,11 @@ public:
 	int heal;                   // heal: N (×100; 0 = none)
 	bool healFull;                 // heal: "full"
 	int healUnitCombatId;          // unitCombat FK -- the healed class (-1 = any)
-	int healCount;                 // count -- the full-heal unit cap (raw count)
 	// --- property delta (+ the #429 spatial intent the distribution reads) ---
 	int propertyId;                // PROPERTY_* FK (-1 = none)
 	int propertyAmount;         // its per-fire amount (×100, signed)
+	// --- the plot address (json §5): every plot verb of the action lands on the plots it reaches -- and a property
+	// pulse's spatial intent, which the property bridge reads ---
 	std::string spatialOn;         // on ("plot" / "" = the emitting object)
 	std::string spatialRelation;   // relation ("near" / "same" / "")
 	int spatialDistance;           // distance -- the radius for "near"
@@ -162,9 +268,23 @@ public:
 	// --- the unit verbs ---
 	std::vector<CvTriggerSpawn*> spawns;      // owned
 	bool consumes;                            // `consumes`: the acting unit is spent
+	// --- the relation verbs, between the empire in context and its counterpart (json §5) ---
+	bool war;                                 // `war`: the empire declares war on the counterpart
+	bool forcePeace;                          // `forcePeace`: the two make peace
+	std::vector<CvTriggerAttitude*> attitudes;   // owned; `attitude`
+	std::vector<CvTriggerSpread> spreads;     // `spread`
+	bool purge;                               // `purge`: the inquisition, in the city in context
+	bool purgeCorporation;                    // what it purges: corporations, else religions
+	int purgeId;                              // the one it names; -1 = every one
+	// --- discover (as a great person authors it): research into a tech the engine picks ---
+	bool discover;
+	int discoverBase;
+	int discoverMultiplier;
 	// --- the city verbs ---
 	int reduceOccupation;                     // `revolution`: turns of unrest run down
-	int happinessTurns;                       // `happiness: { city: { duration: N } }`: happy turns
+	std::vector<CvTriggerDuration*> durations;   // owned; every `<family>: { <scope>: { duration } }`
+	// --- the values a family leaves behind (json §5: a deposit at its §6 address, never a grant) ---
+	CvModifiers* deposits;                    // owned (NULL = none)
 	// --- what the parse could not read: authored, reported to the load census, and counted unapplied wherever
 	// the action lands, so its line never claims more than happened ---
 	int unreadVerbs;
@@ -173,6 +293,9 @@ public:
 	~CvTriggerAction();
 	///<summary>Back to no verbs, its owned parts freed -- the clear-first half of a re-map.</summary>
 	void clear();
+	///<summary>The turns a timer runs as authored, for a text or a valuation: its first entry with no condition and
+	/// no `per`, 0 when there is none.</summary>
+	int durationTurns(CvTriggerTimer eTimer) const;
 
 private:
 	CvTriggerAction(const CvTriggerAction&);            // noncopyable -- owns the promotions + the nested grant

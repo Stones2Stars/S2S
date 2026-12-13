@@ -47,7 +47,9 @@
 > - **`action`** — an OPEN verb registry: **`destroy`** · **`grant`** (the §5 payload vocabulary nested whole) ·
 >   `promote` / `heal` / property deltas / **`attitude`** (`"attitude": { "value": -1, "duration": 50, "reason":
 >   <text key> }` changes the attitude between the carrier and its counterpart
->   ([§3.5](03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), both ways, for `duration` turns;
+>   ([§3.5](03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), both ways, for `duration` turns, each
+>   change a record its holder keeps -- the amount, the turns left and the reason -- never folded into the AI's
+>   memory counts;
 >   `"mutual": false` changes only the counterpart's attitude toward the carrier; the reason is the text the
 >   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, filtered by its
 >   `enabled`, it changes the attitude with each of them ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
@@ -60,8 +62,11 @@
 >   `"purge": "corporation"` — the inquisition as an action, the opposite of `spread`: the city loses every religion
 >   but the owner's state religion, or every corporation, with the buildings that require them, at the
 >   inquisition's odds; a holy city lowers them for a religion as a headquarters does for a corporation, because
->   religions and corporations leave a city the same way; a keyed `"RELIGION_X"` or `"CORPORATION_X"` names one) /
+>   religions and corporations leave a city the same way -- a removed holy city moves to the player with most of
+>   that religion, while a headquarters keeps its own corporation, having nowhere to move to; a keyed `"RELIGION_X"` or `"CORPORATION_X"` names one) /
 >   **`fires`** (sets off another trigger) /
+>   **`discover`** (`{ "base": N, "multiplier": M }`, a great person's discovery as an action: `base` research
+>   plus `multiplier` per citizen of the team, into the tech the engine picks for the player) /
 >   **`quest`** (places a quest — the one object holding triggers open across turns) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
 >   `places`, `terraform`, `found`, `consumes`) is used as spelled there and never re-coined. Two outcome keys are
 >   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which
@@ -72,6 +77,12 @@
 >   N, `max: N` is up to N and `min: N` is at least N; `min` and `max` together are a range the engine picks a
 >   number within (`{ "building": "random", "min": 1, "max": 2 }` destroys one or two buildings). A legacy random
 >   range is authored as that range, never as a fixed number standing in for it.
+>   ⚖ **WHAT A `destroy` TAKES.** A named thing must be there, or the action does not land there. `random` on a
+>   plot takes whatever of its kind the plot holds, and on a plot holding none it takes nothing. A `random` building
+>   is one the city holds that is neither a wonder nor placed by the engine, and the city must hold as many as its
+>   `min`. An action's `destroy` and `terraform` apply before its `places`, and its `places` apply in order, so
+>   whether a placed thing can stand is asked of the plot as they and the places before it leave it (a forest, then
+>   the apple that grows only under one).
 >   ⚖ **The action's SUBJECT defaults to the entity the trigger is authored on — `"destroy": "self"`.**
 >   A verb needs no way to name its own carrier, exactly as a `grants` happening never names the source whose
 >   considered action it is. ⛔ So do NOT extend the `SELF` count-token (§3.1) into a target vocabulary; the
@@ -155,12 +166,15 @@
   something over -- an entity's `grants`, an action's `grant`, an outcome's `grant`. Flags stay booleans
   (`"goldenAge": true`).
 - **⚖ An action's `grant` lands on the action's SUBJECT and is handed over ONCE** — gold into the treasury,
-  espionage points with another player, a specialist, a promotion.
+  espionage points with another player, a specialist, a promotion. Gold paid out (a negative amount) lands only
+  from a treasury holding it, so a choice that costs more than the empire has is not offered.
 - **⚖ AN ACTION MAY ADD A MODIFIER, AND THAT DOES NOT MAKE IT A GRANT.** A per-turn change an event leaves
   behind — a yield on a plot or on one building, extra happiness or health in a city — is a regular modifier: a
   deposit in its family's §6 address, combined like any other ([cascade](../../cascade.md)). ⛔ The test is the
   grant/modifier line of [triggers.md](../triggers.md#the-classification-that-decides-ownership): what is handed
-  over once is a grant; what changes a magnitude every turn is a modifier, whatever set it off.
+  over once is a grant; what changes a magnitude every turn is a modifier, whatever set it off. It is left in the
+  persisted store of the object it lands on, which that object's read adds
+  ([the persisted event/vote store](../../cascade/03-no-staleness-no-selfheal.md)).
 - **Founder buildings are PLAIN `grants.buildings` on the settler** — the settler's considered action IS
   founding, so no bespoke section exists; an entry may carry `enabled` (`{ "building": BUILDING_X, "enabled"?:
   <condition> }`). **A settler granting buildings at settle time is a NEW mechanic coined for this rework

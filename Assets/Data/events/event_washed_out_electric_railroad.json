@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WASHED_OUT_ELECTRIC_RAILROAD",
+ "ui": { "art": { "image": "Art/Event_Images/WashedOutEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" } ] },

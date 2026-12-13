@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREAT_HARVEST",
+ "ui": { "art": { "image": "Art/Event_Images/appleseedevent.dds" } },
  "triggers": [
   {
    "trigger": {

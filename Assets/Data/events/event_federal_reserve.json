@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FEDERAL_RESERVE",
+ "ui": { "art": { "image": "Art/Event_Images/FederalReserveEvent.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_FREE_MARKET", "TECH_CORPORATION" ] },

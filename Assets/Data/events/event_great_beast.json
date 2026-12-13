@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREAT_BEAST",
+ "ui": { "art": { "image": "Art/Event_Images/GreatBeast.dds" } },
  "triggers": [
   {
    "trigger": {

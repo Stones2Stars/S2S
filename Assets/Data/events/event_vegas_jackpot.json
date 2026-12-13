@@ -1,5 +1,6 @@
 {
  "type": "EVENT_VEGAS_JACKPOT",
+ "ui": { "art": { "image": "Art/event_images/jackpot.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_LAS_VEGAS_STRIP" ] },

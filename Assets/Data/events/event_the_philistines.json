@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_PHILISTINES",
+ "ui": { "art": { "image": "Art/Event_Images/ThePhilistines.dds" } },
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SUPER_VIRUS",
+ "ui": { "art": { "image": "Art/Event_Images/Super_Virus.dds" } },
  "triggers": [
   {
    "trigger": {

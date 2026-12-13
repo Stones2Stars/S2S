@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PERSONAL_COMPUTERS",
+ "ui": { "art": { "image": "Art/Event_Images/PersonalComputers.dds" } },
  "triggers": [
   {
    "trigger": {

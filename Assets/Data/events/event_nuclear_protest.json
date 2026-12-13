@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NUCLEAR_PROTEST",
+ "ui": { "art": { "image": "Art/Event_Images/NuclearProtest.dds" } },
  "triggers": [
   {
    "trigger": { "all": [ "CIVIC_EGALITARIAN", { "type": "TAG_DOOM", "scope": "empire", "min": 10 } ] },

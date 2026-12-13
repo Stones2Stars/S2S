@@ -118,7 +118,12 @@ response.
   next to it, never in its place.
 - **A trigger entry and a choice each carry an optional `announcement`**: the text key the OTHER players read when
   it happens ("the Romans have struck gold"). `text` is for the player it happens to; `announcement` is for
-  everyone else.
+  everyone else -- every player who has met the empire, pointed at the plot where they have seen it.
+- **A text key reads the event's context in a fixed argument order.** `text`: the other player's adjective, the
+  city, the unit, the religion's adjective, the building, the other player's city, then the plot's terrain,
+  improvement, bonus and route, then the corporation. `announcement`: the empire's adjective, the city, the
+  religion's adjective, the other player's adjective, the other player's city, the corporation. Every argument is
+  passed, empty where the context holds none, because the text formatter is varargs.
 - **Either takes one text key, or a list of [entries](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)**
   (`{ "value": <text key>, "enabled"?: <condition>, "disabled"?: <condition> }`), and one of the entries whose
   condition holds is shown,
@@ -244,6 +249,10 @@ else — no event-only section, no event-only key.
                   "action": { "choices": [ { "text": <text key>, <verbs> }, { "text": <text key>, <verbs> } ] } } ]
 }
 ```
+Its one presentation field is the picture its popup shows above the text, `ui.art.image`
+([json.md §7](json/08-intrinsic.md)). The popup draws, from the context and with nothing authored, the choices as a
+bullet list (a choice not offered greyed), a button that opens the event's city, and a circle on its plot.
+
 ⚖ **AN EVENT AUTHORS `weight`, NEVER `chance`.** `chance` is odds, a percentage rolled on its own; an event's
 number is its SHARE of the one random pick below, relative to the other candidates, so it carries the word for
 that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-vocabulary.md)). An event with no

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BILLIONS_AND_BILLIONS",
+ "ui": { "art": { "image": "Art/Event_Images/BillionsAndBillions.dds" } },
  "triggers": [
   {
    "trigger": {

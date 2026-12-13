@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ELECTRIC_COMPANY",
+ "ui": { "art": { "image": "Art/Event_Images/ElectricCompanyEvent.dds" } },
  "triggers": [
   {
    "trigger": {

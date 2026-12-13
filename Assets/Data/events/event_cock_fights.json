@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COCK_FIGHTS",
+ "ui": { "art": { "image": "Art/Event_Images/cockfights.dds" } },
  "triggers": [
   {
    "trigger": {
