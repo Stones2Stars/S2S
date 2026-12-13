@@ -241,6 +241,51 @@ static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, 
 	return false;
 }
 
+// What a granted percent of the channel is taken of, as a human amount; -1 where the channel holds nothing here.
+static int vb_percentBase(int iChannel, const CvPlayer& player, const CvCity* pCity)
+{
+	static const int iKeyResearch = CvGrants::key("research");
+	static const int iKeyFood     = CvGrants::key("food");
+
+	if (iChannel == iKeyResearch)
+	{
+		const TechTypes eTech = player.getCurrentResearch();
+		return (eTech != NO_TECH) ? GET_TEAM(player.getTeam()).getResearchCost(eTech) : -1;
+	}
+	if (iChannel == iKeyFood)
+	{
+		return (pCity != NULL) ? pCity->getFood() : -1;
+	}
+	return -1;
+}
+
+bool CvVerbs::grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& player, const CvCity* pCity,
+	const CvCascadeEvalCtx& ec, bool bExpected, int& iAmount)
+{
+	const CvModEntry& entry = *grant.amounts()[i];
+	if (entry.targetSeg >= 0 || entry.targetFk >= 0)
+	{
+		return false;   // a plural or named target: not landed by this applier yet
+	}
+	const int iValue = bExpected ? expectedAmount(entry, ec) : entryAmount(entry, ec);
+	if (entry.unit == CASC_UNIT_FLAT)
+	{
+		iAmount = iValue / 100;
+		return true;
+	}
+	if (entry.unit == CASC_UNIT_PERCENT)
+	{
+		const int iBase = vb_percentBase(grant.amountChannel(i), player, pCity);
+		if (iBase < 0)
+		{
+			return false;
+		}
+		iAmount = (int)((int64_t)iBase * iValue / 100);
+		return true;
+	}
+	return false;
+}
+
 int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, int eCounterpartTeam,
 	const CvCascadeEvalCtx& ec, std::vector<std::pair<int, int> >& applied)
 {
@@ -248,13 +293,12 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, in
 	const std::vector<CvModEntry*>& entries = grant.amounts();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		const CvModEntry& entry = *entries[i];
-		if (entry.unit != CASC_UNIT_FLAT || entry.targetSeg >= 0 || entry.targetFk >= 0)
+		int iAmount = 0;
+		if (!grantedAmount(grant, i, player, pCity, ec, false, iAmount))
 		{
-			++iUnlanded;   // a percent, a plural or named target: not landed by this applier yet
+			++iUnlanded;
 			continue;
 		}
-		const int iAmount = entryAmount(entry, ec) / 100;
 		if (iAmount == 0)
 		{
 			continue;
@@ -538,6 +582,18 @@ bool CvVerbs::canLand(const CvTriggerAction& action, const CvActionContext& cont
 			}
 			if (context.city == NULL
 			|| !EnablerKernel::canPlaceBuilding(context.city, (*pBuildings)[i], action.grant->listCond(iKeyBuildings, i), kFlags))
+			{
+				return false;
+			}
+		}
+		// a percent amount is a share of what its channel holds; with nothing there to take it of, it cannot land
+		const std::vector<CvModEntry*>& amounts = action.grant->amounts();
+		for (size_t i = 0; i < amounts.size() && context.player != NULL && context.evalCtx != NULL; ++i)
+		{
+			int iAmount = 0;
+			if (amounts[i]->unit == CASC_UNIT_PERCENT && amounts[i]->targetSeg < 0 && amounts[i]->targetFk < 0
+			&& expectedAmount(*amounts[i], *context.evalCtx) != 0
+			&& !grantedAmount(*action.grant, i, *context.player, context.city, *context.evalCtx, true, iAmount))
 			{
 				return false;
 			}

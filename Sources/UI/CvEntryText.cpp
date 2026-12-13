@@ -279,16 +279,22 @@ namespace
 		return (int)etx_absMagnitudeOf(entry, entry.value, true);
 	}
 
-	///<summary>The signed magnitude of iValue with the entry's unit marker ("+2", "-25%", "x1.5"); iValue and
-	/// bAuthored as etx_absMagnitudeOf.</summary>
-	CvWString etx_signedMagnitudeOf(const CvModEntry& entry, int64_t iValue, bool bAuthored)
+	///<summary>The signed magnitude of iValue with the marker of eUnit ("+2", "-25%", "x1.5"); iValue and bAuthored
+	/// as etx_absMagnitudeOf. An authored range reads as its two ends ("+10-19").</summary>
+	CvWString etx_signedMagnitudeOf(const CvModEntry& entry, int64_t iValue, bool bAuthored, CvCascUnit eUnit)
 	{
 		const int64_t iAbsValue = etx_absMagnitudeOf(entry, iValue, bAuthored);
 		const wchar_t* szSign = (iValue < 0) ? L"-" : L"+";
-		const CvWString szNumber = MMKernel::unitIsPercentSide(entry.unit)
+		CvWString szNumber = MMKernel::unitIsPercentSide(eUnit)
 			? CvWString::format(L"%I64d", iAbsValue)
 			: amountText(iAbsValue);
-		switch (entry.unit)
+		if (bAuthored && entry.hasRange)
+		{
+			const int64_t iAbsMax = etx_absMagnitudeOf(entry, entry.rangeMax, bAuthored);
+			szNumber += L"-";
+			szNumber += MMKernel::unitIsPercentSide(eUnit) ? CvWString::format(L"%I64d", iAbsMax) : amountText(iAbsMax);
+		}
+		switch (eUnit)
 		{
 		case CASC_UNIT_PERCENT:
 			return CvWString(szSign) + szNumber + L"%";
@@ -309,6 +315,12 @@ namespace
 		default:
 			return CvWString(szSign) + szNumber;
 		}
+	}
+
+	///<summary>The same in the entry's own unit.</summary>
+	CvWString etx_signedMagnitudeOf(const CvModEntry& entry, int64_t iValue, bool bAuthored)
+	{
+		return etx_signedMagnitudeOf(entry, iValue, bAuthored, entry.unit);
 	}
 
 	///<summary>The entry's own authored magnitude, signed, with its unit marker (etx_signedMagnitudeOf).</summary>
@@ -1073,25 +1085,32 @@ static bool etx_isBareMentionOf(const CvCondition* pCondition, EnEdgeBucket eSub
 
 namespace
 {
-	///<summary>The one line body behind entryDetailLine and entryResolvedLine: bAuthored says iValue is the
+	///<summary>The one line body behind entryDetailLine and the resolved lines: bAuthored says iValue is the
 	/// entry's own authored value (so its `per` clause still applies) rather than what the engine resolved it
-	/// to.</summary>
-	CvWString etx_detailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket, int iSubjectId, bool bAuthored, int64_t iValue);
+	/// to; eUnit is the unit iValue is in.</summary>
+	CvWString etx_detailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket, int iSubjectId, bool bAuthored,
+		int64_t iValue, CvCascUnit eUnit);
 }
 
 CvWString entryDetailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket, int iSubjectId)
 {
-	return etx_detailLine(entry, eSubjectBucket, iSubjectId, true, entry.value);
+	return etx_detailLine(entry, eSubjectBucket, iSubjectId, true, entry.value, entry.unit);
 }
 
 CvWString entryResolvedLine(const CvModEntry& entry, int64_t iResolvedValue)
 {
-	return etx_detailLine(entry, NO_EDGEB, -1, false, iResolvedValue);
+	return etx_detailLine(entry, NO_EDGEB, -1, false, iResolvedValue, entry.unit);
+}
+
+CvWString entryResolvedAmountLine(const CvModEntry& entry, int64_t iAmount100)
+{
+	return etx_detailLine(entry, NO_EDGEB, -1, false, iAmount100, CASC_UNIT_FLAT);
 }
 
 namespace
 {
-CvWString etx_detailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket, int iSubjectId, bool bAuthored, int64_t iValue)
+CvWString etx_detailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket, int iSubjectId, bool bAuthored,
+	int64_t iValue, CvCascUnit eUnit)
 {
 	CvWString szLine;
 
@@ -1123,19 +1142,19 @@ CvWString etx_detailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket, i
 	{
 		// a unit's own strength and moves render as the stat glyphs, the way the unit bar shows them ("+3<strength>")
 		const int iSymbol = gDLL->getSymbolID((entry.family == MODFAM_STRENGTH) ? STRENGTH_CHAR : MOVES_CHAR);
-		szLine = etx_signedMagnitudeOf(entry, iValue, bAuthored) + CvWString::format(L"%c", iSymbol);
+		szLine = etx_signedMagnitudeOf(entry, iValue, bAuthored, eUnit) + CvWString::format(L"%c", iSymbol);
 	}
 	else if (entry.family == MODFAM_PROPERTY && entry.propertyFk >= 0 && entry.unit == CASC_UNIT_FLAT
 	      && GC.getPropertyInfo((PropertyTypes)entry.propertyFk).getChar() > 0)
 	{
 		// a property with a font glyph renders as it, the way the city bar shows crime or disease ("-4<crime>");
 		// the glyph slot is 0 inside the load window, where the name stays (see etx_channelLabel)
-		szLine = etx_signedMagnitudeOf(entry, iValue, bAuthored)
+		szLine = etx_signedMagnitudeOf(entry, iValue, bAuthored, eUnit)
 			+ CvWString::format(L"%c", GC.getPropertyInfo((PropertyTypes)entry.propertyFk).getChar());
 	}
 	else
 	{
-		szLine = etx_signedMagnitudeOf(entry, iValue, bAuthored) + L" " + etx_entryName(entry);
+		szLine = etx_signedMagnitudeOf(entry, iValue, bAuthored, eUnit) + L" " + etx_entryName(entry);
 	}
 
 	// the deposit's target: a named-entity key renders its resolved name; a plural object-target its token.

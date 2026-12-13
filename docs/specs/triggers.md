@@ -82,6 +82,14 @@ read by the one verb parser (`triggersParseActionKey`) and applied by the one di
 ([json.md §1](json/01-the-big-picture.md)). The roll is the outcome system's; the action, its parse and its
 dispatch are the language's. A verb an action carries that cannot land where it is applied, or that the parse could
 not read, is counted unapplied, so no plane's report claims more than happened.
+⛔ **A FAMILY IS A VALUE, NEVER A VERB — no family gets an applier of its own.** A modifier family in an action
+(`culture`, `health`, `inflation`, any of them) is a deposit in its §6 address, compiled by the one §6 walk
+([json.md §1](json/01-the-big-picture.md): a non-reserved object-valued key is a family), and the values an action
+carries take three mechanisms, each over every family alike: a grant's amount is handed over once; a deposit an
+action leaves behind lands in the persisted event store the cascade reads
+([cascade §03](../cascade/03-no-staleness-no-selfheal.md)); a `duration` runs that family's timer for N turns
+([json.md §8](json/09-classification-unit-skillstagsstate-building-a.md)). The verbs are the action words
+(`destroy`, `places`, `spawns`, `fires`, `attitude`, …), and each has one applier in `CvVerbs`.
 
 ⛔ **THE MACHINE REPLACES LEGACY — IT NEVER WIDENS IT.** The goal is a FULL replacement and a **vast reduction of
 endpoints**: many scattered apply sites collapse into one. So a change that *widens a legacy apply path to
@@ -137,7 +145,14 @@ minor fire that may become a major one), and an outcome that sets off an event a
 by chance, or because something else happened, is a trigger, so there is one way to set one off.
 `"fires": "EVENT_X"` sets it off now; the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md) form
 `{ "value": "EVENT_X", "delay": 5, "chance": 50 }` sets it off after `delay` turns, with `chance` percent odds; a
-list fires several. Which party a fired trigger happens to is the engine's, as every context is
+list fires several.
+⚖ **A `fires` MAY NAME A KIND OF EVENT INSTEAD OF ONE EVENT** — `{ "category": "CATEGORY_FLAMMABILITY" }`, or a combination,
+`{ "category": { "all": ["CATEGORY_FLAMMABILITY", "CATEGORY_DISASTER"] } }` — over the events' `categories`
+([json.md §8](json/09-classification-unit-skillstagsstate-building-a.md)). The data describes the event and the
+engine picks it, as a grant's tag-combination unit is picked ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)):
+of the events carrying it whose condition holds and whose action can land in the firing context, ONE, off the
+synchronized stream. None that can land means nothing happens, and the line says so. A
+flammability trigger decides THAT a city burns; the category picks WHICH fire plays out. Which party a fired trigger happens to is the engine's, as every context is
 ([the data never targets](#choices-fires-and-quests)): the conditions say what the parties have to be, and a `fires`
 never names one.
 ⚖ **SETTING AN EVENT OFF BY HAND IS A `fires` FROM OUTSIDE THE DATA.** The Events page of the BUG options (shown
@@ -273,7 +288,8 @@ player-scoped turn event like the rest of the per-turn work
    offers `choices`.
 
 ⚖ **ONE WAY DECIDES EVERY EVENT AND WHERE IT HAPPENS: the event first, then where.** An event set off by hand or by
-a `fires` takes steps 3 and 4 exactly as the random pick does. Only the drawn event's contexts are searched, never
+a `fires` takes steps 3 and 4 exactly as the random pick does; a `fires` searches only the one context it carries
+forward, so it happens there or not at all. Only the drawn event's contexts are searched, never
 every event's, and the search tests a whole context — a city and a plot of its vicinity together — rather than
 fixing one part before testing the rest. The legacy event engine's order (every trigger's context first, then the
 pick) is not a reference.

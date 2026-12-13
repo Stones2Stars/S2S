@@ -153,6 +153,16 @@ carrying the scope. `countsAsPeak`, `actsAsCity`, `bombardable`, `zoneOfControl`
 > A BUILDING's `nukeImmune` makes its **city** immune; a plot substrate's means the **feature itself survives** the
 > blast. Separate blocks keep them separable — a single shared block would have quietly merged them.
 
+An **EVENT** has its own **`categories`** block — what kind of happening it is: `["flammability", "disaster"]`. Like a
+unit's `tags`, it is an array of strings, immutable membership carrying no value, and each key mints a
+`CATEGORY_` id. It is its own word, not `tags`, because the carrier is a different kind of entity (the rule above).
+⚖ **A CATEGORY IS AN EVENT LOOP.** The events carrying it are the candidates of one loop, and what drives the loop
+is a trigger that fires the category: `CATEGORY_FLAMMABILITY` is the fire loop, set off by the flammability property's
+trigger in a city by its value there, so the property decides WHEN a fire happens and the loop picks WHICH. A
+property's loop is named for the property, which is what links a property to its events. A
+`fires` naming a category sets off one event carrying it ([triggers.md](../triggers.md#choices-fires-and-quests)),
+and a list of events filters by it.
+
 ⛔ **The bound — does it describe THE THING, or WHERE THE THING MAY GO?**
 
 - **A CHARACTERISTIC describes the substrate itself**, intrinsically and always, including what may be done *to*
@@ -238,7 +248,7 @@ NOT `grants` (it is held-while-active, not a one-shot handout).
 > **⚖ The classification categories are RUNTIME-GENERATED INFOS ([the classification-infos registry](#8-classification--unit-skillstagsstate-building-attributes--empire-capabilities)).** Every distinct
 > authored block key mints one generated info at load — the camelCase key becomes an `INFOTYPE_NAME` id
 > (`"setScienceRate"` → `CAPABILITY_SET_SCIENCE_RATE`; prefixes `SKILL_` / `TAG_` / `ATTRIBUTE_` / `CHARACTERISTIC_` / `CAPABILITY_` /
-> `POLICY_`, [naming.md](../naming.md)) registered in the global infotype map and created as an info in its category's
+> `POLICY_` / `CATEGORY_`, [naming.md](../naming.md)) registered in the global infotype map and created as an info in its category's
 > repo — *"clear data to refer to, even if they are only in essence a boolean switch."* Nothing is authored per
 > category (no data folder): the registry derives from the union of keys across all entities
 > (`ClassificationRegistry`, minted append-only per load), and every entity's blocks resolve their names to by-id

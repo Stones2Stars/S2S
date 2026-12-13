@@ -38,6 +38,10 @@ CvWString entryDetailLine(const CvModEntry& entry, EnEdgeBucket eSubjectBucket =
 /// city): the resolved magnitude, with the `per` clause left off because the scaling is already in the number.</summary>
 CvWString entryResolvedLine(const CvModEntry& entry, int64_t iResolvedValue);
 
+///<summary>The line for an amount of the entry's channel the engine resolved it to, ×100, whatever unit the entry
+/// is authored in: a granted percent of research is that many beakers ("+120<beaker>"), json §8.</summary>
+CvWString entryResolvedAmountLine(const CvModEntry& entry, int64_t iAmount100);
+
 ///<summary>Do the game's options alone rule this entry out for the current game? Such an entry is not listed,
 /// and a game-option atom is never printed in a condition clause, because an option is fixed for the game.</summary>
 bool entryHiddenByGameOptions(const CvModEntry& entry);

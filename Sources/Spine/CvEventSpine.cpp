@@ -2296,11 +2296,11 @@ void emitReligionFounded(int iPlayer, int iReligion, int iSlotReligion, int iCit
 	eventSpine().emit(e);
 }
 
-void emitEventSetOff(int iPlayer, int iEvent)
+void emitEventSetOff(int iPlayer, int iEvent, int iCity, int iPlot)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EVENT_SET_OFF, iEvent, 0, 0, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EVENT_SET_OFF, iEvent, iCity, iPlot, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_EVENT, iEvent).addI(SPF_OWNER, iPlayer);
+	e.addI(SPF_EVENT, iEvent).addI(SPF_OWNER, iPlayer).addI(SPF_CITY, iCity).addI(SPF_PLOT, iPlot);
 	eventSpine().emit(e);
 }
 

@@ -34,9 +34,16 @@ void triggerRegisterConsumer();
 //	The choice popup's reads of a fired event's record: the text the player reads, and each choice's line and whether
 //	it is offered there. The popup only shows them; the pick goes back as a message and the engine applies it.
 struct EventTriggeredData;
+class CvTriggerAction;
+struct CvCascadeEvalCtx;
+class CvCity;
 CvWString triggerEventText(const EventTriggeredData& kRecord);
 int triggerEventChoiceCount(const EventTriggeredData& kRecord);
 CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice);
 bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice);
+///<summary>A choice's action and the context the event fired in -- its city and the evaluation there -- for the
+/// choice's help text. False when the record names no such choice, or its city or plot is gone.</summary>
+bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,
+	CvCascadeEvalCtx& ec, CvCity*& pCity);
 
 #endif // CV_TRIGGER_ENGINE_H

@@ -99,16 +99,22 @@ gold, and the amounts gold, research, food, production, culture and population),
 deltas.
 - Giving something is a `grant`, landing on the object of its own scope in the context
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
-  yet: experience, a bonus, espionage points with another player (they need the counterpart), unit support, and an
-  amount authored as a percent or on a plural target. Attitude is not a grant: it is the `attitude` action below.
+  yet: experience, a bonus, espionage points with another player (they need the counterpart), unit support, a
+  `units` entry's `count` (the parse reads only the unit, so one is granted, and the dropped count is not reported
+  to the load census), and an amount on a plural or named target (`research` onto one tech by its key) or a
+  percent of a channel other than research and food. Attitude is not a grant: it is the `attitude` action below.
 - The modifiers an event adds ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)): a
   yield on a plot or on one building, happiness and health in a city.
 - `destroy` on a bonus, feature, improvement or route.
+- Whether an action can land judges its `places` against the plot as the action's own `terraform` (applied before
+  `places`) and `destroy` (to apply before them, once it has its applier) leave it: `EVENT_VOLCANO_FORMS` clears
+  the bonus, the improvement and the terrain its volcano cannot stand on, and is refused everywhere while the check
+  reads the plot before them.
+- A choice's hover line for `terraform`: no text key names a terrain change.
 - Timed effects, `<family>: { "duration": N }` on `hurryAnger`, `occupationTime` and `anarchy`, and timed happiness
   in every city (`happiness: { "empire": { "cities": { "duration": N } } }`)
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); immobile turns are
   `grant.status.paralyze`. Legacy hurry anger N is `"hurryAnger": { "duration": 10×N }` (`HURRY_ANGER_DIVISOR`).
-- `research` lands on the research in progress; `{ "percent": N }` is N percent of its cost.
 - `spread` (the religion or corporation in context into a city, through the missionary's spread)
   ([json.md §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)).
 - `purge` through `CvUnit::performInquisition`'s removal, generalized to take a religion or a corporation, so the
@@ -139,7 +145,6 @@ deltas.
 - A `fires` with a `delay`; the `announcement`
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - The AI's pick among a fired event's `choices` ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
-- An event's help text generated from its action ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)).
 - The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
 - The per-turn random pick ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
@@ -186,6 +191,10 @@ deltas.
 - The other player an event involves fills the counterpart slot ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)),
   so `IS_FOREIGN` answers for `PREDICATE_MET_AT_PEACE` unchanged, and `HAS_MET`,
   `IS_AT_WAR` and `SHARES_BORDER` read the same slot.
+
+## After the port
+- The event loops by category ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)):
+  how each loop is driven and how it picks among its events, the fire loop on flammability first.
 
 ## Event dispositions
 - Not ported, each needing a construct of its own; whoever wants one authors it afresh: Silver Rain, Pirates of

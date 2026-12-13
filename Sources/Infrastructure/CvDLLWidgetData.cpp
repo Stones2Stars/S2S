@@ -479,6 +479,11 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &w
 	case WIDGET_HELP_FINANCE_GOLD_RESERVE:
 		break;
 
+	case WIDGET_CHOOSE_EVENT:
+		// a fired event's choice: data 1 is the choice, data 2 the record (CvDLLButtonPopup::launchEventPopup)
+		GAMETEXT.setEventChoiceHelp(szBuffer, widgetDataStruct.m_iData2, widgetDataStruct.m_iData1);
+		break;
+
 	case WIDGET_PEDIA_JUMP_TO_TECH:
 		parseTechEntryHelp(widgetDataStruct, szBuffer);
 		break;

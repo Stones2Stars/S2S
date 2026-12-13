@@ -808,8 +808,9 @@ enum SpineDomainEvent
 	SEVT_PLAYER_INIT                = 183,  // iType = iC = player -- game start
 	SEVT_NAME_CHANGE                = 184,  // iType = NameChangeKind, iA = owner, iB = entity id
 	// An EVENT was SET OFF for a player -- by hand (the debug page, WorldBuilder) or by another trigger's `fires`
-	// (docs/specs/triggers.md). It names the event and the player only: WHERE it happens is the trigger engine's to
-	// find. iType = Event, iC = player.
+	// (docs/specs/triggers.md). A `fires` carries the context it fired in forward, so the event happens there; set
+	// off by hand it names no place, and the trigger engine finds where. iType = Event, iA = the city id, iB = the
+	// plot index (both -1 when set off by hand), iC = player.
 	SEVT_EVENT_SET_OFF              = 185,
 	// A player PICKED one of a fired event's choices. The pick is the choice's INDEX in the event's list, and the
 	// record names the event and the context it fired in. iType = Event, iA = the record, iB = the choice, iC = player.
@@ -1189,7 +1190,9 @@ void emitReligionFounded(int iPlayer, int iReligion, int iSlotReligion, int iCit
 // A civic was adopted (the revolution pulse). iOldCivic = the one it displaced (-1 = an empty slot).
 void emitCivicAdopted(int iPlayer, int iCivic, int iOldCivic);
 void emitPlayerInit(int iPlayer);
-void emitEventSetOff(int iPlayer, int iEvent);
+///<summary>An event set off for a player. A `fires` passes the city and plot it fired in (the map's plot index),
+/// so the event happens there; set off by hand it has none (-1), and the engine finds where.</summary>
+void emitEventSetOff(int iPlayer, int iEvent, int iCity = -1, int iPlot = -1);
 void emitEventChoiceMade(int iPlayer, int iEvent, int iRecord, int iChoice);
 
 // The load-lifecycle bracket (event-spine.md the load-RESEED): emit STARTED before the save read begins, FINISHED

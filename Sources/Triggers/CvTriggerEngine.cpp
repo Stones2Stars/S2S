@@ -1132,10 +1132,14 @@ struct TrEventApplied
 	TrEventApplied() : iBuildings(0), iUnits(0), iPlaced(0), iAmounts(0), iFired(0), iUnapplied(0) {}
 };
 
-// `fires` sets another event off for the same player, now, through the same fact a hand fire announces. A delayed
-// fire is not applied yet and counts as unapplied; its odds are drawn here, off the synchronized stream.
-static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, TrEventApplied& kApplied)
+// `fires` sets another event off for the same player, now, through the same fact a hand fire announces, carrying
+// the city and plot it fired in forward (triggers.md). A delayed fire is not applied yet and counts as unapplied;
+// its odds are drawn here, off the synchronized stream.
+static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, const CvActionContext& context,
+	TrEventApplied& kApplied)
 {
+	const int iCity = (context.city != NULL) ? context.city->getID() : -1;
+	const int iPlot = (context.plot != NULL) ? GC.getMap().plotNum(context.plot->getX(), context.plot->getY()) : -1;
 	for (size_t i = 0; i < kAction.fires.size(); ++i)
 	{
 		const CvTriggerFire& kFire = kAction.fires[i];
@@ -1149,7 +1153,7 @@ static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, TrEv
 			continue;
 		}
 		++kApplied.iFired;
-		emitEventSetOff(iPlayer, kFire.eventId);
+		emitEventSetOff(iPlayer, kFire.eventId, iCity, iPlot);
 	}
 }
 
@@ -1208,7 +1212,7 @@ static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, con
 		++kApplied.iUnapplied;   // an event has no acting unit to spend
 	}
 	++s_iEventDepth;
-	tr_applyEventFires(kAction, iPlayer, kApplied);
+	tr_applyEventFires(kAction, iPlayer, context, kApplied);
 	--s_iEventDepth;
 }
 
@@ -1268,12 +1272,42 @@ static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec
 // the contexts the event's condition holds in and its action can land in -- each city of the player with each plot
 // of its vicinity -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
 // fired and waits on the player's pick, which a human answers in the choice popup.
-static void tr_setOffEvent(int iPlayer, int iEvent)
+// An event set off by a `fires` carries the city and plot it fired in (iCarriedCity, iCarriedPlot), and that is the
+// one context searched: it happens there or nowhere. Set off by hand it carries none (-1), and every context is.
+static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarriedPlot)
 {
 	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
 	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
 	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
 	if (pEvent == NULL || pEvent->getTriggers() == NULL) return;
+
+	// the candidate places: the carried one, or every city of the player with each plot of its vicinity
+	std::vector<TrEventContext> aCandidates;
+	if (iCarriedCity >= 0)
+	{
+		CvCity* pCarriedCity = player.getCity(iCarriedCity);
+		const CvPlot* pCarriedPlot = (iCarriedPlot >= 0) ? GC.getMap().plotByIndex(iCarriedPlot) : NULL;
+		if (pCarriedCity != NULL && pCarriedPlot != NULL)
+		{
+			TrEventContext kContext;
+			kContext.pCity = pCarriedCity;
+			kContext.pPlot = pCarriedPlot;
+			aCandidates.push_back(kContext);
+		}
+	}
+	else
+	{
+		foreach_(CvCity* pLoopCity, player.cities())
+		{
+			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
+			{
+				TrEventContext kContext;
+				kContext.pCity = pLoopCity;
+				kContext.pPlot = pLoopPlot;
+				aCandidates.push_back(kContext);
+			}
+		}
+	}
 
 	const std::vector<CvTriggerEntry*>& entries = pEvent->getTriggers()->entries();
 	for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
@@ -1281,19 +1315,15 @@ static void tr_setOffEvent(int iPlayer, int iEvent)
 		const CvTriggerEntry* pEntry = entries[iEntry];
 		const CvCascadeEvalFlags kFlags;
 		std::vector<TrEventContext> aContexts;
-		foreach_(CvCity* pLoopCity, player.cities())
+		for (size_t iCandidate = 0; iCandidate < aCandidates.size(); ++iCandidate)
 		{
-			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
-			{
-				CvCascadeEvalCtx ec;
-				tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
-				if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
-				if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, pLoopCity, pLoopPlot, ec))) continue;
-				TrEventContext kContext;
-				kContext.pCity = pLoopCity;
-				kContext.pPlot = pLoopPlot;
-				aContexts.push_back(kContext);
-			}
+			CvCity* pLoopCity = aCandidates[iCandidate].pCity;
+			const CvPlot* pLoopPlot = aCandidates[iCandidate].pPlot;
+			CvCascadeEvalCtx ec;
+			tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
+			if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+			if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, pLoopCity, pLoopPlot, ec))) continue;
+			aContexts.push_back(aCandidates[iCandidate]);
 		}
 
 		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
@@ -1461,6 +1491,18 @@ bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
 	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, pCity, pPlot, ec));
 }
 
+bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,
+	CvCascadeEvalCtx& ec, CvCity*& pCity)
+{
+	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, NULL))
+	{
+		return false;
+	}
+	pAction = &pEntry->choices[iChoice]->action;
+	return true;
+}
+
 void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 {
 	if (e.eKind != EVENTKIND_DOMAIN) return;
@@ -1547,7 +1589,7 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	// the perf/observability fact, not a grant trigger. Legacy ran the per-turn spawn inside CvCity::doTurn within
 	// CvPlayer::doTurn, so the player boundary is the ordering-faithful grain.
 	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); } break;
-	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType); break;
+	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType, e.iA, e.iB); break;
 	case SEVT_EVENT_CHOICE_MADE: tr_applyEventChoice(e.iC, e.iA, e.iB); break;
 	// The city GREW -- its own plot's feature may have a population threshold it has now crossed.
 	// iC = owner, iSrcLoc = city. Withheld during the save read like every other apply: the saved plot already

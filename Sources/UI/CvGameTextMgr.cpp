@@ -34,6 +34,9 @@
 #include "Infos/CvEspionageMissionInfo.h"  // the mission whose cost the espionage census decomposes
 #include "CvClassificationBlock.h"   // the §8/§9 block appendClassificationLines walks
 #include "UI/CvEntryText.h"           // entryDetailLine -- the ONE per-entry renderer
+#include "Infos/CvTriggers.h"         // CvTriggerAction -- an event choice's verbs
+#include "Engine/CvVerbs.h"           // grantedAmount -- what a grant amount hands over where it lands
+#include "Triggers/CvTriggerEngine.h" // triggerEventChoiceAction -- a choice's action and its context
 #include "Python/CyTeam.h"            // the controller reads the tech hover prints
 #include "Python/CyPlayer.h"
 #include "Enabler/CvEnablerKernel.h"  // operatingBuildings -- the enabler's OWN active/obsolete verdict
@@ -4910,6 +4913,7 @@ enum GrantRegistry
 	GRANTREG_BUILDING,
 	GRANTREG_PROMOTION,
 	GRANTREG_SPECIALIST,
+	GRANTREG_UNIT,
 };
 
 //	A granted id resolved through the registry its bucket names.
@@ -4935,6 +4939,8 @@ static CvWString gt_grantedEntityName(int eRegistry, int iId)
 		return (iId < GC.getNumPromotionInfos()) ? GC.getPromotionInfo((PromotionTypes)iId).getDescription() : CvWString();
 	case GRANTREG_SPECIALIST:
 		return (iId < GC.getNumSpecialistInfos()) ? GC.getSpecialistInfo((SpecialistTypes)iId).getDescription() : CvWString();
+	case GRANTREG_UNIT:
+		return (iId < GC.getNumUnitInfos()) ? GC.getUnitInfo((UnitTypes)iId).getDescription() : CvWString();
 	}
 	return CvWString();
 }
@@ -5274,10 +5280,15 @@ void CvGameTextMgr::appendGateReason(CvWStringBuffer& szBuffer, unsigned char eR
 void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& info) const
 {
 	const CvGrants* pGrants = info.consideredGrants();
-	if (pGrants == NULL)
+	if (pGrants != NULL)
 	{
-		return;
+		appendGrantLines(szBuffer, *pGrants);
 	}
+}
+
+void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvGrants& grants) const
+{
+	const CvGrants* pGrants = &grants;
 
 	//	The §5 list buckets the authored data carries, each with the registry its ids index and the heading its
 	//	entries are listed under. A bucket nothing authors renders nothing, so the table costs only its own row —
@@ -5293,6 +5304,7 @@ void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& in
 		{ "techs",       "TXT_KEY_GRANTHELP_TECHS",       GRANTREG_TECH },
 		{ "civics",      "TXT_KEY_GRANTHELP_CIVICS",      GRANTREG_CIVIC },
 		{ "buildings",   "TXT_KEY_GRANTHELP_BUILDINGS",   GRANTREG_BUILDING },
+		{ "units",       "TXT_KEY_GRANTHELP_UNITS",       GRANTREG_UNIT },
 		{ "promotions",  "TXT_KEY_GRANTHELP_PROMOTIONS",  GRANTREG_PROMOTION },
 		{ "greatPeople", "TXT_KEY_GRANTHELP_GREATPEOPLE", GRANTREG_SPECIALIST },
 	};
@@ -5342,6 +5354,133 @@ void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& in
 				szBuffer.append(entryConditionText(pCondition));
 			}
 		}
+	}
+}
+
+//	The name of one placed thing, by the registry its kind names.
+static CvWString gt_placedName(const CvTriggerPlace& place)
+{
+	switch (place.kind)
+	{
+	case TRIGGER_PLACE_BONUS:       return GC.getBonusInfo((BonusTypes)place.id).getDescription();
+	case TRIGGER_PLACE_FEATURE:     return GC.getFeatureInfo((FeatureTypes)place.id).getDescription();
+	case TRIGGER_PLACE_IMPROVEMENT: return GC.getImprovementInfo((ImprovementTypes)place.id).getDescription();
+	case TRIGGER_PLACE_TERRAIN:     return GC.getTerrainInfo((TerrainTypes)place.id).getDescription();
+	}
+	return CvWString();
+}
+
+void CvGameTextMgr::setEventChoiceHelp(CvWStringBuffer& szBuffer, int iRecord, int iChoice)
+{
+	const PlayerTypes eActivePlayer = GC.getGame().getActivePlayer();
+	if (eActivePlayer == NO_PLAYER)
+	{
+		return;
+	}
+	const CvPlayer& player = GET_PLAYER(eActivePlayer);
+	const EventTriggeredData* pRecord = player.getEventTriggered(iRecord);
+	const CvTriggerAction* pAction = NULL;
+	CvCascadeEvalCtx ec;
+	CvCity* pCity = NULL;
+	if (pRecord == NULL || !triggerEventChoiceAction(*pRecord, iChoice, pAction, ec, pCity))
+	{
+		return;
+	}
+	const CvTriggerAction& action = *pAction;
+
+	if (action.grant != NULL)
+	{
+		const CvGrants& grant = *action.grant;
+		appendGrantLines(szBuffer, grant);
+		//	each amount as the entry renderer reads it; a percent of what its channel holds reads as the amount it
+		//	comes to here (json §8)
+		const std::vector<CvModEntry*>& amounts = grant.amounts();
+		for (size_t i = 0; i < amounts.size(); ++i)
+		{
+			const CvModEntry& entry = *amounts[i];
+			if (entryHiddenByGameOptions(entry))
+			{
+				continue;
+			}
+			int iAmount = 0;
+			szBuffer.append(NEWLINE);
+			if (entry.unit == CASC_UNIT_PERCENT
+			&& CvVerbs::grantedAmount(grant, i, player, pCity, ec, true, iAmount) && iAmount != 0)
+			{
+				szBuffer.append(entryResolvedAmountLine(entry, (int64_t)iAmount * 100));
+			}
+			else
+			{
+				szBuffer.append(entryDetailLine(entry));
+			}
+		}
+		static const int iKeyGoldenAge = CvGrants::key("goldenAge");
+		if (grant.flag(iKeyGoldenAge))
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLDEN_AGE"));
+		}
+	}
+
+	//	what it places: each thing, or with `any` one of them
+	CvWString szAnyOf;
+	const char* szAnyKey = NULL;
+	for (size_t i = 0; i < action.places.size(); ++i)
+	{
+		const CvTriggerPlace& place = *action.places[i];
+		const char* szKey = NULL;
+		switch (place.kind)
+		{
+		case TRIGGER_PLACE_BONUS:       szKey = "TXT_KEY_EVENT_BONUS_GROWTH"; break;
+		case TRIGGER_PLACE_FEATURE:     szKey = "TXT_KEY_EVENT_FEATURE_GROWTH"; break;
+		case TRIGGER_PLACE_IMPROVEMENT: szKey = "TXT_KEY_EVENT_IMPROVEMENT_GROWTH"; break;
+		case TRIGGER_PLACE_TERRAIN:     break;
+		}
+		if (szKey == NULL)
+		{
+			continue;
+		}
+		const CvWString szName = gt_placedName(place);
+		if (action.placesAny)
+		{
+			if (!szAnyOf.empty())
+			{
+				szAnyOf += L" / ";
+			}
+			szAnyOf += szName;
+			szAnyKey = szKey;
+			continue;
+		}
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(szKey, szName.GetCString()));
+		if (place.enabled != NULL)
+		{
+			szBuffer.append(L" ");
+			szBuffer.append(entryConditionText(place.enabled));
+		}
+	}
+	if (!szAnyOf.empty())
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(szAnyKey, szAnyOf.GetCString()));
+	}
+
+	//	the units it brings: one of each spawn
+	for (size_t i = 0; i < action.spawns.size(); ++i)
+	{
+		const int iUnit = action.spawns[i]->unit;
+		if (iUnit >= 0 && iUnit < GC.getNumUnitInfos())
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_UNIT", 1, GC.getUnitInfo((UnitTypes)iUnit).getTextKeyWide()));
+		}
+	}
+
+	//	happy turns in the event's city
+	if (action.happinessTurns > 0 && pCity != NULL)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", GC.getTEMP_HAPPY(), action.happinessTurns, pCity->getNameKey()));
 	}
 }
 

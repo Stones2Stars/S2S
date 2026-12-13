@@ -2520,6 +2520,19 @@ The hideAndSeek rows are the unit's resolved fold.
 - *In addition %s1_txt_key_event_delay_below:  <!-- TXT_KEY_EVENT_DELAY -->
 - *Requires %s2  <!-- TXT_KEY_REQUIRES_LINK -->
 
+## `setEventChoiceHelp`
+
+The hover on a fired event's choice (`WIDGET_CHOOSE_EVENT`); the popup button carries only the choice's own line.
+Everything reads in the context the event fired in.
+
+- → `appendGrantLines` (the grant's lists, under their headings)
+- one entry line per grant amount (`+50<gold>`); a percent of research or food reads as the amount it comes to
+  there (`+120<beaker>`, [json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md))
+- *Start a Golden Age  <!-- TXT_KEY_EVENT_GOLDEN_AGE -->
+- *A source of %s1_bonus is discovered  <!-- TXT_KEY_EVENT_BONUS_GROWTH; _FEATURE_GROWTH and _IMPROVEMENT_GROWTH for the other kinds; an `any` list reads `A / B` -->
+- *Receive %d1 %s2_units  <!-- TXT_KEY_EVENT_BONUS_UNIT -->
+- *%D1<happy> in %s3_city for %d2 [NUM2:turn:turns]  <!-- TXT_KEY_EVENT_TEMP_HAPPY_CITY -->
+
 ## `setFeatureHelp`
 
 - <name of the thing>

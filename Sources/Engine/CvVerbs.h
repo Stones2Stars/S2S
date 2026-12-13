@@ -129,11 +129,20 @@ public:
 	static int expectedAmount(const CvModEntry& entry, const CvCascadeEvalCtx& ec);
 
 	///<summary>
+	/// The human amount grant entry i hands over to this player and city: a `flat` as authored; a `percent` as that
+	/// percent of what its channel holds -- the cost of the research in progress for research, the city's stored
+	/// food for food (json §8). bExpected takes a range's middle with no draw, for a text. False when the entry has
+	/// nothing to hand over here: a target, or a percent whose channel holds nothing here to take it of.
+	///</summary>
+	static bool grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& player, const CvCity* pCity,
+		const CvCascadeEvalCtx& ec, bool bExpected, int& iAmount);
+
+	///<summary>
 	/// A grant's amounts (json §5), handed over once. Each channel lands on its receiver: food, production,
 	/// culture and population on the city; gold and research on the player; espionage as points against the
 	/// counterpart team; the commerce yield split by the player's sliders. Every amount landed is appended to
 	/// `applied` as (channel key, human amount). Answers how many entries could not land here -- a target, a
-	/// percent, a channel with no receiver -- so the caller reports them.
+	/// percent with nothing to take it of, a channel with no receiver -- so the caller reports them.
 	///</summary>
 	static int handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, int eCounterpartTeam,
 		const CvCascadeEvalCtx& ec, std::vector<std::pair<int, int> >& applied);
