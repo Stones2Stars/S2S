@@ -129,9 +129,12 @@ never whether the two category lists differ.
   share, never as a list of `UNIT_` atoms: `{ "type": "TAG_NAVAL", "scope": "empire", "max": 3 }` is "at most three
   naval units".
 
-- **`CIVILIZATION_X` atom** — the empire is this civilization; the implied scope is `empire`. It is how one
-  particular empire is named, and the NPC empires are named this way: their civilizations
-  (`CIVILIZATION_NPC_BARBARIAN`, `CIVILIZATION_NPC_BEAST`, …) are static data present in every game, so a deposit or
+- **`CIVILIZATION_X` atom** — the empire is this civilization; the implied scope is `empire`. ⛔ **Only an NPC
+  civilization may be named** (`CIVILIZATION_NPC_BARBARIAN`, `CIVILIZATION_NPC_BEAST`, …): those are static data
+  present in every game, while a playable civilization is in a game only if someone picked it. An atom naming a
+  civilization whose `identity.isNpc` is not set reads false. A trigger meant for one playable civilization is
+  authored in that civilization's own `triggers`, so it exists exactly when the civilization is in the game
+  ([triggers.md](../../triggers.md#-the-scope-rule--what-the-machine-is-for)). A deposit or
   an action for the barbarians addresses the plural empire target filtered to that civilization
   (`{ "world": { "empires": { "enabled": "CIVILIZATION_NPC_BARBARIAN", … } } }`,
   [§6.1](../07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on)), with no

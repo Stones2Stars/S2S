@@ -809,6 +809,25 @@ static bool vb_holds(const CvCondition* pCondition, const CvActionContext& conte
 	return context.evalCtx != NULL && cascadeEvalCondition(pCondition, *context.evalCtx, kFlags);
 }
 
+// Whether a plural empire target's `enabled` holds for one empire: a predicate is evaluated against the target
+// (json §3.5), so that empire is the empire in context and the acting empire its counterpart.
+static bool vb_holdsForEmpire(const CvCondition* pCondition, const CvActionContext& context, const CvPlayer& target)
+{
+	if (pCondition == NULL)
+	{
+		return true;
+	}
+	if (context.evalCtx == NULL)
+	{
+		return false;
+	}
+	CvCascadeEvalCtx asked = *context.evalCtx;
+	asked.counterpart = &target.getEmpireContext();
+	asked.counterpartCity = NULL;
+	static const CvCascadeEvalFlags kFlags;
+	return cascadeEvalCondition(pCondition, cascadeCounterpartView(asked), kFlags);
+}
+
 // One placed thing onto the plot through its applier; whether the plot can hold it is the applier's rule alone.
 static bool vb_place(CvPlot& plot, const CvTriggerPlace& place, CvActionReport& report)
 {
@@ -1662,14 +1681,58 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 		{
 			pPlot = randomPlotWhere(kSpawn.anywhere, player, context.unit);
 		}
-		CvPlayer& receiver = context.unitReceiver != NULL ? *context.unitReceiver : player;
-		CvUnit* pUnit = (pPlot != NULL) ? spawn(receiver, kSpawn.unit, kSpawn.unitAI, *pPlot) : NULL;
-		if (pUnit == NULL)
+		// who receives it: the action's receiver, or through the plural address every empire `enabled` holds for
+		std::vector<CvPlayer*> receivers;
+		if (kSpawn.plural)
+		{
+			for (int iEmpire = 0; iEmpire < MAX_PLAYERS; ++iEmpire)
+			{
+				CvPlayer& empire = GET_PLAYER((PlayerTypes)iEmpire);
+				if (empire.isAlive() && vb_holdsForEmpire(kSpawn.enabled, context, empire))
+				{
+					receivers.push_back(&empire);
+				}
+			}
+		}
+		else
+		{
+			receivers.push_back(context.unitReceiver != NULL ? context.unitReceiver : &player);
+		}
+		// how many: its count entries summed, one when it authors none
+		int iCount = 1;
+		if (!kSpawn.count.empty())
+		{
+			const CvCascadeEvalCtx kNoContext;
+			const CvCascadeEvalCtx& ec = (context.evalCtx != NULL) ? *context.evalCtx : kNoContext;
+			int iCount100 = 0;
+			for (size_t iEntry = 0; iEntry < kSpawn.count.size(); ++iEntry)
+			{
+				iCount100 += expectedAmount(*kSpawn.count[iEntry], ec);
+			}
+			iCount = iCount100 / 100;
+		}
+		if (pPlot == NULL || receivers.empty() || iCount <= 0)
 		{
 			++report.unapplied;
 			continue;
 		}
-		report.spawned.push_back(std::make_pair(pUnit, bToCity));
+		for (size_t iReceiver = 0; iReceiver < receivers.size(); ++iReceiver)
+		{
+			for (int iUnit = 0; iUnit < iCount; ++iUnit)
+			{
+				CvUnit* pUnit = spawn(*receivers[iReceiver], kSpawn.unit, kSpawn.unitAI, *pPlot);
+				if (pUnit == NULL)
+				{
+					++report.unapplied;
+					continue;
+				}
+				for (size_t iPromotion = 0; iPromotion < kSpawn.promotions.size(); ++iPromotion)
+				{
+					promote(*pUnit, kSpawn.promotions[iPromotion]);
+				}
+				report.spawned.push_back(std::make_pair(pUnit, bToCity));
+			}
+		}
 	}
 
 	if (action.grant != NULL)
@@ -1804,33 +1867,19 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 	}
 
 	// attitude: the counterpart's toward the empire, and with `mutual` the empire's toward the counterpart; the
-	// plural form with each empire its `enabled` holds for, asked with that empire as the counterpart
+	// plural form with each empire its `enabled` holds for, asked of that empire
 	for (size_t i = 0; i < action.attitudes.size(); ++i)
 	{
 		const CvTriggerAttitude& kAttitude = *action.attitudes[i];
 		std::vector<PlayerTypes> others;
 		if (kAttitude.plural)
 		{
-			static const CvCascadeEvalFlags kFlags;
 			for (int iOther = 0; iOther < MAX_PC_PLAYERS; ++iOther)
 			{
 				const CvPlayer& other = GET_PLAYER((PlayerTypes)iOther);
-				if (!other.isAlive() || other.getID() == player.getID())
+				if (!other.isAlive() || other.getID() == player.getID() || !vb_holdsForEmpire(kAttitude.enabled, context, other))
 				{
 					continue;
-				}
-				if (kAttitude.enabled != NULL)
-				{
-					if (context.evalCtx == NULL)
-					{
-						continue;
-					}
-					CvCascadeEvalCtx ec = *context.evalCtx;
-					ec.counterpart = &other.getEmpireContext();
-					if (!cascadeEvalCondition(kAttitude.enabled, ec, kFlags))
-					{
-						continue;
-					}
 				}
 				others.push_back(other.getID());
 			}

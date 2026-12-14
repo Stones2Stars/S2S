@@ -5499,14 +5499,33 @@ void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTr
 		szBuffer.append(gDLL->getText(szAnyKey, szAnyOf.GetCString()));
 	}
 
-	//	the units it brings: one of each spawn
+	//	the units it spawns, how many, and for whom: the player, or the empires its plural address names
 	for (size_t i = 0; i < action.spawns.size(); ++i)
 	{
-		const int iUnit = action.spawns[i]->unit;
-		if (iUnit >= 0 && iUnit < GC.getNumUnitInfos())
+		const CvTriggerSpawn& kSpawn = *action.spawns[i];
+		if (kSpawn.unit < 0 || kSpawn.unit >= GC.getNumUnitInfos())
 		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_UNIT", 1, GC.getUnitInfo((UnitTypes)iUnit).getTextKeyWide()));
+			continue;
+		}
+		int iCount = 1;
+		if (!kSpawn.count.empty())
+		{
+			int iCount100 = 0;
+			for (size_t iEntry = 0; iEntry < kSpawn.count.size(); ++iEntry)
+			{
+				iCount100 += CvVerbs::expectedAmount(*kSpawn.count[iEntry], ec);
+			}
+			iCount = iCount100 / 100;
+		}
+		szBuffer.append(NEWLINE);
+		if (kSpawn.plural)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPAWN_FOR_EMPIRES", iCount,
+				GC.getUnitInfo((UnitTypes)kSpawn.unit).getTextKeyWide(), entryConditionText(kSpawn.enabled).GetCString()));
+		}
+		else
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_UNIT", iCount, GC.getUnitInfo((UnitTypes)kSpawn.unit).getTextKeyWide()));
 		}
 	}
 

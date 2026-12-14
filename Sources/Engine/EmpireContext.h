@@ -67,6 +67,8 @@ public:
 	int  commerceRate(int eCommerce) const;   // CvPlayer::getCommercePercent (the <CHANNEL>_RATE slider counters)
 	///<summary>The gold the player has accumulated (CvPlayer::getGold) -- the TREASURY token (json §3.1).</summary>
 	int64_t treasury() const;
+	///<summary>The player's civilization (CvPlayer::getCivilizationType) -- the CIVILIZATION_ atom (json §3.4).</summary>
+	int  civilizationType() const;
 	bool teamHasTech(int eTech) const;        // GET_TEAM(player)::isHasTech -- the TECH_ atom (team is not a context)
 	int  teamProjectCount(int eProject) const;   // GET_TEAM(player)::getProjectCount -- the PROJECT_ atom
 	int  teamMemberCount() const;             // GET_TEAM(player)::getNumMembers (the TEAM counter)

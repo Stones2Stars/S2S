@@ -200,7 +200,9 @@ restricts nothing and is one. The question is whose property it is, never who is
   > `{ requires:{outcome:OUTCOME_*, plot?, unit?}, chance, <reward verbs> }`. Each effect is a verb, collision-checked
   > against the reserved words (avoiding `builds`/`provides`/`grants`/`construct`):
   > **`spawns`** `{unit, count?, unitAI?, promotions?, toCity? | toCapital? | anywhere?}`, or a list of them for several
-  > unit types at once; each unit is created holding `promotions`, a list of `PROMOTION_` ids — on the acting unit's plot by default, in the nearest
+  > unit types at once; for the action's receiver, or under the plural address
+  > `{ "world": { "empires": { …, "enabled": … } } }` for every empire its `enabled` holds for, asked of that empire
+  > (an event's barbarians: `"enabled": "CIVILIZATION_NPC_BARBARIAN"`); each unit is created holding `promotions`, a list of `PROMOTION_` ids — on the acting unit's plot by default, in the nearest
   > city, in the capital, or on a random map plot where the `anywhere` condition holds; `count` units (1 when absent; the
   > data alone decides how many, scalable by `per` such as `WORLD_SIZE_MULTIPLIER`), each given the `UNITAI_` named
   > by `unitAI`, or the engine's choice when absent; the engine places a spawn only on a plot holding no units — only

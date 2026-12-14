@@ -190,6 +190,12 @@ int cascadeCountOf(int iTypeId, const std::string& sType, CvCascScope eScope, co
 /// (CvCondition::minEntry / maxEntry) -- resolved through the one `per` resolver.</summary>
 int cascadeConditionBound(const CvModEntry* pEntry, int iLiteral, const CvCascadeEvalCtx& ctx);
 
+///<summary>The evaluation as the counterpart sees it (json §3.4): the counterpart is the empire in context and the
+/// empire its counterpart, the counterpart's city the city in context and the city its counterpart city; what is
+/// bound to the empire's city, plot group or unit is not the counterpart's. A `counterpart` node is asked in it, and
+/// a plural empire target's filter is asked in it with the target as the counterpart (json §3.5).</summary>
+CvCascadeEvalCtx cascadeCounterpartView(const CvCascadeEvalCtx& ctx);
+
 // Evaluate the condition tree against the live engine. `c == NULL` -> true (vacuous).
 bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
 

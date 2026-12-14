@@ -103,13 +103,23 @@ private:
 class CvTriggerSpawn
 {
 public:
-	CvTriggerSpawn() : unit(-1), unitAI(-1), toCity(NULL), toCapital(false), anywhere(NULL) {}
-	~CvTriggerSpawn() { delete toCity; delete anywhere; }
+	CvTriggerSpawn() : unit(-1), unitAI(-1), toCity(NULL), toCapital(false), anywhere(NULL), plural(false), enabled(NULL) {}
+	~CvTriggerSpawn();
 	int unit;               // the UNIT_ FK id
 	int unitAI;             // the UNITAI_ FK id the unit is given; -1 = the unit's own default
 	CvCondition* toCity;    // owned; NULL = not to the city, an empty group = always
 	bool toCapital;
 	CvCondition* anywhere;  // owned; NULL = not anywhere
+	///<summary>How many units, as §3.9 entries summed (`{ "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }`); owned.
+	/// Empty = one.</summary>
+	std::vector<CvModEntry*> count;
+	///<summary>The PROMOTION_ ids each spawned unit is created holding.</summary>
+	std::vector<int> promotions;
+	///<summary>The plural address `{ "world": { "empires": { …, "enabled": … } } }`: the units spawn for every
+	/// empire `enabled` holds for, asked of that empire (json §3.5: a predicate is evaluated against the target).
+	/// False = for the action's own receiver.</summary>
+	bool plural;
+	CvCondition* enabled;   // owned; the plural address's filter (NULL = every empire)
 private:
 	CvTriggerSpawn(const CvTriggerSpawn&);              // noncopyable -- owns its conditions
 	CvTriggerSpawn& operator=(const CvTriggerSpawn&);

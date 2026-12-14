@@ -482,10 +482,26 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 	}
 	for (size_t i = 0; i < action.spawns.size(); ++i)
 	{
-		const int iUnit = action.spawns[i]->unit;
-		if (iUnit >= 0)
+		const CvTriggerSpawn& kSpawn = *action.spawns[i];
+		// units spawned for other empires are not the chooser's: valued by nothing here
+		if (kSpawn.plural)
 		{
-			iValue += eca_builtWorth(GC.getUnitInfo((UnitTypes)iUnit).getProductionCost());
+			++iUnvalued;
+			continue;
+		}
+		if (kSpawn.unit >= 0)
+		{
+			int iCount = 1;
+			if (!kSpawn.count.empty() && context.evalCtx != NULL)
+			{
+				int iCount100 = 0;
+				for (size_t iEntry = 0; iEntry < kSpawn.count.size(); ++iEntry)
+				{
+					iCount100 += CvVerbs::expectedAmount(*kSpawn.count[iEntry], *context.evalCtx);
+				}
+				iCount = iCount100 / 100;
+			}
+			iValue += iCount * eca_builtWorth(GC.getUnitInfo((UnitTypes)kSpawn.unit).getProductionCost());
 		}
 	}
 	for (size_t i = 0; i < action.durations.size(); ++i)

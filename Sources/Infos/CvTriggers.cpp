@@ -177,6 +177,17 @@ CvTriggerEntry::~CvTriggerEntry()
 	}
 }
 
+CvTriggerSpawn::~CvTriggerSpawn()
+{
+	delete toCity;
+	delete anywhere;
+	delete enabled;
+	for (size_t i = 0; i < count.size(); ++i)
+	{
+		delete count[i];
+	}
+}
+
 CvTriggerQuest::~CvTriggerQuest()
 {
 	for (size_t i = 0; i < triggers.size(); ++i)
@@ -797,10 +808,53 @@ static void triggersParseSpawn(CvTriggerAction* pAction, const picojson::value& 
 		return;
 	}
 	CvTriggerSpawn* pSpawn = new CvTriggerSpawn();
-	const picojson::object& o = v.get<picojson::object>();
+	const picojson::object* pEntry = &v.get<picojson::object>();
+	// the plural address `{ "world": { "empires": { …, "enabled": … } } }`, as `attitude` takes it
+	picojson::object::const_iterator worldIt = pEntry->find("world");
+	if (worldIt != pEntry->end())
+	{
+		const picojson::value* pEmpires = (worldIt->second.is<picojson::object>()
+			&& worldIt->second.get<picojson::object>().count("empires") != 0)
+			? &worldIt->second.get<picojson::object>().find("empires")->second : NULL;
+		if (pEntry->size() != 1 || pEmpires == NULL || !pEmpires->is<picojson::object>())
+		{
+			jsonNoteUnconsumed("triggers.action.spawns", "worldNotEmpires");
+			delete pSpawn;
+			++pAction->unreadVerbs;
+			return;
+		}
+		pEntry = &pEmpires->get<picojson::object>();
+		pSpawn->plural = true;
+	}
+	const picojson::object& o = *pEntry;
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
-		if (it->first == "unit" && it->second.is<std::string>())
+		if (it->first == "enabled" && pSpawn->plural)
+		{
+			delete pSpawn->enabled;
+			pSpawn->enabled = cascadeParseCondition(it->second);
+		}
+		else if (it->first == "count")
+		{
+			jsonParseEntryLeaf(it->second, CASC_UNIT_FLAT, CASC_SCOPE_EMPIRE, pSpawn->count);
+		}
+		else if (it->first == "promotions" && it->second.is<picojson::array>())
+		{
+			const picojson::array& promotions = it->second.get<picojson::array>();
+			for (size_t i = 0; i < promotions.size(); ++i)
+			{
+				const int iPromotion = promotions[i].is<std::string>() ? jsonResolveId(promotions[i].get<std::string>()) : -1;
+				if (iPromotion >= 0)
+				{
+					pSpawn->promotions.push_back(iPromotion);
+				}
+				else
+				{
+					jsonNoteUnconsumed("triggers.action.spawns.promotions", "unresolved");
+				}
+			}
+		}
+		else if (it->first == "unit" && it->second.is<std::string>())
 		{
 			pSpawn->unit = jsonResolveId(it->second.get<std::string>());
 		}

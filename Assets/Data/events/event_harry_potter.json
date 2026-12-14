@@ -28,7 +28,7 @@
          "duration": 50,
          "reason": "TXT_KEY_EVENT_ATTITUDE_BAD",
          "mutual": false,
-         "enabled": { "all": [ { "HAS_MET": "self" }, { "counterpart": "IS_STATE_RELIGION" } ] }
+         "enabled": { "all": [ { "HAS_MET": "self" }, "IS_STATE_RELIGION" ] }
         }
        }
       }

@@ -112,15 +112,14 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
   so `destroy: self` on an event that pops on a unit disbands it.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
+- A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - Ending another event or quest.
 - A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
   Castle author none.
 - The event's contexts: a plot outside a city's vicinity, and a unit standing on one
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
-- The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
-  is that civilization.
-- `spawns` takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude` does
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
+- A spawn is created on its plot whether or not the plot holds units; json §8 places a spawn only on a plot holding
+  none ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the
   empire can train, or the building whose requirements hold where it lands, carrying those tags
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md); Crusade).
@@ -132,8 +131,8 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   latitude, corporation headquarters (`IS_HEADQUARTERS`), plot owner (`IS_OWNED`) and another player or team
   (`IS_FOREIGN`, `{ "IS_FOREIGN": "team" }`) are registry entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
   `foldTargets` set like `IS_WATER`.
-- A count authored as `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }` on a `spawns` or a granted unit (Blackbeard,
-  Henry Morgan, Crusade), and a token `max` on a `spread` (`DEFAULT_PLAYER_COUNT`), are read as the entry they are.
+- A count authored as `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }` on a granted unit (Crusade), and a token
+  `max` on a `spread` (`DEFAULT_PLAYER_COUNT`), are read as the entry they are.
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.

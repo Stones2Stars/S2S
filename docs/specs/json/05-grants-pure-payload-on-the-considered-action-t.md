@@ -51,8 +51,9 @@
 >   change a record its holder keeps -- the amount, the turns left and the reason -- never folded into the AI's
 >   memory counts;
 >   `"mutual": false` changes only the counterpart's attitude toward the carrier; the reason is the text the
->   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, filtered by its
->   `enabled`, it changes the attitude with each of them ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
+>   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, it changes the
+>   attitude with each empire its `enabled` holds for, asked of that empire (the target is the empire in context
+>   and the carrier its counterpart, [§3.5](03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)) ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
 >   where that declaration is allowed) / **`forcePeace`** (`"forcePeace": true` — the carrier and its counterpart
 >   make peace, the vote effect's own name; it can land only where that peace is allowed) /
 >   **`spread`** (`"spread": { "religion": 100 }` — the unit's [§9 `spread`](10-auxiliary-bespoke-sections.md) block

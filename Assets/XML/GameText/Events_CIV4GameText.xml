@@ -15874,4 +15874,8 @@
 		<Tag>TXT_KEY_EVENT_QUEST_FAIL</Tag>
 		<English>  Fails when: %s1</English>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_SPAWN_FOR_EMPIRES</Tag>
+		<English>[ICON_BULLET]%d1 [COLOR_UNIT_TEXT]%s2_units[COLOR_REVERT] appear for %s3</English>
+	</TEXT>
 </Civ4GameText>

@@ -120,7 +120,7 @@ const char* cascadeSpellPredKind(CvCascPredKind ePredKind)
 static CvCascScope cp_impliedScope(const std::string& t)
 {
 	if (cp_starts(t, "TECH_")) return CASC_SCOPE_TEAM;
-	if (cp_starts(t, "CIVIC_") || cp_starts(t, "HERITAGE_")
+	if (cp_starts(t, "CIVIC_") || cp_starts(t, "HERITAGE_") || cp_starts(t, "CIVILIZATION_")
 	 || cp_starts(t, "BUILDINGGROUP_") || cp_starts(t, "UNITCOMBAT_")) return CASC_SCOPE_EMPIRE;
 	return CASC_SCOPE_CITY;
 }
@@ -139,7 +139,7 @@ static bool cp_isTypeRef(const std::string& n)
 	    || cp_starts(n, "BONUS_") || cp_starts(n, "MAPCATEGORY_") || cp_starts(n, "FEATURE_") || cp_starts(n, "TERRAIN_")
 	    || cp_starts(n, "IMPROVEMENT_") || cp_starts(n, "ROUTE_") || cp_starts(n, "VICTORY_") || cp_starts(n, "UNIT_")
 	    || cp_starts(n, "GAMEOPTION_") || cp_starts(n, "PROPERTY_") || cp_starts(n, "PROMOTION_")
-	    || cp_starts(n, "BUILDINGGROUP_") || cp_starts(n, "UNITCOMBAT_");
+	    || cp_starts(n, "BUILDINGGROUP_") || cp_starts(n, "UNITCOMBAT_") || cp_starts(n, "CIVILIZATION_");
 }
 
 // ---- node builders (FK resolution via jsonResolveId -- unresolved ids land in the load-time diagnostics) --------

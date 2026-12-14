@@ -9,6 +9,7 @@
 #include "Conditions/CvConditionEval.h"
 #include "CvGate.h"              // cascadeGateOk -- the entity-level enabled/disabled pair
 #include "CvBuildingInfo.h"      // isEmpireLevel -- the atom implied-scope override (docs/specs/enabler.md §2 (empire-level buildings))
+#include "CvCivilizationInfo.h"  // isNpc -- a CIVILIZATION_ atom names an NPC civilization only (json §3.4)
 #include "CvFoldTargetInfo.h"    // FoldTargets -- what a generalized plot predicate MEANS (json.md §3.5)
 #include "Tally/CvTally.h"
 #include "AI/CvPlayerAI.h"          // GET_PLAYER
@@ -468,6 +469,12 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	// hide. Model: "pretend the resource/civic is present" -- a positive requirement is satisfied. STRICT gates
 	// (bTestVisible=false) never set testVisible, so the buildable-now set is unchanged.
 	if (f.testVisible && (en_starts(t, "BONUS_") || en_starts(t, "CIVIC_"))) return true;
+	// CIVILIZATION_X (json §3.4): the empire in context is that civilization, and only an NPC one may be named
+	if (en_starts(t, "CIVILIZATION_"))
+	{
+		return a->id >= 0 && ctx.empireContext != NULL && GC.getCivilizationInfo((CivilizationTypes)a->id).isNpc()
+			&& ctx.empireContext->civilizationType() == a->id;
+	}
 	if (en_starts(t, "PROPERTY_") || t == "NET_HAPPINESS" || t == "NET_HEALTH")
 	{
 		const int val = ev_countOf(ctx, a);
@@ -805,9 +812,7 @@ int cascadeCountCityReligions(const CvCondition* filter, const CvCascadeEvalCtx&
 
 static bool ev_evalGroup(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
 
-// The evaluation as the counterpart sees it (json §3.4): the other empire is the empire in context, ours its
-// counterpart, and its city the one in context; what is bound to our city, plot group or unit is not its.
-static CvCascadeEvalCtx ev_counterpartCtx(const CvCascadeEvalCtx& ctx)
+CvCascadeEvalCtx cascadeCounterpartView(const CvCascadeEvalCtx& ctx)
 {
 	CvCascadeEvalCtx counterpartCtx = ctx;
 	counterpartCtx.empireContext = ctx.counterpart;
@@ -830,7 +835,7 @@ bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, con
 	if (c->kind == CASC_COND_PREDICATE) return ev_evalPredicate(ctx, flags, c);
 	if (c->asCounterpart)
 	{
-		return ctx.counterpart != NULL && ev_evalGroup(c, ev_counterpartCtx(ctx), flags);
+		return ctx.counterpart != NULL && ev_evalGroup(c, cascadeCounterpartView(ctx), flags);
 	}
 	return ev_evalGroup(c, ctx, flags);
 }
