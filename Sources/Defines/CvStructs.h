@@ -503,6 +503,9 @@ struct EventTriggeredData
 	// as an occurrence; NO_EVENT for a building's or a quest's choices.
 	int m_iEntry;
 	CvString m_szCarrier;
+	///<summary>Whose city m_iCityId is: the event's target may be another player's city (triggers.md). NO_PLAYER =
+	/// the record's own player.</summary>
+	PlayerTypes m_eCityOwner;
 
 	EventTriggeredData()
 		: m_iId(0)
@@ -520,6 +523,7 @@ struct EventTriggeredData
 		, m_eBuilding(NO_BUILDING)
 		, m_bExpired(false)
 		, m_iEntry(0)
+		, m_eCityOwner(NO_PLAYER)
 	{}
 
 	int getID() const;
@@ -541,6 +545,11 @@ struct QuestData
 	int m_iApplications;    // how many times its entries have applied (json §3.1, APPLICATIONS)
 	PlayerTypes m_eOtherPlayer;   // the counterpart of its context; NO_PLAYER = none
 	ReligionTypes m_eReligion;    // the religion of its context; NO_RELIGION = none
+	///<summary>The tile of its target when the event's city was another player's (triggers.md: a quest on a target
+	/// follows it): the city is whichever stands there now, whoever holds it. -1 = its city is the empire's own,
+	/// m_iCityId.</summary>
+	int m_iTargetX;
+	int m_iTargetY;
 
 	QuestData()
 		: m_iQuest(-1)
@@ -551,6 +560,8 @@ struct QuestData
 		, m_iApplications(0)
 		, m_eOtherPlayer(NO_PLAYER)
 		, m_eReligion(NO_RELIGION)
+		, m_iTargetX(-1)
+		, m_iTargetY(-1)
 	{}
 
 	void read(FDataStreamBase* pStream);

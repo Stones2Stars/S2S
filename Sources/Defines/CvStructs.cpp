@@ -105,6 +105,7 @@ void EventTriggeredData::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iEntry);
 	m_szCarrier.clear();
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData", m_szCarrier);
+	WRAPPER_READ(wrapper, "EventTriggeredData", (int*)&m_eCityOwner);
 
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
@@ -135,6 +136,7 @@ void EventTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szGlobalText);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iEntry);
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szCarrier);
+	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_eCityOwner);
 
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
@@ -153,6 +155,8 @@ void QuestData::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "QuestData", &m_iApplications);
 	WRAPPER_READ(wrapper, "QuestData", (int*)&m_eOtherPlayer);
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "QuestData", REMAPPED_CLASS_TYPE_RELIGIONS, (int*)&m_eReligion);
+	WRAPPER_READ(wrapper, "QuestData", &m_iTargetX);
+	WRAPPER_READ(wrapper, "QuestData", &m_iTargetY);
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
 
@@ -170,6 +174,8 @@ void QuestData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "QuestData", m_iApplications);
 	WRAPPER_WRITE(wrapper, "QuestData", m_eOtherPlayer);
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "QuestData", REMAPPED_CLASS_TYPE_RELIGIONS, m_eReligion);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iTargetX);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iTargetY);
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
 

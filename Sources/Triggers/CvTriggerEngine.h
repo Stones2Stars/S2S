@@ -41,6 +41,9 @@ class CvPlot;
 CvWString triggerEventText(const EventTriggeredData& kRecord);
 ///<summary>The picture the record's event shows in its popup (`ui.art.image`); empty when it has none.</summary>
 const char* triggerEventImage(const EventTriggeredData& kRecord);
+///<summary>The city the record's event happened at -- its target, whoever's it is -- or NULL when it involved none
+/// or the city is gone.</summary>
+CvCity* triggerEventCity(const EventTriggeredData& kRecord);
 int triggerEventChoiceCount(const EventTriggeredData& kRecord);
 CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice);
 bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice);

@@ -1456,7 +1456,7 @@ static CvActionContext tr_eventActionCtx(int iPlayer, int iEvent, const TrEventC
 	return context;
 }
 
-static void tr_askQuests(int iPlayer, int iFacts);
+static void tr_askQuests(int iPlayer, int iFacts, int iTargetTile);
 
 // THE QUEST IS PLACED (triggers.md): the empire holds it, with the city and plot the action happened in as its
 // context. Its free promotions complete the relation for the units already standing in the empire's cities, as a
@@ -1473,6 +1473,12 @@ static void tr_placeQuest(int iPlayer, const CvTriggerQuest& kQuest, const CvAct
 	kData.m_iPlotY = (context.plot != NULL) ? context.plot->getY() : -1;
 	kData.m_eOtherPlayer = (PlayerTypes)context.counterpartPlayer;
 	kData.m_eReligion = (context.evalCtx != NULL) ? (ReligionTypes)context.evalCtx->religion : NO_RELIGION;
+	// another player's city is the quest's target, followed by its tile whoever holds it (triggers.md)
+	if (context.city != NULL && context.city->getOwner() != iPlayer)
+	{
+		kData.m_iTargetX = context.city->getX();
+		kData.m_iTargetY = context.city->getY();
+	}
 	player.addQuest(kData);
 	const int iPlaced = (int)player.getQuests().size() - 1;
 
@@ -1498,7 +1504,7 @@ static void tr_placeQuest(int iPlayer, const CvTriggerQuest& kQuest, const CvAct
 	ev.addI(TF_QUEST, kQuest.index).addI(TF_CITY, kData.m_iCityId).addI(TF_FREEPROMOS, iPromoted);
 	eventSpine().emit(ev);
 	// a goal already met when the quest is placed has no fact still to come; it is asked now
-	tr_askQuests(iPlayer, QUEST_FACT_BUILDINGS | QUEST_FACT_UNITS | QUEST_FACT_TECHS | QUEST_FACT_OTHER);
+	tr_askQuests(iPlayer, QUEST_FACT_BUILDINGS | QUEST_FACT_UNITS | QUEST_FACT_TECHS | QUEST_FACT_OTHER, -1);
 }
 
 // One action of an event, applied where it fired, through the one action dispatch every plane shares (json §1).
@@ -1599,7 +1605,8 @@ static const CvTriggerEntry* tr_recordEntry(const EventTriggeredData& kRecord)
 static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, TrEventContext& kContext)
 {
 	const CvPlayer& player = GET_PLAYER(kRecord.m_ePlayer);
-	kContext.pCity = (kRecord.m_iCityId >= 0) ? player.getCity(kRecord.m_iCityId) : NULL;
+	const PlayerTypes eCityOwner = (kRecord.m_eCityOwner != NO_PLAYER) ? kRecord.m_eCityOwner : kRecord.m_ePlayer;
+	kContext.pCity = (kRecord.m_iCityId >= 0) ? GET_PLAYER(eCityOwner).getCity(kRecord.m_iCityId) : NULL;
 	kContext.pPlot = (kRecord.m_iPlotX >= 0) ? GC.getMap().plot(kRecord.m_iPlotX, kRecord.m_iPlotY) : NULL;
 	if ((kRecord.m_iCityId >= 0 && kContext.pCity == NULL) || (kRecord.m_iPlotX >= 0 && kContext.pPlot == NULL)) return false;
 	kContext.pUnit = (kRecord.m_iUnitId >= 0) ? player.getUnit(kRecord.m_iUnitId) : NULL;
@@ -1801,6 +1808,7 @@ static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTrigg
 	pRecord->m_iTurn = GC.getGame().getGameTurn();
 	pRecord->m_ePlayer = (PlayerTypes)iPlayer;
 	pRecord->m_iCityId = (kContext.pCity != NULL) ? kContext.pCity->getID() : -1;
+	pRecord->m_eCityOwner = (kContext.pCity != NULL && kContext.pCity->getOwner() != iPlayer) ? kContext.pCity->getOwner() : NO_PLAYER;
 	pRecord->m_iPlotX = (kContext.pPlot != NULL) ? kContext.pPlot->getX() : -1;
 	pRecord->m_iPlotY = (kContext.pPlot != NULL) ? kContext.pPlot->getY() : -1;
 	pRecord->m_iUnitId = (kContext.pUnit != NULL) ? kContext.pUnit->getID() : -1;
@@ -1851,12 +1859,36 @@ static int s_iQuestFactsPending = 0;
 // -- or reads something no count fact answers -- is asked in the context it was placed in. `success` is asked first;
 // the one that holds closes the quest. A quest whose city is no longer the empire's has no context to be asked in and
 // closes, unapplied.
-static void tr_askQuests(int iPlayer, int iFacts)
+static void tr_askQuests(int iPlayer, int iFacts, int iTargetTile);
+
+// A fact about a tile -- its owner, the city on it, that city's owner -- asks every player's quests that follow it
+// (triggers.md: a quest on a target follows it, and succeeds when the target's state is what it asks).
+static void tr_askQuestsOnTile(int iTile)
+{
+	if (iTile < 0) return;
+	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+	{
+		if (GET_PLAYER((PlayerTypes)iPlayer).isAlive() && !GET_PLAYER((PlayerTypes)iPlayer).getQuests().empty())
+		{
+			tr_askQuests(iPlayer, QUEST_FACT_OTHER, iTile);
+		}
+	}
+}
+
+// Whether a quest follows a tile: its target's tile, or the plot of its context.
+static bool tr_questFollows(const QuestData& kData, int iTile)
+{
+	return (kData.m_iTargetX >= 0 && GC.getMap().plotNum(kData.m_iTargetX, kData.m_iTargetY) == iTile)
+		|| (kData.m_iPlotX >= 0 && GC.getMap().plotNum(kData.m_iPlotX, kData.m_iPlotY) == iTile);
+}
+
+static void tr_askQuests(int iPlayer, int iFacts, int iTargetTile)
 {
 	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
 	if (s_iQuestAskDepth > 0)
 	{
-		s_iQuestFactsPending |= iFacts;
+		// a fact about a target arriving while quests are being asked re-asks every quest of the one being asked
+		s_iQuestFactsPending |= (iTargetTile >= 0) ? QUEST_FACT_OTHER : iFacts;
 		return;
 	}
 	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
@@ -1869,20 +1901,30 @@ static void tr_askQuests(int iPlayer, int iFacts)
 		{
 			const QuestData kData = player.getQuests()[iQuest];
 			const CvTriggerQuest* pQuest = tr_questOf(kData);
-			if (pQuest == NULL || (pQuest->bearsOn & (iFacts | QUEST_FACT_OTHER)) == 0)
+			// a fact about a tile asks the quests following that tile (triggers.md: a quest on a target follows it);
+			// any other fact the quests whose conditions read its kind
+			const bool bAsked = (pQuest != NULL) && ((iTargetTile >= 0) ? tr_questFollows(kData, iTargetTile)
+				: (pQuest->bearsOn & (iFacts | QUEST_FACT_OTHER)) != 0);
+			if (!bAsked)
 			{
 				++iQuest;
 				continue;
 			}
 			// the context it was placed in: the city, plot, counterpart and religion it held then, each only if it
-			// held one; one of those no longer in the game is a context gone
-			TrEventContext kContext((kData.m_iCityId >= 0) ? player.getCity(kData.m_iCityId) : NULL,
-				(kData.m_iPlotX >= 0) ? GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY) : NULL);
-			kContext.eCounterpart = kData.m_eOtherPlayer;
+			// held one; one of those no longer in the game is a context gone. A target -- another player's city --
+			// is followed by its tile: whichever city stands there now, and none if it was razed, is never gone.
+			const bool bTarget = kData.m_iTargetX >= 0;
+			const CvPlot* pTargetPlot = bTarget ? GC.getMap().plot(kData.m_iTargetX, kData.m_iTargetY) : NULL;
+			CvCity* pQuestCity = bTarget ? (pTargetPlot != NULL ? pTargetPlot->getPlotCity() : NULL)
+				: (kData.m_iCityId >= 0 ? player.getCity(kData.m_iCityId) : NULL);
+			TrEventContext kContext(pQuestCity, (kData.m_iPlotX >= 0) ? GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY) : NULL);
+			const bool bCounterpartGone = kData.m_eOtherPlayer != NO_PLAYER && !GET_PLAYER(kData.m_eOtherPlayer).isAlive();
+			// a target's former holder may be gone because the target was taken: the quest is still asked, without it
+			kContext.eCounterpart = (bTarget && bCounterpartGone) ? NO_PLAYER : kData.m_eOtherPlayer;
 			kContext.eReligion = kData.m_eReligion;
-			const bool bContextGone = (kData.m_iCityId >= 0 && kContext.pCity == NULL)
+			const bool bContextGone = (!bTarget && kData.m_iCityId >= 0 && kContext.pCity == NULL)
 				|| (kData.m_iPlotX >= 0 && kContext.pPlot == NULL)
-				|| (kData.m_eOtherPlayer != NO_PLAYER && !GET_PLAYER(kData.m_eOtherPlayer).isAlive());
+				|| (!bTarget && bCounterpartGone);
 			const CvTriggerEntry* pClosing = NULL;
 			bool bSucceeded = false;
 			if (!bContextGone)
@@ -1926,6 +1968,7 @@ static void tr_askQuests(int iPlayer, int iFacts)
 			}
 		}
 		iFacts = s_iQuestFactsPending;
+		iTargetTile = -1;   // what came in meanwhile are ordinary facts
 	}
 	--s_iQuestAskDepth;
 }
@@ -1947,7 +1990,9 @@ static void tr_placeContexts(const CvPlayer& player, const TrEventContext& kPlac
 	std::vector<TrEventContext>& aContexts)
 {
 	aContexts.clear();
-	const PlayerTypes ePlotOwner = (kPlace.pPlot != NULL) ? kPlace.pPlot->getOwner() : NO_PLAYER;
+	// a place at another player's city, or on a plot another player owns, is that player's: the counterpart
+	const PlayerTypes ePlotOwner = (kPlace.pCity != NULL && kPlace.pCity->getOwner() != player.getID())
+		? kPlace.pCity->getOwner() : (kPlace.pPlot != NULL) ? kPlace.pPlot->getOwner() : NO_PLAYER;
 	const bool bForeignPlot = ePlotOwner != NO_PLAYER && ePlotOwner != player.getID();
 	const bool bCounterpart = (iNeeds & (TRIGGER_NEEDS_COUNTERPART | TRIGGER_NEEDS_COUNTERPART_CITY)) != 0;
 	if (bForeignPlot && !bCounterpart)
@@ -2021,16 +2066,27 @@ static void tr_eventPlaces(const CvPlayer& player, int iNeeds, std::vector<TrEve
 	const bool bPlot = (iNeeds & TRIGGER_NEEDS_PLOT) != 0;
 	if (bCity)
 	{
-		foreach_(CvCity* pLoopCity, player.cities())
+		// the player's cities, and with a counterpart involved the other players' too: an event's target may be
+		// another player's city, which makes that player the counterpart (tr_placeContexts)
+		const bool bTargets = (iNeeds & (TRIGGER_NEEDS_COUNTERPART | TRIGGER_NEEDS_COUNTERPART_CITY)) != 0;
+		for (int iOwner = 0; iOwner < MAX_PLAYERS; ++iOwner)
 		{
-			if (!bPlot)
+			const CvPlayer& owner = GET_PLAYER((PlayerTypes)iOwner);
+			if (owner.getID() != player.getID() && (!bTargets || !owner.isAlive() || owner.isNPC()))
 			{
-				aPlaces.push_back(TrEventContext(pLoopCity, NULL));
 				continue;
 			}
-			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
+			foreach_(CvCity* pLoopCity, owner.cities())
 			{
-				aPlaces.push_back(TrEventContext(pLoopCity, pLoopPlot));
+				if (!bPlot)
+				{
+					aPlaces.push_back(TrEventContext(pLoopCity, NULL));
+					continue;
+				}
+				foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
+				{
+					aPlaces.push_back(TrEventContext(pLoopCity, pLoopPlot));
+				}
 			}
 		}
 		return;
@@ -2356,6 +2412,13 @@ CvWString triggerEventText(const EventTriggeredData& kRecord)
 	return tr_playerText(tr_pickText(pEntry->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), kContext);
 }
 
+CvCity* triggerEventCity(const EventTriggeredData& kRecord)
+{
+	if (kRecord.m_iCityId < 0) return NULL;
+	const PlayerTypes eCityOwner = (kRecord.m_eCityOwner != NO_PLAYER) ? kRecord.m_eCityOwner : kRecord.m_ePlayer;
+	return GET_PLAYER(eCityOwner).getCity(kRecord.m_iCityId);
+}
+
 const char* triggerEventImage(const EventTriggeredData& kRecord)
 {
 	// the picture is an event's (ui.art.image); a record whose carrier is no event -- a building's choices -- has none
@@ -2480,7 +2543,15 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 		break;
 	// A city ACQUIRED (conquest/trade) arrives under a new owner who may already hold granting sources, so it
 	// folds them exactly as a founded city does. iC = the NEW owner (-1 on dispose -- the fold guards it).
-	case SEVT_CITY_OWNER_ADDED: tr_foldOwnerGrantedBuildings(e.iC, e.iSrcLoc); break;
+	case SEVT_CITY_OWNER_ADDED:
+		tr_foldOwnerGrantedBuildings(e.iC, e.iSrcLoc);
+		// a city changing hands is a fact about its tile, which a quest on it as a target follows
+		if (e.iC >= 0 && e.iC < MAX_PLAYERS)
+		{
+			const CvCity* pCity = GET_PLAYER((PlayerTypes)e.iC).getCity(e.iSrcLoc);
+			if (pCity != NULL) tr_askQuestsOnTile(GC.getMap().plotNum(pCity->getX(), pCity->getY()));
+		}
+		break;
 	// iC = owner, iSrcLoc = the capital that ARRIVED. A move is REMOVED beside ADDED, so "none left" is simply
 // the absence of an ADDED fact rather than a -1 this case has to recognise.
 	case SEVT_EMPIRE_CAPITAL_ADDED: tr_resolveCapitalChanged(e.iC, e.iSrcLoc); break;
@@ -2509,10 +2580,16 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType, e.iA, e.iB); break;
 	// The facts a quest's goal reads (triggers.md: a stored quest is an ordinary consumer of the spine). iC = player.
 	case SEVT_EMPIRE_BUILDING_COUNT_ADDED:
-	case SEVT_EMPIRE_BUILDING_COUNT_REMOVED: tr_askQuests(e.iC, QUEST_FACT_BUILDINGS); break;
+	case SEVT_EMPIRE_BUILDING_COUNT_REMOVED: tr_askQuests(e.iC, QUEST_FACT_BUILDINGS, -1); break;
 	case SEVT_EMPIRE_UNIT_COUNT_ADDED:
-	case SEVT_EMPIRE_UNIT_COUNT_REMOVED:     tr_askQuests(e.iC, QUEST_FACT_UNITS); break;
-	case SEVT_EMPIRE_TECH_ADDED:             tr_askQuests(e.iC, QUEST_FACT_TECHS); break;
+	case SEVT_EMPIRE_UNIT_COUNT_REMOVED:     tr_askQuests(e.iC, QUEST_FACT_UNITS, -1); break;
+	case SEVT_EMPIRE_TECH_ADDED:             tr_askQuests(e.iC, QUEST_FACT_TECHS, -1); break;
+	// The facts about a quest's target tile: its owner and the city on it (iSrcLoc = plot); that city's new owner
+	// rides SEVT_CITY_OWNER_ADDED above, and its REMOVED twin is not asked, since the ADDED one follows.
+	case SEVT_PLOT_OWNER_ADDED:
+	case SEVT_PLOT_OWNER_REMOVED:
+	case SEVT_PLOT_CITY_ADDED:
+	case SEVT_PLOT_CITY_REMOVED:             tr_askQuestsOnTile(e.iSrcLoc); break;
 	case SEVT_EVENT_CHOICE_MADE: tr_applyEventChoice(e.iC, e.iA, e.iB); break;
 	// The city GREW -- its own plot's feature may have a population threshold it has now crossed.
 	// iC = owner, iSrcLoc = city. Withheld during the save read like every other apply: the saved plot already

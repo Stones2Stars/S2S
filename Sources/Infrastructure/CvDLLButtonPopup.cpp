@@ -694,8 +694,8 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			const EventTriggeredData* pRecord = kActivePlayer.getEventTriggered(info.getData1());
 			if (pRecord != NULL && pPopupReturn->getButtonClicked() == triggerEventChoiceCount(*pRecord))
 			{
-				CvCity* pCity = kActivePlayer.getCity(pRecord->m_iCityId);
-				if (pCity != NULL)
+				CvCity* pCity = triggerEventCity(*pRecord);
+				if (pCity != NULL && pCity->getOwner() == kActivePlayer.getID())
 				{
 					gDLL->getInterfaceIFace()->selectCity(pCity, true);
 				}
@@ -2385,7 +2385,7 @@ bool CvDLLButtonPopup::launchEventPopup(CvPopup* pPopup, CvPopupInfo &info)
 	}
 
 	// One past the last choice: open the city the event happened in, then show the popup again.
-	if (kActivePlayer.getCity(pRecord->m_iCityId) != NULL)
+	if (triggerEventCity(*pRecord) != NULL && triggerEventCity(*pRecord)->getOwner() == kActivePlayer.getID())
 	{
 		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_EXAMINE_CITY").c_str(), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), iChoices, WIDGET_GENERAL, -1, -1);
 	}
