@@ -192,6 +192,7 @@ void CvInfo::mapSections(const picojson::value& entity)
 	//	must FULLY DEFINE its output each call, and this member is ABSENT on most entities (empty = the ordinary
 	//	bucket). Without the clear, an entity would keep whatever the first pass left.
 	m_szPediaCategory = "";
+	m_szImage = "";
 	if (const picojson::object* io = jsonChildObj(o, "identity"))
 	{
 		if (jsonIdStr(*io, "description", s)) m_szTextKey        = CvWString(s.c_str());
@@ -202,7 +203,10 @@ void CvInfo::mapSections(const picojson::value& entity)
 	}
 	if (const picojson::object* ui = jsonChildObj(o, "ui"))
 		if (const picojson::object* art = jsonChildObj(*ui, "art"))
+		{
 			if (jsonIdStr(*art, "icon", s)) m_szButton = s.c_str();
+			if (jsonIdStr(*art, "image", s)) m_szImage = s.c_str();
+		}
 
 	// --- the ONE section dispatch: route each authored section to the type's composed unit (or record the gap) ---
 	bool bHasFamilyKeys = false;

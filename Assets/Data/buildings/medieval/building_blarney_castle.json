@@ -138,7 +138,8 @@
   "art": {
    "movie": {
     "defineTag": "ART_DEF_MOVIE_BLARNEY"
-   }
+   },
+   "image": "Art/event_images/BlarneyVisit.dds"
   }
  },
  "world": {

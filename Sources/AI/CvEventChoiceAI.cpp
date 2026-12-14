@@ -18,6 +18,7 @@
 #include "Infos/CvFeatureInfo.h"
 #include "Repos/InfoRepo.h"
 #include "Data/CvInfoValuation.h"
+#include "Tally/CvTally.h"           // buildingGroupMembers -- a group's value counts on each member
 
 // The turns a lasting value on a city is counted over.
 static const int ECA_HORIZON_TURNS = 20;
@@ -267,6 +268,7 @@ static int eca_depositWorth(const CvModEntry& entry, const CvActionContext& cont
 {
 	const CvPlayerAI& player = GET_PLAYER(context.player->getID());
 	static const int iBuildingsSegment = InfoValuation::keyedTargetSegment("buildings");
+	static const int iBuildingGroupsSegment = InfoValuation::keyedTargetSegment("buildingGroups");
 	static const int iCitiesSegment = InfoValuation::keyedTargetSegment("cities");
 	const int iAmount = CvVerbs::expectedAmount(entry, *context.evalCtx);
 
@@ -287,16 +289,23 @@ static int eca_depositWorth(const CvModEntry& entry, const CvActionContext& cont
 	}
 
 	int iCities = 0;
-	if (entry.targetSeg == iBuildingsSegment && entry.targetFk >= 0)
+	if ((entry.targetSeg == iBuildingsSegment || entry.targetSeg == iBuildingGroupsSegment) && entry.targetFk >= 0)
 	{
-		const BuildingTypes eBuilding = (BuildingTypes)entry.targetFk;
-		if (entry.scope == CASC_SCOPE_CITY)
+		// a group's value lands on each of its buildings, so each one the empire has counts
+		const std::vector<int> single(1, entry.targetFk);
+		const std::vector<int>& buildings = (entry.targetSeg == iBuildingsSegment)
+			? single : CvCascadeTally::buildingGroupMembers(entry.targetFk);
+		for (size_t iBuilding = 0; iBuilding < buildings.size(); ++iBuilding)
 		{
-			iCities = (context.city != NULL && context.city->hasFullyActiveBuilding(eBuilding)) ? 1 : 0;
-		}
-		else
-		{
-			iCities = player.getBuildingCount(eBuilding);
+			const BuildingTypes eBuilding = (BuildingTypes)buildings[iBuilding];
+			if (entry.scope == CASC_SCOPE_CITY)
+			{
+				iCities += (context.city != NULL && context.city->hasFullyActiveBuilding(eBuilding)) ? 1 : 0;
+			}
+			else
+			{
+				iCities += player.getBuildingCount(eBuilding);
+			}
 		}
 	}
 	else if (entry.targetSeg == iCitiesSegment || (entry.scope == CASC_SCOPE_EMPIRE && entry.targetSeg < 0))

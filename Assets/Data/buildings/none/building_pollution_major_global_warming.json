@@ -1,5 +1,10 @@
 {
  "type": "BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING",
+ "ui": {
+  "art": {
+   "image": "Art/Event_Images/globalwarming.dds"
+  }
+ },
  "requires": {
   "operate": {
    "dormant": [

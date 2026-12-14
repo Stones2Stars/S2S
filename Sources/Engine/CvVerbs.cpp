@@ -17,6 +17,7 @@
 #include "Engine/CvGameSpeedScale.h"      // the purge's compensation scales with game speed
 #include "CvBuildingInfo.h"
 #include "Infos/CvClassificationRegistry.h"   // keyId -- an action's policies are set by key
+#include "Tally/CvTally.h"                    // buildingGroupMembers -- a value left on a group lands on each member
 
 bool CvVerbs::research(CvPlayer& player, int iPoints)
 {
@@ -1435,9 +1436,8 @@ static int vb_commerceOf(ModifierFamily eFamily)
 }
 
 // A value an action leaves on one of a city's buildings, in whole units, into the store the city's read adds.
-static bool vb_depositOnBuilding(CvCity& city, const CvModEntry& entry, int iAmount, int eEvent)
+static bool vb_depositOnBuilding(CvCity& city, const CvModEntry& entry, BuildingTypes eBuilding, int iAmount, int eEvent)
 {
-	const BuildingTypes eBuilding = (BuildingTypes)entry.targetFk;
 	const int iYield = vb_yieldOf(entry.family);
 	const int iCommerce = vb_commerceOf(entry.family);
 	if (iYield >= 0)
@@ -1473,29 +1473,42 @@ static bool vb_deposit(const CvModEntry& entry, const CvActionContext& context, 
 	}
 	CvPlayer& player = *context.player;
 	static const int iBuildingsSegment = InfoValuation::keyedTargetSegment("buildings");
+	static const int iBuildingGroupsSegment = InfoValuation::keyedTargetSegment("buildingGroups");
 	static const int iCitiesSegment = InfoValuation::keyedTargetSegment("cities");
 	const bool bFlat = (entry.unit == CASC_UNIT_FLAT);
 
-	// on a building: in the city in context, or in every city of the empire
-	if (entry.targetSeg == iBuildingsSegment && entry.targetFk >= 0 && bFlat)
+	// on a building, or on each building of a group: in the city in context, or in every city of the empire
+	if ((entry.targetSeg == iBuildingsSegment || entry.targetSeg == iBuildingGroupsSegment) && entry.targetFk >= 0 && bFlat)
 	{
-		if (entry.scope == CASC_SCOPE_CITY)
+		const std::vector<int> single(1, entry.targetFk);
+		const std::vector<int>& buildings = (entry.targetSeg == iBuildingsSegment)
+			? single : CvCascadeTally::buildingGroupMembers(entry.targetFk);
+		std::vector<CvCity*> receivers;
+		if (entry.scope == CASC_SCOPE_CITY && context.city != NULL)
 		{
-			return context.city != NULL
-				&& vb_depositOnBuilding(*context.city, entry, CvVerbs::entryAmount(entry, *context.evalCtx) / 100, context.eventId);
+			receivers.push_back(context.city);
 		}
-		if (entry.scope == CASC_SCOPE_EMPIRE)
+		else if (entry.scope == CASC_SCOPE_EMPIRE)
 		{
-			bool bLanded = false;
 			foreach_(CvCity* pLoopCity, player.cities())
 			{
-				CvCascadeEvalCtx ec;
-				InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), player.getEmpireContext(), NULL, ec);
-				bLanded = vb_depositOnBuilding(*pLoopCity, entry, CvVerbs::entryAmount(entry, ec) / 100, context.eventId) || bLanded;
+				receivers.push_back(pLoopCity);
 			}
-			return bLanded;
 		}
-		return false;
+		bool bLanded = false;
+		for (size_t iReceiver = 0; iReceiver < receivers.size(); ++iReceiver)
+		{
+			CvCity& city = *receivers[iReceiver];
+			CvCascadeEvalCtx ec;
+			InfoValuation::fillEvalCtx(city.getCityContext(), player.getEmpireContext(), NULL, ec);
+			const CvCascadeEvalCtx& kAmountCtx = (&city == context.city) ? *context.evalCtx : ec;
+			const int iAmount = CvVerbs::entryAmount(entry, kAmountCtx) / 100;
+			for (size_t iBuilding = 0; iBuilding < buildings.size(); ++iBuilding)
+			{
+				bLanded = vb_depositOnBuilding(city, entry, (BuildingTypes)buildings[iBuilding], iAmount, context.eventId) || bLanded;
+			}
+		}
+		return bLanded;
 	}
 	if (entry.targetSeg >= 0 && entry.targetSeg != iCitiesSegment)
 	{

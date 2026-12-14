@@ -172,7 +172,8 @@
   espionage points with another player, a specialist, a promotion. Gold paid out (a negative amount) lands only
   from a treasury holding it, so a choice that costs more than the empire has is not offered.
 - **⚖ AN ACTION MAY ADD A MODIFIER, AND THAT DOES NOT MAKE IT A GRANT.** A per-turn change an event leaves
-  behind — a yield on a plot or on one building, extra happiness or health in a city — is a regular modifier: a
+  behind — a yield on a plot, on one building or on each building of a group, extra happiness or health in a city —
+  is a regular modifier: a
   deposit in its family's §6 address, combined like any other ([cascade](../../cascade.md)). ⛔ The test is the
   grant/modifier line of [triggers.md](../triggers.md#the-classification-that-decides-ownership): what is handed
   over once is a grant; what changes a magnitude every turn is a modifier, whatever set it off. It is left in the

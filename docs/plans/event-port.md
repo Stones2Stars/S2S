@@ -99,8 +99,7 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
   yet: an amount on a named target (`research` onto one tech by its key), and a percent of a channel other than
   research and food. Attitude is not a grant: it is the `attitude` action below.
-- The values an event leaves that have no store to land in: a value on a `buildingGroups` target (Secret
-  Knowledge), and a `flat` beside a `duration` in one scope (two authorings, read as the timer alone).
+- A `flat` beside a `duration` in one scope has no store to land in (two authorings, read as the timer alone).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
 - The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
@@ -109,8 +108,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - Ending another event or quest.
-- A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
-  Castle author none.
 - A spawn is created on its plot whether or not the plot holds units; json §8 places a spawn only on a plot holding
   none ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
@@ -126,7 +123,9 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - A finer end to a policy a resolution or an event set: an empire that no longer cares about it lets it go, where
   today a repeal ends it on every empire ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)).
 - The event loops by category ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)):
-  how each loop is driven and how it picks among its events, the fire loop on flammability first.
+  how each loop is driven and how it picks among its events, the fire loop on flammability first. Its five fire
+  events carry the legacy city-fire pictures, `Art/Event_Images/cityfire1.dds` … `cityfire5.dds`, lowest band to
+  highest, as their `ui.art.image`.
 
 ## Event dispositions
 - Not ported, each needing a construct of its own; whoever wants one authors it afresh: Silver Rain, Pirates of

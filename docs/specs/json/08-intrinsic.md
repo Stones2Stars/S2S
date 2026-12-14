@@ -73,7 +73,7 @@ Empire-agnostic self-description. Read directly — never summed or cascaded.
   **load-only metadata, no gameplay relevance** (animals/barbarians/neanderthals are technically civilizations), so
   it is intrinsic self-description, not a `policy`.
 - **`cost`** — what it costs to make (`production`, and cost sub-fields).
-- **`ui`** — interface art/sound (icons, buttons, movies, an event's popup picture `image`) · **`world`** — **on-map 3D art**: the `world.art` block
+- **`ui`** — interface art/sound (icons, buttons, movies, the popup picture `image`: an event's, or a building's whose trigger offers choices) · **`world`** — **on-map 3D art**: the `world.art` block
   carries the on-map art **tag ids** — the `ART_DEF_*` **art-define tag** plus the model / texture references it
   spans (art is more than the icon — models and textures too). **Only the tag ids live in JSON**; the art
   *definitions* stay in the ART XML (`CIV4ArtDefines_*`), resolved by `ARTFILEMGR` from the id (a `BUILDING_`/`UNIT_`

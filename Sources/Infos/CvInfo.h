@@ -77,6 +77,9 @@ public:
 	//	⚠ It is a stable authored KEY, not display text: the pedia's own bucket name, never localized. Empty
 	//	means the ORDINARY bucket, which the pedia sub-buckets by era -- absence is the default, not a value.
 	const char* getPediaCategory() const { return m_szPediaCategory; }
+	///<summary>The picture a popup about this entity shows above its text (`ui.art.image`, json §7) -- an event's, or
+	/// a building's whose trigger offers choices; empty when it authors none.</summary>
+	const char* getImage() const { return m_szImage; }
 
 	// --- the composable section units -- DATA-FREE here; a derived info that composes one overrides its pair ---
 	virtual const CvRequires*  getRequires()     const { return NULL; }   // §4.3
@@ -365,6 +368,7 @@ protected:
 
 protected:
 	CvString m_szPediaCategory;       // identity.pediaCategory -- empty = the ordinary bucket
+	CvString m_szImage;               // ui.art.image -- empty = none
 
 private:
 	CvInfo(const CvInfo&);            // noncopyable (the composed units own conditions)

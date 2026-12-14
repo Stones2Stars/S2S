@@ -293,7 +293,8 @@ else — no event-only section, no event-only key.
 ```
 Its one presentation field is the picture its popup shows above the text, `ui.art.image`
 ([json.md §7](json/08-intrinsic.md)). The popup draws, from the context and with nothing authored, the choices as a
-bullet list (a choice not offered greyed), a button that opens the event's city, and a circle on its plot.
+bullet list (a choice not offered greyed), a button that opens the event's city, and a circle on its plot. A
+building whose trigger offers choices shows its own `ui.art.image` the same way: the picture is the carrier's art.
 
 ⚖ **AN EVENT AUTHORS `weight`, NEVER `chance`.** `chance` is odds, a percentage rolled on its own; an event's
 number is its SHARE of the one random pick below, relative to the other candidates, so it carries the word for

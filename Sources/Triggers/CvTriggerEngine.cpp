@@ -248,12 +248,17 @@ static bool tr_entryHolds(const CvTriggerEntry& kEntry, const CvCascadeEvalCtx& 
 }
 
 // The payload plane of the entity a record or a quest names by its type, or NULL when the data no longer has it.
-static const CvTriggers* tr_carrierPlane(const std::string& szCarrier)
+// The entity a record or a quest names as its carrier, or NULL when the data no longer has it.
+static const CvInfo* tr_carrierInfo(const std::string& szCarrier)
 {
 	if (szCarrier.empty()) return NULL;
 	const int iId = GC.getInfoTypeForString(szCarrier.c_str(), true);
-	if (iId < 0) return NULL;
-	const CvInfo* pInfo = rjInfoForTypeConst(szCarrier, iId);
+	return (iId >= 0) ? rjInfoForTypeConst(szCarrier, iId) : NULL;
+}
+
+static const CvTriggers* tr_carrierPlane(const std::string& szCarrier)
+{
+	const CvInfo* pInfo = tr_carrierInfo(szCarrier);
 	return (pInfo != NULL) ? pInfo->getTriggers() : NULL;
 }
 
@@ -2421,10 +2426,9 @@ CvCity* triggerEventCity(const EventTriggeredData& kRecord)
 
 const char* triggerEventImage(const EventTriggeredData& kRecord)
 {
-	// the picture is an event's (ui.art.image); a record whose carrier is no event -- a building's choices -- has none
-	if (kRecord.m_szCarrier.compare(0, 6, "EVENT_") != 0) return "";
-	const CvEventInfo* pEvent = static_cast<const CvEventInfo*>(InfoRepo<CvEventInfo>::get().get(GC.getInfoTypeForString(kRecord.m_szCarrier.c_str(), true)));
-	return (pEvent != NULL) ? pEvent->getImage() : "";
+	// the picture is its carrier's art (ui.art.image): an event's, or a building's whose trigger offers choices
+	const CvInfo* pCarrier = tr_carrierInfo(kRecord.m_szCarrier);
+	return (pCarrier != NULL) ? pCarrier->getImage() : "";
 }
 
 int triggerEventChoiceCount(const EventTriggeredData& kRecord)

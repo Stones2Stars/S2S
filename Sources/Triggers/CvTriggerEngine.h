@@ -39,7 +39,8 @@ struct CvCascadeEvalCtx;
 class CvCity;
 class CvPlot;
 CvWString triggerEventText(const EventTriggeredData& kRecord);
-///<summary>The picture the record's event shows in its popup (`ui.art.image`); empty when it has none.</summary>
+///<summary>The picture the record's popup shows: its carrier's art (`ui.art.image`) -- an event's, or a building's
+/// whose trigger offers choices; empty when it has none.</summary>
 const char* triggerEventImage(const EventTriggeredData& kRecord);
 ///<summary>The city the record's event happened at -- its target, whoever's it is -- or NULL when it involved none
 /// or the city is gone.</summary>
