@@ -210,7 +210,8 @@ applies, and the quest lands on that object, the event's `self`; the data never 
 **A quest keeps the context it was placed in** — the empire, and the counterpart, religion or corporation the
 engine picked — saved with it, and its `triggers`, `success` and `fail` are asked against that same context until
 it closes: a crusade's quest goes on asking about the religion and the counterpart it started with. A quest an
-event places is held by the empire, with the city and plot the event happened in as its context: its `triggers`
+event places is held by the empire, with the city and plot the event happened in, and its counterpart and religion,
+as its context: its `triggers`
 reach a unit entering any of the empire's cities, as a trait's do, and its `success` and `fail` are asked in that
 city and plot. ⛔ **A stored quest is an ordinary consumer of the spine**: it is re-asked when a spine fact that
 bears on its conditions arrives, matched as every other entry on this plane is
@@ -218,8 +219,8 @@ bears on its conditions arrives, matched as every other entry on this plane is
 never by a sweep over every open quest each turn. Its `success` and `fail` conditions compile to the kinds of fact
 they read — a building count, a unit count, a tech — and a condition no count fact answers is re-asked on every
 fact a quest listens to. A quest is also asked when it is placed, since a goal already met has no fact still to
-come. `success` is asked first; a quest whose city is no longer the empire's has no context to be asked in and
-closes unapplied. Each step is a `[TRIGGERS/quest]` line in `Cascade.log`: placed (with the units its promotions
+come. `success` is asked first; a quest whose city is no longer the empire's, or whose counterpart is no longer in the
+game, has no context to be asked in and closes unapplied. Each step is a `[TRIGGERS/quest]` line in `Cascade.log`: placed (with the units its promotions
 reached), `succeeded`, `failed` or `lost`. It is the one thing on this plane that waits across turns, and every standing
 trigger an action leaves behind is a quest: a goal to reach, a repeatable handout, a trigger that gets worse each
 time it applies. The name is what sets it apart from an ordinary `triggers` entry, which fires and is done.
@@ -305,7 +306,11 @@ player-scoped turn event like the rest of the per-turn work
    more of something the player has.
 3. **Where?** The engine searches that event's contexts — the ones its condition needs: the player, its cities
    and units, the plots it owns or borders, and, when the condition names a counterpart, that counterpart and its
-   cities — and picks one its `trigger` holds in and its action can land in: each verb with a rule about where it
+   cities. What an entry needs is read off its conditions and verbs: a relation predicate, a `counterpart` node or a
+   relation verb needs a counterpart, and a city fact under a `counterpart` node its city; a religion-in-context
+   predicate or a `spread` naming no religion needs a religion; a unit predicate or a `promote` with no target needs
+   a unit on the plot. A plot another empire owns is that empire's, so it is searched only with that empire as the
+   counterpart. It picks one its `trigger` holds in and its action can land in: each verb with a rule about where it
    lands (a placed bonus, feature or improvement; a granted building in the city) is asked that rule there, through
    the same query its applier obeys, and an event offering `choices` needs at least one choice offered there. A
    choice is asked again when it is picked, and a pick that can no longer land is not applied. The condition describes a usable plot (`{ "BORDERS": "self" }`

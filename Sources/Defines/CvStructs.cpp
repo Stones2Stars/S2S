@@ -151,6 +151,8 @@ void QuestData::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "QuestData", &m_iPlotX);
 	WRAPPER_READ(wrapper, "QuestData", &m_iPlotY);
 	WRAPPER_READ(wrapper, "QuestData", &m_iApplications);
+	WRAPPER_READ(wrapper, "QuestData", (int*)&m_eOtherPlayer);
+	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "QuestData", REMAPPED_CLASS_TYPE_RELIGIONS, (int*)&m_eReligion);
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
 
@@ -166,6 +168,8 @@ void QuestData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "QuestData", m_iPlotX);
 	WRAPPER_WRITE(wrapper, "QuestData", m_iPlotY);
 	WRAPPER_WRITE(wrapper, "QuestData", m_iApplications);
+	WRAPPER_WRITE(wrapper, "QuestData", m_eOtherPlayer);
+	WRAPPER_WRITE_CLASS_ENUM(wrapper, "QuestData", REMAPPED_CLASS_TYPE_RELIGIONS, m_eReligion);
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
 

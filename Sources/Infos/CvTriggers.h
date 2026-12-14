@@ -327,6 +327,18 @@ private:
 	CvTriggerChoice& operator=(const CvTriggerChoice&);
 };
 
+///<summary>A part of an event's context an entry reads, read off its conditions and verbs: a counterpart (a relation
+/// predicate, a `counterpart` node, a relation verb), the counterpart's city (a city fact asked of the counterpart),
+/// a religion (a religion-in-context predicate, a `spread` naming none) and a unit (a unit predicate, a `promote`
+/// of the unit in context).</summary>
+enum CvTriggerContextNeed
+{
+	TRIGGER_NEEDS_COUNTERPART = 1,
+	TRIGGER_NEEDS_COUNTERPART_CITY = 2,
+	TRIGGER_NEEDS_RELIGION = 4,
+	TRIGGER_NEEDS_UNIT = 8
+};
+
 class CvTriggerEntry
 {
 public:
@@ -360,6 +372,9 @@ public:
 	// --- action: what it does when it fires; or the `choices` the player picks one of ---
 	CvTriggerAction action;
 	std::vector<CvTriggerChoice*> choices;      // owned
+	///<summary>The parts of an event's context this entry reads beyond its city and plot (CvTriggerContextNeed
+	/// bits): the engine searches only those, picking one of each (triggers.md, the data never targets).</summary>
+	int contextNeeds;
 
 	CvTriggerEntry();
 	~CvTriggerEntry();

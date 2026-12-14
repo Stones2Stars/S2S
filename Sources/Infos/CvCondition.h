@@ -149,6 +149,9 @@ public:
 	std::vector<CvCondition*> noneOf;    // NONE -- no child may hold
 	CvCondition* enabled;                // applies only while this holds (NULL = always)
 	CvCondition* disabled;               // suppressed while this holds (NULL = never)
+	///<summary>The `counterpart` node (json §3.4): the group is asked of the counterpart, as if it were the empire
+	/// in context, and answers false with no counterpart in hand. A group still, so every walker reads its atoms.</summary>
+	bool asCounterpart;
 
 	// --- PRESENCE (PresenceAtom, json §3.4) ---
 	std::string type;                           // an INFOTYPE id: TECH_*/BUILDING_*/BONUS_*/CIVIC_*/... (or a token)
@@ -176,7 +179,7 @@ public:
 	int id;
 
 	CvCondition()
-		: kind(CASC_COND_GROUP), enabled(NULL), disabled(NULL), scope(CASC_SCOPE_CITY), min(-1), max(-1), hasMin(false), hasMax(false),
+		: kind(CASC_COND_GROUP), enabled(NULL), disabled(NULL), asCounterpart(false), scope(CASC_SCOPE_CITY), min(-1), max(-1), hasMin(false), hasMax(false),
 		  minEntry(NULL), maxEntry(NULL), connection(CASC_CONN_NONE), predKind(CASC_PRED_UNKNOWN), id(-1) {}
 	~CvCondition();
 

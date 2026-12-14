@@ -101,8 +101,8 @@ deltas, and the values an event leaves (a yield or commerce on a building, a plo
 on a building, a city or the empire, inflation, free civilian upkeep).
 - Giving something is a `grant`, landing on the object of its own scope in the context
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
-  yet: experience and `status` (each on a unit, which an event does not have in context yet), espionage points
-  with another player (they need the counterpart), unit support, and an amount on a named target
+  yet: experience and `status` (each on the unit in context), espionage points with the counterpart, unit
+  support, and an amount on a named target
   (`research` onto one tech by its key) or a percent of a channel other than research and food. Attitude is not a
   grant: it is the `attitude` action below.
 - The values an event leaves that have no store to land in: a value on a `buildingGroups` target (Secret
@@ -111,22 +111,21 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
-- A quest keeps the counterpart, religion and corporation of the context it was placed in, and a quest placed on a
-  unit or a plot is held there (Crusade's `{ "IS_OWNED": "self" }`), with the event's contexts below. The
-  `APPLICATIONS` token reads the count a quest keeps.
+- A quest placed on a unit or a plot is held there (Crusade's `{ "IS_OWNED": "self" }`), with the event's contexts
+  below. The `APPLICATIONS` token reads the count a quest keeps.
 - `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
   so `destroy: self` on an event that pops on a unit disbands it.
 - The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
-- The engine picks a religion or a corporation for an event that is about one, into the eval context's source
-  slots, and the counterpart for which a `counterpart` node holds
-  ([json §3.4](../specs/json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)).
-- An event a choice `fires` for the counterpart runs in the same context with the roles swapped
+- A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
+- A `fires` carries forward the whole context it fired in, the counterpart, religion and unit beside the city and
+  plot, and an event a choice `fires` for the counterpart runs in the same context with the roles swapped
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - Ending another event or quest.
 - A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
   Castle author none.
-- The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity
+- The event's contexts: a plot outside a city's vicinity, and a unit standing on one
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
+- The `UNIT_LEVEL` count atom (a unit's level; Champion) is read by nothing.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
   is that civilization.
 - `spawns` takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude` does
@@ -150,9 +149,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.
-- The other player an event involves fills the counterpart slot ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)),
-  so `IS_FOREIGN` answers for `PREDICATE_MET_AT_PEACE` unchanged, and `HAS_MET`,
-  `IS_AT_WAR` and `SHARES_BORDER` read the same slot.
 
 ## After the port
 - The event loops by category ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)):

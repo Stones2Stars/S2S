@@ -812,6 +812,10 @@ CvWString entryConditionText(const CvCondition* condition)
 		return etx_presenceText(*condition);
 	case CASC_COND_GROUP:
 	default:
+		if (condition->asCounterpart)
+		{
+			return gDLL->getText("TXT_KEY_CONDITION_COUNTERPART", etx_groupText(*condition).GetCString());
+		}
 		return etx_groupText(*condition);
 	}
 }

@@ -155,7 +155,8 @@ CvTriggerChoice::~CvTriggerChoice()
 
 CvTriggerEntry::CvTriggerEntry()
 	: consideredAction(false), happeningInterval(1), condition(NULL),
-	  chanceValue(0), chancePerTypeId(-1), chancePerEach(1), chancePerScope(-1), enabled(NULL), disabled(NULL)
+	  chanceValue(0), chancePerTypeId(-1), chancePerEach(1), chancePerScope(-1), enabled(NULL), disabled(NULL),
+	  contextNeeds(0)
 {
 }
 
@@ -1456,6 +1457,137 @@ static void triggersParseAction(CvTriggerEntry* pEntry, const picojson::value& v
 	}
 }
 
+// The parts of an event's context a condition reads (CvTriggerContextNeed); bAsCounterpart is set inside a
+// `counterpart` node, where a city fact is the counterpart's city and the unit in context is not its.
+static int triggersConditionNeeds(const CvCondition* pCondition, bool bAsCounterpart)
+{
+	if (pCondition == NULL)
+	{
+		return 0;
+	}
+	int iNeeds = 0;
+	if (pCondition->kind == CASC_COND_PRESENCE)
+	{
+		if (bAsCounterpart && pCondition->scope == CASC_SCOPE_CITY)
+		{
+			iNeeds |= TRIGGER_NEEDS_COUNTERPART_CITY;
+		}
+		else if (!bAsCounterpart && pCondition->type.compare(0, 10, "PROMOTION_") == 0)
+		{
+			iNeeds |= TRIGGER_NEEDS_UNIT;
+		}
+	}
+	else if (pCondition->kind == CASC_COND_PREDICATE)
+	{
+		switch (pCondition->predKind)
+		{
+		case CASC_PRED_IS_FOREIGN:
+		case CASC_PRED_SHARES_CIVIC:
+		case CASC_PRED_HAS_MET:
+		case CASC_PRED_SHARES_BORDER:
+			iNeeds |= TRIGGER_NEEDS_COUNTERPART;
+			break;
+		case CASC_PRED_IS_AT_WAR:
+			if (pCondition->scope == CASC_SCOPE_SELF)
+			{
+				iNeeds |= TRIGGER_NEEDS_COUNTERPART;
+			}
+			break;
+		case CASC_PRED_IS_STATE_RELIGION:
+			iNeeds |= TRIGGER_NEEDS_RELIGION;
+			break;
+		case CASC_PRED_HAS_RELIGION:
+		case CASC_PRED_IS_HOLY_CITY:
+			if (pCondition->id == CASC_ID_SOURCE_SLOT)
+			{
+				iNeeds |= TRIGGER_NEEDS_RELIGION;
+			}
+			break;
+		case CASC_PRED_IS_TAG:
+		case CASC_PRED_IS_AIR:
+		case CASC_PRED_CAN_FOUND:
+			if (!bAsCounterpart)
+			{
+				iNeeds |= TRIGGER_NEEDS_UNIT;
+			}
+			break;
+		default:
+			break;
+		}
+	}
+	if (pCondition->asCounterpart)
+	{
+		iNeeds |= TRIGGER_NEEDS_COUNTERPART;
+	}
+	const bool bChildrenAsCounterpart = bAsCounterpart || pCondition->asCounterpart;
+	for (size_t i = 0; i < pCondition->all.size(); ++i)    iNeeds |= triggersConditionNeeds(pCondition->all[i], bChildrenAsCounterpart);
+	for (size_t i = 0; i < pCondition->anyOf.size(); ++i)  iNeeds |= triggersConditionNeeds(pCondition->anyOf[i], bChildrenAsCounterpart);
+	for (size_t i = 0; i < pCondition->noneOf.size(); ++i) iNeeds |= triggersConditionNeeds(pCondition->noneOf[i], bChildrenAsCounterpart);
+	iNeeds |= triggersConditionNeeds(pCondition->enabled, bChildrenAsCounterpart);
+	iNeeds |= triggersConditionNeeds(pCondition->disabled, bChildrenAsCounterpart);
+	return iNeeds;
+}
+
+static int triggersTextsNeeds(const std::vector<CvTriggerText*>& texts)
+{
+	int iNeeds = 0;
+	for (size_t i = 0; i < texts.size(); ++i)
+	{
+		iNeeds |= triggersConditionNeeds(texts[i]->enabled, false) | triggersConditionNeeds(texts[i]->disabled, false);
+	}
+	return iNeeds;
+}
+
+// The parts of an event's context an action's verbs act on: the relation verbs act between the empire and its
+// counterpart, a `spread` naming no religion spreads the one in context, and a `promote` with no target promotes the
+// unit in context. A quest keeps the context it is placed in, so what its entries read is the action's too.
+static int triggersActionNeeds(const CvTriggerAction& kAction)
+{
+	int iNeeds = 0;
+	if (kAction.war || kAction.forcePeace)
+	{
+		iNeeds |= TRIGGER_NEEDS_COUNTERPART;
+	}
+	for (size_t i = 0; i < kAction.attitudes.size(); ++i)
+	{
+		if (!kAction.attitudes[i]->plural)
+		{
+			iNeeds |= TRIGGER_NEEDS_COUNTERPART;
+		}
+	}
+	for (size_t i = 0; i < kAction.spreads.size(); ++i)
+	{
+		if (!kAction.spreads[i].corporation && kAction.spreads[i].id < 0)
+		{
+			iNeeds |= TRIGGER_NEEDS_RELIGION;
+		}
+	}
+	if (!kAction.promotePromotions.empty() && kAction.promoteUnits.empty())
+	{
+		iNeeds |= TRIGGER_NEEDS_UNIT;
+	}
+	if (kAction.quest != NULL)
+	{
+		if (kAction.quest->success != NULL) iNeeds |= kAction.quest->success->contextNeeds;
+		if (kAction.quest->fail != NULL)    iNeeds |= kAction.quest->fail->contextNeeds;
+	}
+	return iNeeds;
+}
+
+static int triggersEntryNeeds(const CvTriggerEntry& kEntry)
+{
+	int iNeeds = triggersConditionNeeds(kEntry.condition, false) | triggersConditionNeeds(kEntry.enabled, false)
+		| triggersConditionNeeds(kEntry.disabled, false) | triggersTextsNeeds(kEntry.text)
+		| triggersTextsNeeds(kEntry.announcement) | triggersActionNeeds(kEntry.action);
+	for (size_t i = 0; i < kEntry.choices.size(); ++i)
+	{
+		const CvTriggerChoice& kChoice = *kEntry.choices[i];
+		iNeeds |= triggersConditionNeeds(kChoice.enabled, false) | triggersConditionNeeds(kChoice.disabled, false)
+			| triggersTextsNeeds(kChoice.text) | triggersTextsNeeds(kChoice.announcement) | triggersActionNeeds(kChoice.action);
+	}
+	return iNeeds;
+}
+
 static CvTriggerEntry* triggersParseEntry(const picojson::value& v)
 {
 	if (!v.is<picojson::object>())
@@ -1504,6 +1636,7 @@ static CvTriggerEntry* triggersParseEntry(const picojson::value& v)
 			jsonNoteUnconsumed("triggers", it->first);   // an unknown entry key -> the census, never silent
 		}
 	}
+	pEntry->contextNeeds = triggersEntryNeeds(*pEntry);
 	return pEntry;
 }
 

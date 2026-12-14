@@ -626,6 +626,7 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	case CASC_PRED_IS_HEADQUARTERS:
 		return cityContext != NULL && (pr->id < 0 ? cityContext->isHeadquartersAny() : cityContext->isHeadquartersOf(pr->id));
 	case CASC_PRED_IS_HOLY_CITY:
+		if (pr->id == CASC_ID_SOURCE_SLOT) return cityContext != NULL && ctx.religion >= 0 && cityContext->isHolyCityOf(ctx.religion);
 		return cityContext != NULL && (pr->id < 0 ? cityContext->isHolyCityAny() : cityContext->isHolyCityOf(pr->id));
 	case CASC_PRED_IS_STATE_RELIGION_HOLY_CITY:
 		return empireContext != NULL && empireContext->stateReligion() >= 0
@@ -786,12 +787,40 @@ int cascadeCountCityReligions(const CvCondition* filter, const CvCascadeEvalCtx&
 	return iCount;
 }
 
+static bool ev_evalGroup(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
+
+// The evaluation as the counterpart sees it (json §3.4): the other empire is the empire in context, ours its
+// counterpart, and its city the one in context; what is bound to our city, plot group or unit is not its.
+static CvCascadeEvalCtx ev_counterpartCtx(const CvCascadeEvalCtx& ctx)
+{
+	CvCascadeEvalCtx counterpartCtx = ctx;
+	counterpartCtx.empireContext = ctx.counterpart;
+	counterpartCtx.counterpart = ctx.empireContext;
+	counterpartCtx.cityContext = ctx.counterpartCity;
+	counterpartCtx.counterpartCity = ctx.cityContext;
+	counterpartCtx.unit = NULL;
+	counterpartCtx.plotGroup = NULL;
+	counterpartCtx.waivedPrereqBuildings = NULL;
+	counterpartCtx.activeBuildings = NULL;
+	counterpartCtx.obsoleteBuildings = NULL;
+	counterpartCtx.vicinityProvidedBonuses = NULL;
+	return counterpartCtx;
+}
+
 bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags)
 {
 	if (c == NULL) return true;                                  // vacuously true
 	if (c->kind == CASC_COND_PRESENCE) return ev_evalPresence(ctx, flags, c);
 	if (c->kind == CASC_COND_PREDICATE) return ev_evalPredicate(ctx, flags, c);
+	if (c->asCounterpart)
+	{
+		return ctx.counterpart != NULL && ev_evalGroup(c, ev_counterpartCtx(ctx), flags);
+	}
+	return ev_evalGroup(c, ctx, flags);
+}
 
+static bool ev_evalGroup(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags)
+{
 	// ConditionGroup (json §3.4): AND(all, non-waived) ∧ OR(any, non-waived) ∧ NONE(noneOf) ∧ enabled ∧ ¬disabled.
 	for (size_t i = 0; i < c->all.size(); ++i)
 		if (!ev_isWaivedPrereq(ctx, c->all[i]) && !cascadeEvalCondition(c->all[i], ctx, flags)) return false;
@@ -823,9 +852,9 @@ static const CvCondition* ev_offendingAtom(const CvCondition* c, const CvCascade
 	{
 		return NULL;
 	}
-	if (c->kind != CASC_COND_GROUP)
+	if (c->kind != CASC_COND_GROUP || c->asCounterpart)
 	{
-		return c;                                              // a leaf IS the answer
+		return c;                                              // a leaf IS the answer; so is a node asked of the counterpart
 	}
 
 	if (bWantTrue)

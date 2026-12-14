@@ -39,7 +39,10 @@ the bound game objects. Consequences, each already implied by the model above:
   NULL everywhere else, where the relations answer FALSE. The slot belongs to no mechanic. A trade route fills it
   with its partner in the read that prices a single route (`InfoValuation::routeGatedTradeModifier`, called from
   `CvCity::totalTradeModifier`); that read also sets `civic` per civic-authored deposit, so `SHARES_CIVIC` asks the
-  partner about the deposit's own civic. ⇒ The packages never hold a route-gated deposit:
+  partner about the deposit's own civic. An event fills it with the other player it involves, and
+  `counterpartCity` with that player's city when a condition asks a city fact of the counterpart; a `counterpart`
+  node is asked on a copy with the two empires and the two cities swapped.
+  ⇒ The packages never hold a route-gated deposit:
   every other read sees the gate as closed, and the route read adds each such deposit, route by route, from the
   sources the packages' `appliedSources` record.
 - **A context that cannot answer a needed fact is a CONTEXT GAP to close** (add the forward), never a reason to

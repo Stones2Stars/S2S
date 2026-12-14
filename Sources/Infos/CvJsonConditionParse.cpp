@@ -268,6 +268,17 @@ static CvCondition* cp_parseBareString(const std::string& s);
 
 static CvCondition* cp_parseObject(const picojson::object& o)
 {
+	// 0) the counterpart node (json §3.4): its condition is asked of the other empire in context
+	const picojson::value* pCounterpart = po_get(o, "counterpart");
+	if (pCounterpart != NULL)
+	{
+		CvCondition* pGroup = cp_group();
+		pGroup->asCounterpart = true;
+		CvCondition* pChild = cascadeParseCondition(*pCounterpart);
+		if (pChild != NULL) pGroup->all.push_back(pChild);
+		return pGroup;
+	}
+
 	// 1) combinator node
 	if (po_has(o, "all") || po_has(o, "any") || po_has(o, "noneOf") || po_has(o, "enabled") || po_has(o, "disabled"))
 	{
@@ -408,9 +419,9 @@ static CvCondition* cp_parseObject(const picojson::object& o)
 		{
 			return cp_relation(cp_predKind(k), pv);
 		}
-		if (k == "HAS_RELIGION" && pv == "religion")
+		if ((k == "HAS_RELIGION" || k == "IS_HOLY_CITY") && pv == "religion")
 		{
-			CvCondition* pInContext = cp_predicate(CASC_PRED_HAS_RELIGION, "", -1, -1);
+			CvCondition* pInContext = cp_predicate(cp_predKind(k), "", -1, -1);
 			pInContext->id = CASC_ID_SOURCE_SLOT;
 			return pInContext;
 		}

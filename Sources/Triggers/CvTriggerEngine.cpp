@@ -74,7 +74,8 @@ enum GrFld
 	TF_ROLL, TF_ODDS, TF_CANDIDATES,                         // the turn's random pick: its draw against the era's odds, the events in it
 	TF_WORTH, TF_UNVALUED,                                   // the AI's pick: the chosen choice's worth in gold, the verbs it could not value
 	TF_QUEST, TF_SUCCEEDED, TF_FAILED, TF_LOST,              // a quest: its place in its carrier; how it closed (lost = its context is gone)
-	TF_PROPERTY                                              // the property whose trigger offered a choice
+	TF_PROPERTY,                                             // the property whose trigger offered a choice
+	TF_COUNTERPART                                           // the other player an event involves
 };
 static const char* tr_prefix(int evt)
 {
@@ -163,6 +164,7 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_FAILED:         return "failed";
 	case TF_LOST:           return "lost";
 	case TF_PROPERTY:       *peType = SFT_PROPERTY; return "property";
+	case TF_COUNTERPART:    *peType = SFT_PLAYER;   return "counterpart";
 	default:                return NULL;
 	}
 }
@@ -960,8 +962,24 @@ static void tr_resolveFeatureDestroy(int iOwner, int iCity)
 	}
 }
 
+///<summary>One place an event can happen (triggers.md, the data never targets): a city of the player and a plot of
+/// its vicinity, with the parts of the context the event reads -- a unit of the player's on that plot, the
+/// counterpart and its city, a religion -- tested together. A part the event does not read is none.</summary>
+struct TrEventContext
+{
+	CvCity* pCity;
+	const CvPlot* pPlot;
+	CvUnit* pUnit;                  // NULL = none
+	PlayerTypes eCounterpart;       // NO_PLAYER = none
+	CvCity* pCounterpartCity;       // NULL = none
+	ReligionTypes eReligion;        // NO_RELIGION = none
+	TrEventContext(CvCity* pPlaceCity, const CvPlot* pPlacePlot)
+		: pCity(pPlaceCity), pPlot(pPlacePlot), pUnit(NULL), eCounterpart(NO_PLAYER), pCounterpartCity(NULL),
+		  eReligion(NO_RELIGION) {}
+};
+
 static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTriggerEntry& kEntry, int iEvent,
-	CvCity* pCity, const CvPlot* pPlot);
+	const TrEventContext& kContext);
 
 // The turn's planes of a city's active buildings and of every property, the `onTurn` entries and the state-only
 // ones: each entry that holds
@@ -1074,7 +1092,7 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 
 	for (size_t i = 0; i < aOffered.size(); ++i)
 	{
-		tr_offerChoices(player.getID(), *aOffered[i].first, *aOffered[i].second, NO_EVENT, pCity, pCity->plot());
+		tr_offerChoices(player.getID(), *aOffered[i].first, *aOffered[i].second, NO_EVENT, TrEventContext(pCity, pCity->plot()));
 	}
 }
 
@@ -1317,32 +1335,53 @@ static int s_iEventDepth = 0;
 // never arrives -- the popup offers no way to close it while an option is available).
 static const int TR_EVENT_CHOICE_TURNS = 2;
 
-// One place an event can happen: a city of the player and a plot of that city's vicinity, tested together.
-struct TrEventContext
+// The parts of the context an event picked beyond its city and plot, on its line.
+static void tr_addContext(CvSpineEvent& ev, const TrEventContext& kContext)
 {
-	CvCity* pCity;
-	const CvPlot* pPlot;
-};
-
-// The evaluation for one context of an event: the city's and the player's contexts, the operating set, and the plot
-// bound as the evaluation's target.
-static void tr_fillEventCtx(const CvPlayer& player, const CvCity* pCity, const CvPlot* pPlot, CvCascadeEvalCtx& ec)
-{
-	pCity->getCityContext().fillEvalCtx(ec);
-	player.getEmpireContext().fillEvalCtx(ec);
-	EnablerKernel::wireOperatingBuildings(pCity, ec);
-	ec.target = CASC_TARGET_PLOT;
-	ec.plotContext = &pPlot->getPlotContext();
+	if (kContext.pUnit != NULL)
+	{
+		ev.addI(TF_UNIT, kContext.pUnit->getUnitType());
+	}
+	if (kContext.eCounterpart != NO_PLAYER)
+	{
+		ev.addI(TF_COUNTERPART, kContext.eCounterpart);
+	}
+	if (kContext.eReligion != NO_RELIGION)
+	{
+		ev.addI(TF_RELIGION, kContext.eReligion);
+	}
 }
 
-// Where an event's action lands: the player, the city and the plot it happens in, asked in its evaluation.
-static CvActionContext tr_eventActionCtx(int iPlayer, int iEvent, CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
+// The evaluation for one context of an event: the city's and the player's contexts, the operating set, the plot
+// bound as the evaluation's target, and the unit, counterpart and religion in context.
+static void tr_fillEventCtx(const CvPlayer& player, const TrEventContext& kContext, CvCascadeEvalCtx& ec)
+{
+	kContext.pCity->getCityContext().fillEvalCtx(ec);
+	player.getEmpireContext().fillEvalCtx(ec);
+	EnablerKernel::wireOperatingBuildings(kContext.pCity, ec);
+	ec.target = CASC_TARGET_PLOT;
+	ec.plotContext = &kContext.pPlot->getPlotContext();
+	ec.unit = kContext.pUnit;
+	ec.religion = kContext.eReligion;
+	ec.counterpart = (kContext.eCounterpart != NO_PLAYER) ? &GET_PLAYER(kContext.eCounterpart).getEmpireContext() : NULL;
+	ec.counterpartCity = (kContext.pCounterpartCity != NULL) ? &kContext.pCounterpartCity->getCityContext() : NULL;
+}
+
+// Where an event's action lands: the player, the city and the plot it happens in, the unit, and the counterpart a
+// relation verb acts toward, asked in its evaluation.
+static CvActionContext tr_eventActionCtx(int iPlayer, int iEvent, const TrEventContext& kContext, const CvCascadeEvalCtx& ec)
 {
 	CvActionContext context;
 	context.eventId = iEvent;
 	context.player = &GET_PLAYER((PlayerTypes)iPlayer);
-	context.city = pCity;
-	context.plot = GC.getMap().plot(pPlot->getX(), pPlot->getY());
+	context.city = kContext.pCity;
+	context.plot = GC.getMap().plot(kContext.pPlot->getX(), kContext.pPlot->getY());
+	context.unit = kContext.pUnit;
+	if (kContext.eCounterpart != NO_PLAYER)
+	{
+		context.counterpartPlayer = kContext.eCounterpart;
+		context.counterpartTeam = GET_PLAYER(kContext.eCounterpart).getTeam();
+	}
 	context.evalCtx = &ec;
 	return context;
 }
@@ -1362,6 +1401,8 @@ static void tr_placeQuest(int iPlayer, const CvTriggerQuest& kQuest, const CvAct
 	kData.m_iCityId = (context.city != NULL) ? context.city->getID() : -1;
 	kData.m_iPlotX = (context.plot != NULL) ? context.plot->getX() : -1;
 	kData.m_iPlotY = (context.plot != NULL) ? context.plot->getY() : -1;
+	kData.m_eOtherPlayer = (PlayerTypes)context.counterpartPlayer;
+	kData.m_eReligion = (context.evalCtx != NULL) ? (ReligionTypes)context.evalCtx->religion : NO_RELIGION;
 	player.addQuest(kData);
 	const int iPlaced = (int)player.getQuests().size() - 1;
 
@@ -1460,16 +1501,23 @@ static const CvTriggerEntry* tr_recordEntry(const EventTriggeredData& kRecord)
 	return (pPlane != NULL) ? pPlane->entryAt(kRecord.m_iEntry) : NULL;
 }
 
-// The record's context, or false when its city or plot is gone.
-static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, CvCity** ppCity, const CvPlot** ppPlot)
+// The record's context, or false when its city or plot is gone. A unit, counterpart or counterpart city gone since
+// it fired is none, so a verb that needs it no longer lands.
+static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, TrEventContext& kContext)
 {
 	const CvPlayer& player = GET_PLAYER(kRecord.m_ePlayer);
-	CvCity* pCity = player.getCity(kRecord.m_iCityId);
-	const CvPlot* pPlot = GC.getMap().plot(kRecord.m_iPlotX, kRecord.m_iPlotY);
-	if (pCity == NULL || pPlot == NULL) return false;
-	tr_fillEventCtx(player, pCity, pPlot, ec);
-	if (ppCity != NULL) *ppCity = pCity;
-	if (ppPlot != NULL) *ppPlot = pPlot;
+	kContext.pCity = player.getCity(kRecord.m_iCityId);
+	kContext.pPlot = GC.getMap().plot(kRecord.m_iPlotX, kRecord.m_iPlotY);
+	if (kContext.pCity == NULL || kContext.pPlot == NULL) return false;
+	kContext.pUnit = (kRecord.m_iUnitId >= 0) ? player.getUnit(kRecord.m_iUnitId) : NULL;
+	if (kRecord.m_eOtherPlayer != NO_PLAYER && GET_PLAYER(kRecord.m_eOtherPlayer).isAlive())
+	{
+		kContext.eCounterpart = kRecord.m_eOtherPlayer;
+		kContext.pCounterpartCity = (kRecord.m_iOtherPlayerCityId >= 0)
+			? GET_PLAYER(kRecord.m_eOtherPlayer).getCity(kRecord.m_iOtherPlayerCityId) : NULL;
+	}
+	kContext.eReligion = kRecord.m_eReligion;
+	tr_fillEventCtx(player, kContext, ec);
 	return true;
 }
 
@@ -1491,25 +1539,43 @@ static const CvTriggerText* tr_pickText(const std::vector<CvTriggerText*>& texts
 	return aHolding[iPick];
 }
 
+// The context's other player's adjective, its city's name and the religion's adjective, empty where it holds none.
+static const wchar_t* tr_counterpartAdjective(const TrEventContext& kContext)
+{
+	return (kContext.eCounterpart != NO_PLAYER) ? GET_PLAYER(kContext.eCounterpart).getCivilizationAdjectiveKey() : L"";
+}
+
+static const wchar_t* tr_counterpartCityName(const TrEventContext& kContext)
+{
+	return (kContext.pCounterpartCity != NULL) ? kContext.pCounterpartCity->getNameKey() : L"";
+}
+
+static const wchar_t* tr_religionAdjective(const TrEventContext& kContext)
+{
+	return (kContext.eReligion != NO_RELIGION) ? GC.getReligionInfo(kContext.eReligion).getAdjectiveKey() : L"";
+}
+
 // What the player an event happens to reads -- its text and a choice's line -- with the arguments the authored keys
 // are written against, in their order: the other player's adjective, the city, the unit, the religion's adjective,
 // the building, the other player's city, then the plot's terrain, improvement, bonus and route, then the
 // corporation. ⛔ `getText` is varargs, so every argument a key can name is passed; one the context does not hold
 // is empty. The bonus is the one the reading player sees.
-static CvWString tr_playerText(const CvTriggerText* pText, TeamTypes eReader, const CvCity* pCity, const CvPlot* pPlot)
+static CvWString tr_playerText(const CvTriggerText* pText, TeamTypes eReader, const TrEventContext& kContext)
 {
 	if (pText == NULL)
 	{
 		return CvWString();
 	}
+	const CvCity* pCity = kContext.pCity;
+	const CvPlot* pPlot = kContext.pPlot;
 	const BonusTypes eBonus = (pPlot != NULL) ? pPlot->getBonusType(eReader) : NO_BONUS;
 	return gDLL->getText(pText->key.c_str(),
-		L"",
+		tr_counterpartAdjective(kContext),
 		pCity != NULL ? pCity->getNameKey() : L"",
+		kContext.pUnit != NULL ? kContext.pUnit->getNameKey() : L"",
+		tr_religionAdjective(kContext),
 		L"",
-		L"",
-		L"",
-		L"",
+		tr_counterpartCityName(kContext),
 		pPlot != NULL && pPlot->getTerrainType() != NO_TERRAIN ? GC.getTerrainInfo(pPlot->getTerrainType()).getTextKeyWide() : L"",
 		pPlot != NULL && pPlot->getImprovementType() != NO_IMPROVEMENT ? GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide() : L"",
 		eBonus != NO_BONUS ? GC.getBonusInfo(eBonus).getTextKeyWide() : L"",
@@ -1519,7 +1585,7 @@ static CvWString tr_playerText(const CvTriggerText* pText, TeamTypes eReader, co
 
 // What the other players read when it happens (an `announcement`), against its own order: the empire's adjective, the
 // city, the religion's adjective, the other player's adjective, the other player's city, the corporation.
-static CvWString tr_announcementText(const CvTriggerText* pText, const CvPlayer& player, const CvCity* pCity)
+static CvWString tr_announcementText(const CvTriggerText* pText, const CvPlayer& player, const TrEventContext& kContext)
 {
 	if (pText == NULL)
 	{
@@ -1527,23 +1593,24 @@ static CvWString tr_announcementText(const CvTriggerText* pText, const CvPlayer&
 	}
 	return gDLL->getText(pText->key.c_str(),
 		player.getCivilizationAdjectiveKey(),
-		pCity != NULL ? pCity->getNameKey() : L"",
-		L"",
-		L"",
-		L"",
+		kContext.pCity != NULL ? kContext.pCity->getNameKey() : L"",
+		tr_religionAdjective(kContext),
+		tr_counterpartAdjective(kContext),
+		tr_counterpartCityName(kContext),
 		L"");
 }
 
 // The announcement goes to every other player who has met the empire, pointing at the plot where they have seen it.
-static void tr_announce(const std::vector<CvTriggerText*>& texts, const CvPlayer& player, const CvCity* pCity,
-	const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
+static void tr_announce(const std::vector<CvTriggerText*>& texts, const CvPlayer& player, const TrEventContext& kContext,
+	const CvCascadeEvalCtx& ec)
 {
 	const CvTriggerText* pText = tr_pickText(texts, ec);
 	if (pText == NULL)
 	{
 		return;
 	}
-	const CvWString szText = tr_announcementText(pText, player, pCity);
+	const CvPlot* pPlot = kContext.pPlot;
+	const CvWString szText = tr_announcementText(pText, player, kContext);
 	for (int iOther = 0; iOther < MAX_PC_PLAYERS; ++iOther)
 	{
 		const CvPlayer& other = GET_PLAYER((PlayerTypes)iOther);
@@ -1568,11 +1635,11 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice);
 // THE AI'S PICK (triggers.md, what a choice offers): every choice offered where the event fired, valued by what its
 // action does (CvEventChoiceAI), the best applied at once through the same pick a human's travels; equal values go to
 // the first. No draw: the valuation decides.
-static void tr_aiPickChoice(int iPlayer, int iEvent, const CvTriggerEntry& kEntry, int iRecord, CvCity* pCity, const CvPlot* pPlot)
+static void tr_aiPickChoice(int iPlayer, int iEvent, const CvTriggerEntry& kEntry, int iRecord, const TrEventContext& kContext)
 {
 	CvCascadeEvalCtx ec;
-	tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), pCity, pPlot, ec);
-	const CvActionContext context = tr_eventActionCtx(iPlayer, iEvent, pCity, pPlot, ec);
+	tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), kContext, ec);
+	const CvActionContext context = tr_eventActionCtx(iPlayer, iEvent, kContext, ec);
 	int iBestChoice = -1;
 	int iBestWorth = 0;
 	int iBestUnvalued = 0;
@@ -1604,16 +1671,17 @@ static void tr_aiPickChoice(int iPlayer, int iEvent, const CvTriggerEntry& kEntr
 
 // What the moment says to the player it happens to, when it offers no choice to say it in: one of the entry's texts
 // whose condition holds, as a message pointed at the plot.
-static void tr_tellPlayer(const std::vector<CvTriggerText*>& texts, const CvPlayer& player, const CvCity* pCity,
-	const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
+static void tr_tellPlayer(const std::vector<CvTriggerText*>& texts, const CvPlayer& player, const TrEventContext& kContext,
+	const CvCascadeEvalCtx& ec)
 {
 	const CvTriggerText* pText = tr_pickText(texts, ec);
 	if (pText == NULL)
 	{
 		return;
 	}
-	AddDLLMessage(player.getID(), false, GC.getEVENT_MESSAGE_TIME(), tr_playerText(pText, player.getTeam(), pCity, pPlot),
-		"AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT(), pPlot->getX(), pPlot->getY(), true, true);
+	AddDLLMessage(player.getID(), false, GC.getEVENT_MESSAGE_TIME(), tr_playerText(pText, player.getTeam(), kContext),
+		"AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT(), kContext.pPlot->getX(),
+		kContext.pPlot->getY(), true, true);
 }
 
 // AN ENTRY OFFERS ITS CHOICES (triggers.md): a record of where it happened waits on the pick -- a human answers in the
@@ -1621,7 +1689,7 @@ static void tr_tellPlayer(const std::vector<CvTriggerText*>& texts, const CvPlay
 // event's, a building's and a quest's choices travel the same way. iEvent is the event the pick closes, counted as an
 // occurrence; NO_EVENT for a building's or a quest's.
 static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTriggerEntry& kEntry, int iEvent,
-	CvCity* pCity, const CvPlot* pPlot)
+	const TrEventContext& kContext)
 {
 	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
 	EventTriggeredData* pRecord = player.addEventTriggered();
@@ -1630,40 +1698,44 @@ static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTrigg
 	pRecord->m_iEntry = kPlane.entryIndex(&kEntry);
 	pRecord->m_iTurn = GC.getGame().getGameTurn();
 	pRecord->m_ePlayer = (PlayerTypes)iPlayer;
-	pRecord->m_iCityId = pCity->getID();
-	pRecord->m_iPlotX = pPlot->getX();
-	pRecord->m_iPlotY = pPlot->getY();
+	pRecord->m_iCityId = kContext.pCity->getID();
+	pRecord->m_iPlotX = kContext.pPlot->getX();
+	pRecord->m_iPlotY = kContext.pPlot->getY();
+	pRecord->m_iUnitId = (kContext.pUnit != NULL) ? kContext.pUnit->getID() : -1;
+	pRecord->m_eOtherPlayer = kContext.eCounterpart;
+	pRecord->m_iOtherPlayerCityId = (kContext.pCounterpartCity != NULL) ? kContext.pCounterpartCity->getID() : -1;
+	pRecord->m_eReligion = kContext.eReligion;
 	CvCascadeEvalCtx ec;
-	tr_fillEventCtx(player, pCity, pPlot, ec);
-	tr_announce(kEntry.announcement, player, pCity, pPlot, ec);
+	tr_fillEventCtx(player, kContext, ec);
+	tr_announce(kEntry.announcement, player, kContext, ec);
 	if (player.isHumanPlayer())
 	{
 		player.addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, pRecord->getID()));
 	}
 	else
 	{
-		tr_aiPickChoice(iPlayer, iEvent, kEntry, pRecord->getID(), pCity, pPlot);
+		tr_aiPickChoice(iPlayer, iEvent, kEntry, pRecord->getID(), kContext);
 	}
 }
 
 // ===================== quests (triggers.md, choices, `fires` and quests) =====================
 
 // A quest's `success` or `fail` fired: its choices are offered, or its action applies and its text is told.
-static void tr_closeQuestWith(int iPlayer, const CvTriggerQuest& kQuest, const CvTriggerEntry& kEntry, CvCity* pCity,
-	const CvPlot* pPlot)
+static void tr_closeQuestWith(int iPlayer, const CvTriggerQuest& kQuest, const CvTriggerEntry& kEntry,
+	const TrEventContext& kContext)
 {
 	if (!kEntry.choices.empty())
 	{
-		tr_offerChoices(iPlayer, *kQuest.carrier, kEntry, NO_EVENT, pCity, pPlot);
+		tr_offerChoices(iPlayer, *kQuest.carrier, kEntry, NO_EVENT, kContext);
 		return;
 	}
 	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
 	CvCascadeEvalCtx ec;
-	tr_fillEventCtx(player, pCity, pPlot, ec);
+	tr_fillEventCtx(player, kContext, ec);
 	TrEventApplied kApplied;
-	tr_applyEventAction(kEntry.action, iPlayer, tr_eventActionCtx(iPlayer, NO_EVENT, pCity, pPlot, ec), kApplied);
-	tr_tellPlayer(kEntry.text, player, pCity, pPlot, ec);
-	tr_announce(kEntry.announcement, player, pCity, pPlot, ec);
+	tr_applyEventAction(kEntry.action, iPlayer, tr_eventActionCtx(iPlayer, NO_EVENT, kContext, ec), kApplied);
+	tr_tellPlayer(kEntry.text, player, kContext, ec);
+	tr_announce(kEntry.announcement, player, kContext, ec);
 }
 
 // A quest is asked again while it is being asked: an action a closing quest applies can move a count, and the fact
@@ -1699,14 +1771,18 @@ static void tr_askQuests(int iPlayer, int iFacts)
 				++iQuest;
 				continue;
 			}
-			CvCity* pCity = player.getCity(kData.m_iCityId);
-			const CvPlot* pPlot = GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY);
+			// the context it was placed in: its city and plot, and the counterpart and religion picked then; a
+			// counterpart no longer in the game is a context gone, as a lost city is
+			TrEventContext kContext(player.getCity(kData.m_iCityId), GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY));
+			kContext.eCounterpart = kData.m_eOtherPlayer;
+			kContext.eReligion = kData.m_eReligion;
+			const bool bCounterpartGone = kData.m_eOtherPlayer != NO_PLAYER && !GET_PLAYER(kData.m_eOtherPlayer).isAlive();
 			const CvTriggerEntry* pClosing = NULL;
 			bool bSucceeded = false;
-			if (pCity != NULL && pPlot != NULL)
+			if (kContext.pCity != NULL && kContext.pPlot != NULL && !bCounterpartGone)
 			{
 				CvCascadeEvalCtx ec;
-				tr_fillEventCtx(player, pCity, pPlot, ec);
+				tr_fillEventCtx(player, kContext, ec);
 				if (pQuest->success != NULL && tr_entryHolds(*pQuest->success, ec))
 				{
 					pClosing = pQuest->success;
@@ -1728,6 +1804,7 @@ static void tr_askQuests(int iPlayer, int iFacts)
 			ev.addI(TF_PLAYER, iPlayer);
 			tr_addCarrier(ev, kData.m_szCarrier);
 			ev.addI(TF_QUEST, kData.m_iQuest).addI(TF_CITY, kData.m_iCityId);
+			tr_addContext(ev, kContext);
 			if (pClosing == NULL)
 			{
 				ev.addI(TF_LOST, 1);
@@ -1739,7 +1816,7 @@ static void tr_askQuests(int iPlayer, int iFacts)
 			eventSpine().emit(ev);
 			if (pClosing != NULL)
 			{
-				tr_closeQuestWith(iPlayer, *pQuest, *pClosing, pCity, pPlot);
+				tr_closeQuestWith(iPlayer, *pQuest, *pClosing, kContext);
 			}
 		}
 		iFacts = s_iQuestFactsPending;
@@ -1756,9 +1833,81 @@ static bool tr_eventInGame(const CvInfo& kEvent)
 	return cascadeGateOk(kEvent.getGate(), ec, kFlags);
 }
 
+// A place's contexts for an entry (triggers.md, how an event is chosen, step 3): the place with one of each part the
+// entry reads -- a counterpart among the other living players and, when it reads one, a city of theirs; a founded
+// religion; a unit of the player's on the plot. A plot another empire owns is that empire's, so it is a place only
+// for an entry that reads a counterpart, with that empire as the counterpart.
+static void tr_placeContexts(const CvPlayer& player, const TrEventContext& kPlace, int iNeeds,
+	std::vector<TrEventContext>& aContexts)
+{
+	aContexts.clear();
+	const PlayerTypes ePlotOwner = kPlace.pPlot->getOwner();
+	const bool bForeignPlot = ePlotOwner != NO_PLAYER && ePlotOwner != player.getID();
+	const bool bCounterpart = (iNeeds & (TRIGGER_NEEDS_COUNTERPART | TRIGGER_NEEDS_COUNTERPART_CITY)) != 0;
+	if (bForeignPlot && !bCounterpart)
+	{
+		return;
+	}
+	aContexts.push_back(kPlace);
+	if (bCounterpart)
+	{
+		std::vector<TrEventContext> aWith;
+		for (int iOther = 0; iOther < MAX_PC_PLAYERS; ++iOther)
+		{
+			const CvPlayer& other = GET_PLAYER((PlayerTypes)iOther);
+			if (!other.isAlive() || other.isNPC() || other.getID() == player.getID()) continue;
+			if (bForeignPlot && other.getID() != ePlotOwner) continue;
+			TrEventContext kWith = kPlace;
+			kWith.eCounterpart = other.getID();
+			if ((iNeeds & TRIGGER_NEEDS_COUNTERPART_CITY) == 0)
+			{
+				aWith.push_back(kWith);
+				continue;
+			}
+			foreach_(CvCity* pOtherCity, other.cities())
+			{
+				kWith.pCounterpartCity = pOtherCity;
+				aWith.push_back(kWith);
+			}
+		}
+		aContexts.swap(aWith);
+	}
+	if (iNeeds & TRIGGER_NEEDS_RELIGION)
+	{
+		std::vector<TrEventContext> aWith;
+		for (size_t i = 0; i < aContexts.size(); ++i)
+		{
+			for (int iReligion = 0; iReligion < GC.getNumReligionInfos(); ++iReligion)
+			{
+				if (!GC.getGame().isReligionFounded((ReligionTypes)iReligion)) continue;
+				TrEventContext kWith = aContexts[i];
+				kWith.eReligion = (ReligionTypes)iReligion;
+				aWith.push_back(kWith);
+			}
+		}
+		aContexts.swap(aWith);
+	}
+	if (iNeeds & TRIGGER_NEEDS_UNIT)
+	{
+		std::vector<TrEventContext> aWith;
+		CvPlot* pPlot = GC.getMap().plot(kPlace.pPlot->getX(), kPlace.pPlot->getY());
+		for (size_t i = 0; i < aContexts.size(); ++i)
+		{
+			foreach_(CvUnit* pLoopUnit, pPlot->units())
+			{
+				if (pLoopUnit->getOwner() != player.getID()) continue;
+				TrEventContext kWith = aContexts[i];
+				kWith.pUnit = pLoopUnit;
+				aWith.push_back(kWith);
+			}
+		}
+		aContexts.swap(aWith);
+	}
+}
+
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
 // the contexts the event's condition holds in and its action can land in -- each city of the player with each plot
-// of its vicinity -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
+// of its vicinity, and the parts the event reads (tr_placeContexts) -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
 // fired and waits on the player's pick, which a human answers in the choice popup.
 // An event set off by a `fires` carries the city and plot it fired in (iCarriedCity, iCarriedPlot), and that is the
 // one context searched: it happens there or nowhere. Set off by hand it carries none (-1), and every context is.
@@ -1775,19 +1924,15 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		return;
 	}
 
-	// the candidate places: the carried one, or every city of the player with each plot of its vicinity the player
-	// owns or borders -- another empire's plot is the counterpart's (triggers.md, step 3)
-	std::vector<TrEventContext> aCandidates;
+	// the candidate places: the carried one, or every city of the player with each plot of its vicinity
+	std::vector<TrEventContext> aPlaces;
 	if (iCarriedCity >= 0)
 	{
 		CvCity* pCarriedCity = player.getCity(iCarriedCity);
 		const CvPlot* pCarriedPlot = (iCarriedPlot >= 0) ? GC.getMap().plotByIndex(iCarriedPlot) : NULL;
 		if (pCarriedCity != NULL && pCarriedPlot != NULL)
 		{
-			TrEventContext kContext;
-			kContext.pCity = pCarriedCity;
-			kContext.pPlot = pCarriedPlot;
-			aCandidates.push_back(kContext);
+			aPlaces.push_back(TrEventContext(pCarriedCity, pCarriedPlot));
 		}
 	}
 	else
@@ -1796,14 +1941,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		{
 			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
 			{
-				if (pLoopPlot->getOwner() != NO_PLAYER && pLoopPlot->getOwner() != player.getID())
-				{
-					continue;
-				}
-				TrEventContext kContext;
-				kContext.pCity = pLoopCity;
-				kContext.pPlot = pLoopPlot;
-				aCandidates.push_back(kContext);
+				aPlaces.push_back(TrEventContext(pLoopCity, pLoopPlot));
 			}
 		}
 	}
@@ -1813,17 +1951,21 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 	{
 		const CvTriggerEntry* pEntry = entries[iEntry];
 		std::vector<TrEventContext> aContexts;
+		std::vector<TrEventContext> aPlaceContexts;
 		int iHeld = 0;   // the contexts its condition holds in, whether or not its action lands there
-		for (size_t iCandidate = 0; iCandidate < aCandidates.size(); ++iCandidate)
+		for (size_t iPlace = 0; iPlace < aPlaces.size(); ++iPlace)
 		{
-			CvCity* pLoopCity = aCandidates[iCandidate].pCity;
-			const CvPlot* pLoopPlot = aCandidates[iCandidate].pPlot;
-			CvCascadeEvalCtx ec;
-			tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
-			if (!tr_entryHolds(*pEntry, ec)) continue;
-			++iHeld;
-			if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, iEvent, pLoopCity, pLoopPlot, ec))) continue;
-			aContexts.push_back(aCandidates[iCandidate]);
+			tr_placeContexts(player, aPlaces[iPlace], pEntry->contextNeeds, aPlaceContexts);
+			for (size_t iCandidate = 0; iCandidate < aPlaceContexts.size(); ++iCandidate)
+			{
+				const TrEventContext& kCandidate = aPlaceContexts[iCandidate];
+				CvCascadeEvalCtx ec;
+				tr_fillEventCtx(player, kCandidate, ec);
+				if (!tr_entryHolds(*pEntry, ec)) continue;
+				++iHeld;
+				if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, iEvent, kCandidate, ec))) continue;
+				aContexts.push_back(kCandidate);
+			}
 		}
 
 		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
@@ -1834,16 +1976,16 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			continue;
 		}
 		const int iPick = (aContexts.size() == 1) ? 0 : GC.getGame().getSorenRandNum((int)aContexts.size(), "Event Context");
-		CvCity* pCity = aContexts[iPick].pCity;
-		const CvPlot* pPlot = aContexts[iPick].pPlot;
-		ev.addI(TF_CITY, pCity->getID()).addI(TF_PLOT, GC.getMap().plotNum(pPlot->getX(), pPlot->getY()));
+		const TrEventContext& kPicked = aContexts[iPick];
+		ev.addI(TF_CITY, kPicked.pCity->getID()).addI(TF_PLOT, GC.getMap().plotNum(kPicked.pPlot->getX(), kPicked.pPlot->getY()));
+		tr_addContext(ev, kPicked);
 
 		TrEventApplied kApplied;
 		if (!pEntry->choices.empty())
 		{
 			ev.addI(TF_CHOICES, (int)pEntry->choices.size());
 			eventSpine().emit(ev);
-			tr_offerChoices(iPlayer, *pEvent->getTriggers(), *pEntry, iEvent, pCity, pPlot);
+			tr_offerChoices(iPlayer, *pEvent->getTriggers(), *pEntry, iEvent, kPicked);
 			continue;
 		}
 		else if (s_iEventDepth >= TR_EVENT_MAX_DEPTH)
@@ -1853,10 +1995,10 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		else
 		{
 			CvCascadeEvalCtx ec;
-			tr_fillEventCtx(player, pCity, pPlot, ec);
-			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, iEvent, pCity, pPlot, ec), kApplied);
-			tr_tellPlayer(pEntry->text, player, pCity, pPlot, ec);
-			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
+			tr_fillEventCtx(player, kPicked, ec);
+			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, iEvent, kPicked, ec), kApplied);
+			tr_tellPlayer(pEntry->text, player, kPicked, ec);
+			tr_announce(pEntry->announcement, player, kPicked, ec);
 			player.addEventOccurrence((EventTypes)iEvent);
 		}
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
@@ -1949,18 +2091,18 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 
 	const CvTriggerEntry* pEntry = tr_recordEntry(*pRecord);
 	CvCascadeEvalCtx ec;
-	CvCity* pCity = NULL;
-	const CvPlot* pPlot = NULL;
+	TrEventContext kContext(NULL, NULL);
 	TrEventApplied kApplied;
 	// The pick is checked again where it lands: a choice that can no longer land there is not applied, and the
 	// line says so rather than claiming it applied.
 	if (pEntry != NULL && iChoice >= 0 && iChoice < (int)pEntry->choices.size()
-	&&  tr_recordCtx(*pRecord, ec, &pCity, &pPlot)
-	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, pCity, pPlot, ec)))
+	&&  tr_recordCtx(*pRecord, ec, kContext)
+	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec)))
 	{
-		ev.addI(TF_CITY, pCity->getID());
-		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, pCity, pPlot, ec), kApplied);
-		tr_announce(pEntry->choices[iChoice]->announcement, player, pCity, pPlot, ec);
+		ev.addI(TF_CITY, kContext.pCity->getID());
+		tr_addContext(ev, kContext);
+		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec), kApplied);
+		tr_announce(pEntry->choices[iChoice]->announcement, player, kContext, ec);
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
 		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_DESTROYED, kApplied.iDestroyed).addI(TF_DEPOSITED, kApplied.iDeposited).addI(TF_GRANTED, kApplied.iGranted)
 		  .addI(TF_RELATIONS, kApplied.iRelations).addI(TF_SPREAD, kApplied.iSpread).addI(TF_COLLATERAL, kApplied.iCollateral)
@@ -2016,10 +2158,9 @@ CvWString triggerEventText(const EventTriggeredData& kRecord)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	CvCity* pCity = NULL;
-	const CvPlot* pPlot = NULL;
-	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, &pCity, &pPlot)) return CvWString();
-	return tr_playerText(tr_pickText(pEntry->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), pCity, pPlot);
+	TrEventContext kContext(NULL, NULL);
+	if (pEntry == NULL || !tr_recordCtx(kRecord, ec, kContext)) return CvWString();
+	return tr_playerText(tr_pickText(pEntry->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), kContext);
 }
 
 const char* triggerEventImage(const EventTriggeredData& kRecord)
@@ -2040,37 +2181,38 @@ CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	CvCity* pCity = NULL;
-	const CvPlot* pPlot = NULL;
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, &pPlot))
+	TrEventContext kContext(NULL, NULL);
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, kContext))
 	{
 		return CvWString();
 	}
-	return tr_playerText(tr_pickText(pEntry->choices[iChoice]->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), pCity, pPlot);
+	return tr_playerText(tr_pickText(pEntry->choices[iChoice]->text, ec), GET_PLAYER(kRecord.m_ePlayer).getTeam(), kContext);
 }
 
 bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
 	CvCascadeEvalCtx ec;
-	CvCity* pCity = NULL;
-	const CvPlot* pPlot = NULL;
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, &pPlot))
+	TrEventContext kContext(NULL, NULL);
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, kContext))
 	{
 		return false;
 	}
-	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, (int)kRecord.m_eEvent, pCity, pPlot, ec));
+	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, (int)kRecord.m_eEvent, kContext, ec));
 }
 
 bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,
 	CvCascadeEvalCtx& ec, CvCity*& pCity, const CvPlot*& pPlot)
 {
 	const CvTriggerEntry* pEntry = tr_recordEntry(kRecord);
-	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, &pCity, &pPlot))
+	TrEventContext kContext(NULL, NULL);
+	if (pEntry == NULL || iChoice < 0 || iChoice >= (int)pEntry->choices.size() || !tr_recordCtx(kRecord, ec, kContext))
 	{
 		return false;
 	}
 	pAction = &pEntry->choices[iChoice]->action;
+	pCity = kContext.pCity;
+	pPlot = kContext.pPlot;
 	return true;
 }
 

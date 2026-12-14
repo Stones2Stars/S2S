@@ -512,9 +512,9 @@ struct EventTriggeredData
 		, m_iCityId(0)
 		, m_iPlotX(0)
 		, m_iPlotY(0)
-		, m_iUnitId(0)
+		, m_iUnitId(-1)
 		, m_eOtherPlayer(NO_PLAYER)
-		, m_iOtherPlayerCityId(0)
+		, m_iOtherPlayerCityId(-1)
 		, m_eReligion(NO_RELIGION)
 		, m_eCorporation(NO_CORPORATION)
 		, m_eBuilding(NO_BUILDING)
@@ -539,6 +539,8 @@ struct QuestData
 	int m_iPlotX;           // the plot of its context
 	int m_iPlotY;
 	int m_iApplications;    // how many times its entries have applied (json §3.1, APPLICATIONS)
+	PlayerTypes m_eOtherPlayer;   // the counterpart of its context; NO_PLAYER = none
+	ReligionTypes m_eReligion;    // the religion of its context; NO_RELIGION = none
 
 	QuestData()
 		: m_iQuest(-1)
@@ -547,6 +549,8 @@ struct QuestData
 		, m_iPlotX(-1)
 		, m_iPlotY(-1)
 		, m_iApplications(0)
+		, m_eOtherPlayer(NO_PLAYER)
+		, m_eReligion(NO_RELIGION)
 	{}
 
 	void read(FDataStreamBase* pStream);
