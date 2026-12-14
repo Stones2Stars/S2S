@@ -1,4 +1,4 @@
 {
  "type": "EVENT_FAUX_PAS_OTHER_2",
- "triggers": [ { "text": "TXT_KEY_EVENT_FAUX_PAS_OTHER_2", "action": { "grant": { "gold": { "empire": { "flat": 150 } } } } } ]
+ "triggers": [ { "trigger": "IS_SET_OFF_BY_COUNTERPART", "text": "TXT_KEY_EVENT_FAUX_PAS_OTHER_2", "action": { "grant": { "gold": { "empire": { "flat": 150 } } } } } ]
 }

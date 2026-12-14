@@ -117,9 +117,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   so `destroy: self` on an event that pops on a unit disbands it.
 - The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
-- A `fires` carries forward the whole context it fired in, the counterpart, religion and unit beside the city and
-  plot, and an event a choice `fires` for the counterpart runs in the same context with the roles swapped
-  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - Ending another event or quest.
 - A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
   Castle author none.
@@ -231,3 +228,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   authors lands nowhere its condition holds.
 - A feature never stands on a peak (`CvPlot::canHaveFeature`), so a volcano never forms where Volcano Eruption
   finds its Obsidian or Sulphur on a peak.
+- Rabbi's first choice promises the works go to cities "in our empire and abroad", but its follow-up
+  (`EVENT_RABBI_OTHER_1`) spreads Judaism into the empire's own cities a second time: the event has no counterpart,
+  so nothing is authored abroad.

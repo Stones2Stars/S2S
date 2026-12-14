@@ -1,4 +1,4 @@
 {
  "type": "EVENT_WEDDING_FEUD_OTHER_2",
- "triggers": [ { "text": "TXT_KEY_EVENT_WEDDING_FEUD_OTHER_2", "action": { "grant": { "gold": { "empire": { "flat": 100 } } } } } ]
+ "triggers": [ { "trigger": "IS_SET_OFF_BY_COUNTERPART", "text": "TXT_KEY_EVENT_WEDDING_FEUD_OTHER_2", "action": { "grant": { "gold": { "empire": { "flat": 100 } } } } } ]
 }

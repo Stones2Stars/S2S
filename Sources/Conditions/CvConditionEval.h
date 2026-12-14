@@ -145,11 +145,14 @@ struct CvCascadeEvalCtx
 	///<summary>The counterpart's city in context, which a condition asked of the counterpart reads as its city
 	/// (json §3.4); NULL where none is in hand.</summary>
 	const CityContext* counterpartCity;
+	///<summary>The player whose `fires` set off the event in context (triggers.md), which IS_SET_OFF_BY_COUNTERPART
+	/// compares with the counterpart; -1 where no event was set off by one.</summary>
+	int setOffBy;
 	// The AS-IF-HELD hypothetical (above) -- NULL on every ordinary evaluation, so the normal path pays one
 	// null test. Set ONLY by a caller asking a what-if, and never stored anywhere.
 	const CvCascadeHypothetical* hypothetical;
 	CvCascTarget target;
-	CvCascadeEvalCtx() : cityContext(NULL), empireContext(NULL), plotContext(NULL), unit(NULL), plotGroup(NULL), waivedPrereqBuildings(NULL), activeBuildings(NULL), obsoleteBuildings(NULL), vicinityProvidedBonuses(NULL), buildingAtomsPresence(false), religion(-1), sourceBuilding(-1), civic(-1), counterpart(NULL), counterpartCity(NULL), hypothetical(NULL), target(CASC_TARGET_CITY) {}
+	CvCascadeEvalCtx() : cityContext(NULL), empireContext(NULL), plotContext(NULL), unit(NULL), plotGroup(NULL), waivedPrereqBuildings(NULL), activeBuildings(NULL), obsoleteBuildings(NULL), vicinityProvidedBonuses(NULL), buildingAtomsPresence(false), religion(-1), sourceBuilding(-1), civic(-1), counterpart(NULL), counterpartCity(NULL), setOffBy(-1), hypothetical(NULL), target(CASC_TARGET_CITY) {}
 };
 
 // Evaluator flags (StoneBase's init-only props). For a `requires.build` gate set strictStateReligionForBuild=true.

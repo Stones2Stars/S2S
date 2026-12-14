@@ -2,6 +2,7 @@
  "type": "EVENT_CARNATION_REVOLUTION_OTHER_2",
  "triggers": [
   {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
    "text": "TXT_KEY_EVENT_CARNATION_REVOLUTION_OTHER_2",
    "action": {
     "choices": [

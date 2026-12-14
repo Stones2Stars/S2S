@@ -582,6 +582,8 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	case CASC_PRED_HAS_MET:
 		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart != NULL && empireContext != NULL
 		    && ctx.counterpart->hasMet(empireContext->teamId());
+	case CASC_PRED_IS_SET_OFF_BY_COUNTERPART:
+		return ctx.counterpart != NULL && ctx.setOffBy >= 0 && ctx.counterpart->playerId() == ctx.setOffBy;
 	case CASC_PRED_SHARES_BORDER:
 		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart != NULL && empireContext != NULL
 		    && ctx.counterpart->sharesBorderWith(empireContext->teamId());

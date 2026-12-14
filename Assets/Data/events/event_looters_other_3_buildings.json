@@ -1,4 +1,4 @@
 {
  "type": "EVENT_LOOTERS_OTHER_3_BUILDINGS",
- "triggers": [ { "action": { "destroy": { "building": "random", "min": 1, "max": 2 } } } ]
+ "triggers": [ { "trigger": "IS_SET_OFF_BY_COUNTERPART", "action": { "destroy": { "building": "random", "min": 1, "max": 2 } } } ]
 }

@@ -1496,6 +1496,9 @@ static int triggersConditionNeeds(const CvCondition* pCondition, bool bAsCounter
 		case CASC_PRED_IS_STATE_RELIGION:
 			iNeeds |= TRIGGER_NEEDS_RELIGION;
 			break;
+		case CASC_PRED_IS_SET_OFF_BY_COUNTERPART:
+			iNeeds |= TRIGGER_NEEDS_COUNTERPART | TRIGGER_NEEDS_SET_OFF_BY;
+			break;
 		case CASC_PRED_HAS_RELIGION:
 		case CASC_PRED_IS_HOLY_CITY:
 			if (pCondition->id == CASC_ID_SOURCE_SLOT)

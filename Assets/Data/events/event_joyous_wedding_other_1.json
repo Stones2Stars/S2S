@@ -2,6 +2,7 @@
  "type": "EVENT_JOYOUS_WEDDING_OTHER_1",
  "triggers": [
   {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
    "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_OTHER_1",
    "action": { "grant": { "gold": { "empire": { "flat": 25 } } } }
   }

@@ -60,7 +60,10 @@ player can never plan to get one. That is the test for what an event is.
 building catching fire from flammability, a city losing population to disease — is a trigger authored ON that
 entity (the `PROPERTY_FLAMMABILITY` shape in [json.md §5](json.md)), never an `EVENT_` entry: it follows from
 the entity's ordinary state, so it can be planned for. A property's triggers are asked each turn in every city,
-against that city's value. A trigger that follows from a property's band — a disease, a
+against that city's value. A trigger on an entity that reads more of its context than the city — the counterpart, a
+religion, a unit — is asked in the contexts the city's own plot gives it, as an event's are
+([how an event is chosen](#an-event--event_namejson), step 3), and fires in one picked off the synchronized stream.
+A trigger that follows from a property's band — a disease, a
 pollution stage — sits on that band's effect building (the building the band places, `BUILDING_DISEASE_<NAME>`,
 `BUILDING_POLLUTION_<NAME>`), so the city holds it exactly while the band holds. Choices, `fires` and quests:
 [the section below](#choices-fires-and-quests).
@@ -201,7 +204,11 @@ the unit, a bonus on the plot. An effect on every object of a kind takes its plu
   it runs in the same context with the two roles swapped, so the counterpart is its empire in context and the
   first party its counterpart, and it offers its own `choices` like any other — so the second answer travels and applies
   exactly as the first one did. A message the second party only reads is the same: a fired event with a `text`
-  and no `choices`.
+  and no `choices`. ⚖ **The fired event says it is the second party's in its own condition**, with the predicate
+  `IS_SET_OFF_BY_COUNTERPART` (the counterpart in context is the player whose `fires` set the event off), never in
+  the `fires` that sets it off. The engine asks such an entry with the roles as they are and swapped, and only such
+  an entry: a follow-up that does not ask stays with the first party. Swapped, the event happens in the
+  counterpart's city in context, or its capital when none was picked, on that city's own plot.
 
 ⚖ **A QUEST IS THE ONE OBJECT THAT HOLDS TRIGGERS OPEN ACROSS TURNS — `quest: { triggers, success?, fail? }`.**
 An action places it on an object of its context — the empire in most cases, or a city, a unit or a plot — and that

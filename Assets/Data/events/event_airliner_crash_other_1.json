@@ -1,4 +1,4 @@
 {
  "type": "EVENT_AIRLINER_CRASH_OTHER_1",
- "triggers": [ { "text": "TXT_KEY_EVENT_AIRLINER_CRASH_OTHER_1" } ]
+ "triggers": [ { "trigger": "IS_SET_OFF_BY_COUNTERPART", "text": "TXT_KEY_EVENT_AIRLINER_CRASH_OTHER_1" } ]
 }

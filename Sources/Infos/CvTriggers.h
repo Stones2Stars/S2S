@@ -329,14 +329,16 @@ private:
 
 ///<summary>A part of an event's context an entry reads, read off its conditions and verbs: a counterpart (a relation
 /// predicate, a `counterpart` node, a relation verb), the counterpart's city (a city fact asked of the counterpart),
-/// a religion (a religion-in-context predicate, a `spread` naming none) and a unit (a unit predicate, a `promote`
-/// of the unit in context).</summary>
+/// a religion (a religion-in-context predicate, a `spread` naming none), a unit (a unit predicate, a `promote`
+/// of the unit in context), and who set the event off (IS_SET_OFF_BY_COUNTERPART: the entry is asked with the
+/// roles swapped as well).</summary>
 enum CvTriggerContextNeed
 {
 	TRIGGER_NEEDS_COUNTERPART = 1,
 	TRIGGER_NEEDS_COUNTERPART_CITY = 2,
 	TRIGGER_NEEDS_RELIGION = 4,
-	TRIGGER_NEEDS_UNIT = 8
+	TRIGGER_NEEDS_UNIT = 8,
+	TRIGGER_NEEDS_SET_OFF_BY = 16
 };
 
 class CvTriggerEntry

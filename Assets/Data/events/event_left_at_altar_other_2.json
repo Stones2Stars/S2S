@@ -2,6 +2,7 @@
  "type": "EVENT_LEFT_AT_ALTAR_OTHER_2",
  "triggers": [
   {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
    "action": { "grant": { "gold": { "empire": { "flat": 100 } } } }
   }
  ]

@@ -122,6 +122,9 @@ enum CvCascPredKind
 	CASC_PRED_CAN_TRAIN,
 	///<summary>The plot carries any route (json §3.5).</summary>
 	CASC_PRED_HAS_ROUTE,
+	///<summary>`IS_SET_OFF_BY_COUNTERPART`: the counterpart in context is the player whose `fires` set the event off
+	/// -- a follow-up for the second party says so in its condition (triggers.md).</summary>
+	CASC_PRED_IS_SET_OFF_BY_COUNTERPART,
 
 	NUM_CASC_PRED_KINDS
 };
