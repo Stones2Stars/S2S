@@ -59,7 +59,8 @@ player can never plan to get one. That is the test for what an event is.
 ⚖ **NOT EVERY LEGACY EVENT IS AN EVENT.** One that a property or state threshold fires on an entity — a
 building catching fire from flammability, a city losing population to disease — is a trigger authored ON that
 entity (the `PROPERTY_FLAMMABILITY` shape in [json.md §5](json.md)), never an `EVENT_` entry: it follows from
-the entity's ordinary state, so it can be planned for. A trigger that follows from a property's band — a disease, a
+the entity's ordinary state, so it can be planned for. A property's triggers are asked each turn in every city,
+against that city's value. A trigger that follows from a property's band — a disease, a
 pollution stage — sits on that band's effect building (the building the band places, `BUILDING_DISEASE_<NAME>`,
 `BUILDING_POLLUTION_<NAME>`), so the city holds it exactly while the band holds. Choices, `fires` and quests:
 [the section below](#choices-fires-and-quests).

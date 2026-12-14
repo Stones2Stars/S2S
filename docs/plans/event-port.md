@@ -33,13 +33,9 @@ data is what is ported:
   ([what a choice offers](../specs/triggers.md#choices-fires-and-quests)); the player picks, never the engine.
 - **Conditional triggers on their carrier**, outside the one-random-event pick. A legacy weight is a share of that
   pick, not odds, so each one's `chance` is authored afresh.
-  - A property's consequences are not events: they are `triggers` on the property's own entity, firing in a city
-    by its value there. On `property_flammability.json`: `CITY_FIRE_LOWEST`, `_LOW`, `_MEDIUM`, `_HIGH`,
-    `_HIGHEST`, `CIGARETTE_SMOKER`, `INDUSTRIAL_FIRE`.
   - On the effect building the legacy trigger requires
-    ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)): `BLACK_DEATH` on
-    `BUILDING_DISEASE_BUBONIC_PLAGUE`, `SMALLPOX` on `BUILDING_DISEASE_SMALLPOX`, `INFLUENZA`, `INFLUENZA1` and
-    `INFLUENZA2` on `BUILDING_DISEASE_COMMON_COLD`, `GLOBALWARMING` on `BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING`.
+    ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)): `INFLUENZA`, `INFLUENZA1` and
+    `INFLUENZA2` on `BUILDING_DISEASE_COMMON_COLD`.
 - **An event that only carries an outcome's effect moves onto the outcome**
   ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)); no `EVENT_` is authored for it:
   - `LAWYER_LITIGATION`: the lawyer's outcome (`unit_lawyer.json`, `MISSION_LAWYER_REMOVE_CORPORATIONS`) purges the
@@ -127,8 +123,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - An event a choice `fires` for the counterpart runs in the same context with the roles swapped
   ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - Ending another event or quest.
-- A property's `triggers` are asked nowhere: the per-turn pass walks a city's operating buildings only, so the four
-  flammability fires on `property_flammability.json` never fire.
 - A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
   Castle author none.
 - The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity

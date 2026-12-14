@@ -73,7 +73,8 @@ enum GrFld
 	TF_COLLATERAL, TF_TIMERS, TF_OCCUPATION_REDUCED,         // units its collateral hit; timers it ran; unrest turns run down
 	TF_ROLL, TF_ODDS, TF_CANDIDATES,                         // the turn's random pick: its draw against the era's odds, the events in it
 	TF_WORTH, TF_UNVALUED,                                   // the AI's pick: the chosen choice's worth in gold, the verbs it could not value
-	TF_QUEST, TF_SUCCEEDED, TF_FAILED, TF_LOST               // a quest: its place in its carrier; how it closed (lost = its context is gone)
+	TF_QUEST, TF_SUCCEEDED, TF_FAILED, TF_LOST,              // a quest: its place in its carrier; how it closed (lost = its context is gone)
+	TF_PROPERTY                                              // the property whose trigger offered a choice
 };
 static const char* tr_prefix(int evt)
 {
@@ -161,6 +162,7 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_SUCCEEDED:      return "succeeded";
 	case TF_FAILED:         return "failed";
 	case TF_LOST:           return "lost";
+	case TF_PROPERTY:       *peType = SFT_PROPERTY; return "property";
 	default:                return NULL;
 	}
 }
@@ -271,6 +273,10 @@ static void tr_addCarrier(CvSpineEvent& ev, const std::string& szCarrier)
 	else if (szCarrier.compare(0, 9, "BUILDING_") == 0)
 	{
 		ev.addI(TF_BUILDING, iId);
+	}
+	else if (szCarrier.compare(0, 9, "PROPERTY_") == 0)
+	{
+		ev.addI(TF_PROPERTY, iId);
 	}
 }
 
@@ -957,7 +963,8 @@ static void tr_resolveFeatureDestroy(int iOwner, int iCity)
 static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTriggerEntry& kEntry, int iEvent,
 	CvCity* pCity, const CvPlot* pPlot);
 
-// The turn's plane of a city's active buildings, the `onTurn` entries and the state-only ones: each entry that holds
+// The turn's planes of a city's active buildings and of every property, the `onTurn` entries and the state-only
+// ones: each entry that holds
 // rolls its odds, when it authors any, and its action applies through the one dispatch every plane shares (json §1),
 // or its `choices` wait on the owner's pick.
 static void tr_applyCityPerTurn(CvCity* pCity)
@@ -977,11 +984,30 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 	int iSpawnCount = 0;
 	std::vector<std::pair<const CvTriggers*, const CvTriggerEntry*> > aOffered;
 
+	// the planes asked here: the city's operating buildings, and every property, whose triggers fire in a city by
+	// its value there (triggers.md)
+	std::vector<const CvTriggers*> aPlanes;
 	for (std::set<int>::const_iterator it = ob.active.begin(); it != ob.active.end(); ++it)
 	{
 		const CvInfo* pBuilding = InfoRepo<CvBuildingInfo>::get().get(*it);
-		if (pBuilding == NULL || pBuilding->getTriggers() == NULL) continue;
-		const std::vector<CvTriggerEntry*>& entries = pBuilding->getTriggers()->entries();
+		if (pBuilding != NULL && pBuilding->getTriggers() != NULL)
+		{
+			aPlanes.push_back(pBuilding->getTriggers());
+		}
+	}
+	for (int iProperty = 0; iProperty < GC.getNumPropertyInfos(); ++iProperty)
+	{
+		const CvTriggers* pTriggers = GC.getPropertyInfo((PropertyTypes)iProperty).getTriggers();
+		if (pTriggers != NULL && !pTriggers->entries().empty())
+		{
+			aPlanes.push_back(pTriggers);
+		}
+	}
+
+	for (size_t iPlane = 0; iPlane < aPlanes.size(); ++iPlane)
+	{
+		const CvTriggers* pPlane = aPlanes[iPlane];
+		const std::vector<CvTriggerEntry*>& entries = pPlane->entries();
 		for (size_t i = 0; i < entries.size(); ++i)
 		{
 			const CvTriggerEntry* pEntry = entries[i];
@@ -1007,7 +1033,7 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 			// this walk is done, since the AI answers at once and its pick may change the set being walked
 			if (!pEntry->choices.empty())
 			{
-				aOffered.push_back(std::make_pair(pBuilding->getTriggers(), pEntry));
+				aOffered.push_back(std::make_pair(pPlane, pEntry));
 				continue;
 			}
 
