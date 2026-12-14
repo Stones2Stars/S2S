@@ -48,6 +48,7 @@ static CvCascPredKind cp_predKind(const std::string& s)
 	if (s == "HAS_MET") return CASC_PRED_HAS_MET;
 	if (s == "SHARES_BORDER") return CASC_PRED_SHARES_BORDER;
 	if (s == "IS_SET_OFF_BY_COUNTERPART") return CASC_PRED_IS_SET_OFF_BY_COUNTERPART;
+	if (s == "IS_IMPASSABLE") return CASC_PRED_IS_IMPASSABLE;
 	if (s == "BORDERS") return CASC_PRED_BORDERS;
 	if (s == "CAN_TRAIN") return CASC_PRED_CAN_TRAIN;
 	if (s == "HAS_ROUTE") return CASC_PRED_HAS_ROUTE;
@@ -109,6 +110,7 @@ const char* cascadeSpellPredKind(CvCascPredKind ePredKind)
 	case CASC_PRED_HAS_MET:                    return "HAS_MET";
 	case CASC_PRED_SHARES_BORDER:              return "SHARES_BORDER";
 	case CASC_PRED_IS_SET_OFF_BY_COUNTERPART:  return "IS_SET_OFF_BY_COUNTERPART";
+	case CASC_PRED_IS_IMPASSABLE:              return "IS_IMPASSABLE";
 	case CASC_PRED_BORDERS:                    return "BORDERS";
 	case CASC_PRED_CAN_TRAIN:                  return "CAN_TRAIN";
 	case CASC_PRED_HAS_ROUTE:                  return "HAS_ROUTE";

@@ -572,6 +572,7 @@ void PlotContext::clearBonusPlotIndex()
 bool PlotContext::hasFeature(int eFeature) const         { return m_plot != NULL && (int)m_plot->getFeatureType() == eFeature; }
 bool PlotContext::hasTerrain(int eTerrain) const         { return m_plot != NULL && (int)m_plot->getTerrainType() == eTerrain; }
 int  PlotContext::terrainId() const                      { return m_plot != NULL ? (int)m_plot->getTerrainType() : -1; }
+int  PlotContext::featureId() const                      { return m_plot != NULL ? (int)m_plot->getFeatureType() : -1; }
 bool PlotContext::hasImprovement(int eImprovement) const { return m_plot != NULL && (int)m_plot->getImprovementType() == eImprovement; }
 bool PlotContext::hasRoute(int eRoute) const             { return m_plot != NULL && (int)m_plot->getRouteType() == eRoute; }
 bool PlotContext::hasRouteAny() const                     { return m_plot != NULL && m_plot->getRouteType() != NO_ROUTE; }

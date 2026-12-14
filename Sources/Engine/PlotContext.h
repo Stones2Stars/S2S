@@ -187,6 +187,9 @@ public:
 	// info names, because the plot-TYPE axis those predicates used to read announces for only part of the map
 	// (json.md par.3.5 -- we never fold onto a boolean).
 	int terrainId() const;
+	///<summary>The plot's raw FEATURE id, forwarded like its terrain; -1 for none. A fold set may name features
+	/// beside terrains (FOLDTARGET_IS_IMPASSABLE names FEATURE_ICE).</summary>
+	int featureId() const;
 	bool hasImprovement(int eImprovement) const; // {HAS_IMPROVEMENT: I}
 	bool hasRoute(int eRoute) const;             // the plot carries this route (the route-prereq vicinity scan)
 	bool hasRouteAny() const;                    // HAS_ROUTE -- the plot carries any route

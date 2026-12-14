@@ -459,6 +459,7 @@ namespace
 		switch (ePredKind)
 		{
 		case CASC_PRED_IS_WATER:                    return "TXT_KEY_CONDITION_IS_WATER";
+		case CASC_PRED_IS_IMPASSABLE:               return "TXT_KEY_CONDITION_IS_IMPASSABLE";
 		case CASC_PRED_IS_LAND:                     return "TXT_KEY_CONDITION_IS_LAND";
 		case CASC_PRED_IS_FLATLANDS:                return "TXT_KEY_CONDITION_IS_FLATLANDS";
 		case CASC_PRED_IS_AIR:                      return "TXT_KEY_CONDITION_IS_AIR";

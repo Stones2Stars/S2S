@@ -125,12 +125,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md); Crusade).
 - The grant channel `noNukes` (`"grant": { "noNukes": true }`, the UN vote's effect name), applied as a permanent
   ban on the world's no-nukes count, as the legacy event's `changeNoNukesCount(1)` did (Overwhelm).
-- The fold-target reader takes `features` beside `terrains` (`FOLDTARGET_IS_IMPASSABLE` names `FEATURE_ICE`), and
-  the condition parser resolves a fold target's predicate (`IS_IMPASSABLE`) before its `IS_<TAG>` fall-through.
-- Conditions use the existing vocabulary ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)):
-  latitude, corporation headquarters (`IS_HEADQUARTERS`), plot owner (`IS_OWNED`) and another player or team
-  (`IS_FOREIGN`, `{ "IS_FOREIGN": "team" }`) are registry entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
-  `foldTargets` set like `IS_WATER`.
 - A count authored as `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }` on a granted unit (Crusade), and a token
   `max` on a `spread` (`DEFAULT_PLAYER_COUNT`), are read as the entry they are.
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics

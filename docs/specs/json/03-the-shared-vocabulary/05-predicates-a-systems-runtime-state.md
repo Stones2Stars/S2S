@@ -45,7 +45,9 @@ counterpart: a trade route its partner, an event the other player it involves.
 > them — whose plots carry an improvement to fold onto — applied normally. Nothing errored and no value looked
 > wrong; the yield was simply absent.
 > ⇒ **Each generalized plot type is a PREDETERMINED INFO** under `Assets/Data/foldtargets/`, one object per file,
-> naming the concrete substrate entities it means (`IS_WATER` → the ocean / sea / coast / trench / lake terrains).
+> naming the concrete substrate entities it means (`IS_WATER` → the ocean / sea / coast / trench / lake terrains),
+> as `terrains` and `features` (`IS_IMPASSABLE` → the impassable terrains and `FEATURE_ICE`); a plot whose terrain
+> or feature is named holds it.
 > The evaluator resolves the predicate against that set, so the fold always has a real target.
 > ⚑ **The point is MODDER LEGIBILITY, not engine convenience: *"this gives understandable options for the
 > modders going forward."*** It is §1's one promise applied to the plot plane — the data reads cold, so what

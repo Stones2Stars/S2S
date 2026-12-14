@@ -539,17 +539,20 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	// ⚑ A predicate no foldtargets file defines keeps its own read: the registry is open (json.md §8), so this
 	// is "no set authored yet", never a missing case.
 	case CASC_PRED_HAS_PEAK:        return FoldTargets::defines(CASC_PRED_HAS_PEAK)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_HAS_PEAK, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_HAS_PEAK, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext != NULL && plotContext->hasPeak());
 	case CASC_PRED_IS_FLATLANDS:    return FoldTargets::defines(CASC_PRED_IS_FLATLANDS)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_IS_FLATLANDS, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_IS_FLATLANDS, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext == NULL || plotContext->isFlatlands());
 	case CASC_PRED_IS_WATER:        return FoldTargets::defines(CASC_PRED_IS_WATER)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_IS_WATER, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_IS_WATER, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext != NULL && plotContext->isWater());
 	case CASC_PRED_IS_LAND:         return FoldTargets::defines(CASC_PRED_IS_LAND)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_IS_LAND, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_IS_LAND, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext == NULL || plotContext->isLand());
+	// impassable is a generalized plot type with no read of its own: only its fold set decides (json §3.5)
+	case CASC_PRED_IS_IMPASSABLE:   return plotContext != NULL
+	                                     && FoldTargets::plotMatches(CASC_PRED_IS_IMPASSABLE, plotContext->terrainId(), plotContext->featureId());
 	// WHERE a unit OPERATES -- read off its own domain, never through the tag set: a tag says what a unit IS and
 	// the domain is a separate axis with its own entry (docs/specs/tags.md). Without a case here it fell to the
 	// IGNORED default, so every `IS_AIR` gate answered TRUE for every unit -- a carrier accepting any cargo, and

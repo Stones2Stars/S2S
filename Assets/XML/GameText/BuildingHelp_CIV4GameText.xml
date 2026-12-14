@@ -1717,6 +1717,10 @@
 		<English>on land</English>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_CONDITION_IS_IMPASSABLE</Tag>
+		<English>on impassable ground</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_CONDITION_IS_FLATLANDS</Tag>
 		<English>on flat ground</English>
 	</TEXT>
