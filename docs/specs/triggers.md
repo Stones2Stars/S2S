@@ -189,6 +189,11 @@ picks one context it holds in: the plot, its city, a unit there, the counterpart
 relation or names it in a `counterpart` node
 ([json.md §3.4](json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)), and a religion or a corporation when
 the event is about one (the eval context's source slots, [the eval contexts](../cascade/12-eval-ctx-and-counts.md)).
+⚖ **A context holds only what the event involves — every part of it.** City, plot, unit, counterpart and religion
+are each in context only when the entry's conditions or verbs involve one: an event about the empire alone has
+none of them and happens to the player, one on a plot outside every city's vicinity has no city, one that never
+mentions a unit has no unit. A missing part is the context, never a gap to fill with a nearby one. A fact about a
+part not in hand answers as it does with nothing in hand, and a verb that lands on it cannot land there.
 Every effect
 lands on the object of its own scope in that context, as a deposit with no plural target does
 ([json.md §3.3](json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md)): food on the city, a status on
@@ -319,7 +324,10 @@ player-scoped turn event like the rest of the per-turn work
    cities. What an entry needs is read off its conditions and verbs: a relation predicate, a `counterpart` node or a
    relation verb needs a counterpart, and a city fact under a `counterpart` node its city; a religion-in-context
    predicate or a `spread` naming no religion needs a religion; a unit predicate or a `promote` with no target needs
-   a unit on the plot. A plot another empire owns is that empire's, so it is searched only with that empire as the
+   a unit on the plot; a city fact or a verb landing on a city needs a city, a plot fact or a verb landing on a plot
+   a plot. An entry needing both is searched in each city with each plot of its vicinity, one needing a city alone in
+   each city, one needing a plot alone on each plot the player owns or borders, and one needing neither happens to
+   the player. A condition or verb whose place the engine cannot tell needs both. A plot another empire owns is that empire's, so it is searched only with that empire as the
    counterpart. It picks one its `trigger` holds in and its action can land in: each verb with a rule about where it
    lands (a placed bonus, feature or improvement; a granted building in the city) is asked that rule there, through
    the same query its applier obeys, and an event offering `choices` needs at least one choice offered there. A
@@ -334,7 +342,8 @@ player-scoped turn event like the rest of the per-turn work
 ⚖ **ONE WAY DECIDES EVERY EVENT AND WHERE IT HAPPENS: the event first, then where.** An event set off by hand or by
 a `fires` takes steps 3 and 4 exactly as the random pick does; a `fires` searches only the one context it carries
 forward, so it happens there or not at all. Only the drawn event's contexts are searched, never
-every event's, and the search tests a whole context — a city and a plot of its vicinity together — rather than
+every event's, and the search tests a whole context — a plot with its city when it lies in one's vicinity, and with
+the other parts the event reads — rather than
 fixing one part before testing the rest. The legacy event engine's order (every trigger's context first, then the
 pick) is not a reference.
 

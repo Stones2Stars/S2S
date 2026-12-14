@@ -1054,7 +1054,7 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 			// An entry reading more of its context than the city -- a counterpart, a religion, a unit -- holds in the
 			// contexts the city's own plot gives it (triggers.md, the data never targets).
 			std::vector<TrEventContext> aHolding;
-			if (pEntry->contextNeeds != 0)
+			if ((pEntry->contextNeeds & TRIGGER_NEEDS_BESIDE_PLACE) != 0)
 			{
 				std::vector<TrEventContext> aPlaceContexts;
 				tr_placeContexts(player, TrEventContext(pCity, pCity->plot()), pEntry->contextNeeds, aPlaceContexts);
@@ -1103,7 +1103,7 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 				context.counterpartPlayer = kContext.eCounterpart;
 				context.counterpartTeam = GET_PLAYER(kContext.eCounterpart).getTeam();
 			}
-			context.evalCtx = (pEntry->contextNeeds != 0) ? &contextEc : &ec;
+			context.evalCtx = ((pEntry->contextNeeds & TRIGGER_NEEDS_BESIDE_PLACE) != 0) ? &contextEc : &ec;
 			if (bHostile)
 			{
 				context.unitReceiver = &GET_PLAYER((PlayerTypes)BARBARIAN_PLAYER);
@@ -1355,8 +1355,8 @@ static const TrEventContext* s_pFiredContext = NULL;
 static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, const TrEventContext& kContext,
 	TrEventApplied& kApplied)
 {
-	const int iCity = kContext.pCity->getID();
-	const int iPlot = GC.getMap().plotNum(kContext.pPlot->getX(), kContext.pPlot->getY());
+	const int iCity = (kContext.pCity != NULL) ? kContext.pCity->getID() : -1;
+	const int iPlot = (kContext.pPlot != NULL) ? GC.getMap().plotNum(kContext.pPlot->getX(), kContext.pPlot->getY()) : -1;
 	for (size_t i = 0; i < kAction.fires.size(); ++i)
 	{
 		const CvTriggerFire& kFire = kAction.fires[i];
@@ -1386,9 +1386,17 @@ static int s_iEventDepth = 0;
 // never arrives -- the popup offers no way to close it while an option is available).
 static const int TR_EVENT_CHOICE_TURNS = 2;
 
-// The parts of the context an event picked beyond its city and plot, on its line.
+// The parts of the context an event picked, on its line: each only when the context holds it.
 static void tr_addContext(CvSpineEvent& ev, const TrEventContext& kContext)
 {
+	if (kContext.pCity != NULL)
+	{
+		ev.addI(TF_CITY, kContext.pCity->getID());
+	}
+	if (kContext.pPlot != NULL)
+	{
+		ev.addI(TF_PLOT, GC.getMap().plotNum(kContext.pPlot->getX(), kContext.pPlot->getY()));
+	}
 	if (kContext.pUnit != NULL)
 	{
 		ev.addI(TF_UNIT, kContext.pUnit->getUnitType());
@@ -1407,11 +1415,20 @@ static void tr_addContext(CvSpineEvent& ev, const TrEventContext& kContext)
 // bound as the evaluation's target, and the unit, counterpart and religion in context.
 static void tr_fillEventCtx(const CvPlayer& player, const TrEventContext& kContext, CvCascadeEvalCtx& ec)
 {
-	kContext.pCity->getCityContext().fillEvalCtx(ec);
+	if (kContext.pCity != NULL)
+	{
+		kContext.pCity->getCityContext().fillEvalCtx(ec);
+	}
 	player.getEmpireContext().fillEvalCtx(ec);
-	EnablerKernel::wireOperatingBuildings(kContext.pCity, ec);
-	ec.target = CASC_TARGET_PLOT;
-	ec.plotContext = &kContext.pPlot->getPlotContext();
+	if (kContext.pCity != NULL)
+	{
+		EnablerKernel::wireOperatingBuildings(kContext.pCity, ec);
+	}
+	if (kContext.pPlot != NULL)
+	{
+		ec.target = CASC_TARGET_PLOT;
+		ec.plotContext = &kContext.pPlot->getPlotContext();
+	}
 	ec.unit = kContext.pUnit;
 	ec.religion = kContext.eReligion;
 	ec.counterpart = (kContext.eCounterpart != NO_PLAYER) ? &GET_PLAYER(kContext.eCounterpart).getEmpireContext() : NULL;
@@ -1427,7 +1444,7 @@ static CvActionContext tr_eventActionCtx(int iPlayer, int iEvent, const TrEventC
 	context.eventId = iEvent;
 	context.player = &GET_PLAYER((PlayerTypes)iPlayer);
 	context.city = kContext.pCity;
-	context.plot = GC.getMap().plot(kContext.pPlot->getX(), kContext.pPlot->getY());
+	context.plot = (kContext.pPlot != NULL) ? GC.getMap().plot(kContext.pPlot->getX(), kContext.pPlot->getY()) : NULL;
 	context.unit = kContext.pUnit;
 	if (kContext.eCounterpart != NO_PLAYER)
 	{
@@ -1554,14 +1571,15 @@ static const CvTriggerEntry* tr_recordEntry(const EventTriggeredData& kRecord)
 	return (pPlane != NULL) ? pPlane->entryAt(kRecord.m_iEntry) : NULL;
 }
 
-// The record's context, or false when its city or plot is gone. A unit, counterpart or counterpart city gone since
-// it fired is none, so a verb that needs it no longer lands.
+// The record's context, or false when a city or plot it was recorded with is gone (one it was recorded without
+// stays none). A unit, counterpart or counterpart city gone since it fired is none, so a verb that needs it no
+// longer lands.
 static bool tr_recordCtx(const EventTriggeredData& kRecord, CvCascadeEvalCtx& ec, TrEventContext& kContext)
 {
 	const CvPlayer& player = GET_PLAYER(kRecord.m_ePlayer);
-	kContext.pCity = player.getCity(kRecord.m_iCityId);
-	kContext.pPlot = GC.getMap().plot(kRecord.m_iPlotX, kRecord.m_iPlotY);
-	if (kContext.pCity == NULL || kContext.pPlot == NULL) return false;
+	kContext.pCity = (kRecord.m_iCityId >= 0) ? player.getCity(kRecord.m_iCityId) : NULL;
+	kContext.pPlot = (kRecord.m_iPlotX >= 0) ? GC.getMap().plot(kRecord.m_iPlotX, kRecord.m_iPlotY) : NULL;
+	if ((kRecord.m_iCityId >= 0 && kContext.pCity == NULL) || (kRecord.m_iPlotX >= 0 && kContext.pPlot == NULL)) return false;
 	kContext.pUnit = (kRecord.m_iUnitId >= 0) ? player.getUnit(kRecord.m_iUnitId) : NULL;
 	if (kRecord.m_eOtherPlayer != NO_PLAYER && GET_PLAYER(kRecord.m_eOtherPlayer).isAlive())
 	{
@@ -1732,9 +1750,18 @@ static void tr_tellPlayer(const std::vector<CvTriggerText*>& texts, const CvPlay
 	{
 		return;
 	}
-	AddDLLMessage(player.getID(), false, GC.getEVENT_MESSAGE_TIME(), tr_playerText(pText, player.getTeam(), kContext),
-		"AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT(), kContext.pPlot->getX(),
-		kContext.pPlot->getY(), true, true);
+	// pointed at the plot, or the city's tile, or at nothing when the event involves neither
+	const CvPlot* pPointAt = (kContext.pPlot != NULL) ? kContext.pPlot : (kContext.pCity != NULL ? kContext.pCity->plot() : NULL);
+	const CvWString szText = tr_playerText(pText, player.getTeam(), kContext);
+	if (pPointAt != NULL)
+	{
+		AddDLLMessage(player.getID(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MAJOR_EVENT,
+			NULL, GC.getCOLOR_HIGHLIGHT_TEXT(), pPointAt->getX(), pPointAt->getY(), true, true);
+	}
+	else
+	{
+		AddDLLMessage(player.getID(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MAJOR_EVENT);
+	}
 }
 
 // AN ENTRY OFFERS ITS CHOICES (triggers.md): a record of where it happened waits on the pick -- a human answers in the
@@ -1751,9 +1778,9 @@ static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTrigg
 	pRecord->m_iEntry = kPlane.entryIndex(&kEntry);
 	pRecord->m_iTurn = GC.getGame().getGameTurn();
 	pRecord->m_ePlayer = (PlayerTypes)iPlayer;
-	pRecord->m_iCityId = kContext.pCity->getID();
-	pRecord->m_iPlotX = kContext.pPlot->getX();
-	pRecord->m_iPlotY = kContext.pPlot->getY();
+	pRecord->m_iCityId = (kContext.pCity != NULL) ? kContext.pCity->getID() : -1;
+	pRecord->m_iPlotX = (kContext.pPlot != NULL) ? kContext.pPlot->getX() : -1;
+	pRecord->m_iPlotY = (kContext.pPlot != NULL) ? kContext.pPlot->getY() : -1;
 	pRecord->m_iUnitId = (kContext.pUnit != NULL) ? kContext.pUnit->getID() : -1;
 	pRecord->m_eOtherPlayer = kContext.eCounterpart;
 	pRecord->m_iOtherPlayerCityId = (kContext.pCounterpartCity != NULL) ? kContext.pCounterpartCity->getID() : -1;
@@ -1824,15 +1851,18 @@ static void tr_askQuests(int iPlayer, int iFacts)
 				++iQuest;
 				continue;
 			}
-			// the context it was placed in: its city and plot, and the counterpart and religion picked then; a
-			// counterpart no longer in the game is a context gone, as a lost city is
-			TrEventContext kContext(player.getCity(kData.m_iCityId), GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY));
+			// the context it was placed in: the city, plot, counterpart and religion it held then, each only if it
+			// held one; one of those no longer in the game is a context gone
+			TrEventContext kContext((kData.m_iCityId >= 0) ? player.getCity(kData.m_iCityId) : NULL,
+				(kData.m_iPlotX >= 0) ? GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY) : NULL);
 			kContext.eCounterpart = kData.m_eOtherPlayer;
 			kContext.eReligion = kData.m_eReligion;
-			const bool bCounterpartGone = kData.m_eOtherPlayer != NO_PLAYER && !GET_PLAYER(kData.m_eOtherPlayer).isAlive();
+			const bool bContextGone = (kData.m_iCityId >= 0 && kContext.pCity == NULL)
+				|| (kData.m_iPlotX >= 0 && kContext.pPlot == NULL)
+				|| (kData.m_eOtherPlayer != NO_PLAYER && !GET_PLAYER(kData.m_eOtherPlayer).isAlive());
 			const CvTriggerEntry* pClosing = NULL;
 			bool bSucceeded = false;
-			if (kContext.pCity != NULL && kContext.pPlot != NULL && !bCounterpartGone)
+			if (!bContextGone)
 			{
 				CvCascadeEvalCtx ec;
 				tr_fillEventCtx(player, kContext, ec);
@@ -1856,7 +1886,7 @@ static void tr_askQuests(int iPlayer, int iFacts)
 			CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_QUEST, 1);
 			ev.addI(TF_PLAYER, iPlayer);
 			tr_addCarrier(ev, kData.m_szCarrier);
-			ev.addI(TF_QUEST, kData.m_iQuest).addI(TF_CITY, kData.m_iCityId);
+			ev.addI(TF_QUEST, kData.m_iQuest);
 			tr_addContext(ev, kContext);
 			if (pClosing == NULL)
 			{
@@ -1894,7 +1924,7 @@ static void tr_placeContexts(const CvPlayer& player, const TrEventContext& kPlac
 	std::vector<TrEventContext>& aContexts)
 {
 	aContexts.clear();
-	const PlayerTypes ePlotOwner = kPlace.pPlot->getOwner();
+	const PlayerTypes ePlotOwner = (kPlace.pPlot != NULL) ? kPlace.pPlot->getOwner() : NO_PLAYER;
 	const bool bForeignPlot = ePlotOwner != NO_PLAYER && ePlotOwner != player.getID();
 	const bool bCounterpart = (iNeeds & (TRIGGER_NEEDS_COUNTERPART | TRIGGER_NEEDS_COUNTERPART_CITY)) != 0;
 	if (bForeignPlot && !bCounterpart)
@@ -1943,8 +1973,8 @@ static void tr_placeContexts(const CvPlayer& player, const TrEventContext& kPlac
 	if (iNeeds & TRIGGER_NEEDS_UNIT)
 	{
 		std::vector<TrEventContext> aWith;
-		CvPlot* pPlot = GC.getMap().plot(kPlace.pPlot->getX(), kPlace.pPlot->getY());
-		for (size_t i = 0; i < aContexts.size(); ++i)
+		CvPlot* pPlot = (kPlace.pPlot != NULL) ? GC.getMap().plot(kPlace.pPlot->getX(), kPlace.pPlot->getY()) : NULL;
+		for (size_t i = 0; i < aContexts.size() && pPlot != NULL; ++i)
 		{
 			foreach_(CvUnit* pLoopUnit, pPlot->units())
 			{
@@ -1956,6 +1986,46 @@ static void tr_placeContexts(const CvPlayer& player, const TrEventContext& kPlac
 		}
 		aContexts.swap(aWith);
 	}
+}
+
+// The places an entry set off with nothing carried is searched in (triggers.md: a context holds only what the
+// event involves): each city with each plot of its vicinity when the entry involves both, each city alone when
+// only a city, every plot the player owns or borders when only a plot, and the player alone when neither.
+static void tr_eventPlaces(const CvPlayer& player, int iNeeds, std::vector<TrEventContext>& aPlaces)
+{
+	aPlaces.clear();
+	const bool bCity = (iNeeds & TRIGGER_NEEDS_CITY) != 0;
+	const bool bPlot = (iNeeds & TRIGGER_NEEDS_PLOT) != 0;
+	if (bCity)
+	{
+		foreach_(CvCity* pLoopCity, player.cities())
+		{
+			if (!bPlot)
+			{
+				aPlaces.push_back(TrEventContext(pLoopCity, NULL));
+				continue;
+			}
+			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
+			{
+				aPlaces.push_back(TrEventContext(pLoopCity, pLoopPlot));
+			}
+		}
+		return;
+	}
+	if (bPlot)
+	{
+		const CvMap& kMap = GC.getMap();
+		for (int iPlot = 0; iPlot < kMap.numPlots(); ++iPlot)
+		{
+			const CvPlot* pLoopPlot = kMap.plotByIndex(iPlot);
+			if (pLoopPlot->getOwner() == player.getID() || pLoopPlot->isAdjacentPlayer(player.getID()))
+			{
+				aPlaces.push_back(TrEventContext(NULL, pLoopPlot));
+			}
+		}
+		return;
+	}
+	aPlaces.push_back(TrEventContext(NULL, NULL));
 }
 
 // A carried context with the roles swapped (triggers.md, a second party is the counterpart): the counterpart is the
@@ -1977,8 +2047,8 @@ static bool tr_swappedContext(int iFirstPlayer, const TrEventContext& kCarried, 
 }
 
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
-// the contexts the event's condition holds in and its action can land in -- each city of the player with each plot
-// of its vicinity, and the parts the event reads (tr_placeContexts) -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
+// the contexts the event's condition holds in and its action can land in -- the places it involves (tr_eventPlaces)
+// and the other parts it reads (tr_placeContexts) -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
 // fired and waits on the player's pick, which a human answers in the choice popup.
 // An event set off by a `fires` carries the context it fired in -- the city and plot its fact names (iCarriedCity,
 // iCarriedPlot), and the rest beside the fact (s_pFiredContext) -- and that is the one context searched: it happens
@@ -2000,29 +2070,20 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 	const TrEventContext* pFired = s_pFiredContext;
 	s_pFiredContext = NULL;
 
-	// the candidate places: the carried one, whole, or every city of the player with each plot of its vicinity
+	// the candidate places: the carried one, whole -- a city or a plot it was carried without stays none, and one it
+	// was carried with that is gone leaves nowhere -- or, per entry below, the places the entry involves
 	std::vector<TrEventContext> aPlaces;
-	const bool bCarried = iCarriedCity >= 0;
+	const bool bCarried = pFired != NULL || iCarriedCity >= 0 || iCarriedPlot >= 0;
 	if (bCarried)
 	{
-		CvCity* pCarriedCity = player.getCity(iCarriedCity);
+		CvCity* pCarriedCity = (iCarriedCity >= 0) ? player.getCity(iCarriedCity) : NULL;
 		const CvPlot* pCarriedPlot = (iCarriedPlot >= 0) ? GC.getMap().plotByIndex(iCarriedPlot) : NULL;
-		if (pCarriedCity != NULL && pCarriedPlot != NULL)
+		if ((iCarriedCity < 0 || pCarriedCity != NULL) && (iCarriedPlot < 0 || pCarriedPlot != NULL))
 		{
 			const bool bSamePlace = pFired != NULL && pFired->pCity == pCarriedCity && pFired->pPlot == pCarriedPlot;
 			TrEventContext kCarried = bSamePlace ? *pFired : TrEventContext(pCarriedCity, pCarriedPlot);
 			kCarried.eSetOffBy = (PlayerTypes)iPlayer;
 			aPlaces.push_back(kCarried);
-		}
-	}
-	else
-	{
-		foreach_(CvCity* pLoopCity, player.cities())
-		{
-			foreach_(const CvPlot* pLoopPlot, pLoopCity->plots())
-			{
-				aPlaces.push_back(TrEventContext(pLoopCity, pLoopPlot));
-			}
 		}
 	}
 
@@ -2034,6 +2095,10 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		// asks who set it off, the counterpart with the roles swapped
 		std::vector<std::pair<PlayerTypes, TrEventContext> > aCandidates;
 		std::vector<TrEventContext> aPlaceContexts;
+		if (!bCarried)
+		{
+			tr_eventPlaces(player, pEntry->contextNeeds, aPlaces);
+		}
 		for (size_t iPlace = 0; iPlace < aPlaces.size(); ++iPlace)
 		{
 			// a carried context is searched as it was carried: a `fires` happens there or nowhere
@@ -2082,7 +2147,6 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		const TrEventContext& kPicked = aContexts[iPick].second;
 		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
 		ev.addI(TF_PLAYER, iPickedPlayer).addI(TF_EVENT, iEvent).addI(TF_HELD, iHeld).addI(TF_CONTEXTS, (int)aContexts.size());
-		ev.addI(TF_CITY, kPicked.pCity->getID()).addI(TF_PLOT, GC.getMap().plotNum(kPicked.pPlot->getX(), kPicked.pPlot->getY()));
 		tr_addContext(ev, kPicked);
 
 		TrEventApplied kApplied;
@@ -2204,7 +2268,6 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	&&  tr_recordCtx(*pRecord, ec, kContext)
 	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec)))
 	{
-		ev.addI(TF_CITY, kContext.pCity->getID());
 		tr_addContext(ev, kContext);
 		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, kContext, tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec), kApplied);
 		tr_announce(pEntry->choices[iChoice]->announcement, player, kContext, ec);

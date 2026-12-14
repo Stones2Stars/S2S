@@ -112,8 +112,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - Ending another event or quest.
 - A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
   Castle author none.
-- The event's contexts: a plot outside a city's vicinity, and a unit standing on one
-  ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
 - A spawn is created on its plot whether or not the plot holds units; json §8 places a spawn only on a plot holding
   none ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the

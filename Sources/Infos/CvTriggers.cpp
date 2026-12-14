@@ -1512,6 +1512,184 @@ static void triggersParseAction(CvTriggerEntry* pEntry, const picojson::value& v
 	}
 }
 
+// The place a condition leaf reads: the city, the plot, both, or neither (an empire, team or world fact, a game
+// option). A leaf whose place is not known reads both, which is the context every event had before.
+static int triggersLeafPlace(const CvCondition& kLeaf)
+{
+	const int iBoth = TRIGGER_NEEDS_CITY | TRIGGER_NEEDS_PLOT;
+	if (kLeaf.kind == CASC_COND_PRESENCE)
+	{
+		const std::string& szType = kLeaf.type;
+		if (szType.compare(0, 11, "GAMEOPTION_") == 0 || szType.compare(0, 13, "CIVILIZATION_") == 0) return 0;
+		if (szType == "TREASURY" || szType == "ERA" || szType == "CITY" || szType == "TEAM" || szType == "TURN"
+			|| szType == "GOLD_RATE" || szType == "RESEARCH_RATE" || szType == "CULTURE_RATE" || szType == "ESPIONAGE_RATE"
+			|| szType == "DEFAULT_PLAYER_COUNT" || szType == "TARGET_NUM_CITIES" || szType == "WORLD_SIZE_MULTIPLIER")
+		{
+			return 0;
+		}
+		if (szType == "EXPERIENCE" || szType == "UNIT_LEVEL" || szType.compare(0, 10, "PROMOTION_") == 0)
+		{
+			return TRIGGER_NEEDS_PLOT;   // the unit stands on the plot
+		}
+		if (szType.compare(0, 8, "TERRAIN_") == 0 || szType.compare(0, 8, "FEATURE_") == 0
+			|| szType.compare(0, 12, "IMPROVEMENT_") == 0 || szType.compare(0, 6, "ROUTE_") == 0
+			|| szType.compare(0, 12, "MAPCATEGORY_") == 0)
+		{
+			return TRIGGER_NEEDS_PLOT;
+		}
+		switch (kLeaf.scope)
+		{
+		case CASC_SCOPE_EMPIRE:
+		case CASC_SCOPE_TEAM:
+		case CASC_SCOPE_WORLD:
+			return 0;
+		case CASC_SCOPE_PLOT:
+		case CASC_SCOPE_UNIT:
+			return TRIGGER_NEEDS_PLOT;
+		case CASC_SCOPE_CITY:
+			return TRIGGER_NEEDS_CITY;
+		default:
+			return iBoth;
+		}
+	}
+	if (kLeaf.kind != CASC_COND_PREDICATE)
+	{
+		return 0;
+	}
+	switch (kLeaf.predKind)
+	{
+	case CASC_PRED_NO_NUKES:
+	case CASC_PRED_HAS_STATE_RELIGION:
+	case CASC_PRED_IS_GOLDEN_AGE:
+	case CASC_PRED_IS_ANARCHY:
+	case CASC_PRED_IS_REBEL:
+	case CASC_PRED_IS_STATE_RELIGION:
+	case CASC_PRED_STATE_RELIGION:
+	case CASC_PRED_CIVIC_CATEGORY:
+	case CASC_PRED_IS_FOREIGN:
+	case CASC_PRED_SHARES_CIVIC:
+	case CASC_PRED_IS_HUMAN:
+	case CASC_PRED_IS_AT_WAR:
+	case CASC_PRED_HAS_MET:
+	case CASC_PRED_SHARES_BORDER:
+	case CASC_PRED_CAN_TRAIN:
+	case CASC_PRED_IS_SET_OFF_BY_COUNTERPART:
+		return 0;
+	case CASC_PRED_IS_TAG:
+	case CASC_PRED_IS_AIR:
+	case CASC_PRED_CAN_FOUND:
+	case CASC_PRED_IS_WATER:
+	case CASC_PRED_IS_LAND:
+	case CASC_PRED_IS_FLATLANDS:
+	case CASC_PRED_IS_IMPASSABLE:
+	case CASC_PRED_HAS_PEAK:
+	case CASC_PRED_HAS_HILLS:
+	case CASC_PRED_HAS_RIVER:
+	case CASC_PRED_HAS_IRRIGATION:
+	case CASC_PRED_HAS_FEATURE:
+	case CASC_PRED_HAS_LANDMARK:
+	case CASC_PRED_HAS_TERRAIN:
+	case CASC_PRED_HAS_IMPROVEMENT:
+	case CASC_PRED_HAS_BONUS:
+	case CASC_PRED_HAS_ROUTE:
+	case CASC_PRED_IS_OWNED:
+	case CASC_PRED_IS_WORKED:
+	case CASC_PRED_BORDERS:
+	case CASC_PRED_LATITUDE:
+	case CASC_PRED_NATURE_YIELD:
+		return TRIGGER_NEEDS_PLOT;
+	case CASC_PRED_IS_CAPITAL:
+	case CASC_PRED_IS_GOVERNMENT_CENTER:
+	case CASC_PRED_HAS_POWER:
+	case CASC_PRED_STATE_RELIGION_IN_CITY:
+	case CASC_PRED_IS_STATE_RELIGION_HOLY_CITY:
+	case CASC_PRED_HAS_RELIGION:
+	case CASC_PRED_IS_HOLY_CITY:
+	case CASC_PRED_HAS_CORPORATION:
+	case CASC_PRED_IS_HEADQUARTERS:
+	case CASC_PRED_IS_HOME_AREA:
+	case CASC_PRED_EXISTED_FOR:
+		return TRIGGER_NEEDS_CITY;
+	default:
+		return iBoth;   // in a city's vicinity, target-relative, or not known
+	}
+}
+
+// The place an action's verbs land on: the city (its buildings, its religion, its stores), the plot (what stands on
+// it, what is placed or spawned there), both, or neither (the empire's own amounts, relations, other empires).
+// A verb whose place is not known lands on both.
+static int triggersActionPlace(const CvTriggerAction& kAction)
+{
+	const int iBoth = TRIGGER_NEEDS_CITY | TRIGGER_NEEDS_PLOT;
+	int iPlace = 0;
+	if (kAction.destroySelf || kAction.propertyId >= 0 || kAction.deposits != NULL) iPlace |= iBoth;
+	for (size_t i = 0; i < kAction.destroys.size(); ++i)
+	{
+		const CvTriggerDestroyKind eKind = kAction.destroys[i]->kind;
+		if (eKind == TRIGGER_DESTROY_BUILDING) iPlace |= TRIGGER_NEEDS_CITY;
+		else if (eKind != TRIGGER_DESTROY_UNITS) iPlace |= TRIGGER_NEEDS_PLOT;
+	}
+	if (kAction.collateral.damage > 0 || !kAction.spatialOn.empty()) iPlace |= TRIGGER_NEEDS_PLOT;
+	if (kAction.heal > 0 || kAction.healFull) iPlace |= TRIGGER_NEEDS_CITY;
+	if (!kAction.places.empty() || !kAction.terraforms.empty() || kAction.found) iPlace |= TRIGGER_NEEDS_PLOT;
+	for (size_t i = 0; i < kAction.spawns.size(); ++i)
+	{
+		const CvTriggerSpawn& kSpawn = *kAction.spawns[i];
+		if (kSpawn.plural || kSpawn.toCapital || kSpawn.anywhere != NULL) continue;
+		iPlace |= (kSpawn.toCity != NULL) ? TRIGGER_NEEDS_CITY : TRIGGER_NEEDS_PLOT;
+	}
+	for (size_t i = 0; i < kAction.spreads.size(); ++i)
+	{
+		if (!kAction.spreads[i].plural) iPlace |= TRIGGER_NEEDS_CITY;
+	}
+	if (kAction.purge || kAction.reduceOccupation > 0) iPlace |= TRIGGER_NEEDS_CITY;
+	for (size_t i = 0; i < kAction.durations.size(); ++i)
+	{
+		const CvTriggerDuration& kDuration = *kAction.durations[i];
+		if (kDuration.timer != TRIGGER_TIMER_ANARCHY && !kDuration.everyCity) iPlace |= TRIGGER_NEEDS_CITY;
+	}
+	if (kAction.grant != NULL)
+	{
+		const CvGrants& kGrant = *kAction.grant;
+		for (size_t i = 0; i < kGrant.amounts().size(); ++i)
+		{
+			// an empire-scope amount lands on the player, or with `cities` on every city of the empire
+			const CvModEntry& kEntry = *kGrant.amounts()[i];
+			switch (kEntry.scope)
+			{
+			case CASC_SCOPE_EMPIRE: break;
+			case CASC_SCOPE_CITY:   iPlace |= TRIGGER_NEEDS_CITY; break;
+			case CASC_SCOPE_UNIT:
+			case CASC_SCOPE_PLOT:   iPlace |= TRIGGER_NEEDS_PLOT; break;
+			default:                iPlace |= iBoth; break;
+			}
+		}
+		static const int iKeyBuildings = CvGrants::key("buildings");
+		static const int iKeyCivics = CvGrants::key("civics");
+		static const int iKeyTechs = CvGrants::key("techs");
+		static const int iKeyEmpire = CvGrants::key("empire");
+		const std::map<int, std::vector<int> >& lists = kGrant.lists();
+		for (std::map<int, std::vector<int> >::const_iterator it = lists.begin(); it != lists.end(); ++it)
+		{
+			if (it->first == iKeyCivics || it->first == iKeyTechs) continue;
+			for (size_t i = 0; i < it->second.size(); ++i)
+			{
+				if (it->first == iKeyBuildings && kGrant.listScope(it->first, i) == iKeyEmpire) continue;
+				iPlace |= (it->first == iKeyBuildings) ? TRIGGER_NEEDS_CITY : iBoth;
+			}
+		}
+		const std::vector<CvGrantStatus>& statuses = kGrant.statuses();
+		for (size_t i = 0; i < statuses.size(); ++i)
+		{
+			if (statuses[i].everyCity) continue;
+			if (unitStatusOfName(statuses[i].name.c_str()) >= 0) iPlace |= TRIGGER_NEEDS_PLOT;
+			else if (cityStatusOfName(statuses[i].name.c_str()) >= 0) iPlace |= TRIGGER_NEEDS_CITY;
+			else iPlace |= iBoth;
+		}
+	}
+	return iPlace;
+}
+
 // The parts of an event's context a condition reads (CvTriggerContextNeed); bAsCounterpart is set inside a
 // `counterpart` node, where a city fact is the counterpart's city and the unit in context is not its.
 static int triggersConditionNeeds(const CvCondition* pCondition, bool bAsCounterpart)
@@ -1521,6 +1699,20 @@ static int triggersConditionNeeds(const CvCondition* pCondition, bool bAsCounter
 		return 0;
 	}
 	int iNeeds = 0;
+	// the place a leaf reads; asked of the counterpart, a city fact is its city's, while a plot fact is still ours
+	if (pCondition->kind == CASC_COND_PRESENCE || pCondition->kind == CASC_COND_PREDICATE)
+	{
+		const int iPlace = triggersLeafPlace(*pCondition);
+		if (!bAsCounterpart)
+		{
+			iNeeds |= iPlace;
+		}
+		else
+		{
+			if (iPlace & TRIGGER_NEEDS_CITY) iNeeds |= TRIGGER_NEEDS_COUNTERPART_CITY;
+			if (iPlace & TRIGGER_NEEDS_PLOT) iNeeds |= TRIGGER_NEEDS_PLOT;
+		}
+	}
 	if (pCondition->kind == CASC_COND_PRESENCE)
 	{
 		if (bAsCounterpart && pCondition->scope == CASC_SCOPE_CITY)
@@ -1602,7 +1794,7 @@ static int triggersTextsNeeds(const std::vector<CvTriggerText*>& texts)
 // unit in context. A quest keeps the context it is placed in, so what its entries read is the action's too.
 static int triggersActionNeeds(const CvTriggerAction& kAction)
 {
-	int iNeeds = 0;
+	int iNeeds = triggersActionPlace(kAction);
 	if (kAction.war || kAction.forcePeace)
 	{
 		iNeeds |= TRIGGER_NEEDS_COUNTERPART;
@@ -1660,6 +1852,11 @@ static int triggersEntryNeeds(const CvTriggerEntry& kEntry)
 		const CvTriggerChoice& kChoice = *kEntry.choices[i];
 		iNeeds |= triggersConditionNeeds(kChoice.enabled, false) | triggersConditionNeeds(kChoice.disabled, false)
 			| triggersTextsNeeds(kChoice.text) | triggersTextsNeeds(kChoice.announcement) | triggersActionNeeds(kChoice.action);
+	}
+	// a unit in context is one standing on the plot
+	if (iNeeds & TRIGGER_NEEDS_UNIT)
+	{
+		iNeeds |= TRIGGER_NEEDS_PLOT;
 	}
 	return iNeeds;
 }

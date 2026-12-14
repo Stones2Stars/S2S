@@ -340,15 +340,21 @@ private:
 ///<summary>A part of an event's context an entry reads, read off its conditions and verbs: a counterpart (a relation
 /// predicate, a `counterpart` node, a relation verb), the counterpart's city (a city fact asked of the counterpart),
 /// a religion (a religion-in-context predicate, a `spread` naming none), a unit (a unit predicate, a `promote`
-/// of the unit in context), and who set the event off (IS_SET_OFF_BY_COUNTERPART: the entry is asked with the
-/// roles swapped as well).</summary>
+/// of the unit in context), who set the event off (IS_SET_OFF_BY_COUNTERPART: the entry is asked with the roles
+/// swapped as well), and a city and a plot (a fact read of one, a verb landing on one). A context holds only what
+/// the entry involves (triggers.md); a condition or verb whose place is not known needs both.</summary>
 enum CvTriggerContextNeed
 {
 	TRIGGER_NEEDS_COUNTERPART = 1,
 	TRIGGER_NEEDS_COUNTERPART_CITY = 2,
 	TRIGGER_NEEDS_RELIGION = 4,
 	TRIGGER_NEEDS_UNIT = 8,
-	TRIGGER_NEEDS_SET_OFF_BY = 16
+	TRIGGER_NEEDS_SET_OFF_BY = 16,
+	TRIGGER_NEEDS_CITY = 32,
+	TRIGGER_NEEDS_PLOT = 64,
+	// the parts searched beside the place: the counterpart, its city, the religion, the unit, who set it off
+	TRIGGER_NEEDS_BESIDE_PLACE = TRIGGER_NEEDS_COUNTERPART | TRIGGER_NEEDS_COUNTERPART_CITY | TRIGGER_NEEDS_RELIGION
+		| TRIGGER_NEEDS_UNIT | TRIGGER_NEEDS_SET_OFF_BY
 };
 
 class CvTriggerEntry
