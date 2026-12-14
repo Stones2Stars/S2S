@@ -904,6 +904,36 @@ static void vb_placeAll(const std::vector<CvTriggerPlace*>& places, bool bAny, c
 	}
 }
 
+int CvVerbs::grantedCount(const std::vector<CvModEntry*>* pEntries, int iCount, const CvActionContext& context)
+{
+	if (pEntries == NULL || pEntries->empty())
+	{
+		return iCount;
+	}
+	const CvCascadeEvalCtx kNoContext;
+	const CvCascadeEvalCtx& ec = (context.evalCtx != NULL) ? *context.evalCtx : kNoContext;
+	int iCount100 = 0;
+	for (size_t iEntry = 0; iEntry < pEntries->size(); ++iEntry)
+	{
+		iCount100 += expectedAmount(*(*pEntries)[iEntry], ec);
+	}
+	return iCount100 / 100;
+}
+
+int CvVerbs::pickBuilding(const CvCity* pCity, const CvCondition* pTags, const CvCondition* pEnabled, const CvCascadeEvalFlags& kFlags)
+{
+	const std::vector<int>& tagged = CvBuildingInfo::taggedBuildings();
+	for (size_t i = 0; pCity != NULL && i < tagged.size(); ++i)
+	{
+		if (cascadeTypeHolds(pTags, *GC.getBuildingInfo((BuildingTypes)tagged[i]).getTags(), NO_DOMAIN)
+			&& EnablerKernel::canPlaceBuilding(pCity, tagged[i], pEnabled, kFlags))
+		{
+			return tagged[i];
+		}
+	}
+	return -1;
+}
+
 // The grant verb: its lists placed, its amounts handed over, everything else counted.
 static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvActionReport& report)
 {
@@ -950,7 +980,8 @@ static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvAc
 			{
 				const CvPlot* pPlot = context.city != NULL ? context.city->plot() : context.plot;
 				CvPlayer& receiver = context.unitReceiver != NULL ? *context.unitReceiver : *context.player;
-				for (int iUnit = 0; iUnit < grant.listCount(iBucket, i); ++iUnit)
+				const int iCount = CvVerbs::grantedCount(grant.listCountEntries(iBucket, i), grant.listCount(iBucket, i), context);
+				for (int iUnit = 0; iUnit < iCount; ++iUnit)
 				{
 					CvUnit* pUnit = (pPlot != NULL) ? CvVerbs::spawn(receiver, iId, -1, *pPlot) : NULL;
 					if (pUnit != NULL)
@@ -981,7 +1012,7 @@ static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvAc
 				// the city's event-granted supply, persisted (CvCity::changeFreeBonusEvent)
 				if (context.city != NULL)
 				{
-					context.city->changeFreeBonusEvent((BonusTypes)iId, grant.listCount(iBucket, i));
+					context.city->changeFreeBonusEvent((BonusTypes)iId, CvVerbs::grantedCount(grant.listCountEntries(iBucket, i), grant.listCount(iBucket, i), context));
 					++report.granted;
 				}
 				else
@@ -994,13 +1025,70 @@ static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvAc
 				// handed over once, outliving its source: the city's unattributed free specialists (json §5)
 				if (context.city != NULL)
 				{
-					context.city->changeFreeSpecialistCount((SpecialistTypes)iId, grant.listCount(iBucket, i), true);
+					context.city->changeFreeSpecialistCount((SpecialistTypes)iId, CvVerbs::grantedCount(grant.listCountEntries(iBucket, i), grant.listCount(iBucket, i), context), true);
 					++report.granted;
 				}
 				else
 				{
 					++report.unapplied;
 				}
+			}
+			else
+			{
+				++report.unapplied;
+			}
+		}
+	}
+	// the entries naming a combination of tags: the engine picks what each grants (json §5)
+	const std::vector<CvGrantPick>& picks = grant.picks();
+	for (size_t i = 0; i < picks.size(); ++i)
+	{
+		const CvGrantPick& kPick = picks[i];
+		if (kPick.bucket == iKeyBuildings)
+		{
+			// the entry's condition is asked of each receiving city by the placement gate, as for a named building
+			if (kPick.scope == iKeyEmpire)
+			{
+				foreach_(CvCity* pLoopCity, context.player->cities())
+				{
+					const int iBuilding = CvVerbs::pickBuilding(pLoopCity, kPick.tags, kPick.enabled, kFlags);
+					if (iBuilding >= 0)
+					{
+						report.buildings += CvVerbs::placeGrantedBuilding(pLoopCity, iBuilding, kPick.enabled, kFlags);
+					}
+				}
+				continue;
+			}
+			const int iBuilding = CvVerbs::pickBuilding(context.city, kPick.tags, kPick.enabled, kFlags);
+			if (iBuilding >= 0)
+			{
+				report.buildings += CvVerbs::placeGrantedBuilding(context.city, iBuilding, kPick.enabled, kFlags);
+			}
+			else
+			{
+				++report.unapplied;
+			}
+			continue;
+		}
+		if (!vb_holds(kPick.enabled, context))
+		{
+			continue;
+		}
+		if (kPick.bucket != iKeyUnits)
+		{
+			++report.unapplied;
+			continue;
+		}
+		const CvPlot* pPlot = context.city != NULL ? context.city->plot() : context.plot;
+		CvPlayer& receiver = context.unitReceiver != NULL ? *context.unitReceiver : *context.player;
+		const UnitTypes eUnit = receiver.getBestUnitTypeDescribedBy(kPick.tags);
+		const int iCount = CvVerbs::grantedCount(&kPick.countEntries, kPick.count, context);
+		for (int iUnit = 0; iUnit < iCount; ++iUnit)
+		{
+			CvUnit* pUnit = (pPlot != NULL && eUnit != NO_UNIT) ? CvVerbs::spawn(receiver, eUnit, -1, *pPlot) : NULL;
+			if (pUnit != NULL)
+			{
+				report.spawned.push_back(std::make_pair(pUnit, context.city != NULL));
 			}
 			else
 			{
@@ -1650,6 +1738,16 @@ bool CvVerbs::canLand(const CvTriggerAction& action, const CvActionContext& cont
 				return false;
 			}
 		}
+		// and a city-scoped one named by its tags needs one of them able to stand there
+		const std::vector<CvGrantPick>& picks = action.grant->picks();
+		for (size_t i = 0; i < picks.size(); ++i)
+		{
+			if (picks[i].bucket == iKeyBuildings && picks[i].scope != iKeyEmpire
+			&& CvVerbs::pickBuilding(context.city, picks[i].tags, picks[i].enabled, kFlags) < 0)
+			{
+				return false;
+			}
+		}
 		// a granted civic lands only where the empire can adopt it
 		static const int iKeyCivics = CvGrants::key("civics");
 		const std::vector<int>* pCivics = action.grant->list(iKeyCivics);
@@ -1755,18 +1853,7 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 			receivers.push_back(context.unitReceiver != NULL ? context.unitReceiver : &player);
 		}
 		// how many: its count entries summed, one when it authors none
-		int iCount = 1;
-		if (!kSpawn.count.empty())
-		{
-			const CvCascadeEvalCtx kNoContext;
-			const CvCascadeEvalCtx& ec = (context.evalCtx != NULL) ? *context.evalCtx : kNoContext;
-			int iCount100 = 0;
-			for (size_t iEntry = 0; iEntry < kSpawn.count.size(); ++iEntry)
-			{
-				iCount100 += expectedAmount(*kSpawn.count[iEntry], ec);
-			}
-			iCount = iCount100 / 100;
-		}
+		const int iCount = CvVerbs::grantedCount(&kSpawn.count, 1, context);
 		if (pPlot == NULL || receivers.empty() || iCount <= 0)
 		{
 			++report.unapplied;

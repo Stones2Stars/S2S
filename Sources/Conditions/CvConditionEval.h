@@ -196,6 +196,13 @@ int cascadeConditionBound(const CvModEntry* pEntry, int iLiteral, const CvCascad
 /// a plural empire target's filter is asked in it with the target as the counterpart (json §3.5).</summary>
 CvCascadeEvalCtx cascadeCounterpartView(const CvCascadeEvalCtx& ctx);
 
+class CvClassificationBlock;
+///<summary>Does a TYPE -- a unit or a building info, never a live object -- answer a combination of tags (tags.md:
+/// `all` / `any` / `noneOf` over `IS_<TAG>`)? IS_LAND / IS_AIR / IS_WATER read the type's domain, iDomain
+/// (NO_DOMAIN for a type that has none, where they are not asked); anything a type cannot answer is IGNORED
+/// (json §3.5). A carrier's cargo qualifier and a grant's pick among types ask it.</summary>
+bool cascadeTypeHolds(const CvCondition* pNode, const CvClassificationBlock& tags, int iDomain);
+
 // Evaluate the condition tree against the live engine. `c == NULL` -> true (vacuous).
 bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
 

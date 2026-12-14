@@ -113,13 +113,9 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   Castle author none.
 - A spawn is created on its plot whether or not the plot holds units; json §8 places a spawn only on a plot holding
   none ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
-- A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the
-  empire can train, or the building whose requirements hold where it lands, carrying those tags
-  ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md); Crusade).
 - The grant channel `noNukes` (`"grant": { "noNukes": true }`, the UN vote's effect name), applied as a permanent
   ban on the world's no-nukes count, as the legacy event's `changeNoNukesCount(1)` did (Overwhelm).
-- A count authored as `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }` on a granted unit (Crusade), and a token
-  `max` on a `spread` (`DEFAULT_PLAYER_COUNT`), are read as the entry they are.
+- A token `max` on a `spread` (`DEFAULT_PLAYER_COUNT`) is read as the entry it is (Crusade).
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.

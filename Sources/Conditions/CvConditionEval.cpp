@@ -820,6 +820,54 @@ int cascadeCountCityReligions(const CvCondition* filter, const CvCascadeEvalCtx&
 
 static bool ev_evalGroup(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
 
+bool cascadeTypeHolds(const CvCondition* pNode, const CvClassificationBlock& tags, int iDomain)
+{
+	if (pNode == NULL)
+	{
+		return true;
+	}
+	if (pNode->kind == CASC_COND_GROUP)
+	{
+		for (size_t iChild = 0; iChild < pNode->all.size(); ++iChild)
+		{
+			if (!cascadeTypeHolds(pNode->all[iChild], tags, iDomain)) return false;
+		}
+		// a bare `!IS_X` parses to a group carrying it in noneOf, so negation arrives here and nowhere else
+		for (size_t iChild = 0; iChild < pNode->noneOf.size(); ++iChild)
+		{
+			if (cascadeTypeHolds(pNode->noneOf[iChild], tags, iDomain)) return false;
+		}
+		if (!pNode->anyOf.empty())
+		{
+			bool bAnyHolds = false;
+			for (size_t iChild = 0; iChild < pNode->anyOf.size() && !bAnyHolds; ++iChild)
+			{
+				bAnyHolds = cascadeTypeHolds(pNode->anyOf[iChild], tags, iDomain);
+			}
+			if (!bAnyHolds) return false;
+		}
+		return true;
+	}
+	if (pNode->kind != CASC_COND_PREDICATE)
+	{
+		return true;   // a presence atom asks about world state a type has none of: IGNORED (json §3.5)
+	}
+	switch (pNode->predKind)
+	{
+	case CASC_PRED_IS_LAND:  return iDomain < 0 || iDomain == DOMAIN_LAND;
+	case CASC_PRED_IS_AIR:   return iDomain < 0 || iDomain == DOMAIN_AIR;
+	case CASC_PRED_IS_WATER: return iDomain < 0 || iDomain == DOMAIN_SEA;
+	case CASC_PRED_IS_TAG:
+	{
+		// the TAG_* infotypes mint after condition parse, so the id resolves lazily; an unminted tag is IGNORED
+		const int iTagId = pNode->id >= 0 ? pNode->id : GC.getInfoTypeForString(pNode->param.c_str(), /*bHideAssert*/true);
+		return iTagId < 0 || tags.hasId(iTagId);
+	}
+	default:
+		return true;
+	}
+}
+
 CvCascadeEvalCtx cascadeCounterpartView(const CvCascadeEvalCtx& ctx)
 {
 	CvCascadeEvalCtx counterpartCtx = ctx;

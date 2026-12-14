@@ -16,6 +16,7 @@
 #include "CvGrants.h"
 #include "CvJsonConditionParse.h"   // cascadeParseCondition -- the ONE condition boundary
 #include "CvJsonParse.h"            // jsonResolveId / jsonX100
+#include "CvModEntry.h"             // jsonParseEntryLeaf -- a count authored as an entry
 
 // The ONE key table (function-local static: safe from any static-init order; single game thread).
 static std::map<std::string, int>& grantKeyTable()
@@ -66,6 +67,22 @@ void CvGrants::clearParsed()
 	m_amounts.clearParsed();
 	m_amountChannels.clear();
 	m_statuses.clear();
+	for (size_t i = 0; i < m_picks.size(); ++i)
+	{
+		delete m_picks[i].tags;
+		delete m_picks[i].enabled;
+		for (size_t iEntry = 0; iEntry < m_picks[i].countEntries.size(); ++iEntry) delete m_picks[i].countEntries[iEntry];
+	}
+	m_picks.clear();
+	for (std::map<int, std::map<size_t, std::vector<CvModEntry*> > >::iterator bucketIt = m_listCountEntries.begin();
+		bucketIt != m_listCountEntries.end(); ++bucketIt)
+	{
+		for (std::map<size_t, std::vector<CvModEntry*> >::iterator entryIt = bucketIt->second.begin(); entryIt != bucketIt->second.end(); ++entryIt)
+		{
+			for (size_t iEntry = 0; iEntry < entryIt->second.size(); ++iEntry) delete entryIt->second[iEntry];
+		}
+	}
+	m_listCountEntries.clear();
 	m_flags.clear();
 }
 
@@ -220,7 +237,9 @@ void CvGrants::parse(const picojson::value& v)
 					int id = -1;
 					int iScopeKey = -1;
 					int iCount = 1;
+					std::vector<CvModEntry*> countEntries;   // owned until handed to the grant
 					CvCondition* pCond = NULL;
+					CvCondition* pTags = NULL;
 					for (picojson::object::const_iterator entryIt = entryObj.begin(); entryIt != entryObj.end(); ++entryIt)
 					{
 						if (entryIt->first == "enabled")
@@ -230,15 +249,29 @@ void CvGrants::parse(const picojson::value& v)
 						}
 						else if (entryIt->first == "count")
 						{
-							// how many are handed over (json §5)
+							// how many are handed over (json §5): a number, or an entry that scales
+							// (`{ "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }`)
 							if (entryIt->second.is<double>())
 							{
 								iCount = (int)entryIt->second.get<double>();
 							}
 							else
 							{
-								jsonNoteUnconsumed(szBucket, "countNotANumber");
+								jsonParseEntryLeaf(entryIt->second, CASC_UNIT_FLAT, CASC_SCOPE_EMPIRE, countEntries);
+								if (countEntries.empty())
+								{
+									jsonNoteUnconsumed(szBucket, "countNotANumberOrEntry");
+								}
 							}
+						}
+						// a unit or building named by a combination of tags instead of an id (json §5): the
+						// engine picks it
+						else if ((entryIt->first == "unit" || entryIt->first == "building")
+							&& (entryIt->second.is<picojson::object>()
+								|| (entryIt->second.is<std::string>() && entryIt->second.get<std::string>().compare(0, 3, "IS_") == 0)))
+						{
+							delete pTags;
+							pTags = cascadeParseCondition(entryIt->second);
 						}
 						else if (entryIt->first == "scope")
 						{
@@ -262,8 +295,23 @@ void CvGrants::parse(const picojson::value& v)
 							id = jsonResolveId(entryIt->second.get<std::string>());
 						}
 					}
-					if (id >= 0)
+					if (pTags != NULL)
 					{
+						CvGrantPick kPick;
+						kPick.bucket = iKey;
+						kPick.tags = pTags;
+						kPick.enabled = pCond;
+						kPick.scope = iScopeKey;
+						kPick.count = iCount;
+						kPick.countEntries = countEntries;
+						m_picks.push_back(kPick);
+					}
+					else if (id >= 0)
+					{
+						if (!countEntries.empty())
+						{
+							m_listCountEntries[iKey][m_lists[iKey].size()] = countEntries;
+						}
 						m_lists[iKey].push_back(id);
 						m_listConds[iKey].push_back(pCond);
 						m_listScopes[iKey].push_back(iScopeKey);
@@ -275,6 +323,7 @@ void CvGrants::parse(const picojson::value& v)
 						// condition, so a targeted provision reaches nobody. Never silent.
 						jsonNoteUnconsumed(szBucket, "entryHasNoResolvableId");
 						delete pCond;
+						for (size_t iEntry = 0; iEntry < countEntries.size(); ++iEntry) delete countEntries[iEntry];
 					}
 				}
 				else

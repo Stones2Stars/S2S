@@ -36,6 +36,7 @@
 
 class CvArea;
 class CvCityBreakdown;
+class CvCondition;
 struct DemographicStanding;
 class CvDiploParameters;
 class CvPlot;
@@ -140,6 +141,10 @@ public:
 	void initFreeUnits();
 
 	UnitTypes getBestUnitType(UnitAITypes eUnitAI) const;
+	///<summary>The best unit the player can train that a combination of tags describes (tags.md): among those it can
+	/// train anywhere and the combination holds for, the highest AI_unitValue in the unit's own default role, the
+	/// first of equals. NO_UNIT when none.</summary>
+	UnitTypes getBestUnitTypeDescribedBy(const CvCondition* pTags) const;
 
 	int getBestUnitTypeCargoVolume(UnitAITypes eUnitAI) const;
 	bool addStartUnitAI(const UnitAITypes eUnitAI, const int iCount);

@@ -59,6 +59,10 @@ public:
 	// The union of this building's groups' tags, folded by deriveAtRegistryComplete. An empty block (never NULL)
 	// for a building in no group.
 	virtual const CvClassificationBlock* getTags()         const { return &m_tags; }
+	///<summary>The buildings that carry any tag (their groups', tags.md), ascending: the candidates a grant that
+	/// names buildings by a combination of tags picks among. Built once, on the first ask after the registry is
+	/// complete.</summary>
+	static const std::vector<int>& taggedBuildings();
 	// The entity-level applicability gate (docs/specs/json.md §2 (Applicability row) + docs/specs/enabler.md §WHAT THE ENABLER IS NOT, json.md §2). A building composing NONE meant the
 	// base returned NULL and cascadeGateOk answered "never barred" (enabler.md §8), so the 23 corporate-HQ
 	// buildings that author `disabled` were silently ungated -- the authored clause reported unconsumed on every

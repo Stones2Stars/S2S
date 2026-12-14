@@ -178,7 +178,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 		const std::vector<int>& ids = it->second;
 		for (size_t i = 0; i < ids.size(); ++i)
 		{
-			const int iCount = grant.listCount(iBucket, i);
+			const int iCount = CvVerbs::grantedCount(grant.listCountEntries(iBucket, i), grant.listCount(iBucket, i), context);
 			if (iBucket == iKeyBuildings)
 			{
 				const int iLanding = (grant.listScope(iBucket, i) == iKeyEmpire) ? iCities : 1;
@@ -205,6 +205,52 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 			{
 				++iUnvalued;
 			}
+		}
+	}
+	// an entry naming a combination of tags is worth what the engine would pick for it
+	const CvCascadeEvalFlags kFlags;
+	const std::vector<CvGrantPick>& picks = grant.picks();
+	for (size_t i = 0; i < picks.size(); ++i)
+	{
+		const CvGrantPick& kPick = picks[i];
+		if (kPick.bucket == iKeyUnits)
+		{
+			const UnitTypes eUnit = player.getBestUnitTypeDescribedBy(kPick.tags);
+			if (eUnit == NO_UNIT)
+			{
+				++iUnvalued;
+				continue;
+			}
+			iWorth += CvVerbs::grantedCount(&kPick.countEntries, kPick.count, context)
+				* eca_builtWorth(GC.getUnitInfo(eUnit).getProductionCost());
+		}
+		else if (kPick.bucket == iKeyBuildings)
+		{
+			// each receiving city takes its own pick
+			std::vector<const CvCity*> receivers;
+			if (kPick.scope == iKeyEmpire)
+			{
+				foreach_(const CvCity* pLoopCity, player.cities())
+				{
+					receivers.push_back(pLoopCity);
+				}
+			}
+			else
+			{
+				receivers.push_back(pCity);
+			}
+			for (size_t iReceiver = 0; iReceiver < receivers.size(); ++iReceiver)
+			{
+				const int iBuilding = CvVerbs::pickBuilding(receivers[iReceiver], kPick.tags, kPick.enabled, kFlags);
+				if (iBuilding >= 0)
+				{
+					iWorth += eca_builtWorth(GC.getBuildingInfo((BuildingTypes)iBuilding).getCost());
+				}
+			}
+		}
+		else
+		{
+			++iUnvalued;
 		}
 	}
 	if (grant.flag(iKeyGoldenAge))

@@ -2010,6 +2010,30 @@ UnitTypes CvPlayer::getBestUnitType(UnitAITypes eUnitAI) const
 	return eBestUnit;
 }
 
+UnitTypes CvPlayer::getBestUnitTypeDescribedBy(const CvCondition* pTags) const
+{
+	UnitTypes eBestUnit = NO_UNIT;
+	int iBestValue = 0;
+	std::vector<int> vecTrainable;
+	getTrainableAnywhere(vecTrainable);
+	for (std::vector<int>::const_iterator it = vecTrainable.begin(), itEnd = vecTrainable.end(); it != itEnd; ++it)
+	{
+		const CvUnitInfo& kUnit = GC.getUnitInfo((UnitTypes)*it);
+		if (!cascadeTypeHolds(pTags, *kUnit.getTags(), kUnit.getDomain()))
+		{
+			continue;
+		}
+		// valued as the unit it will be: in its own default role
+		const int iValue = AI_unitValue((UnitTypes)*it, (UnitAITypes)kUnit.getDefaultUnitAI(), NULL);
+		if (iValue > iBestValue)
+		{
+			eBestUnit = (UnitTypes)*it;
+			iBestValue = iValue;
+		}
+	}
+	return eBestUnit;
+}
+
 int CvPlayer::getBestUnitTypeCargoVolume(UnitAITypes eUnitAI) const
 {
 	UnitTypes eBestUnitType = getBestUnitType(eUnitAI);

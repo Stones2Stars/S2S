@@ -183,6 +183,15 @@ public:
 	/// for that receiving city (the one placement gate). Answers 1 when it was placed.</summary>
 	static int placeGrantedBuilding(CvCity* pCity, int eBuilding, const CvCondition* pEnabled, const CvCascadeEvalFlags& kFlags);
 
+	///<summary>The building a combination of tags describes that can stand in that city (json §5): the first whose own
+	/// requirements and the entry's condition hold there, so `IS_SHRINE` in a holy city is that religion's shrine.
+	/// -1 when none can, or there is no city.</summary>
+	static int pickBuilding(const CvCity* pCity, const CvCondition* pTags, const CvCondition* pEnabled, const CvCascadeEvalFlags& kFlags);
+
+	///<summary>How many a grant entry hands over: its count entries summed at their expected value
+	/// (`{ "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }`), else iCount when it authors none.</summary>
+	static int grantedCount(const std::vector<CvModEntry*>* pEntries, int iCount, const CvActionContext& context);
+
 	///<summary>A uniformly random map plot on which the condition holds for this player (and acting unit), or NULL
 	/// when none does. One draw on the synchronized stream, taken only when there is a choice.</summary>
 	static CvPlot* randomPlotWhere(const CvCondition* pCondition, const CvPlayer& player, const CvUnit* pUnit);

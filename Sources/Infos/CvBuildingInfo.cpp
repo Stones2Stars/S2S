@@ -109,6 +109,24 @@ bool CvBuildingInfo::isInGroup(int iGroup) const
 	return std::binary_search(m_aiGroups.begin(), m_aiGroups.end(), iGroup);
 }
 
+const std::vector<int>& CvBuildingInfo::taggedBuildings()
+{
+	static std::vector<int> s_tagged;
+	static bool s_bBuilt = false;
+	if (!s_bBuilt)
+	{
+		s_bBuilt = true;
+		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
+		{
+			if (!GC.getBuildingInfo((BuildingTypes)iBuilding).getTags()->isEmpty())
+			{
+				s_tagged.push_back(iBuilding);
+			}
+		}
+	}
+	return s_tagged;
+}
+
 void CvBuildingInfo::deriveAtRegistryComplete()
 {
 	for (size_t iIndex = 0; iIndex < m_aiGroups.size(); ++iIndex)

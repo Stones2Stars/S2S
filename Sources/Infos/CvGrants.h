@@ -42,6 +42,19 @@ struct CvGrantStatus
 	bool everyCity;
 };
 
+///<summary>One `units` or `buildings` grant entry that names a combination of tags instead of an id (json §5): the
+/// engine picks what it grants -- the best unit the empire can train that the tags describe, or the building they
+/// describe whose requirements hold where it lands.</summary>
+struct CvGrantPick
+{
+	int bucket;               // the grants key: units or buildings
+	CvCondition* tags;        // owned; the combination
+	CvCondition* enabled;     // owned; NULL = always
+	int scope;                // the entry's scope key; -1 = unscoped
+	int count;                // how many, when countEntries is empty
+	std::vector<CvModEntry*> countEntries;   // owned; a count authored as entries (`{ "value": 5, "per": ... }`), summed
+};
+
 class CvGrants
 {
 public:
@@ -82,6 +95,20 @@ public:
 	int flagCount() const { return (int)m_flags.size(); }
 	///<summary>The statuses the grant applies (`status`, state.md).</summary>
 	const std::vector<CvGrantStatus>& statuses() const { return m_statuses; }
+	///<summary>The `units` and `buildings` entries naming a combination of tags, which the engine picks from.</summary>
+	const std::vector<CvGrantPick>& picks() const { return m_picks; }
+	///<summary>How many of bucket[i] are handed over when the count is authored as entries, summed
+	/// (`{ "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }`); NULL when it is the number listCount answers.</summary>
+	const std::vector<CvModEntry*>* listCountEntries(int iBucketKey, size_t i) const
+	{
+		std::map<int, std::map<size_t, std::vector<CvModEntry*> > >::const_iterator bucketIt = m_listCountEntries.find(iBucketKey);
+		if (bucketIt == m_listCountEntries.end())
+		{
+			return NULL;
+		}
+		std::map<size_t, std::vector<CvModEntry*> >::const_iterator entryIt = bucketIt->second.find(i);
+		return (entryIt != bucketIt->second.end()) ? &entryIt->second : NULL;
+	}
 	int amountCount() const { return (int)m_amounts.entries().size(); }   // census read
 	void clearParsed();   // frees the owned entries + resets (the dtor body; the clear-first half of the section re-map)
 
@@ -134,7 +161,7 @@ public:
 
 	bool isEmpty() const
 	{
-		return m_lists.empty() && m_amounts.empty() && m_flags.empty() && m_statuses.empty();
+		return m_lists.empty() && m_amounts.empty() && m_flags.empty() && m_statuses.empty() && m_picks.empty();
 	}
 
 private:
@@ -151,6 +178,8 @@ private:
 	std::vector<int> m_amountChannels;    // the grant channel key of m_amounts.entries()[i], index-parallel
 	std::set<int> m_flags;                                 // bool flags ("goldenAge")
 	std::vector<CvGrantStatus> m_statuses;                 // `status`
+	std::vector<CvGrantPick> m_picks;                      // owned parts; the tag-combination entries
+	std::map<int, std::map<size_t, std::vector<CvModEntry*> > > m_listCountEntries;   // owned; bucket -> index -> count entries
 
 	CvGrants(const CvGrants&);              // noncopyable -- owns its entries
 	CvGrants& operator=(const CvGrants&);

@@ -1679,6 +1679,13 @@ static int triggersActionPlace(const CvTriggerAction& kAction)
 				iPlace |= (it->first == iKeyBuildings) ? TRIGGER_NEEDS_CITY : iBoth;
 			}
 		}
+		// an entry naming a combination of tags lands where its named form would
+		const std::vector<CvGrantPick>& picks = kGrant.picks();
+		for (size_t i = 0; i < picks.size(); ++i)
+		{
+			if (picks[i].bucket == iKeyBuildings && picks[i].scope == iKeyEmpire) continue;
+			iPlace |= (picks[i].bucket == iKeyBuildings) ? TRIGGER_NEEDS_CITY : iBoth;
+		}
 		const std::vector<CvGrantStatus>& statuses = kGrant.statuses();
 		for (size_t i = 0; i < statuses.size(); ++i)
 		{
