@@ -211,6 +211,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 	{
 		iWorth += player.AI_calculateGoldenAgeValue();
 	}
+	iUnvalued += (int)grant.statuses().size();   // a status's worth is what it does, which no gold figure here says
 	return iWorth;
 }
 
@@ -355,7 +356,7 @@ static int eca_attitudeWorth(const CvTriggerAttitude& kAttitude, const CvActionC
 {
 	if (!kAttitude.plural)
 	{
-		++iUnvalued;   // toward the counterpart, which an event does not have in context
+		++iUnvalued;   // toward the one counterpart: valued by nothing here
 		return 0;
 	}
 	const CvPlayerAI& player = GET_PLAYER(context.player->getID());

@@ -202,12 +202,12 @@ public:
 
 	///<summary>
 	/// A grant's amounts (json §5), handed over once. Each channel lands on its receiver: food, production,
-	/// culture and population on the city; gold and research on the player; espionage as points against the
-	/// counterpart team; the commerce yield split by the player's sliders. Every amount landed is appended to
+	/// culture and population on the city; gold and research on the player; experience on the unit in context;
+	/// espionage as points against the counterpart team; the commerce yield split by the player's sliders. Every amount landed is appended to
 	/// `applied` as (channel key, human amount). Answers how many entries could not land here -- a target, a
 	/// percent with nothing to take it of, a channel with no receiver -- so the caller reports them.
 	///</summary>
-	static int handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, int eCounterpartTeam,
+	static int handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, CvUnit* pUnit, int eCounterpartTeam,
 		const CvCascadeEvalCtx& ec, std::vector<std::pair<int, int> >& applied);
 
 private:

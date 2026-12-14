@@ -1220,7 +1220,7 @@ static void tr_resolveCityFounded(int iOwner, int iCity, int iFounderType)
 		// The founder's amounts (the trait-conditioned start culture and population), each entry gated in this
 		// city's context by the one applier every plane calls.
 		std::vector<std::pair<int, int> > applied;
-		CvVerbs::handOver(*j->consideredGrants(), player, pCity, NO_TEAM, ec, applied);
+		CvVerbs::handOver(*j->consideredGrants(), player, pCity, NULL, NO_TEAM, ec, applied);
 		nPlaced += (int)applied.size();
 	}
 	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_FOUND, 1)

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CIVIL_WAR",
+ "disabled": true,
  "triggers": [
   {
    "trigger": {

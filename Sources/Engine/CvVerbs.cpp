@@ -553,9 +553,20 @@ int CvVerbs::expectedAmount(const CvModEntry& entry, const CvCascadeEvalCtx& ec)
 	return (int)MMKernel::perScale(entry, ec, iValue);
 }
 
-// One human amount onto its channel's receiver. False when the channel has no receiver here.
-static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, int eCounterpartTeam)
+// One human amount onto its channel's receiver -- the player, the city, the unit in context, or the counterpart's
+// team for espionage. False when the channel has no receiver here.
+static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, CvUnit* pUnit, int eCounterpartTeam)
 {
+	static const int iKeyExperience = CvGrants::key("experience");
+	if (iChannel == iKeyExperience)
+	{
+		if (pUnit == NULL)
+		{
+			return false;
+		}
+		pUnit->changeExperience(iAmount);
+		return true;
+	}
 	static const int iKeyGold       = CvGrants::key("gold");
 	static const int iKeyResearch   = CvGrants::key("research");
 	static const int iKeyEspionage  = CvGrants::key("espionage");
@@ -677,7 +688,7 @@ bool CvVerbs::grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& pla
 	return false;
 }
 
-int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, int eCounterpartTeam,
+int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, CvUnit* pUnit, int eCounterpartTeam,
 	const CvCascadeEvalCtx& ec, std::vector<std::pair<int, int> >& applied)
 {
 	int iUnlanded = 0;
@@ -696,7 +707,7 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, in
 				InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), player.getEmpireContext(), NULL, cityEc);
 				int iCityAmount = 0;
 				if (grantedAmount(grant, i, player, pLoopCity, cityEc, false, iCityAmount) && iCityAmount != 0
-				&& vb_land(grant.amountChannel(i), iCityAmount, player, pLoopCity, eCounterpartTeam))
+				&& vb_land(grant.amountChannel(i), iCityAmount, player, pLoopCity, NULL, eCounterpartTeam))
 				{
 					iEachAmount = iCityAmount;
 					bLanded = true;
@@ -722,7 +733,7 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, in
 		{
 			continue;
 		}
-		if (vb_land(grant.amountChannel(i), iAmount, player, pCity, eCounterpartTeam))
+		if (vb_land(grant.amountChannel(i), iAmount, player, pCity, pUnit, eCounterpartTeam))
 		{
 			applied.push_back(std::make_pair(grant.amountChannel(i), iAmount));
 		}
@@ -1002,12 +1013,52 @@ static void vb_grant(const CvGrants& grant, const CvActionContext& context, CvAc
 	{
 		if (context.evalCtx != NULL)
 		{
-			report.unapplied += CvVerbs::handOver(grant, *context.player, context.city, context.counterpartTeam,
-				*context.evalCtx, report.amounts);
+			report.unapplied += CvVerbs::handOver(grant, *context.player, context.city, context.unit,
+				context.counterpartTeam, *context.evalCtx, report.amounts);
 		}
 		else
 		{
 			report.unapplied += grant.amountCount();
+		}
+	}
+	// the statuses (state.md): the engine reads each name -- a unit's status lands on the unit in context, a city's
+	// on the city in context or on every city of the empire; a name neither holds, or a holder not in context, is
+	// not applied
+	const std::vector<CvGrantStatus>& statuses = grant.statuses();
+	for (size_t i = 0; i < statuses.size(); ++i)
+	{
+		const CvGrantStatus& kStatus = statuses[i];
+		const int iUnitStatus = unitStatusOfName(kStatus.name.c_str());
+		const int iCityStatus = cityStatusOfName(kStatus.name.c_str());
+		bool bLanded = false;
+		if (kStatus.everyCity)
+		{
+			if (iCityStatus >= 0)
+			{
+				foreach_(CvCity* pLoopCity, context.player->cities())
+				{
+					pLoopCity->changeStatus((CityStatus)iCityStatus, kStatus.turns);
+					bLanded = true;
+				}
+			}
+		}
+		else if (iUnitStatus >= 0 && context.unit != NULL)
+		{
+			context.unit->changeStatus((UnitStatus)iUnitStatus, kStatus.turns);
+			bLanded = true;
+		}
+		else if (iCityStatus >= 0 && context.city != NULL)
+		{
+			context.city->changeStatus((CityStatus)iCityStatus, kStatus.turns);
+			bLanded = true;
+		}
+		if (bLanded)
+		{
+			++report.granted;
+		}
+		else
+		{
+			++report.unapplied;
 		}
 	}
 }

@@ -97,14 +97,10 @@ deltas, and the values an event leaves (a yield or commerce on a building, a plo
 on a building, a city or the empire, inflation, free civilian upkeep).
 - Giving something is a `grant`, landing on the object of its own scope in the context
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
-  yet: experience and `status` (each on the unit in context), espionage points with the counterpart, unit
-  support, and an amount on a named target
-  (`research` onto one tech by its key) or a percent of a channel other than research and food. Attitude is not a
-  grant: it is the `attitude` action below.
+  yet: an amount on a named target (`research` onto one tech by its key), and a percent of a channel other than
+  research and food. Attitude is not a grant: it is the `attitude` action below.
 - The values an event leaves that have no store to land in: a value on a `buildingGroups` target (Secret
   Knowledge), and a `flat` beside a `duration` in one scope (two authorings, read as the timer alone).
-- Immobile turns, `grant.status.paralyze`
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
 - A quest placed on a unit or a plot is held there (Crusade's `{ "IS_OWNED": "self" }`), with the event's contexts
@@ -164,7 +160,8 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   ([json §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), so the mercenary
   events fire while the player can train their counter unit.
 - Civil War (`applyCivilWar`) belongs to the revolutions work, not this port
-  ([revolutions-port.md](revolutions-port.md)).
+  ([revolutions-port.md](revolutions-port.md)): its `newCivilization` is that work's verb, so the event carries
+  `"disabled": true` until it lands, and `verify-verbs` reports the verb unparsed meanwhile.
 - New World Cities (`triggerNewWorldCities`) is not ported.
 - Baby Boom fires at peace with everyone (`"!IS_AT_WAR"`). Legacy also required a war to have ended the turn
   before; nothing measures how long ago a war ended, so that part is not ported.

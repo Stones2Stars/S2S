@@ -65,6 +65,7 @@ void CvGrants::clearParsed()
 	m_listCounts.clear();
 	m_amounts.clearParsed();
 	m_amountChannels.clear();
+	m_statuses.clear();
 	m_flags.clear();
 }
 
@@ -118,6 +119,57 @@ void CvGrants::amountEntries(int iChannelKey, std::vector<const CvModEntry*>& ou
 	}
 }
 
+// `status` (state.md): `{ <name>: turns }` on the action's subject, or `{ "empire": { "cities": { <name>: turns } } }`
+// on every city of the empire. Each name is kept as authored; a shape not one of these is reported.
+static void gr_parseStatuses(const picojson::value& v, std::vector<CvGrantStatus>& statuses)
+{
+	if (!v.is<picojson::object>())
+	{
+		jsonNoteUnconsumed("grants.status", "notAnObject");
+		return;
+	}
+	const picojson::object& o = v.get<picojson::object>();
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		if (it->first == "empire")
+		{
+			const picojson::value* pCities = (it->second.is<picojson::object>()
+				&& it->second.get<picojson::object>().count("cities") != 0)
+				? &it->second.get<picojson::object>().find("cities")->second : NULL;
+			if (pCities == NULL || !pCities->is<picojson::object>())
+			{
+				jsonNoteUnconsumed("grants.status.empire", "notCities");
+				continue;
+			}
+			const picojson::object& cities = pCities->get<picojson::object>();
+			for (picojson::object::const_iterator cityIt = cities.begin(); cityIt != cities.end(); ++cityIt)
+			{
+				if (!cityIt->second.is<double>())
+				{
+					jsonNoteUnconsumed("grants.status.empire.cities", cityIt->first);
+					continue;
+				}
+				CvGrantStatus kStatus;
+				kStatus.name = cityIt->first;
+				kStatus.turns = (int)cityIt->second.get<double>();
+				kStatus.everyCity = true;
+				statuses.push_back(kStatus);
+			}
+			continue;
+		}
+		if (!it->second.is<double>())
+		{
+			jsonNoteUnconsumed("grants.status", it->first);
+			continue;
+		}
+		CvGrantStatus kStatus;
+		kStatus.name = it->first;
+		kStatus.turns = (int)it->second.get<double>();
+		kStatus.everyCity = false;
+		statuses.push_back(kStatus);
+	}
+}
+
 void CvGrants::parse(const picojson::value& v)
 {
 	if (!v.is<picojson::object>())
@@ -129,6 +181,11 @@ void CvGrants::parse(const picojson::value& v)
 	picojson::object amountChannels;
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
+		if (it->first == "status")
+		{
+			gr_parseStatuses(it->second, m_statuses);
+			continue;
+		}
 		const int iKey = key(it->first.c_str());   // the one string->id boundary (parse-time intern)
 		const std::string szBucket = "grants." + it->first;   // the census path for anything this key drops
 		const picojson::value& val = it->second;

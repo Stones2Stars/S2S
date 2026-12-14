@@ -32,6 +32,16 @@
 
 namespace picojson { class value; }
 
+///<summary>One `status` a grant applies (state.md): turns added to the status of that name, on the action's
+/// subject or, with everyCity, on every city of the empire (`{ "empire": { "cities": { … } } }`). The grant
+/// carries only the name: which status it is, and what it does, is the engine's to decide where it applies.</summary>
+struct CvGrantStatus
+{
+	std::string name;
+	int turns;
+	bool everyCity;
+};
+
 class CvGrants
 {
 public:
@@ -70,6 +80,8 @@ public:
 	int amountChannel(size_t i) const { return (i < m_amountChannels.size()) ? m_amountChannels[i] : -1; }
 	bool flag(int iFlagKey) const { return m_flags.count(iFlagKey) != 0; }
 	int flagCount() const { return (int)m_flags.size(); }
+	///<summary>The statuses the grant applies (`status`, state.md).</summary>
+	const std::vector<CvGrantStatus>& statuses() const { return m_statuses; }
 	int amountCount() const { return (int)m_amounts.entries().size(); }   // census read
 	void clearParsed();   // frees the owned entries + resets (the dtor body; the clear-first half of the section re-map)
 
@@ -122,7 +134,7 @@ public:
 
 	bool isEmpty() const
 	{
-		return m_lists.empty() && m_amounts.empty() && m_flags.empty();
+		return m_lists.empty() && m_amounts.empty() && m_flags.empty() && m_statuses.empty();
 	}
 
 private:
@@ -138,6 +150,7 @@ private:
 	CvModifiers m_amounts;                // the amount channels, each a §6 address (gold.empire.flat, population.city.flat)
 	std::vector<int> m_amountChannels;    // the grant channel key of m_amounts.entries()[i], index-parallel
 	std::set<int> m_flags;                                 // bool flags ("goldenAge")
+	std::vector<CvGrantStatus> m_statuses;                 // `status`
 
 	CvGrants(const CvGrants&);              // noncopyable -- owns its entries
 	CvGrants& operator=(const CvGrants&);

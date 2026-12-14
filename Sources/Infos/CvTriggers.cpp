@@ -20,6 +20,7 @@
 #include "CvJsonConditionParse.h"   // cascadeParseCondition -- the ONE condition boundary
 #include "CvModEntry.h"         // jsonParsePer / jsonParseEntryLeaf -- the ONE §3.7 / §3.9 parsers
 #include "CvJsonParse.h"            // jsonResolveId / jsonX100 / jsonNoteUnconsumed
+#include "Engine/CvStatus.h"        // unitStatusOfName -- whether a granted status is a unit's (the context it needs)
 #include <ctype.h>
 
 // The ONE spelling of the free-promotion happening (CvTriggers.h states what it means).
@@ -1623,6 +1624,23 @@ static int triggersActionNeeds(const CvTriggerAction& kAction)
 	if (!kAction.promotePromotions.empty() && kAction.promoteUnits.empty())
 	{
 		iNeeds |= TRIGGER_NEEDS_UNIT;
+	}
+	// a grant's espionage lands against the counterpart, its experience and a unit's status on the unit in context
+	if (kAction.grant != NULL)
+	{
+		static const int iKeyEspionage = CvGrants::key("espionage");
+		static const int iKeyExperience = CvGrants::key("experience");
+		for (size_t i = 0; i < kAction.grant->amounts().size(); ++i)
+		{
+			const int iChannel = kAction.grant->amountChannel(i);
+			if (iChannel == iKeyEspionage) iNeeds |= TRIGGER_NEEDS_COUNTERPART;
+			if (iChannel == iKeyExperience) iNeeds |= TRIGGER_NEEDS_UNIT;
+		}
+		const std::vector<CvGrantStatus>& statuses = kAction.grant->statuses();
+		for (size_t i = 0; i < statuses.size(); ++i)
+		{
+			if (!statuses[i].everyCity && unitStatusOfName(statuses[i].name.c_str()) >= 0) iNeeds |= TRIGGER_NEEDS_UNIT;
+		}
 	}
 	if (kAction.quest != NULL)
 	{

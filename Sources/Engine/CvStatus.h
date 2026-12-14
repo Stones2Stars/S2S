@@ -51,6 +51,10 @@ enum UnitStatus
 	NUM_UNIT_STATUSES
 };
 
+///<summary>Each UnitStatus's authored name (the state.md glossary), index-parallel to the enum: a status added is
+/// named here, beside its member.</summary>
+static const char* const UNIT_STATUS_NAMES[NUM_UNIT_STATUSES] = { "paralyze" };
+
 // ⛔ THE PLAYER SCOPE IS DELIBERATELY NOT WIRED, AND THIS ENUM IS FORWARD INTENT ONLY (owner). `CvPlayer`
 // carries NO status store: GOLDEN AGE and ANARCHY are still the hand-named m_iGoldenAgeTurns / m_iAnarchyTurns,
 // and the EXISTING ENGINE handles their empire-wide effect today. That is a HELD DECISION, not an unfinished
@@ -90,5 +94,28 @@ enum CityStatus
 	CITYSTATUS_POWER_DISABLED,
 	NUM_CITY_STATUSES
 };
+
+///<summary>Each CityStatus's authored name (the state.md glossary), index-parallel to the enum.</summary>
+static const char* const CITY_STATUS_NAMES[NUM_CITY_STATUSES] = { "weLoveTheKingDay", "powerDisabled" };
+
+///<summary>The status an authored name names, at one scope (state.md): the engine reads a `status` grant's name
+/// here when it applies it. -1 for a name that scope does not hold.</summary>
+inline int unitStatusOfName(const char* szName)
+{
+	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
+	{
+		if (strcmp(UNIT_STATUS_NAMES[iStatus], szName) == 0) return iStatus;
+	}
+	return -1;
+}
+
+inline int cityStatusOfName(const char* szName)
+{
+	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
+	{
+		if (strcmp(CITY_STATUS_NAMES[iStatus], szName) == 0) return iStatus;
+	}
+	return -1;
+}
 
 #endif // CV_STATUS_H

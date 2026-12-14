@@ -10,7 +10,13 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 
 > ⚖ **AN ACTION APPLIES A STATUS AS A GRANT.** `"grant": { "status": { "paralyze": 2 } }` adds two turns to
 > that status on the action's subject (a unit target, a city), through the holder's own status store. The block
-> name is §8's `status`, and its members are the states listed below.
+> name is §8's `status`, and its members are the states listed below. `{ "empire": { "cities": { <name>: N } } }`
+> adds the turns in every city of the empire.
+> ⚖ **THE PARSE KNOWS ONLY THAT IT IS A STATUS.** A grant carries the status's name and its turns, nothing more;
+> seeing which status that is, which holder it belongs on and what it does is the engine's, when the grant
+> applies. So the event parse never changes when a status is added or given a meaning. Each status's name sits
+> beside its enum member (`Engine/CvStatus.h`), the one place a status is added; a name the engine does not hold
+> is not applied, and is counted as such.
 
 > **⚖ STATUS IS A SCOPE CONCEPT, NOT A UNIT ONE.** A unit is PARALYZED, a PLAYER is in a GOLDEN AGE, a
 > CITY is CELEBRATING — all three are the same mechanic: applied, ticking down every turn, over at zero. So each
