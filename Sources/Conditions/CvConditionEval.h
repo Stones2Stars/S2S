@@ -180,6 +180,10 @@ bool cascadeIsBuildingObsolete(int eBuilding, const CvCascadeEvalCtx& ec);
 // scopes (tally.md); a type naming no countable domain falls back to presence 0/1.
 int cascadeCountOf(int iTypeId, const std::string& sType, CvCascScope eScope, const CvCascadeEvalCtx& ec);
 
+///<summary>A count atom's bound in whole units: iLiteral, or pEntry -- a bound authored as a token or a §3.9 entry
+/// (CvCondition::minEntry / maxEntry) -- resolved through the one `per` resolver.</summary>
+int cascadeConditionBound(const CvModEntry* pEntry, int iLiteral, const CvCascadeEvalCtx& ctx);
+
 // Evaluate the condition tree against the live engine. `c == NULL` -> true (vacuous).
 bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
 

@@ -26,6 +26,7 @@ CvWorldInfo::CvWorldInfo()
 	, m_iNumCitiesAnarchyPercent(0)
 	, m_iAdvancedStartPointsMod(0)
 	, m_iCityLimitsScalePercent(100)   // 100 = no change; an absent key must scale by 100, never 0
+	, m_iWorldSizeMultiplier(100)
 {
 }
 
@@ -66,4 +67,5 @@ void CvWorldInfo::mapFrom(const picojson::value& entity)
 	m_iNumCitiesAnarchyPercent      = jsonIdInt(identityObj, "numCitiesAnarchyPercent");
 	m_iAdvancedStartPointsMod       = jsonIdInt(identityObj, "advancedStartPointsMod");
 	m_iCityLimitsScalePercent       = jsonIdInt(identityObj, "cityLimitsScalePercent", 100);
+	m_iWorldSizeMultiplier          = jsonIdX100(identityObj, "worldSizeMultiplier");
 }

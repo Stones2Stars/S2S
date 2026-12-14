@@ -16,6 +16,7 @@
 #include "CvInfo.h"                 // the JSON-info base (getTextKeyWide via CvInfoBase)
 #include "CvJsonConditionParse.h"   // cascadeSpellPredKind -- the predicate vocabulary's spell-back
 #include "Conditions/CvConditionQuery.h"   // bucketForType / predicateForBucket -- which entity a leaf names
+#include "Conditions/CvConditionEval.h"    // cascadeConditionBound -- a count bound authored as a token
 #include "CvYieldInfo.h"
 #include "CvCommerceInfo.h"
 #include "Data/CvReadJson.h"        // rjInfoForTypeConst -- FK id -> the referenced info (name resolution; a READ)
@@ -665,23 +666,27 @@ namespace
 			return CvWString();
 		}
 		const CvWString szName = etx_infoNameForType(condition.type, condition.id);
+		// a bound authored as a world token reads the same whatever is asking (json §3.1)
+		const CvCascadeEvalCtx kNoContext;
+		const int iMin = cascadeConditionBound(condition.minEntry, condition.min, kNoContext);
+		const int iMax = cascadeConditionBound(condition.maxEntry, condition.max, kNoContext);
 		CvWString szText;
-		if (condition.max == 0 && condition.min <= 0)
+		if (iMax == 0 && iMin <= 0)
 		{
 			szText = CvWString(L"no ") + szName;
 		}
-		else if (condition.min > 1 && condition.max >= 0)
+		else if (iMin > 1 && iMax >= 0)
 		{
-			szText = CvWString::format(L"%d-%d ", condition.min, condition.max) + szName;
+			szText = CvWString::format(L"%d-%d ", iMin, iMax) + szName;
 		}
-		else if (condition.min > 1)
+		else if (iMin > 1)
 		{
-			szText = CvWString::format(L"%d+ ", condition.min) + szName;
+			szText = CvWString::format(L"%d+ ", iMin) + szName;
 		}
-		else if (condition.id < 0 && condition.min > 0)
+		else if (condition.id < 0 && iMin > 0)
 		{
 			// a count TOKEN threshold (ERA/POPULATION/TURN...): the count comparison reads better spelled out
-			szText = szName + CvWString::format(L" >= %d", condition.min);
+			szText = szName + CvWString::format(L" >= %d", iMin);
 		}
 		else
 		{

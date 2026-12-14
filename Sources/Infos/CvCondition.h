@@ -17,6 +17,8 @@
 #include <string>
 #include <vector>
 
+class CvModEntry;
+
 // This class carries `min`/`max` MEMBERS, and the windef.h min/max FUNCTION-MACROS are live on any include path
 // that reaches here before Engine/CvGameCoreUtils.h's #undef (boost pulls windows.h in ahead of the PCH's
 // NOMINMAX). Inside that window `min(-1)` in the ctor's initializer list macro-expands and the class will not
@@ -158,6 +160,11 @@ public:
 	// `min < 0 means absent` test silently drops a real bound and collapses the clause to always-true.
 	bool hasMin;
 	bool hasMax;
+	///<summary>A bound authored as a token or a §3.9 entry instead of a number -- `"min": "DEFAULT_PLAYER_COUNT"`,
+	/// `"max": { "value": 17, "per": "WORLD_SIZE_MULTIPLIER" }` (json §3.1) -- resolved where the condition is asked.
+	/// Owned; NULL = the bound is the number in min / max.</summary>
+	CvModEntry* minEntry;
+	CvModEntry* maxEntry;
 	CvCascConnection connection;
 
 	// --- PREDICATE (Predicate, json §3.5) ---
@@ -170,7 +177,7 @@ public:
 
 	CvCondition()
 		: kind(CASC_COND_GROUP), enabled(NULL), disabled(NULL), scope(CASC_SCOPE_CITY), min(-1), max(-1), hasMin(false), hasMax(false),
-		  connection(CASC_CONN_NONE), predKind(CASC_PRED_UNKNOWN), id(-1) {}
+		  minEntry(NULL), maxEntry(NULL), connection(CASC_CONN_NONE), predKind(CASC_PRED_UNKNOWN), id(-1) {}
 	~CvCondition();
 
 private:

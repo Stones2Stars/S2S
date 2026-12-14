@@ -27,6 +27,8 @@
 #include "Engine/EmpireContext.h"       // the empire/team-scope HAVE read surface (incl. the prebuilt policy union)
 #include "Engine/PlotContext.h"         // the plot-fact read surface (every HAS_/IS_ plot predicate)
 #include "Engine/CvPlotGroup.h"         // the reserved TRADED-bonus source (the ctx.plotGroup connection:"trade" leg)
+#include "Data/CvDepositRead.h"         // MMKernel::perScale -- a count bound authored as a token or an entry
+#include "CvModEntry.h"
 #include <string>
 
 static bool ev_hasPolicy(const EmpireContext* empireContext, const char* szKey);   // defined below (the L1 policy read)
@@ -260,6 +262,8 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		return true;
 	}
 	if (t == "POPULATION") { iOut = cityContext != NULL ? cityContext->population() : 0; return true; }
+	// the world size's default player count (json §3.1), the yardstick a goal scales with
+	if (t == "DEFAULT_PLAYER_COUNT") { iOut = GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers(); return true; }
 	// the §3.7 SPECIALIST count token -- json.md's own first worked example of a `per` scaler. Buildings,
 	// civics and traits all author "+N per specialist"; without this the deposits fell to the presence
 	// fallback and multiplied by 0/1 instead of a count.
@@ -433,10 +437,18 @@ int cascadeCountOf(int iTypeId, const std::string& sType, CvCascScope eScope, co
 
 // ---- EvalPresence (StoneBase) ----------------------------------------------------------------------------------
 
+int cascadeConditionBound(const CvModEntry* pEntry, int iLiteral, const CvCascadeEvalCtx& ctx)
+{
+	if (pEntry == NULL) return iLiteral;
+	return (int)(MMKernel::perScale(*pEntry, ctx, pEntry->value) / 100);
+}
+
 static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& f, const CvCondition* a)
 {
 	if (f.ignorePlotScope && a->scope == CASC_SCOPE_PLOT) return true;
 	const std::string& t = a->type;
+	const int iMin = cascadeConditionBound(a->minEntry, a->min, ctx);
+	const int iMax = cascadeConditionBound(a->maxEntry, a->max, ctx);
 	// VISIBLE-frontier GREYABLE relaxation (enabler.md §6): for the build-list question, a connectable BONUS_ resource
 	// and an unadopted CIVIC_ are treated as PRESENT so the entity shows GREYED rather than HIDDEN ("go get copper" /
 	// "adopt this civic"). Every other clause (tech, building prereq, terrain/placement, religion, ...) stays a HARD
@@ -447,7 +459,7 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	{
 		const int val = ev_countOf(ctx, a);
 		// A PROPERTY value is legitimately NEGATIVE, so a bound's PRESENCE decides, never its sign.
-		return (!a->hasMin || val >= a->min) && (!a->hasMax || val <= a->max);
+		return (!a->hasMin || val >= iMin) && (!a->hasMax || val <= iMax);
 	}
 	// A typed BONUS_ presence whose reference did NOT resolve (a->id < 0 -- a curator typo like BONUS_ELEPHANT for
 	// BONUS_ELEPHANTS, or a renamed/removed bonus) names an entity that does not exist, so it is NOT present. Guard
@@ -455,9 +467,9 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	// the load-warm-up AV), and a plot's NO_BONUS (== -1) would SPURIOUSLY match a->id == -1. An unknown reference must
 	// degrade to false, never crash/mis-satisfy (json §3.5); the miss is surfaced by the load-time FK census, not here.
 	if (a->id < 0 && en_starts(t, "BONUS_")) return false;
-	if (a->min >= 0 || a->max >= 0)
+	if (iMin >= 0 || iMax >= 0)
 	{
-		if (en_starts(t, "BONUS_") && (a->min < 0 || a->min <= 1) && a->max < 0)
+		if (en_starts(t, "BONUS_") && (iMin < 0 || iMin <= 1) && iMax < 0)
 		{
 			if (a->connection != CASC_CONN_NONE) return ev_bonusPresent(ctx, a->id, a->connection);
 			if (f.bonusFromPlot && ctx.plotContext != NULL) return ctx.plotContext->hasBonus(a->id, ctx.empireContext != NULL ? ctx.empireContext->teamId() : (int)NO_TEAM);
@@ -471,7 +483,7 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 			return ev_tradedBonus(ctx, a->id);
 		}
 		const int n = ev_countOf(ctx, a);
-		return (a->min < 0 || n >= a->min) && (a->max < 0 || n <= a->max);
+		return (iMin < 0 || n >= iMin) && (iMax < 0 || n <= iMax);
 	}
 	// bare presence -- an EXPLICIT empire/team BUILDING scope means "the player/team HAS it anywhere" (the tally).
 	if ((a->scope == CASC_SCOPE_EMPIRE || a->scope == CASC_SCOPE_TEAM) && en_starts(t, "BUILDING_"))

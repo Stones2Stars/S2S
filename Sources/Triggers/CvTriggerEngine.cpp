@@ -37,12 +37,13 @@
 #include "Conditions/CvConditionEval.h" // cascadeEvalCondition -- the ONE evaluator for a trigger entry's condition
 #include "AI/BetterBTSAI.h"        // gPlayerLogLevel -- the slice-1 observe gate
 #include "Engine/CvVerbs.h"        // the verb appliers every plane calls -- a grant's amounts
+#include "Data/CvReadJson.h"       // rjInfoForTypeConst -- the entity a record or a quest names by its type
 #include <map>
 #include <string>
 #include <vector>
 
 // ===================== [GRANTS] spine domain (logging.md §4: logging is a spine CONSUMER) =====================
-enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT, TRE_EVENT_PICK, TRE_EVENT_AI_PICK };
+enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT, TRE_EVENT_PICK, TRE_EVENT_AI_PICK, TRE_QUEST };
 enum GrFld
 {
 	TF_PLAYER = 1, TF_BUILDING, TF_UNIT, TF_TECH, TF_RELIGION, TF_CIVIC,
@@ -71,7 +72,8 @@ enum GrFld
 	TF_RELATIONS, TF_SPREAD,                                 // its wars, peaces and attitudes; cities a faith or company spread to
 	TF_COLLATERAL, TF_TIMERS, TF_OCCUPATION_REDUCED,         // units its collateral hit; timers it ran; unrest turns run down
 	TF_ROLL, TF_ODDS, TF_CANDIDATES,                         // the turn's random pick: its draw against the era's odds, the events in it
-	TF_WORTH, TF_UNVALUED                                    // the AI's pick: the chosen choice's worth in gold, the verbs it could not value
+	TF_WORTH, TF_UNVALUED,                                   // the AI's pick: the chosen choice's worth in gold, the verbs it could not value
+	TF_QUEST, TF_SUCCEEDED, TF_FAILED, TF_LOST               // a quest: its place in its carrier; how it closed (lost = its context is gone)
 };
 static const char* tr_prefix(int evt)
 {
@@ -89,6 +91,7 @@ static const char* tr_prefix(int evt)
 	case TRE_EVENT:    return "[TRIGGERS/event]";
 	case TRE_EVENT_PICK: return "[TRIGGERS/eventPick]";
 	case TRE_EVENT_AI_PICK: return "[TRIGGERS/eventAIPick]";
+	case TRE_QUEST:    return "[TRIGGERS/quest]";
 	default:           return "[GRANTS]";
 	}
 }
@@ -154,6 +157,10 @@ static const char* tr_field(int tag, SpineFieldType* peType)
 	case TF_CANDIDATES:     return "candidates";
 	case TF_WORTH:          return "worth";
 	case TF_UNVALUED:       return "unvalued";
+	case TF_QUEST:          return "quest";
+	case TF_SUCCEEDED:      return "succeeded";
+	case TF_FAILED:         return "failed";
+	case TF_LOST:           return "lost";
 	default:                return NULL;
 	}
 }
@@ -226,6 +233,47 @@ static int tr_promoteEntryCount(const CvInfo* j)   // `triggers` promote entries
 	return iCount;
 }
 
+// Whether an entry is in play and its trigger's condition holds: its own `enabled` / `disabled` (json §3.9), then its
+// condition, through the one evaluator.
+static bool tr_entryHolds(const CvTriggerEntry& kEntry, const CvCascadeEvalCtx& ec)
+{
+	const CvCascadeEvalFlags kFlags;
+	if (kEntry.enabled != NULL && !cascadeEvalCondition(kEntry.enabled, ec, kFlags)) return false;
+	if (kEntry.disabled != NULL && cascadeEvalCondition(kEntry.disabled, ec, kFlags)) return false;
+	return kEntry.condition == NULL || cascadeEvalCondition(kEntry.condition, ec, kFlags);
+}
+
+// The payload plane of the entity a record or a quest names by its type, or NULL when the data no longer has it.
+static const CvTriggers* tr_carrierPlane(const std::string& szCarrier)
+{
+	if (szCarrier.empty()) return NULL;
+	const int iId = GC.getInfoTypeForString(szCarrier.c_str(), true);
+	if (iId < 0) return NULL;
+	const CvInfo* pInfo = rjInfoForTypeConst(szCarrier, iId);
+	return (pInfo != NULL) ? pInfo->getTriggers() : NULL;
+}
+
+// A placed quest's compiled form, or NULL when its carrier no longer authors it.
+static const CvTriggerQuest* tr_questOf(const QuestData& kQuest)
+{
+	const CvTriggers* pPlane = tr_carrierPlane(kQuest.m_szCarrier);
+	return (pPlane != NULL) ? pPlane->questAt(kQuest.m_iQuest) : NULL;
+}
+
+// A line names its carrier by its id: an event, or the building whose trigger it is.
+static void tr_addCarrier(CvSpineEvent& ev, const std::string& szCarrier)
+{
+	const int iId = GC.getInfoTypeForString(szCarrier.c_str(), true);
+	if (szCarrier.compare(0, 6, "EVENT_") == 0)
+	{
+		ev.addI(TF_EVENT, iId);
+	}
+	else if (szCarrier.compare(0, 9, "BUILDING_") == 0)
+	{
+		ev.addI(TF_BUILDING, iId);
+	}
+}
+
 // ===== FREE PROMOTIONS (json §5) -- TARGETED PROPAGATION, never a per-turn rescan =====
 //
 // Two triggers cover the whole (active promo building x unit present) relation, each firing only when that
@@ -250,16 +298,8 @@ static int tr_promoteEntryCount(const CvInfo* j)   // `triggers` promote entries
 // SYSTEM's own validity rule and stays -- it is also why a granted promotion needs no take-away verb: when the
 // promotion stops being valid that system drops it (owner). The legacy per-promotion BoolExpr becomes the entry's
 // parsed `condition`, evaluated through the ONE evaluator (docs/architecture/patterns.md §DRY (single implementation)) instead of a second tree.
-static int tr_promoteFromEntries(CvCity* pCity, CvUnit* pUnit, const CvInfo* j)
+static int tr_promoteFromEntryList(CvCity* pCity, CvUnit* pUnit, const std::vector<CvTriggerEntry*>& entries)
 {
-	if (pCity == NULL || pUnit == NULL || j == NULL || j->getTriggers() == NULL) return 0;
-	const std::vector<CvTriggerEntry*>& entries = j->getTriggers()->entries();
-	if (entries.empty()) return 0;
-	// Settle "has this source anything to hand over at all?" BEFORE building an eval ctx: the walk below runs
-	// once per active building AND once per held trait, and a source whose triggers are all `onTurn` would
-	// otherwise pay for a context it never reads.
-	if (!j->hasTriggerPromotions()) return 0;
-
 	CvCascadeEvalCtx ec;
 	pCity->getCityContext().fillEvalCtx(ec);
 	GET_PLAYER(pCity->getOwner()).getEmpireContext().fillEvalCtx(ec);
@@ -286,10 +326,41 @@ static int tr_promoteFromEntries(CvCity* pCity, CvUnit* pUnit, const CvInfo* j)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
 		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY) continue;
-		if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+		if (!tr_entryHolds(*pEntry, ec)) continue;
 		CvActionReport report;
 		CvVerbs::apply(pEntry->action, context, report);
 		n += (int)report.promoted.size();
+	}
+	return n;
+}
+
+static int tr_promoteFromEntries(CvCity* pCity, CvUnit* pUnit, const CvInfo* j)
+{
+	if (pCity == NULL || pUnit == NULL || j == NULL || j->getTriggers() == NULL) return 0;
+	// Settle "has this source anything to hand over at all?" BEFORE building an eval ctx: the walk runs once per
+	// active building AND once per held trait, and a source whose triggers are all `onTurn` would otherwise pay for
+	// a context it never reads.
+	if (j->getTriggers()->entries().empty() || !j->hasTriggerPromotions()) return 0;
+	return tr_promoteFromEntryList(pCity, pUnit, j->getTriggers()->entries());
+}
+
+// The QUEST half of the relation (triggers.md): a quest the unit's OWNER holds arms it in any of the owner's cities,
+// as a held trait does -- the owner axis, never the city's. Each quest that promoted counts one application.
+static int tr_promoteFromQuests(CvCity* pCity, CvUnit* pUnit)
+{
+	CvPlayer& unitOwner = GET_PLAYER(pUnit->getOwner());
+	if (pCity->getOwner() != unitOwner.getID()) return 0;
+	int n = 0;
+	for (int i = 0; i < (int)unitOwner.getQuests().size(); ++i)
+	{
+		const CvTriggerQuest* pQuest = tr_questOf(unitOwner.getQuests()[i]);
+		if (pQuest == NULL || pQuest->triggers.empty()) continue;
+		const int iPromoted = tr_promoteFromEntryList(pCity, pUnit, pQuest->triggers);
+		if (iPromoted > 0)
+		{
+			unitOwner.addQuestApplication(i);
+			n += iPromoted;
+		}
 	}
 	return n;
 }
@@ -323,6 +394,7 @@ static int tr_promoteOneUnit(CvCity* pCity, CvUnit* pUnit)
 		n += tr_promoteFromEntries(pCity, pUnit, InfoRepo<CvBuildingInfo>::get().get(*it));
 	}
 	n += tr_promoteFromHeldTraits(pCity, pUnit);
+	n += tr_promoteFromQuests(pCity, pUnit);
 	return n;
 }
 
@@ -882,8 +954,12 @@ static void tr_resolveFeatureDestroy(int iOwner, int iCity)
 	}
 }
 
-// The `onTurn` plane of a city's active buildings: each entry whose condition holds rolls its odds, when it authors
-// any, and its action applies through the one dispatch every plane shares (json §1).
+static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTriggerEntry& kEntry, int iEvent,
+	CvCity* pCity, const CvPlot* pPlot);
+
+// The turn's plane of a city's active buildings, the `onTurn` entries and the state-only ones: each entry that holds
+// rolls its odds, when it authors any, and its action applies through the one dispatch every plane shares (json §1),
+// or its `choices` wait on the owner's pick.
 static void tr_applyCityPerTurn(CvCity* pCity)
 {
 	CvPlayer& player = GET_PLAYER(pCity->getOwner());
@@ -893,13 +969,13 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 	pCity->getCityContext().fillEvalCtx(ec);
 	player.getEmpireContext().fillEvalCtx(ec);
 	EnablerKernel::wireOperatingBuildings(pCity, ec);
-	const CvCascadeEvalFlags kFlags;
 
 	const OperatingBuildings& ob = EnablerKernel::operatingBuildings(pCity);
 	const int iTurn = GC.getGame().getGameTurn();
 	int iHealed = 0;
 	int iSpawned = -1;
 	int iSpawnCount = 0;
+	std::vector<std::pair<const CvTriggers*, const CvTriggerEntry*> > aOffered;
 
 	for (std::set<int>::const_iterator it = ob.active.begin(); it != ob.active.end(); ++it)
 	{
@@ -909,13 +985,15 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 		for (size_t i = 0; i < entries.size(); ++i)
 		{
 			const CvTriggerEntry* pEntry = entries[i];
-			// This is the onTurn plane only -- the promote entries ride the targeted-propagation
-			// free-promotion path (SEVT_CITY_BUILDING_ACTIVATED / SEVT_UNIT_ENTERED_CITY), never a per-turn rescan.
-			if (pEntry->happening != "onTurn") continue;
+			// The onTurn entries and the state-only ones (json §5: a state-only trigger is asked each turn) -- the
+			// promote entries ride the targeted-propagation free-promotion path (SEVT_CITY_BUILDING_ACTIVATED /
+			// SEVT_UNIT_ENTERED_CITY), never a per-turn rescan.
+			const bool bStateOnly = pEntry->happening.empty() && !pEntry->consideredAction && pEntry->condition != NULL;
+			if (pEntry->happening != "onTurn" && !bStateOnly) continue;
 			// RECURRENCE (json §3.8 / §5): "onTurn" = every turn; {"onTurn": N} = every Nth.
 			if (pEntry->happeningInterval > 1 && (iTurn % pEntry->happeningInterval) != 0) continue;
-			// The per-entry state condition, through the ONE evaluator (docs/architecture/patterns.md §DRY (single implementation)).
-			if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+			// The entry's own gate and its state condition, through the ONE evaluator (docs/architecture/patterns.md §DRY (single implementation)).
+			if (!tr_entryHolds(*pEntry, ec)) continue;
 			if (pEntry->action.healUnitCombatId >= 0) continue;   // the heal RATE -- the modifier plane's, not an action
 			// THE TRIGGER'S ODDS (json.md §5): rolled once per entry, only when the entry authors any -- an entry with
 			// no `chance` fires whenever its condition holds
@@ -923,6 +1001,14 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 			{
 				const int iChance = tr_triggerChance10000(pCity, pEntry);
 				if (iChance <= 0 || GC.getGame().getSorenRandNum(10000, "Trigger Spawn Check") >= iChance) continue;
+			}
+
+			// an entry offering choices (triggers.md) waits on the owner's pick, as an event's does -- offered once
+			// this walk is done, since the AI answers at once and its pick may change the set being walked
+			if (!pEntry->choices.empty())
+			{
+				aOffered.push_back(std::make_pair(pBuilding->getTriggers(), pEntry));
+				continue;
 			}
 
 			const bool bHostile = tr_spawnsHostile(pEntry);
@@ -958,6 +1044,11 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 		  .addI(TF_HEALED, iHealed);
 		if (iSpawnCount > 0) { ev.addI(TF_SPAWNED, iSpawned); }
 		eventSpine().emit(ev);
+	}
+
+	for (size_t i = 0; i < aOffered.size(); ++i)
+	{
+		tr_offerChoices(player.getID(), *aOffered[i].first, *aOffered[i].second, NO_EVENT, pCity, pCity->plot());
 	}
 }
 
@@ -1230,6 +1321,49 @@ static CvActionContext tr_eventActionCtx(int iPlayer, int iEvent, CvCity* pCity,
 	return context;
 }
 
+static void tr_askQuests(int iPlayer, int iFacts);
+
+// THE QUEST IS PLACED (triggers.md): the empire holds it, with the city and plot the action happened in as its
+// context. Its free promotions complete the relation for the units already standing in the empire's cities, as a
+// trait gained does.
+static void tr_placeQuest(int iPlayer, const CvTriggerQuest& kQuest, const CvActionContext& context)
+{
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	QuestData kData;
+	kData.m_szCarrier = kQuest.carrier->carrier();
+	kData.m_iQuest = kQuest.index;
+	kData.m_iTurn = GC.getGame().getGameTurn();
+	kData.m_iCityId = (context.city != NULL) ? context.city->getID() : -1;
+	kData.m_iPlotX = (context.plot != NULL) ? context.plot->getX() : -1;
+	kData.m_iPlotY = (context.plot != NULL) ? context.plot->getY() : -1;
+	player.addQuest(kData);
+	const int iPlaced = (int)player.getQuests().size() - 1;
+
+	int iPromoted = 0;
+	if (!kQuest.triggers.empty())
+	{
+		foreach_(CvCity* pLoopCity, player.cities())
+		{
+			foreach_(CvUnit* pLoopUnit, pLoopCity->plot()->units())
+			{
+				if (pLoopUnit->getOwner() != player.getID()) continue;
+				iPromoted += tr_promoteFromEntryList(pLoopCity, pLoopUnit, kQuest.triggers);
+			}
+		}
+		if (iPromoted > 0)
+		{
+			player.addQuestApplication(iPlaced);
+		}
+	}
+	CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_QUEST, 1);
+	ev.addI(TF_PLAYER, iPlayer);
+	tr_addCarrier(ev, kData.m_szCarrier);
+	ev.addI(TF_QUEST, kQuest.index).addI(TF_CITY, kData.m_iCityId).addI(TF_FREEPROMOS, iPromoted);
+	eventSpine().emit(ev);
+	// a goal already met when the quest is placed has no fact still to come; it is asked now
+	tr_askQuests(iPlayer, QUEST_FACT_BUILDINGS | QUEST_FACT_UNITS | QUEST_FACT_TECHS | QUEST_FACT_OTHER);
+}
+
 // One action of an event, applied where it fired, through the one action dispatch every plane shares (json §1).
 static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, const CvActionContext& context,
 	TrEventApplied& kApplied)
@@ -1257,6 +1391,10 @@ static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, con
 	++s_iEventDepth;
 	tr_applyEventFires(kAction, iPlayer, context, kApplied);
 	--s_iEventDepth;
+	if (kAction.quest != NULL)
+	{
+		tr_placeQuest(iPlayer, *kAction.quest, context);
+	}
 }
 
 // Whether a choice is offered in a context (triggers.md, what a choice offers): its own `enabled` / `disabled`
@@ -1288,14 +1426,12 @@ static bool tr_eventLands(const CvTriggerEntry& kEntry, const CvActionContext& c
 	return false;
 }
 
-// The record's event entry, or NULL when the record names nothing the loaded data still has.
+// The record's entry -- an event's, a building's, or a quest's inside either -- or NULL when the record names nothing
+// the loaded data still has.
 static const CvTriggerEntry* tr_recordEntry(const EventTriggeredData& kRecord)
 {
-	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get((int)kRecord.m_eEvent);
-	if (pEvent == NULL || pEvent->getTriggers() == NULL) return NULL;
-	const std::vector<CvTriggerEntry*>& entries = pEvent->getTriggers()->entries();
-	if (kRecord.m_iEntry < 0 || kRecord.m_iEntry >= (int)entries.size()) return NULL;
-	return entries[kRecord.m_iEntry];
+	const CvTriggers* pPlane = tr_carrierPlane(kRecord.m_szCarrier);
+	return (pPlane != NULL) ? pPlane->entryAt(kRecord.m_iEntry) : NULL;
 }
 
 // The record's context, or false when its city or plot is gone.
@@ -1440,6 +1576,151 @@ static void tr_aiPickChoice(int iPlayer, int iEvent, const CvTriggerEntry& kEntr
 	}
 }
 
+// What the moment says to the player it happens to, when it offers no choice to say it in: one of the entry's texts
+// whose condition holds, as a message pointed at the plot.
+static void tr_tellPlayer(const std::vector<CvTriggerText*>& texts, const CvPlayer& player, const CvCity* pCity,
+	const CvPlot* pPlot, const CvCascadeEvalCtx& ec)
+{
+	const CvTriggerText* pText = tr_pickText(texts, ec);
+	if (pText == NULL)
+	{
+		return;
+	}
+	AddDLLMessage(player.getID(), false, GC.getEVENT_MESSAGE_TIME(), tr_playerText(pText, player.getTeam(), pCity, pPlot),
+		"AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT(), pPlot->getX(), pPlot->getY(), true, true);
+}
+
+// AN ENTRY OFFERS ITS CHOICES (triggers.md): a record of where it happened waits on the pick -- a human answers in the
+// popup, the AI at once. The record names the entry by its carrier and its place in that carrier's plane, so an
+// event's, a building's and a quest's choices travel the same way. iEvent is the event the pick closes, counted as an
+// occurrence; NO_EVENT for a building's or a quest's.
+static void tr_offerChoices(int iPlayer, const CvTriggers& kPlane, const CvTriggerEntry& kEntry, int iEvent,
+	CvCity* pCity, const CvPlot* pPlot)
+{
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	EventTriggeredData* pRecord = player.addEventTriggered();
+	pRecord->m_eEvent = (EventTypes)iEvent;
+	pRecord->m_szCarrier = kPlane.carrier();
+	pRecord->m_iEntry = kPlane.entryIndex(&kEntry);
+	pRecord->m_iTurn = GC.getGame().getGameTurn();
+	pRecord->m_ePlayer = (PlayerTypes)iPlayer;
+	pRecord->m_iCityId = pCity->getID();
+	pRecord->m_iPlotX = pPlot->getX();
+	pRecord->m_iPlotY = pPlot->getY();
+	CvCascadeEvalCtx ec;
+	tr_fillEventCtx(player, pCity, pPlot, ec);
+	tr_announce(kEntry.announcement, player, pCity, pPlot, ec);
+	if (player.isHumanPlayer())
+	{
+		player.addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, pRecord->getID()));
+	}
+	else
+	{
+		tr_aiPickChoice(iPlayer, iEvent, kEntry, pRecord->getID(), pCity, pPlot);
+	}
+}
+
+// ===================== quests (triggers.md, choices, `fires` and quests) =====================
+
+// A quest's `success` or `fail` fired: its choices are offered, or its action applies and its text is told.
+static void tr_closeQuestWith(int iPlayer, const CvTriggerQuest& kQuest, const CvTriggerEntry& kEntry, CvCity* pCity,
+	const CvPlot* pPlot)
+{
+	if (!kEntry.choices.empty())
+	{
+		tr_offerChoices(iPlayer, *kQuest.carrier, kEntry, NO_EVENT, pCity, pPlot);
+		return;
+	}
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	CvCascadeEvalCtx ec;
+	tr_fillEventCtx(player, pCity, pPlot, ec);
+	TrEventApplied kApplied;
+	tr_applyEventAction(kEntry.action, iPlayer, tr_eventActionCtx(iPlayer, NO_EVENT, pCity, pPlot, ec), kApplied);
+	tr_tellPlayer(kEntry.text, player, pCity, pPlot, ec);
+	tr_announce(kEntry.announcement, player, pCity, pPlot, ec);
+}
+
+// A quest is asked again while it is being asked: an action a closing quest applies can move a count, and the fact
+// it emits comes back here. That second ask waits for the first to finish, carrying the facts it was for.
+static int s_iQuestAskDepth = 0;
+static int s_iQuestFactsPending = 0;
+
+// THE QUESTS ARE ASKED AGAIN (triggers.md: a stored quest is an ordinary consumer of the spine): a fact of one of the
+// kinds iFacts names arrived for the player, so each of its open quests whose `success` or `fail` reads such a fact
+// -- or reads something no count fact answers -- is asked in the context it was placed in. `success` is asked first;
+// the one that holds closes the quest. A quest whose city is no longer the empire's has no context to be asked in and
+// closes, unapplied.
+static void tr_askQuests(int iPlayer, int iFacts)
+{
+	if (s_bSuppressed || iPlayer < 0 || iPlayer >= MAX_PLAYERS) return;
+	if (s_iQuestAskDepth > 0)
+	{
+		s_iQuestFactsPending |= iFacts;
+		return;
+	}
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	++s_iQuestAskDepth;
+	while (iFacts != 0)
+	{
+		s_iQuestFactsPending = 0;
+		int iQuest = 0;
+		while (iQuest < (int)player.getQuests().size())
+		{
+			const QuestData kData = player.getQuests()[iQuest];
+			const CvTriggerQuest* pQuest = tr_questOf(kData);
+			if (pQuest == NULL || (pQuest->bearsOn & (iFacts | QUEST_FACT_OTHER)) == 0)
+			{
+				++iQuest;
+				continue;
+			}
+			CvCity* pCity = player.getCity(kData.m_iCityId);
+			const CvPlot* pPlot = GC.getMap().plot(kData.m_iPlotX, kData.m_iPlotY);
+			const CvTriggerEntry* pClosing = NULL;
+			bool bSucceeded = false;
+			if (pCity != NULL && pPlot != NULL)
+			{
+				CvCascadeEvalCtx ec;
+				tr_fillEventCtx(player, pCity, pPlot, ec);
+				if (pQuest->success != NULL && tr_entryHolds(*pQuest->success, ec))
+				{
+					pClosing = pQuest->success;
+					bSucceeded = true;
+				}
+				else if (pQuest->fail != NULL && tr_entryHolds(*pQuest->fail, ec))
+				{
+					pClosing = pQuest->fail;
+				}
+				if (pClosing == NULL)
+				{
+					++iQuest;
+					continue;
+				}
+			}
+			// closed before its action applies: that action may place quests of its own
+			player.removeQuest(iQuest);
+			CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_QUEST, 1);
+			ev.addI(TF_PLAYER, iPlayer);
+			tr_addCarrier(ev, kData.m_szCarrier);
+			ev.addI(TF_QUEST, kData.m_iQuest).addI(TF_CITY, kData.m_iCityId);
+			if (pClosing == NULL)
+			{
+				ev.addI(TF_LOST, 1);
+			}
+			else
+			{
+				ev.addI(bSucceeded ? TF_SUCCEEDED : TF_FAILED, 1);
+			}
+			eventSpine().emit(ev);
+			if (pClosing != NULL)
+			{
+				tr_closeQuestWith(iPlayer, *pQuest, *pClosing, pCity, pPlot);
+			}
+		}
+		iFacts = s_iQuestFactsPending;
+	}
+	--s_iQuestAskDepth;
+}
+
 // Whether the event is in this game: its entity-level `enabled` / `disabled` (json §2, the applicability row),
 // which reads game options and no scope, so it is asked with a bare evaluation.
 static bool tr_eventInGame(const CvInfo& kEvent)
@@ -1505,7 +1786,6 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 	for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
 	{
 		const CvTriggerEntry* pEntry = entries[iEntry];
-		const CvCascadeEvalFlags kFlags;
 		std::vector<TrEventContext> aContexts;
 		int iHeld = 0;   // the contexts its condition holds in, whether or not its action lands there
 		for (size_t iCandidate = 0; iCandidate < aCandidates.size(); ++iCandidate)
@@ -1514,7 +1794,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			const CvPlot* pLoopPlot = aCandidates[iCandidate].pPlot;
 			CvCascadeEvalCtx ec;
 			tr_fillEventCtx(player, pLoopCity, pLoopPlot, ec);
-			if (pEntry->condition != NULL && !cascadeEvalCondition(pEntry->condition, ec, kFlags)) continue;
+			if (!tr_entryHolds(*pEntry, ec)) continue;
 			++iHeld;
 			if (!tr_eventLands(*pEntry, tr_eventActionCtx(iPlayer, iEvent, pLoopCity, pLoopPlot, ec))) continue;
 			aContexts.push_back(aCandidates[iCandidate]);
@@ -1535,29 +1815,10 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 		TrEventApplied kApplied;
 		if (!pEntry->choices.empty())
 		{
-			EventTriggeredData* pRecord = player.addEventTriggered();
-			pRecord->m_eEvent = (EventTypes)iEvent;
-			pRecord->m_iEntry = (int)iEntry;
-			pRecord->m_iTurn = GC.getGame().getGameTurn();
-			pRecord->m_ePlayer = (PlayerTypes)iPlayer;
-			pRecord->m_iCityId = pCity->getID();
-			pRecord->m_iPlotX = pPlot->getX();
-			pRecord->m_iPlotY = pPlot->getY();
 			ev.addI(TF_CHOICES, (int)pEntry->choices.size());
-			CvCascadeEvalCtx ec;
-			tr_fillEventCtx(player, pCity, pPlot, ec);
-			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
-			// A human answers in the popup; the AI answers now.
-			if (player.isHumanPlayer())
-			{
-				player.addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, pRecord->getID()));
-			}
-			else
-			{
-				eventSpine().emit(ev);
-				tr_aiPickChoice(iPlayer, iEvent, *pEntry, pRecord->getID(), pCity, pPlot);
-				continue;
-			}
+			eventSpine().emit(ev);
+			tr_offerChoices(iPlayer, *pEvent->getTriggers(), *pEntry, iEvent, pCity, pPlot);
+			continue;
 		}
 		else if (s_iEventDepth >= TR_EVENT_MAX_DEPTH)
 		{
@@ -1568,6 +1829,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			CvCascadeEvalCtx ec;
 			tr_fillEventCtx(player, pCity, pPlot, ec);
 			tr_applyEventAction(pEntry->action, iPlayer, tr_eventActionCtx(iPlayer, iEvent, pCity, pPlot, ec), kApplied);
+			tr_tellPlayer(pEntry->text, player, pCity, pPlot, ec);
 			tr_announce(pEntry->announcement, player, pCity, pPlot, ec);
 			player.addEventOccurrence((EventTypes)iEvent);
 		}
@@ -1655,7 +1917,9 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	if (pRecord == NULL) return;
 
 	CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
-	ev.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, (int)pRecord->m_eEvent).addI(TF_CHOICE, iChoice);
+	ev.addI(TF_PLAYER, iPlayer);
+	tr_addCarrier(ev, pRecord->m_szCarrier);
+	ev.addI(TF_CHOICE, iChoice);
 
 	const CvTriggerEntry* pEntry = tr_recordEntry(*pRecord);
 	CvCascadeEvalCtx ec;
@@ -1681,7 +1945,10 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	{
 		ev.addI(TF_SUPPRESSED, 1);   // a pick the list does not offer, or a context that no longer stands: nothing applies
 	}
-	player.addEventOccurrence(pRecord->m_eEvent);
+	if (pRecord->m_eEvent != NO_EVENT)
+	{
+		player.addEventOccurrence(pRecord->m_eEvent);
+	}
 	player.deleteEventTriggered(iRecord);
 	eventSpine().emit(ev);
 }
@@ -1704,9 +1971,15 @@ static void tr_expireEventChoices(int iPlayer)
 	for (size_t i = 0; i < aExpired.size(); ++i)
 	{
 		const EventTriggeredData* pRecord = player.getEventTriggered(aExpired[i]);
-		eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1)
-			.addI(TF_PLAYER, iPlayer).addI(TF_EVENT, (int)pRecord->m_eEvent).addI(TF_EXPIRED, 1));
-		player.addEventOccurrence(pRecord->m_eEvent);
+		CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT, 1);
+		ev.addI(TF_PLAYER, iPlayer);
+		tr_addCarrier(ev, pRecord->m_szCarrier);
+		ev.addI(TF_EXPIRED, 1);
+		eventSpine().emit(ev);
+		if (pRecord->m_eEvent != NO_EVENT)
+		{
+			player.addEventOccurrence(pRecord->m_eEvent);
+		}
 		player.deleteEventTriggered(aExpired[i]);
 	}
 }
@@ -1725,7 +1998,9 @@ CvWString triggerEventText(const EventTriggeredData& kRecord)
 
 const char* triggerEventImage(const EventTriggeredData& kRecord)
 {
-	const CvEventInfo* pEvent = static_cast<const CvEventInfo*>(InfoRepo<CvEventInfo>::get().get((int)kRecord.m_eEvent));
+	// the picture is an event's (ui.art.image); a record whose carrier is no event -- a building's choices -- has none
+	if (kRecord.m_szCarrier.compare(0, 6, "EVENT_") != 0) return "";
+	const CvEventInfo* pEvent = static_cast<const CvEventInfo*>(InfoRepo<CvEventInfo>::get().get(GC.getInfoTypeForString(kRecord.m_szCarrier.c_str(), true)));
 	return (pEvent != NULL) ? pEvent->getImage() : "";
 }
 
@@ -1871,6 +2146,12 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	// CvPlayer::doTurn, so the player boundary is the ordering-faithful grain.
 	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); tr_randomEvent(e.iC); } break;
 	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType, e.iA, e.iB); break;
+	// The facts a quest's goal reads (triggers.md: a stored quest is an ordinary consumer of the spine). iC = player.
+	case SEVT_EMPIRE_BUILDING_COUNT_ADDED:
+	case SEVT_EMPIRE_BUILDING_COUNT_REMOVED: tr_askQuests(e.iC, QUEST_FACT_BUILDINGS); break;
+	case SEVT_EMPIRE_UNIT_COUNT_ADDED:
+	case SEVT_EMPIRE_UNIT_COUNT_REMOVED:     tr_askQuests(e.iC, QUEST_FACT_UNITS); break;
+	case SEVT_EMPIRE_TECH_ADDED:             tr_askQuests(e.iC, QUEST_FACT_TECHS); break;
 	case SEVT_EVENT_CHOICE_MADE: tr_applyEventChoice(e.iC, e.iA, e.iB); break;
 	// The city GREW -- its own plot's feature may have a population threshold it has now crossed.
 	// iC = owner, iSrcLoc = city. Withheld during the save read like every other apply: the saved plot already

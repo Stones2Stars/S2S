@@ -5665,6 +5665,37 @@ void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTr
 			kAttitude.value, szWho.GetCString()));
 	}
 
+	//	a quest it places: what its standing entries hand out while it lasts, and what ends it
+	if (action.quest != NULL)
+	{
+		const CvTriggerQuest& kQuest = *action.quest;
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST"));
+		for (size_t i = 0; i < kQuest.triggers.size(); ++i)
+		{
+			const std::vector<CvTriggerPromotion*>& promotions = kQuest.triggers[i]->action.promotePromotions;
+			for (size_t iPromotion = 0; iPromotion < promotions.size(); ++iPromotion)
+			{
+				const CvTriggerPromotion& kPromotion = *promotions[iPromotion];
+				const CvWString szWho = (kPromotion.enabled != NULL)
+					? entryConditionText(kPromotion.enabled) : gDLL->getText("TXT_KEY_EVENT_QUEST_EVERY_UNIT");
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST_PROMOTION",
+					GC.getPromotionInfo((PromotionTypes)kPromotion.promotionId).getDescription(), szWho.GetCString()));
+			}
+		}
+		if (kQuest.success != NULL && kQuest.success->condition != NULL)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST_SUCCESS", entryConditionText(kQuest.success->condition).GetCString()));
+		}
+		if (kQuest.fail != NULL && kQuest.fail->condition != NULL)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST_FAIL", entryConditionText(kQuest.fail->condition).GetCString()));
+		}
+	}
+
 	//	the events it sets off, each under the legacy heading and then what it does
 	for (size_t i = 0; i < action.fires.size() && iDepth > 0; ++i)
 	{

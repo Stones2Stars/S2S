@@ -10,6 +10,7 @@
 #include "CvJsonParse.h"        // jsonResolveId (FK diagnostics) + jsonParseScope (the ONE scope-token vocabulary)
 #include "Defines/CvEnums.h"    // YieldTypes -- the natureYield atom's channel axis
 #include "Data/CvReadJson.h"    // rjEntityJson -- a defined predicate's condition (json.md §3.5)
+#include "CvModEntry.h"         // jsonParseEntryLeaf -- a count bound authored as a token or a §3.9 entry
 #include <set>
 #include <string>
 
@@ -167,6 +168,34 @@ static std::string po_str(const picojson::object& o, const char* k)
 static int po_int(const picojson::object& o, const char* k, int dflt)
 { const picojson::value* v = po_get(o, k); return (v && v->is<double>()) ? (int)v->get<double>() : dflt; }
 
+///<summary>A count bound authored as a token or a §3.9 entry (json §3.1): `"DEFAULT_PLAYER_COUNT"` is one per that
+/// token, `{ "value": 9, "per": "WORLD_SIZE_MULTIPLIER" }` the entry as written. NULL for a number or no bound.</summary>
+static CvModEntry* cp_boundEntry(const picojson::object& o, const char* szKey, CvCascScope eScope)
+{
+	const picojson::value* pBound = po_get(o, szKey);
+	if (pBound == NULL || pBound->is<double>()) return NULL;
+	picojson::value kLeaf = *pBound;
+	if (pBound->is<std::string>())
+	{
+		picojson::object kPerToken;
+		kPerToken["value"] = picojson::value(1.0);
+		kPerToken["per"] = *pBound;
+		kLeaf = picojson::value(kPerToken);
+	}
+	std::vector<CvModEntry*> aEntries;
+	jsonParseEntryLeaf(kLeaf, CASC_UNIT_FLAT, eScope, aEntries);
+	for (size_t i = 1; i < aEntries.size(); ++i)
+	{
+		delete aEntries[i];
+	}
+	if (aEntries.empty())
+	{
+		jsonNoteUnconsumed("condition.bound", szKey);
+		return NULL;
+	}
+	return aEntries[0];
+}
+
 ///<summary>A relation predicate's parameter (json §3.5) -- `{IS_FOREIGN: self|team}`, `{IS_AT_WAR: self}`,
 /// `{HAS_MET: self}`, `{SHARES_BORDER: self}`, `{BORDERS: self}`, `{IS_OWNED: self}`. The relation rides the node's
 /// scope; `team` is IS_FOREIGN's alone, and any other word is reported and reads false.</summary>
@@ -275,6 +304,8 @@ static CvCondition* cp_parseObject(const picojson::object& o)
 			// collapses to always-true.
 			pAtom->hasMin = (po_get(o, "min") != NULL);
 			pAtom->hasMax = (po_get(o, "max") != NULL);
+			pAtom->minEntry = cp_boundEntry(o, "min", pAtom->scope);
+			pAtom->maxEntry = cp_boundEntry(o, "max", pAtom->scope);
 			if (pAtom->scope == CASC_SCOPE_CITY && cp_starts(type, "UNITCOMBAT_"))
 			{
 				jsonNoteUnconsumed(type, "condition/unitCombatCountNeedsEmpireTeamOrWorldScope");

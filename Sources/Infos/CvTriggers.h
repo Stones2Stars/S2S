@@ -22,6 +22,8 @@ namespace picojson { class value; }
 class CvGrants;
 class CvModEntry;
 class CvModifiers;
+class CvTriggerQuest;
+class CvTriggers;
 
 // The FREE-PROMOTION happening, in ONE place because three sites string-match it and a typo in any of them
 // silently grants nothing. It is the unit ENTERING the city: the applier is targeted propagation off
@@ -285,6 +287,8 @@ public:
 	std::vector<CvTriggerDuration*> durations;   // owned; every `<family>: { <scope>: { duration } }`
 	// --- the values a family leaves behind (json §5: a deposit at its §6 address, never a grant) ---
 	CvModifiers* deposits;                    // owned (NULL = none)
+	// --- `quest`: the standing triggers this action places on the object it happens on (triggers.md) ---
+	CvTriggerQuest* quest;                    // owned (NULL = none)
 	// --- what the parse could not read: authored, reported to the load census, and counted unapplied wherever
 	// the action lands, so its line never claims more than happened ---
 	int unreadVerbs;
@@ -347,6 +351,9 @@ public:
 	// --- weight: an event's share of the one random pick (triggers.md § An event); empty = never a random
 	// candidate. §3.9 entries, so a share can scale by `per` and an entry can be gated. Owned. ---
 	std::vector<CvModEntry*> weight;
+	// --- the entry's own `enabled` / `disabled` (the one entry shape, json §3.9): whether it is in play at all ---
+	CvCondition* enabled;    // owned; NULL = always
+	CvCondition* disabled;   // owned; NULL = never
 	// --- text: what the moment says to the player it happens to; announcement: what everyone else reads ---
 	std::vector<CvTriggerText*> text;           // owned
 	std::vector<CvTriggerText*> announcement;   // owned
@@ -362,6 +369,40 @@ private:
 	CvTriggerEntry& operator=(const CvTriggerEntry&);
 };
 
+///<summary>The kinds of fact a quest's `success` and `fail` conditions read, so a quest is asked again only when one
+/// of them arrives (triggers.md: a stored quest is an ordinary consumer of the spine). OTHER is a condition no
+/// count fact answers, asked again on every fact a quest listens to.</summary>
+enum CvQuestFact
+{
+	QUEST_FACT_BUILDINGS = 1,
+	QUEST_FACT_UNITS     = 2,
+	QUEST_FACT_TECHS     = 4,
+	QUEST_FACT_OTHER     = 8
+};
+
+///<summary>
+/// A quest (triggers.md, choices, `fires` and quests): the standing triggers an action places on the object it happens
+/// on, open until its `success` or `fail` fires. Its entries are ordinary trigger entries; the quest is only their
+/// holder.
+///</summary>
+class CvTriggerQuest
+{
+public:
+	std::vector<CvTriggerEntry*> triggers;   // owned; each applies whenever its trigger holds, while the quest stands
+	CvTriggerEntry* success;                 // owned; NULL = none
+	CvTriggerEntry* fail;                    // owned; NULL = none
+	int bearsOn;                             // the CvQuestFact kinds its success and fail read
+	int index;                               // its place in its carrier's quest list
+	const CvTriggers* carrier;               // the payload plane it was authored in
+
+	CvTriggerQuest() : success(NULL), fail(NULL), bearsOn(0), index(-1), carrier(NULL) {}
+	~CvTriggerQuest();
+
+private:
+	CvTriggerQuest(const CvTriggerQuest&);            // noncopyable -- owns its entries
+	CvTriggerQuest& operator=(const CvTriggerQuest&);
+};
+
 // The ONE payload plane an entity carries. `triggers` and `grants` are TWO AUTHORING SHAPES that compile into
 // THIS ONE ENTRY LIST -- json.md §5: "the split is about AUTHORING, not about two runtime mechanisms". A
 // `grants` block becomes a single entry with the implicit considered-action happening, no condition and no roll
@@ -374,7 +415,8 @@ public:
 
 	// The unit's single load-time writer: parse the whole `triggers` array (every §5 entry shape; an
 	// unrecognized entry/action key surfaces via the unconsumed census, never silently drops).
-	void parse(const picojson::value& v);
+	// szCarrier is the type of the entity authoring it, which a record or a placed quest names it by.
+	void parse(const picojson::value& v, const char* szCarrier);
 	// The OTHER authoring shape: the whole `grants` block -> ONE entry in this same list, implicit happening.
 	void parseGrants(const picojson::value& v);
 	void clearParsed();   // frees the owned entries + resets (the clear-first half of the section re-map)
@@ -386,9 +428,25 @@ public:
 	// none). O(1): the entry's index is captured at parse, never searched for at read.
 	const CvGrants* consideredGrant() const;
 
+	///<summary>The type of the entity authoring this plane (EVENT_X, BUILDING_X, ...).</summary>
+	const std::string& carrier() const { return m_szCarrier; }
+	///<summary>Every entry of the plane, a quest's included, by its place in one flat list: the top-level entries
+	/// first, in authored order, then each quest's. A record and a placed quest name an entry by this index.</summary>
+	const CvTriggerEntry* entryAt(int iIndex) const;
+	///<summary>The flat index of an entry of this plane, -1 when it is not one.</summary>
+	int entryIndex(const CvTriggerEntry* pEntry) const;
+	///<summary>A quest of this plane by its index (CvTriggerQuest::index), NULL past the end.</summary>
+	const CvTriggerQuest* questAt(int iIndex) const;
+
 private:
+	///<summary>Builds the flat entry list and numbers the quests, after a parse.</summary>
+	void indexEntries();
+
 	std::vector<CvTriggerEntry*> m_entries;   // owned
 	int m_iConsidered;                        // index into m_entries of the considered-action entry (-1 = none)
+	std::string m_szCarrier;
+	std::vector<const CvTriggerEntry*> m_index;   // every entry, a quest's included (borrowed)
+	std::vector<CvTriggerQuest*> m_quests;        // every quest (borrowed; each owned by its action)
 
 	CvTriggers(const CvTriggers&);            // noncopyable -- owns its entries
 	CvTriggers& operator=(const CvTriggers&);

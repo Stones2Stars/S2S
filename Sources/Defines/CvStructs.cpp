@@ -103,6 +103,8 @@ void EventTriggeredData::read(FDataStreamBase* pStream)
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData",m_szText);
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData",m_szGlobalText);
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iEntry);
+	m_szCarrier.clear();
+	WRAPPER_READ_STRING(wrapper, "EventTriggeredData", m_szCarrier);
 
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
@@ -132,7 +134,38 @@ void EventTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szText);
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szGlobalText);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iEntry);
+	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szCarrier);
 
+	WRAPPER_WRITE_OBJECT_END(wrapper);
+}
+
+void QuestData::read(FDataStreamBase* pStream)
+{
+	CvTaggedSaveFormatWrapper& wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();
+	wrapper.AttachToStream(pStream);
+	WRAPPER_READ_OBJECT_START(wrapper);
+	WRAPPER_READ_STRING(wrapper, "QuestData", m_szCarrier);
+	WRAPPER_READ(wrapper, "QuestData", &m_iQuest);
+	WRAPPER_READ(wrapper, "QuestData", &m_iTurn);
+	WRAPPER_READ(wrapper, "QuestData", &m_iCityId);
+	WRAPPER_READ(wrapper, "QuestData", &m_iPlotX);
+	WRAPPER_READ(wrapper, "QuestData", &m_iPlotY);
+	WRAPPER_READ(wrapper, "QuestData", &m_iApplications);
+	WRAPPER_READ_OBJECT_END(wrapper);
+}
+
+void QuestData::write(FDataStreamBase* pStream)
+{
+	CvTaggedSaveFormatWrapper& wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();
+	wrapper.AttachToStream(pStream);
+	WRAPPER_WRITE_OBJECT_START(wrapper);
+	WRAPPER_WRITE_STRING(wrapper, "QuestData", m_szCarrier);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iQuest);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iTurn);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iCityId);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iPlotX);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iPlotY);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iApplications);
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
 

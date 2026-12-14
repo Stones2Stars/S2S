@@ -263,7 +263,7 @@ void CvInfo::mapSections(const picojson::value& entity)
 			if (CvTriggers* u = mutTriggers()) u->parseGrants(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_TRIGGERS:
-			if (CvTriggers* u = mutTriggers()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
+			if (CvTriggers* u = mutTriggers()) u->parse(v, m_szType.GetCString()); else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_REQUIRES:
 			if (CvRequires* u = mutRequires()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);

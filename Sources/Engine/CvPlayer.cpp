@@ -435,6 +435,7 @@ void CvPlayer::init(PlayerTypes eID)
 		}
 
 		m_eventOccurrences.clear();
+		m_quests.clear();
 	}
 
 	if (GC.getGame().isOption(GAMEOPTION_LEADER_DEVELOPING))
@@ -525,6 +526,7 @@ void CvPlayer::initInGame(PlayerTypes eID, bool bSetAlive)
 		}
 
 		m_eventOccurrences.clear();
+		m_quests.clear();
 	}
 	resetPlotAndCityData();
 	m_contractBroker.init(eID);
@@ -1387,6 +1389,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		m_aiModderOptions[MODDEROPTION_BASE_WEIGHT_COMMERCE] = 6;
 		m_aiModderOptions[MODDEROPTION_UPDATE_UNIT_NAME_ON_UPGRADE] = 1;
 		m_eventOccurrences.clear();
+		m_quests.clear();
 		m_attitudeRecords.clear();
 		m_aVote.clear();
 	}
@@ -1490,6 +1493,7 @@ void CvPlayer::resetCivTypeEffects()
 		}
 
 		m_eventOccurrences.clear();
+		m_quests.clear();
 	}
 }
 
@@ -17351,9 +17355,14 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		{
 			std::vector<int> aOrphaned;
 			int iIter = 0;
-			for (const EventTriggeredData* pData = firstEventTriggered(&iIter); pData != NULL; pData = nextEventTriggered(&iIter))
+			for (EventTriggeredData* pData = firstEventTriggered(&iIter); pData != NULL; pData = nextEventTriggered(&iIter))
 			{
-				if (pData->m_eEvent == NO_EVENT)
+				// a record saved before records named their carrier is its event's
+				if (pData->m_szCarrier.empty() && pData->m_eEvent != NO_EVENT)
+				{
+					pData->m_szCarrier = GC.getEventInfo(pData->m_eEvent).getType();
+				}
+				if (pData->m_szCarrier.empty() || GC.getInfoTypeForString(pData->m_szCarrier.c_str(), true) < 0)
 				{
 					aOrphaned.push_back(pData->getID());
 				}
@@ -17549,6 +17558,23 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				if (eEvent != NO_EVENT && iOccurrences > 0)
 				{
 					m_eventOccurrences[eEvent] = iOccurrences;
+				}
+			}
+		}
+
+		{
+			// the open quests (triggers.md); one whose carrier is no longer in the data drops, as an orphaned
+			// fired-event record does
+			m_quests.clear();
+			uint iQuestCount = 0;
+			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iQuestCount, "numQuests");
+			for (uint i = 0; i < iQuestCount; i++)
+			{
+				QuestData kQuest;
+				kQuest.read(pStream);
+				if (!kQuest.m_szCarrier.empty() && GC.getInfoTypeForString(kQuest.m_szCarrier.c_str(), true) >= 0)
+				{
+					m_quests.push_back(kQuest);
 				}
 			}
 		}
@@ -18404,6 +18430,15 @@ void CvPlayer::write(FDataStreamBase* pStream)
 			{
 				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_EVENTS, it->first, "eEvent");
 				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->second, "eventOccurrences");
+			}
+		}
+
+		{
+			const uint iQuestCount = m_quests.size();
+			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iQuestCount, "numQuests");
+			for (uint i = 0; i < iQuestCount; i++)
+			{
+				m_quests[i].write(pStream);
 			}
 		}
 

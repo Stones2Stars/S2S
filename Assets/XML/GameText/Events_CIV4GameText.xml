@@ -15854,4 +15854,24 @@
 		<Tag>TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_3</Tag>
 		<English>"A national holiday for a wedding that insulted a faith."</English>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_QUEST</Tag>
+		<English>Starts a quest:</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_QUEST_PROMOTION</Tag>
+		<English>  %s1 for %s2 entering your cities</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_QUEST_EVERY_UNIT</Tag>
+		<English>every unit</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_QUEST_SUCCESS</Tag>
+		<English>  Succeeds when: %s1</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_QUEST_FAIL</Tag>
+		<English>  Fails when: %s1</English>
+	</TEXT>
 </Civ4GameText>

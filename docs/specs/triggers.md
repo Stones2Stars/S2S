@@ -107,7 +107,9 @@ is an `action` from the one verb registry; the player picks one and the engine a
 WHEN something fires never removes the decision it offers: the fire that lets a city pay to contain it keeps that
 response.
 - **The pick travels as the choice's INDEX**, never as an identity of its own, and every machine checks it against
-  the list before applying it. A choice is not a registry entity.
+  the list before applying it. A choice is not a registry entity. The record waiting on it names the entry by its
+  carrier's type and its place in that carrier's plane, so an event's, a building's and a quest's choices travel the
+  same way; only an event's pick counts as an occurrence of it.
 - **What a choice offers is read off its action** — whether it can land — plus an optional condition for a true
   precondition, the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)'s own `enabled` / `disabled`
   pair beside its verbs. Its help text is generated from the action, and the AI values it by what the action does; no
@@ -122,7 +124,7 @@ response.
 - **A trigger entry and a choice each carry an optional `text`**: the flavour the player reads, as a text key. On
   the entry it is what the moment says (the popup's body); on a choice it is that option's own line, beside its verbs —
   `{ "text": "TXT_KEY_…", "grant": { … } }`. The generated help text describes what the action does and stands
-  next to it, never in its place.
+  next to it, never in its place. An entry that offers no choice shows its text as a message.
 - **A trigger entry and a choice each carry an optional `announcement`**: the text key the OTHER players read when
   it happens ("the Romans have struck gold"). `text` is for the player it happens to; `announcement` is for
   everyone else -- every player who has met the empire, pointed at the plot where they have seen it.
@@ -206,11 +208,18 @@ object keeps it in its saved state. Which object is the engine's: it decides the
 applies, and the quest lands on that object, the event's `self`; the data never names or searches for one.
 **A quest keeps the context it was placed in** — the empire, and the counterpart, religion or corporation the
 engine picked — saved with it, and its `triggers`, `success` and `fail` are asked against that same context until
-it closes: a crusade's quest goes on asking about the religion and the counterpart it started with. ⛔ **A stored
-quest is an ordinary consumer of the spine**: it is re-asked when a spine fact that bears on its conditions
-arrives, matched as every other entry on this plane is
+it closes: a crusade's quest goes on asking about the religion and the counterpart it started with. A quest an
+event places is held by the empire, with the city and plot the event happened in as its context: its `triggers`
+reach a unit entering any of the empire's cities, as a trait's do, and its `success` and `fail` are asked in that
+city and plot. ⛔ **A stored quest is an ordinary consumer of the spine**: it is re-asked when a spine fact that
+bears on its conditions arrives, matched as every other entry on this plane is
 ([the spine is the machine's only way in](#-the-machine-replaces-the-per-turn-work--and-the-spine-is-its-only-way-in)),
-never by a sweep over every open quest each turn. It is the one thing on this plane that waits across turns, and every standing
+never by a sweep over every open quest each turn. Its `success` and `fail` conditions compile to the kinds of fact
+they read — a building count, a unit count, a tech — and a condition no count fact answers is re-asked on every
+fact a quest listens to. A quest is also asked when it is placed, since a goal already met has no fact still to
+come. `success` is asked first; a quest whose city is no longer the empire's has no context to be asked in and
+closes unapplied. Each step is a `[TRIGGERS/quest]` line in `Cascade.log`: placed (with the units its promotions
+reached), `succeeded`, `failed` or `lost`. It is the one thing on this plane that waits across turns, and every standing
 trigger an action leaves behind is a quest: a goal to reach, a repeatable handout, a trigger that gets worse each
 time it applies. The name is what sets it apart from an ordinary `triggers` entry, which fires and is done.
 ⛔ **The quest is the ONLY new structure the event port brings, and it is a convenience of naming**: its entries

@@ -1,6 +1,9 @@
 # Event port (#425) — what is left
 
 The design is [triggers.md](../specs/triggers.md#choices-fires-and-quests); this list is only what is not done.
+The mechanics come first ([what the trigger engine must apply](#what-the-trigger-engine-must-apply)): a missing
+mechanic holds back every event that uses it, while a missing event is one entry, authored once the mechanic it
+needs is there.
 The legacy events XML is not a source ([triggers.md](../specs/triggers.md)), so every item below is authored
 afresh. ⛔ An item that seems to need a mechanism of its own is a reading failure until proven otherwise
 ([if you think something is missing, you are most probably wrong](../../AGENTS.md#conduct)): find the existing
@@ -84,7 +87,9 @@ data is what is ported:
 - Delete the legacy event XML (`Assets/XML/Events/CIV4EventInfos.xml`, `CIV4EventTriggerInfos.xml` and the
   `Assets/Modules/zWIP/ExtraDiplomacy/` event files) once the carrier triggers are authored from it. Nothing loads
   it; until it goes, `verify-python-callbacks.py` reports its callbacks, which name the deleted event Python.
-- Cut every variable and function that reads the XML event fields. A fired event's record (`EventTriggeredData`,
+- Cut every variable and function that reads the XML event fields. Nothing writes these any more:
+  `CvCity::m_aEventsOccured` (saved, and summed into `CvGame`'s sync checksum), `CvCity::m_iEventAnger` (it only
+  decays) and `CvPlayer::m_aiCommerceRateModifierfromEvents`. A fired event's record (`EventTriggeredData`,
   in `CvPlayer::m_eventsTriggered`) holds the context it fired in — turn, player, city, plot, unit, counterpart and
   its city, religion, corporation, building — and is the saved store for a choice awaiting its pick and for a
   quest's context, keyed by its `EVENT_` id.
@@ -110,31 +115,26 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
-- The quest ([triggers.md](../specs/triggers.md#choices-fires-and-quests)): one saved object, placed by `quest`
-  on the empire, a city, a unit or a plot, holding its `triggers`, its optional `success` / `fail`, its
-  `APPLICATIONS` count and the context it was placed in (the counterpart, religion or corporation), all saved. It
-  is re-asked on the spine facts that bear on its conditions, matched as every entry on the plane is. The player free-promotion registry `applyEvent` writes goes: an event's free promotion for
-  a unit class is a quest on the empire carrying the trait's `onUnitEnteredCity` entry.
+- A quest keeps the counterpart, religion and corporation of the context it was placed in, and a quest placed on a
+  unit or a plot is held there (Crusade's `{ "IS_OWNED": "self" }`), with the event's contexts below. The
+  `APPLICATIONS` token reads the count a quest keeps.
 - `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
   so `destroy: self` on an event that pops on a unit disbands it.
 - The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
 - The engine picks a religion or a corporation for an event that is about one, into the eval context's source
   slots, and the counterpart for which a `counterpart` node holds
   ([json §3.4](../specs/json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)).
-- An event a choice `fires` for the counterpart runs in the same context with the roles swapped; an event with no
-  `weight` is never a random candidate ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
+- An event a choice `fires` for the counterpart runs in the same context with the roles swapped
+  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)).
 - Ending another event or quest.
-- A carrier trigger's `choices` (the four flammability fires, plague, smallpox, Blarney Castle): the carrier passes
-  apply only the entry's own action, so a trigger whose effect is all in its choices fires and does nothing. Its
-  choice needs a record and a popup as an event's does, and its picture with it.
+- A property's `triggers` are asked nowhere: the per-turn pass walks a city's operating buildings only, so the four
+  flammability fires on `property_flammability.json` never fire.
+- A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
+  Castle author none.
 - The event's contexts: a unit, the counterpart, and a plot outside a city's vicinity
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
-- The cut keeps every old save loading ([save.md §3](../specs/save.md)): the countdowns, the fired-trigger list and
-  the free-promotion registry are drained, never read into anything, and a fired-event record whose id names no
-  `EVENT_` drops at load as an orphan does today. An event that was in flight when the save was made is lost, and
-  one may fire again once after the load.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
-  is that civilization, and `TAG_` as a count atom read through the per-tag tally (`countUnitsWithTag`).
+  is that civilization.
 - `spawns` takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude` does
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - A `grants.units` or `grants.buildings` entry that names a tag combination: the engine grants the best unit the
@@ -148,11 +148,9 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   latitude, corporation headquarters (`IS_HEADQUARTERS`), plot owner (`IS_OWNED`) and another player or team
   (`IS_FOREIGN`, `{ "IS_FOREIGN": "team" }`) are registry entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
   `foldTargets` set like `IS_WATER`. The gold accumulated is the `TREASURY` token
-  ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), and the default player count the
-  `DEFAULT_PLAYER_COUNT` world token beside `TARGET_NUM_CITIES`, read from the world size's own
-  `defaultPlayerCount`, and the world size's scale the `WORLD_SIZE_MULTIPLIER` token, read from its
-  `worldSizeMultiplier` (`CvWorldInfo::mapFrom` reads the key); the
-  engine resolves all three, and a count's `min` takes a token as `max` already does (`CvModifiers.cpp`).
+  ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), which the engine resolves.
+- A count authored as `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }` on a `spawns` or a granted unit (Blackbeard,
+  Henry Morgan, Crusade), and a token `max` on a `spread` (`DEFAULT_PLAYER_COUNT`), are read as the entry they are.
 - The evaluator resolves the `EXPERIENCE` token (a unit's experience points; Experienced Captain) and the
   `RELIGION` token (the religions present in a city; Freedom Concert).
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
@@ -239,15 +237,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too.
 
 ## Defects found on the way
-- Carnation Revolution's second-party popup applies its effects only on the clicking machine
-  (`CvDLLButtonPopup` calls the Python click handler with no network message): an OOS in network multiplayer when
-  the other player is human. Wedding Feud, Heroic Gesture and Great Mediator avoid it only by switching off in
-  network multiplayer.
-- Two trigger `canDo` predicates change game state: `canTriggerDustbowlCont`, `canTriggerHolyMountainRevealed`.
-- A human's pick travels as a global `EventTypes` that `applyEvent` never checks against the trigger's options.
-- `EVENTTRIGGER_EXPERIENCED_CAPTAIN`, `EVENTTRIGGER_PAPYRUS` and `EVENTTRIGGER_TEA` are each defined twice; the
-  loader merges the second into the first, so each runs as one trigger mixing two (`TEA` recurs at weight 1 yet
-  keeps the first entry's Commercial Port requirement and `canTriggerTea`). Authored afresh, each is two events.
 - Oil's condition asks for hills (`HAS_HILLS`) while `BONUS_OIL` places on flatlands only, so the place it
   authors lands nowhere its condition holds.
 - A feature never stands on a peak (`CvPlot::canHaveFeature`), so a volcano never forms where Volcano Eruption

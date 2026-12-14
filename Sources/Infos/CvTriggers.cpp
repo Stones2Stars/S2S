@@ -31,7 +31,7 @@ CvTriggerAction::CvTriggerAction()
 	  propertyId(-1), propertyAmount(0), spatialDistance(0),
 	  placesAny(false), found(false), consumes(false), war(false), forcePeace(false),
 	  purge(false), purgeCorporation(false), purgeId(-1), discover(false), discoverBase(0), discoverMultiplier(0),
-	  reduceOccupation(0), deposits(NULL), unreadVerbs(0)
+	  reduceOccupation(0), deposits(NULL), quest(NULL), unreadVerbs(0)
 {
 	collateral.damage = 0;
 	collateral.limit = 0;
@@ -49,6 +49,8 @@ void CvTriggerAction::clear()
 	grant = NULL;
 	delete deposits;
 	deposits = NULL;
+	delete quest;
+	quest = NULL;
 	for (size_t i = 0; i < promotePromotions.size(); ++i)
 	{
 		delete promotePromotions[i];
@@ -153,13 +155,15 @@ CvTriggerChoice::~CvTriggerChoice()
 
 CvTriggerEntry::CvTriggerEntry()
 	: consideredAction(false), happeningInterval(1), condition(NULL),
-	  chanceValue(0), chancePerTypeId(-1), chancePerEach(1), chancePerScope(-1)
+	  chanceValue(0), chancePerTypeId(-1), chancePerEach(1), chancePerScope(-1), enabled(NULL), disabled(NULL)
 {
 }
 
 CvTriggerEntry::~CvTriggerEntry()
 {
 	delete condition;
+	delete enabled;
+	delete disabled;
 	for (size_t i = 0; i < weight.size(); ++i)
 	{
 		delete weight[i];
@@ -170,6 +174,16 @@ CvTriggerEntry::~CvTriggerEntry()
 	{
 		delete choices[i];
 	}
+}
+
+CvTriggerQuest::~CvTriggerQuest()
+{
+	for (size_t i = 0; i < triggers.size(); ++i)
+	{
+		delete triggers[i];
+	}
+	delete success;
+	delete fail;
 }
 
 CvTriggers::~CvTriggers()
@@ -185,6 +199,78 @@ void CvTriggers::clearParsed()
 	}
 	m_entries.clear();
 	m_iConsidered = -1;
+	m_index.clear();
+	m_quests.clear();
+}
+
+const CvTriggerEntry* CvTriggers::entryAt(int iIndex) const
+{
+	return (iIndex >= 0 && iIndex < (int)m_index.size()) ? m_index[iIndex] : NULL;
+}
+
+int CvTriggers::entryIndex(const CvTriggerEntry* pEntry) const
+{
+	for (size_t i = 0; i < m_index.size(); ++i)
+	{
+		if (m_index[i] == pEntry)
+		{
+			return (int)i;
+		}
+	}
+	return -1;
+}
+
+const CvTriggerQuest* CvTriggers::questAt(int iIndex) const
+{
+	return (iIndex >= 0 && iIndex < (int)m_quests.size()) ? m_quests[iIndex] : NULL;
+}
+
+// The flat list: the top-level entries first, so an entry's index is its authored place among them, then every
+// quest's entries as the walk reaches them -- a quest inside a quest's `success` choice included.
+static void triggersIndexQuest(CvTriggerQuest* pQuest, std::vector<const CvTriggerEntry*>& index,
+	std::vector<CvTriggerQuest*>& quests)
+{
+	if (pQuest == NULL)
+	{
+		return;
+	}
+	quests.push_back(pQuest);
+	for (size_t i = 0; i < pQuest->triggers.size(); ++i)
+	{
+		index.push_back(pQuest->triggers[i]);
+	}
+	if (pQuest->success != NULL)
+	{
+		index.push_back(pQuest->success);
+	}
+	if (pQuest->fail != NULL)
+	{
+		index.push_back(pQuest->fail);
+	}
+}
+
+void CvTriggers::indexEntries()
+{
+	m_index.clear();
+	m_quests.clear();
+	for (size_t i = 0; i < m_entries.size(); ++i)
+	{
+		m_index.push_back(m_entries[i]);
+	}
+	for (size_t i = 0; i < m_index.size(); ++i)   // grows as the quests' own entries are reached
+	{
+		const CvTriggerEntry* pEntry = m_index[i];
+		triggersIndexQuest(pEntry->action.quest, m_index, m_quests);
+		for (size_t iChoice = 0; iChoice < pEntry->choices.size(); ++iChoice)
+		{
+			triggersIndexQuest(pEntry->choices[iChoice]->action.quest, m_index, m_quests);
+		}
+	}
+	for (size_t i = 0; i < m_quests.size(); ++i)
+	{
+		m_quests[i]->index = (int)i;
+		m_quests[i]->carrier = this;
+	}
 }
 
 const CvGrants* CvTriggers::consideredGrant() const
@@ -207,6 +293,7 @@ void CvTriggers::parseGrants(const picojson::value& v)
 	pEntry->action.grant->parse(v);
 	m_iConsidered = (int)m_entries.size();
 	m_entries.push_back(pEntry);
+	indexEntries();
 }
 
 // An on-token is a spine happening in authoring form: "on" + a capitalized happening name (json.md §5).
@@ -754,6 +841,106 @@ static void triggersParseSpawn(CvTriggerAction* pAction, const picojson::value& 
 }
 
 static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val);
+static CvTriggerEntry* triggersParseEntry(const picojson::value& v);
+
+// The kinds of fact a condition reads (CvQuestFact): a building, unit or tech count is answered by that count's
+// fact; anything else is OTHER.
+static int triggersFactsRead(const CvCondition* pCondition)
+{
+	if (pCondition == NULL)
+	{
+		return 0;
+	}
+	int iFacts = 0;
+	if (pCondition->kind == CASC_COND_PRESENCE)
+	{
+		const std::string& szType = pCondition->type;
+		if (szType.compare(0, 9, "BUILDING_") == 0 || szType.compare(0, 14, "BUILDINGGROUP_") == 0)
+		{
+			iFacts |= QUEST_FACT_BUILDINGS;
+		}
+		else if (szType.compare(0, 5, "UNIT_") == 0 || szType.compare(0, 4, "TAG_") == 0 || szType.compare(0, 11, "UNITCOMBAT_") == 0)
+		{
+			iFacts |= QUEST_FACT_UNITS;
+		}
+		else if (szType.compare(0, 5, "TECH_") == 0)
+		{
+			iFacts |= QUEST_FACT_TECHS;
+		}
+		else
+		{
+			iFacts |= QUEST_FACT_OTHER;
+		}
+	}
+	else if (pCondition->kind == CASC_COND_PREDICATE)
+	{
+		iFacts |= QUEST_FACT_OTHER;
+	}
+	for (size_t i = 0; i < pCondition->all.size(); ++i)    iFacts |= triggersFactsRead(pCondition->all[i]);
+	for (size_t i = 0; i < pCondition->anyOf.size(); ++i)  iFacts |= triggersFactsRead(pCondition->anyOf[i]);
+	for (size_t i = 0; i < pCondition->noneOf.size(); ++i) iFacts |= triggersFactsRead(pCondition->noneOf[i]);
+	iFacts |= triggersFactsRead(pCondition->enabled);
+	iFacts |= triggersFactsRead(pCondition->disabled);
+	return iFacts;
+}
+
+static int triggersEntryFactsRead(const CvTriggerEntry* pEntry)
+{
+	if (pEntry == NULL)
+	{
+		return 0;
+	}
+	return triggersFactsRead(pEntry->condition) | triggersFactsRead(pEntry->enabled) | triggersFactsRead(pEntry->disabled);
+}
+
+// `quest` (triggers.md): its `triggers`, `success` and `fail` are ordinary entries. A quest's entries are reached only
+// by a unit entering one of the empire's cities, so an entry with any other happening is reported, never kept silent.
+static void triggersParseQuest(CvTriggerAction* pAction, const picojson::value& v)
+{
+	if (!v.is<picojson::object>())
+	{
+		jsonNoteUnconsumed("triggers.action.quest", "questNotAnObject");
+		++pAction->unreadVerbs;
+		return;
+	}
+	CvTriggerQuest* pQuest = new CvTriggerQuest();
+	const picojson::object& o = v.get<picojson::object>();
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		if (it->first == "triggers" && it->second.is<picojson::array>())
+		{
+			const picojson::array& entries = it->second.get<picojson::array>();
+			for (size_t i = 0; i < entries.size(); ++i)
+			{
+				CvTriggerEntry* pEntry = triggersParseEntry(entries[i]);
+				if (pEntry == NULL)
+				{
+					continue;
+				}
+				if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY)
+				{
+					jsonNoteUnconsumed("triggers.action.quest.triggers", pEntry->happening.empty() ? "stateOnly" : pEntry->happening);
+				}
+				pQuest->triggers.push_back(pEntry);
+			}
+		}
+		else if (it->first == "success")
+		{
+			pQuest->success = triggersParseEntry(it->second);
+		}
+		else if (it->first == "fail")
+		{
+			pQuest->fail = triggersParseEntry(it->second);
+		}
+		else
+		{
+			jsonNoteUnconsumed("triggers.action.quest", it->first);
+		}
+	}
+	pQuest->bearsOn = triggersEntryFactsRead(pQuest->success) | triggersEntryFactsRead(pQuest->fail);
+	delete pAction->quest;
+	pAction->quest = pQuest;
+}
 
 // ONE verb key of an action (json.md §5, the open registry). Answers false for a key no verb owns, so the
 // caller -- an entry's `action`, one of its `choices`, a unit's outcome -- reports it; the action counts it unread.
@@ -769,6 +956,11 @@ bool triggersParseActionKey(CvTriggerAction* pAction, const std::string& szKey, 
 
 static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey, const picojson::value& val)
 {
+	if (szKey == "quest")
+	{
+		triggersParseQuest(pAction, val);
+		return true;
+	}
 	if (szKey == "places")
 	{
 		// `{ "any": [...] }` places one of them, the engine's choice
@@ -1264,8 +1456,60 @@ static void triggersParseAction(CvTriggerEntry* pEntry, const picojson::value& v
 	}
 }
 
-void CvTriggers::parse(const picojson::value& v)
+static CvTriggerEntry* triggersParseEntry(const picojson::value& v)
 {
+	if (!v.is<picojson::object>())
+	{
+		jsonNoteUnconsumed("triggers", "entryNotAnObject");   // a malformed entry is DROPPED -- say so
+		return NULL;
+	}
+	const picojson::object& entryObj = v.get<picojson::object>();
+	CvTriggerEntry* pEntry = new CvTriggerEntry();
+	for (picojson::object::const_iterator it = entryObj.begin(); it != entryObj.end(); ++it)
+	{
+		if (it->first == "trigger")
+		{
+			triggersParseTrigger(pEntry, it->second);
+		}
+		else if (it->first == "chance")
+		{
+			triggersParseChance(pEntry, it->second);
+		}
+		else if (it->first == "weight")
+		{
+			jsonParseEntryLeaf(it->second, CASC_UNIT_FLAT, CASC_SCOPE_EMPIRE, pEntry->weight);
+		}
+		else if (it->first == "enabled")
+		{
+			pEntry->enabled = cascadeParseCondition(it->second);
+		}
+		else if (it->first == "disabled")
+		{
+			pEntry->disabled = cascadeParseCondition(it->second);
+		}
+		else if (it->first == "text")
+		{
+			triggersParseTexts(pEntry->text, it->second, "triggers.text");
+		}
+		else if (it->first == "announcement")
+		{
+			triggersParseTexts(pEntry->announcement, it->second, "triggers.announcement");
+		}
+		else if (it->first == "action")
+		{
+			triggersParseAction(pEntry, it->second);
+		}
+		else
+		{
+			jsonNoteUnconsumed("triggers", it->first);   // an unknown entry key -> the census, never silent
+		}
+	}
+	return pEntry;
+}
+
+void CvTriggers::parse(const picojson::value& v, const char* szCarrier)
+{
+	m_szCarrier = szCarrier;
 	if (!v.is<picojson::array>())
 	{
 		return;
@@ -1273,44 +1517,11 @@ void CvTriggers::parse(const picojson::value& v)
 	const picojson::array& entries = v.get<picojson::array>();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		if (!entries[i].is<picojson::object>())
+		CvTriggerEntry* pEntry = triggersParseEntry(entries[i]);
+		if (pEntry != NULL)
 		{
-			jsonNoteUnconsumed("triggers", "entryNotAnObject");   // a malformed entry is DROPPED -- say so
-			continue;
+			m_entries.push_back(pEntry);
 		}
-		const picojson::object& entryObj = entries[i].get<picojson::object>();
-		CvTriggerEntry* pEntry = new CvTriggerEntry();
-		for (picojson::object::const_iterator it = entryObj.begin(); it != entryObj.end(); ++it)
-		{
-			if (it->first == "trigger")
-			{
-				triggersParseTrigger(pEntry, it->second);
-			}
-			else if (it->first == "chance")
-			{
-				triggersParseChance(pEntry, it->second);
-			}
-			else if (it->first == "weight")
-			{
-				jsonParseEntryLeaf(it->second, CASC_UNIT_FLAT, CASC_SCOPE_EMPIRE, pEntry->weight);
-			}
-			else if (it->first == "text")
-			{
-				triggersParseTexts(pEntry->text, it->second, "triggers.text");
-			}
-			else if (it->first == "announcement")
-			{
-				triggersParseTexts(pEntry->announcement, it->second, "triggers.announcement");
-			}
-			else if (it->first == "action")
-			{
-				triggersParseAction(pEntry, it->second);
-			}
-			else
-			{
-				jsonNoteUnconsumed("triggers", it->first);   // an unknown entry key -> the census, never silent
-			}
-		}
-		m_entries.push_back(pEntry);
 	}
+	indexEntries();
 }

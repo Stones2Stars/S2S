@@ -498,8 +498,11 @@ struct EventTriggeredData
 	CvWString m_szText;
 	CvWString m_szGlobalText;
 	bool m_bExpired;
-	// Which of the event's `triggers` entries fired -- the one whose `choices` await the player's pick.
+	// The entry whose `choices` await the player's pick: the type of the entity whose plane authors it, and its
+	// place in that plane's flat entry list (CvTriggers::entryAt). m_eEvent is the event the pick closes, counted
+	// as an occurrence; NO_EVENT for a building's or a quest's choices.
 	int m_iEntry;
+	CvString m_szCarrier;
 
 	EventTriggeredData()
 		: m_iId(0)
@@ -521,6 +524,31 @@ struct EventTriggeredData
 
 	int getID() const;
 	void setID(int iID);
+	void read(FDataStreamBase* pStream);
+	void write(FDataStreamBase* pStream);
+};
+
+///<summary>A placed quest (triggers.md): which quest, the context it was placed in and how often its entries have
+/// applied. The empire holding it keeps the list of its open quests, saved.</summary>
+struct QuestData
+{
+	CvString m_szCarrier;   // the type of the entity whose plane authors the quest
+	int m_iQuest;           // its place in that plane (CvTriggers::questAt)
+	int m_iTurn;            // the turn it was placed
+	int m_iCityId;          // the city of its context
+	int m_iPlotX;           // the plot of its context
+	int m_iPlotY;
+	int m_iApplications;    // how many times its entries have applied (json §3.1, APPLICATIONS)
+
+	QuestData()
+		: m_iQuest(-1)
+		, m_iTurn(0)
+		, m_iCityId(-1)
+		, m_iPlotX(-1)
+		, m_iPlotY(-1)
+		, m_iApplications(0)
+	{}
+
 	void read(FDataStreamBase* pStream);
 	void write(FDataStreamBase* pStream);
 };

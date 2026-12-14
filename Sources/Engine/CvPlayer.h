@@ -1336,6 +1336,15 @@ public:
 	///<summary>The event happened to this player once more.</summary>
 	void addEventOccurrence(EventTypes eEvent);
 
+	///<summary>The quests this empire holds open (triggers.md), in the order they were placed.</summary>
+	const std::vector<QuestData>& getQuests() const { return m_quests; }
+	///<summary>Places a quest on this empire.</summary>
+	void addQuest(const QuestData& kQuest) { m_quests.push_back(kQuest); }
+	///<summary>Closes the quest at iIndex of getQuests().</summary>
+	void removeQuest(int iIndex) { m_quests.erase(m_quests.begin() + iIndex); }
+	///<summary>One of the entries of the quest at iIndex of getQuests() applied once more.</summary>
+	void addQuestApplication(int iIndex) { ++m_quests[iIndex].m_iApplications; }
+
 	PlayerVoteTypes getVote(int iId) const;
 	void setVote(int iId, PlayerVoteTypes ePlayerVote);
 
@@ -1849,6 +1858,7 @@ protected:
 
 	FFreeListTrashArray<EventTriggeredData> m_eventsTriggered;
 	std::map<EventTypes, int> m_eventOccurrences;
+	std::vector<QuestData> m_quests;
 	std::vector<AttitudeRecord> m_attitudeRecords;   // serialized: what an action left is state nothing re-derives
 	///<summary>Each record runs down a turn; one with none left ends, and the AI's attitude loses it.</summary>
 	void tickAttitudeRecords();
