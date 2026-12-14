@@ -10,7 +10,7 @@ structure over different payloads, and the only things that vary are the key spa
 | the plot group's bonuses | `id → count` | a member plot/city joining or leaving |
 | `CityContext.amenities` | `id → count` | a grantor starting or stopping conferring |
 | `CityContext`'s vicinity tiers (all/owned/foreign/worked/onSite) | `id → count` | a radius plot's bonus, ownership or served-resource verdict moving |
-| `EmpireContext.policies` | `id → count` | a civic / trait / project / wonder |
+| `EmpireContext.policies` | `id → count` | whatever sets the policy — a civic, a trait, a UN resolution, an event ([json.md §9](../specs/json/10-auxiliary-bespoke-sections.md)) |
 | the enabler's membership planes | `id → (enable, remove)` | a HAVE-change |
 | `OperatingBuildings::providedCount` | `id → count` | an active flip |
 | the demographics ledgers (player / city / area) | `scope → (military worth, worth)` | a unit's counted worth moving, a held tech, a building's operate crossing, a unit or a plot changing area |

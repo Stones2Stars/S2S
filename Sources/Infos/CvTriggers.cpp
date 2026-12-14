@@ -99,6 +99,7 @@ void CvTriggerAction::clear()
 	war = false;
 	forcePeace = false;
 	spreads.clear();
+	policies.clear();
 	for (size_t i = 0; i < attitudes.size(); ++i)
 	{
 		delete attitudes[i];
@@ -1225,6 +1226,24 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 	if (szKey == "forcePeace" && val.is<bool>())
 	{
 		pAction->forcePeace = val.get<bool>();
+		return true;
+	}
+	// `policies` (json §9): `{ "noNukes": true }` sets the policy on every empire
+	if (szKey == "policies" && val.is<picojson::object>())
+	{
+		const picojson::object& keys = val.get<picojson::object>();
+		for (picojson::object::const_iterator keyIt = keys.begin(); keyIt != keys.end(); ++keyIt)
+		{
+			if (keyIt->second.is<bool>() && keyIt->second.get<bool>())
+			{
+				pAction->policies.push_back(keyIt->first);
+			}
+			else
+			{
+				jsonNoteUnconsumed("triggers.action.policies", keyIt->first.c_str());
+				++pAction->unreadVerbs;
+			}
+		}
 		return true;
 	}
 	if (szKey == "revolution" && val.is<double>())

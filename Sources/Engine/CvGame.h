@@ -266,10 +266,6 @@ public:
 	bool isFreeTrade() const;
 	void changeFreeTradeCount(int iChange);
 
-	int getNoNukesCount() const;
-	bool isNoNukes() const;
-	void changeNoNukesCount(int iChange);
-
 	int getSecretaryGeneralTimer(VoteSourceTypes eVoteSource) const;
 	void setSecretaryGeneralTimer(VoteSourceTypes eVoteSource, int iNewValue);
 	void changeSecretaryGeneralTimer(VoteSourceTypes eVoteSource, int iChange);
@@ -422,7 +418,6 @@ protected:
 	int m_iTotalPopulation;
 	int m_iTradeRoutes;
 	int m_iFreeTradeCount;
-	int m_iNoNukesCount;
 	int m_iNukesExploded;
 	int m_iMaxPopulation;
 	int m_iMaxLand;

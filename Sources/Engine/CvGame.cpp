@@ -1057,7 +1057,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_iTotalPopulation = 0;
 	m_iTradeRoutes = 0;
 	m_iFreeTradeCount = 0;
-	m_iNoNukesCount = 0;
 	m_iNukesExploded = 0;
 	m_iMaxPopulation = 0;
 	m_iMaxLand = 0;
@@ -4039,41 +4038,6 @@ void CvGame::changeFreeTradeCount(int iChange)
 		if (bOldFreeTrade != isFreeTrade())
 		{
 			updateTradeRoutes();
-		}
-	}
-}
-
-
-int CvGame::getNoNukesCount() const
-{
-	return m_iNoNukesCount;
-}
-
-bool CvGame::isNoNukes() const
-{
-	return isOption(GAMEOPTION_NO_NUKES) || getNoNukesCount() > 0;
-}
-
-void CvGame::changeNoNukesCount(int iChange)
-{
-	const bool bWasNoNukes = isNoNukes();
-	m_iNoNukesCount += iChange;
-	FASSERT_NOT_NEGATIVE(m_iNoNukesCount);
-	// #430 event spine: the AP-UN no-nukes BAN is WORLD (isNoNukes = option || count>0) and flips EVERY player's nuke
-	// state to/from BANNED at once -- announce each alive player's new 3-state. (The cascade NO_NUKES predicate reads
-	// this ban half; the per-player ENABLED/DISABLED half is makeNukesValid.)
-	if (bWasNoNukes != isNoNukes())
-	{
-		// ONE fact: the ban is WORLD-scope and flips every player at once, so it announces once rather than
-		// fanning a per-player state. A consumer that needs the per-empire verdict reads that empire's own
-		// availability fact beside this one.
-		if (isNoNukes())
-		{
-			emitWorldNukesBannedAdded();
-		}
-		else
-		{
-			emitWorldNukesBannedRemoved();
 		}
 	}
 }
@@ -7984,7 +7948,23 @@ void CvGame::processVote(const VoteTriggeredData& kData, int iChange)
 
 	changeTradeRoutes(kVote.getTradeRoutes() * iChange);
 	changeFreeTradeCount(kVote.effectApplies(VOTE_EFFECT_FREE_TRADE) ? iChange : 0);
-	changeNoNukesCount(kVote.effectApplies(VOTE_EFFECT_NO_NUKES) ? iChange : 0);
+	// the policies a resolution enacts are set on every empire while it stands, and its repeal ends them on every
+	// empire, whatever else set them there (json §9)
+	const std::vector<char>& kEnacted = kVote.getPolicies()->grantedById();
+	for (int iPolicy = 0; iPolicy < (int)kEnacted.size(); ++iPolicy)
+	{
+		if (kEnacted[iPolicy] == 0)
+		{
+			continue;
+		}
+		for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+		{
+			if (GET_PLAYER((PlayerTypes)iPlayer).isAlive())
+			{
+				GET_PLAYER((PlayerTypes)iPlayer).setPolicy(iPolicy, iChange > 0);
+			}
+		}
+	}
 
 	for (int iI = 0; iI < GC.getNumCivicInfos(); iI++)
 	{
@@ -8580,7 +8560,6 @@ void CvGame::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper,"CvGame",&m_iTotalPopulation);
 	WRAPPER_READ(wrapper,"CvGame",&m_iTradeRoutes);
 	WRAPPER_READ(wrapper,"CvGame",&m_iFreeTradeCount);
-	WRAPPER_READ(wrapper,"CvGame",&m_iNoNukesCount);
 	WRAPPER_READ(wrapper,"CvGame",&m_iNukesExploded);
 	WRAPPER_READ(wrapper,"CvGame",&m_iMaxPopulation);
 	WRAPPER_READ(wrapper,"CvGame",&m_iMaxLand);
@@ -8896,7 +8875,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvGame", m_iTotalPopulation);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iTradeRoutes);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iFreeTradeCount);
-	WRAPPER_WRITE(wrapper, "CvGame", m_iNoNukesCount);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iNukesExploded);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMaxPopulation);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMaxLand);

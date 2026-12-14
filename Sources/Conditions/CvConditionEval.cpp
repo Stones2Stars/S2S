@@ -24,6 +24,7 @@
 #include "CvUnitInfo.h"              // getTags() (the unit tag bitset)
 #include "CvClassificationBlock.h"         // hasId (the classification bitset O(1) test)
 #include "CvClassificationRegistry.h"   // cachedKeyId(CLSD_POLICY) -- resolve a policy key to its minted id
+#include "Infos/CvClassificationIds.h"  // CLS_POLICY_NO_NUKES -- the policy NO_NUKES reads
 #include "Engine/CityContext.h"         // the city-scope HAVE read surface (contexts.md -- the evaluator's atoms ask it)
 #include "Engine/EmpireContext.h"       // the empire/team-scope HAVE read surface (incl. the prebuilt policy union)
 #include "Engine/PlotContext.h"         // the plot-fact read surface (every HAS_/IS_ plot predicate)
@@ -641,7 +642,7 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 		if (empireContext == NULL) return false;
 		if (plotContext != NULL) return plotContext->owner() == empireContext->playerId();
 		return cityContext != NULL && cityContext->owner() == empireContext->playerId();
-	case CASC_PRED_NO_NUKES:              return GC.getGame().isNoNukes();
+	case CASC_PRED_NO_NUKES:              return empireContext != NULL && empireContext->hasPolicy(CLS_POLICY_NO_NUKES);
 	case CASC_PRED_HAS_STATE_RELIGION:    return empireContext != NULL && empireContext->stateReligion() >= 0;
 	case CASC_PRED_STATE_RELIGION_IN_CITY:
 		return empireContext != NULL && empireContext->stateReligion() >= 0

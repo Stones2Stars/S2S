@@ -7536,7 +7536,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 		}
 	}
 
-	if (bValid && GC.getVoteInfo(eVote).effectApplies(VOTE_EFFECT_NO_NUKES))
+	if (bValid && GC.getVoteInfo(eVote).providesPolicy(CLS_POLICY_NO_NUKES))
 	{
 		// The SDI term is gone with the team's nuke-interception accumulator (ruling-16 trigger-plane data --
 		// see Assets/savemigration.txt). The threshold now rests on the leader's own personality alone.

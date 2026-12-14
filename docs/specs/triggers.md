@@ -396,8 +396,10 @@ And, orthogonally:
   rework**, not a port of the legacy `bNewCityFree`.
 
 **MODIFIER, not grant** — building `getFreeTraitTypes` ("conferred while active"); vote
-`tradeRoutes`/`isFreeTrade`/`isNoNukes`/`forceCivic` (reversed on repeal); vote-source religion yields;
-building/civic/trait `freeSpecialists`.
+`tradeRoutes`/`isFreeTrade`/`forceCivic` (reversed on repeal); vote-source religion yields;
+building/civic/trait `freeSpecialists`. **Nor is a policy a grant**: a resolution or an action that enacts one
+sets it on every empire ([json.md §9](json/10-auxiliary-bespoke-sections.md)) — the no-nukes ban is the
+`noNukes` policy.
 
 ⚖ **THE FREE BUILDING IS A GRANT — in all scenarios these behave like grants.** A building naming another (or
 itself) hands that building over, and the receiving city genuinely HAS it: the authored data gates on holding

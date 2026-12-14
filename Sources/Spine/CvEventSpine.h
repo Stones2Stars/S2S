@@ -277,13 +277,6 @@ enum SpineDomainEvent
 	SEVT_GAME_GLOBAL_DEFINE_REMOVED = 10,
 
 	// ===== WORLD =====
-	// The world's NUKE BAN was imposed / lifted -- the AP/UN no-nukes vote or option, which flips EVERY player at
-	// once. ⛔ DISTINCT from the per-player availability pair below, and deliberately a SEPARATE FACT rather than a
-	// tri-state on one id: "the world banned nukes" and "this empire can build one" are two happenings reaching one
-	// choke point, and a consumer branching on a state int to tell them apart is the calculation in a `switch`.
-	// The cascade's NO_NUKES predicate reads only this world half. iC = -1 (world scope). DOMAIN.
-	SEVT_WORLD_NUKES_BANNED_ADDED   = 11,
-	SEVT_WORLD_NUKES_BANNED_REMOVED = 12,
 	// The world's cumulative created-count of a unit type advanced (CvGame::incrementUnitCreatedCount) -- read live
 	// by the UnitEnabler's world-instance cap. ⛔ MONOTONIC, so there is no REMOVED half and that is not an omission:
 	// the counter only ever grows, so every increment IS a distinct state change with no verdict to cross. DISTINCT
@@ -351,7 +344,7 @@ enum SpineDomainEvent
 	SEVT_EMPIRE_HANDICAP_ADDED      = 46,
 	SEVT_EMPIRE_HANDICAP_REMOVED    = 47,
 	// The empire's NUKE AVAILABILITY -- it built a nuke-enabling building (`m_bNukesValid`, `makeNukesValid` at
-	// CvCity processBuilding) or lost it. PER-PLAYER; the world BAN is its own fact above. iC = player. DOMAIN.
+	// CvCity processBuilding) or lost it. PER-PLAYER; the no-nukes ban is a policy, SEVT_EMPIRE_POLICY_*. iC = player. DOMAIN.
 	SEVT_EMPIRE_NUKES_ENABLED_ADDED   = 48,
 	SEVT_EMPIRE_NUKES_ENABLED_REMOVED = 49,
 	// A commerce SLIDER moved (CvPlayer::setCommercePercent) -- the empire's split of its cities' COMMERCE yield
@@ -505,6 +498,11 @@ enum SpineDomainEvent
 	/// iSrcLoc = plotId. DOMAIN.</summary>
 	SEVT_PLOT_EVENT_YIELD_ADDED       = 221,
 	SEVT_PLOT_EVENT_YIELD_REMOVED     = 222,
+	/// <summary>A policy was set on / cleared from the player directly -- not through a civic or a trait: a UN
+	/// resolution or an event setting it on every empire (json §9), and the load reseed from the saved set
+	/// (CvPlayer::setPolicy). iType = the POLICY_ classification id, iC = player. DOMAIN.</summary>
+	SEVT_EMPIRE_POLICY_ADDED          = 223,
+	SEVT_EMPIRE_POLICY_REMOVED        = 224,
 	// A city's PROPERTY value crossed one of the band BOUNDARIES the authored `requires.operate` clauses declare
 	// -- the value ROSE across one (_ADDED) or FELL across one (_REMOVED). iType = the PROPERTY_, iC = owner,
 	// iSrcLoc = cityId. DOMAIN.
@@ -1051,6 +1049,8 @@ void emitEmpireTechAdded(int iPlayer, int iTech);
 void emitEmpireTechRemoved(int iPlayer, int iTech);
 void emitEmpireTraitAdded(int iPlayer, int iTrait);
 void emitEmpireTraitRemoved(int iPlayer, int iTrait);
+void emitEmpirePolicyAdded(int iPlayer, int iPolicy);
+void emitEmpirePolicyRemoved(int iPlayer, int iPolicy);
 void emitEmpireProjectAdded(int iPlayer, int iProject, int iCount);
 void emitEmpireProjectRemoved(int iPlayer, int iProject, int iCount);
 void emitEmpireHeritageAdded(int iPlayer, int iHeritage);
@@ -1072,7 +1072,7 @@ void emitEmpireEraRemoved(int iPlayer, int iEra);
 // The player's own SAVED handicap moved (flexible difficulty). A slot replacement.
 void emitEmpireHandicapAdded(int iPlayer, int iHandicap);
 void emitEmpireHandicapRemoved(int iPlayer, int iHandicap);
-// The empire's nuke AVAILABILITY (it built / lost a nuke-enabling building). The world BAN is its own pair below.
+// The empire's nuke AVAILABILITY (it built / lost a nuke-enabling building). The no-nukes ban is a policy.
 void emitEmpireNukesEnabledAdded(int iPlayer);
 void emitEmpireNukesEnabledRemoved(int iPlayer);
 // A commerce slider moved. Call AFTER the percent field is updated, at EVERY choke point that moves it -- including
@@ -1150,8 +1150,6 @@ void emitUnitPromotionRemoved(int iUnitId, int iOwner, int iPromotion);
 void emitUnitCombatAdded(int iUnitId, int iOwner, int iUnitCombat);
 void emitUnitCombatRemoved(int iUnitId, int iOwner, int iUnitCombat);
 // ===== WORLD / GAME =====
-void emitWorldNukesBannedAdded();
-void emitWorldNukesBannedRemoved();
 // MONOTONIC -- the world's cumulative created-count only ever grows, so there is no REMOVED half.
 void emitWorldUnitCreatedCountAdded(int iUnitType, int iCount);
 // Every area identity was reassigned (CvMap::recalculateAreas). Carries no payload: the fact IS "all of them", so

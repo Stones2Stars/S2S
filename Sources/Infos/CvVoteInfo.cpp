@@ -131,7 +131,6 @@ void CvVoteInfo::mapFrom(const picojson::value& entity)
 		m_effect.flags[VOTE_EFFECT_FORCE_PEACE]    = jsonIdBool(*pEffect, "forcePeace");
 		m_effect.flags[VOTE_EFFECT_FORCE_WAR]      = jsonIdBool(*pEffect, "forceWar");
 		m_effect.flags[VOTE_EFFECT_FREE_TRADE]     = jsonIdBool(*pEffect, "freeTrade");
-		m_effect.flags[VOTE_EFFECT_NO_NUKES]       = jsonIdBool(*pEffect, "noNukes");
 		m_effect.flags[VOTE_EFFECT_OPEN_BORDERS]   = jsonIdBool(*pEffect, "openBorders");
 		m_effect.tradeRoutes = jsonIdInt(*pEffect, "tradeRoutes");
 

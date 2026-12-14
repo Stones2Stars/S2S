@@ -584,6 +584,7 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 	// the verbs with no worth in gold
 	iUnvalued += (int)action.terraforms.size() + action.unreadVerbs;
 	if (action.war || action.forcePeace) ++iUnvalued;
+	iUnvalued += (int)action.policies.size();
 	if (action.quest != NULL) ++iUnvalued;
 	if (action.heal != 0 || action.healFull) ++iUnvalued;
 	if (action.collateral.damage > 0) ++iUnvalued;

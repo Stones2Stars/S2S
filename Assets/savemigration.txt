@@ -2458,3 +2458,5 @@ CvPlayer::m_paiBuildingGroupCount         (int array, per building group)
 CvPlayer::m_paiBuildingGroupMaking        (int array, per building group)
 | A fired event's record is keyed by its event: an old record named its trigger, so it loads with no event and drops.
 EventTriggeredData::m_eTrigger             (event trigger enum)
+| The world no-nukes count was removed: the ban is the noNukes policy, set on every empire and saved on the player.
+CvGame::m_iNoNukesCount                  (int)

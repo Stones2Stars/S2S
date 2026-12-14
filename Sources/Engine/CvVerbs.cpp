@@ -16,6 +16,7 @@
 #include "Conditions/CvConditionQuery.h"  // collectIds -- the religions / corporations a building's `requires` names
 #include "Engine/CvGameSpeedScale.h"      // the purge's compensation scales with game speed
 #include "CvBuildingInfo.h"
+#include "Infos/CvClassificationRegistry.h"   // keyId -- an action's policies are set by key
 
 bool CvVerbs::research(CvPlayer& player, int iPoints)
 {
@@ -2007,6 +2008,24 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 		{
 			++report.unapplied;
 		}
+	}
+	// policies: set on every empire (json §9); a key the data mints nowhere is not applied
+	for (size_t i = 0; i < action.policies.size(); ++i)
+	{
+		const int iPolicy = ClassificationRegistry::keyId(CLSD_POLICY, action.policies[i]);
+		if (iPolicy < 0)
+		{
+			++report.unapplied;
+			continue;
+		}
+		for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+		{
+			if (GET_PLAYER((PlayerTypes)iPlayer).isAlive())
+			{
+				GET_PLAYER((PlayerTypes)iPlayer).setPolicy(iPolicy, true);
+			}
+		}
+		++report.granted;
 	}
 
 	// attitude: the counterpart's toward the empire, and with `mutual` the empire's toward the counterpart; the

@@ -68,7 +68,7 @@
           {
            "text": "TXT_KEY_EVENT_OVERWHELM_DONE_3",
            "enabled": { "type": "BUILDING_MANHATTAN_PROJECT", "scope": "empire", "min": 1 },
-           "grant": { "noNukes": true }
+           "policies": { "noNukes": true }
           }
          ]
         }

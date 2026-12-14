@@ -826,6 +826,10 @@ public:
 	// it up the scope chain for empire facts (not mirrored per city). Maintained event-driven.
 	const EmpireContext& getEmpireContext() const { return m_empireContext; }
 	PolicyContext& policies() const { return m_policies; }
+	///<summary>Sets or clears a policy on this player directly, not through a civic or a trait: a UN resolution or an
+	/// event setting it on every empire (json §9). Saved by name; announced as SEVT_EMPIRE_POLICY_ADDED / _REMOVED,
+	/// which the policy store folds.</summary>
+	void setPolicy(int iPolicy, bool bSet);
 	// The empire's ABILITY union (capabilities / canTrade / canWorkOn / canTradeOn). It is the PLAYER's, never
 	// the team's -- CvTeam is the tech BRIDGE and owns no live-state surface (docs/cascade.md §The contexts (plot/city/player own one live-state context)).
 	CapabilityContext& capabilities() const { return m_capabilities; }
@@ -1799,6 +1803,7 @@ protected:
 	// reason: the player owns the STORAGE while the context owns the delta LOGIC and the facts that drive it
 	// (Engine/PolicyContext.h -- one place responsible). Its maintainer reaches this accessor directly.
 	mutable PolicyContext m_policies;
+	std::vector<int> m_setPolicies;   // the POLICY_ ids set on this player directly (setPolicy), ascending
 	mutable CapabilityContext m_capabilities;
 	mutable TraitContext m_traits;   // the empire's held-trait set (see traits()); a delta store, never serialized
 	mutable DemographicsContext m_demographics;   // the power and assets ledgers (see demographics()); never serialized

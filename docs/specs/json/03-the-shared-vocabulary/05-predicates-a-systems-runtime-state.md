@@ -83,9 +83,12 @@ counterpart: a trade route its partner, an event the other player it involves.
   - **plot empire-relative state:** **`{ "BORDERS": "self" }`** (the plot is adjacent to a plot the empire in context
     owns — it touches that empire's culture borders; owned or not, so "just outside the borders" is
     `all: [ { "BORDERS": "self" }, "!IS_OWNED" ]`). The parameter is `self` only.
-  - **world:** `NO_NUKES` (the world no-nukes verdict — true under the UN ban, false once nukes are enabled by anyone
-    building the Manhattan Project). A nuke-enabling building (Manhattan) carries `requires.build.disabled: "NO_NUKES"`
-    — it can't be built while nukes are forbidden.
+  - **empire policy:** `NO_NUKES` (the empire in context holds the `noNukes` policy — nukes are banned for it).
+    A nuke-enabling building (Manhattan) carries `requires.build.disabled: "NO_NUKES"`
+    — it can't be built while nukes are forbidden. ⚖ **It is the `noNukes` policy, never the game option.**
+    A UN resolution or an event that bans nukes sets the policy on every empire ([§9](../10-auxiliary-bespoke-sections.md)),
+    so the predicate asks the empire in context. `GAMEOPTION_NO_NUKES` bans nukes from ever being built in that game,
+    each nuke entity's own game-option gate; the two are different things and one never answers for the other.
   - **city / player:** `IS_CAPITAL` · `IS_GOVERNMENT_CENTER` · `HAS_POWER` · `HAS_STATE_RELIGION` · `STATE_RELIGION_IN_CITY` ·
     `IS_GOLDEN_AGE` (the player is in a golden age) · **`IS_HUMAN`** (the empire is played by a human; an AI-only
     entry is `"!IS_HUMAN"`. ⛔ It is the player and nothing else; a unit's species is at most a tag, named for what it

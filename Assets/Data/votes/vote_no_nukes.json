@@ -7,7 +7,7 @@
   "population": 51,
   "minVoters": 3
  },
- "effect": {
+ "policies": {
   "noNukes": true
  },
  "identity": {

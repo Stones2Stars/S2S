@@ -58,7 +58,7 @@ struct CvActionReport
 	int relations;                               // wars declared and peaces made
 	int spread;                                  // cities a religion or corporation spread into
 	int deposited;                               // values the action left in a store (json §5)
-	int granted;                                 // civics, resources and specialists a grant handed over
+	int granted;                                 // civics, resources and specialists a grant handed over, and policies set
 	int timers;                                  // timers a duration ran: a city's, or the empire's anarchy
 	int unapplied;
 	///<summary>The city `destroy: self` names when the city is the object the action happens on. It is not

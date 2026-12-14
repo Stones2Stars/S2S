@@ -600,12 +600,10 @@ private:
 				UnitEnabler::onPlayerGateClass((PlayerTypes)kEvent.iC, UnitEnabler::GATE_STATE_RELIGION);
 			}
 			break;
-		// #430 nukes: the world NO_NUKES ban flips a build gate (Manhattan-type buildings carry
-		// requires.build.disabled: NO_NUKES). NO_NUKES is an unrecognized predicate -> the GATE_DYNAMIC bucket, so the
-		// frontier re-gate is onPlayerGateClass(GATE_DYNAMIC). Emitted per-player (the ban fans out), rare (once/game),
-		// so re-gating the player's dynamic buildings is cheap. No modifier mark (no NO_NUKES-conditioned deposits).
-		case SEVT_WORLD_NUKES_BANNED_ADDED:
-		case SEVT_WORLD_NUKES_BANNED_REMOVED:
+		// A policy set on the player moves a policy gate (the nuke units and Manhattan carry
+		// requires.build.disabled: NO_NUKES), and a policy predicate is in the GATE_DYNAMIC bucket.
+		case SEVT_EMPIRE_POLICY_ADDED:
+		case SEVT_EMPIRE_POLICY_REMOVED:
 			if (kEvent.iC >= 0 && kEvent.iC < MAX_PLAYERS)
 			{
 				BuildingEnabler::onPlayerGateClass((PlayerTypes)kEvent.iC, BuildingEnabler::GATE_DYNAMIC);

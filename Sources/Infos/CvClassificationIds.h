@@ -117,7 +117,7 @@ enum SkillClsTypes
 	NUM_CLS_SKILL_TYPES = 89
 };
 
-// CLSD_TAG -- the `tags` block (51 authored keys)
+// CLSD_TAG -- the `tags` block (54 authored keys)
 enum TagClsTypes
 {
 	CLS_TAG_AIR = 0,
@@ -137,41 +137,44 @@ enum TagClsTypes
 	CLS_TAG_FIGHTER = 14,
 	CLS_TAG_GUNPOWDER = 15,
 	CLS_TAG_HERO = 16,
-	CLS_TAG_HUMAN = 17,
-	CLS_TAG_IDEA = 18,
-	CLS_TAG_LAND_UNIT = 19,
-	CLS_TAG_MECHANIZED = 20,
-	CLS_TAG_MEDIC = 21,
-	CLS_TAG_MELEE = 22,
-	CLS_TAG_MERCHANT = 23,
-	CLS_TAG_MILITARY = 24,
-	CLS_TAG_MISSILE = 25,
-	CLS_TAG_MISSIONARY = 26,
-	CLS_TAG_MOUNTED = 27,
-	CLS_TAG_NAVAL = 28,
-	CLS_TAG_NEANDERTHAL = 29,
-	CLS_TAG_NOMAD = 30,
-	CLS_TAG_OUTLAW = 31,
-	CLS_TAG_PEOPLE = 32,
-	CLS_TAG_POLICE = 33,
-	CLS_TAG_PRODIGY = 34,
-	CLS_TAG_RECON = 35,
-	CLS_TAG_SEA_UNIT = 36,
-	CLS_TAG_SEAPLANE = 37,
-	CLS_TAG_SETTLER = 38,
-	CLS_TAG_SIEGE = 39,
-	CLS_TAG_SPACE = 40,
-	CLS_TAG_SPY = 41,
-	CLS_TAG_STEALTH = 42,
-	CLS_TAG_SYNTHETIC = 43,
-	CLS_TAG_TAMED = 44,
-	CLS_TAG_THROWING = 45,
-	CLS_TAG_TROOP = 46,
-	CLS_TAG_UNPROMOTABLE = 47,
-	CLS_TAG_VTOL = 48,
-	CLS_TAG_WILD = 49,
-	CLS_TAG_WORKER = 50,
-	NUM_CLS_TAG_TYPES = 51
+	CLS_TAG_IDEA = 17,
+	CLS_TAG_LAND_UNIT = 18,
+	CLS_TAG_MECHANIZED = 19,
+	CLS_TAG_MEDIC = 20,
+	CLS_TAG_MELEE = 21,
+	CLS_TAG_MERCHANT = 22,
+	CLS_TAG_MILITARY = 23,
+	CLS_TAG_MISSILE = 24,
+	CLS_TAG_MISSIONARY = 25,
+	CLS_TAG_MOUNTED = 26,
+	CLS_TAG_NAVAL = 27,
+	CLS_TAG_NOMAD = 28,
+	CLS_TAG_OUTLAW = 29,
+	CLS_TAG_PEOPLE = 30,
+	CLS_TAG_POLICE = 31,
+	CLS_TAG_PRODIGY = 32,
+	CLS_TAG_RECON = 33,
+	CLS_TAG_SEA_UNIT = 34,
+	CLS_TAG_SEAPLANE = 35,
+	CLS_TAG_SETTLER = 36,
+	CLS_TAG_SHRINE = 37,
+	CLS_TAG_SIEGE = 38,
+	CLS_TAG_SPACE = 39,
+	CLS_TAG_SPECIES_HUMAN = 40,
+	CLS_TAG_SPECIES_NEANDERTHAL = 41,
+	CLS_TAG_SPY = 42,
+	CLS_TAG_STEALTH = 43,
+	CLS_TAG_SYNTHETIC = 44,
+	CLS_TAG_TAMED = 45,
+	CLS_TAG_THROWING = 46,
+	CLS_TAG_TROOP = 47,
+	CLS_TAG_UNPROMOTABLE = 48,
+	CLS_TAG_VTOL = 49,
+	CLS_TAG_WEAPON_SWORD = 50,
+	CLS_TAG_WILD = 51,
+	CLS_TAG_WOODEN_SHIP = 52,
+	CLS_TAG_WORKER = 53,
+	NUM_CLS_TAG_TYPES = 54
 };
 
 // CLSD_ATTRIBUTE -- the `attributes` block (4 authored keys)
@@ -239,7 +242,7 @@ enum CapabilityClsTypes
 	NUM_CLS_CAPABILITY_TYPES = 15
 };
 
-// CLSD_POLICY -- the `policies` block (20 authored keys)
+// CLSD_POLICY -- the `policies` block (21 authored keys)
 enum PolicyClsTypes
 {
 	CLS_POLICY_ALL_RELIGIONS_ACTIVE = 0,
@@ -259,10 +262,11 @@ enum PolicyClsTypes
 	CLS_POLICY_NO_FOREIGN_TRADE = 14,
 	CLS_POLICY_NO_LANDMARK_ANGER = 15,
 	CLS_POLICY_NO_NON_STATE_RELIGION_SPREAD = 16,
-	CLS_POLICY_NON_STATE_RELIGION_COMMERCE = 17,
-	CLS_POLICY_STATE_RELIGION = 18,
-	CLS_POLICY_UPGRADE_ANYWHERE = 19,
-	NUM_CLS_POLICY_TYPES = 20
+	CLS_POLICY_NO_NUKES = 17,
+	CLS_POLICY_NON_STATE_RELIGION_COMMERCE = 18,
+	CLS_POLICY_STATE_RELIGION = 19,
+	CLS_POLICY_UPGRADE_ANYWHERE = 20,
+	NUM_CLS_POLICY_TYPES = 21
 };
 
 // CLSD_CANTRADE -- the `canTrade` block (9 authored keys)
@@ -403,7 +407,6 @@ static const char* const CLS_SEED_CLSD_TAG[] =
 	"fighter",
 	"gunpowder",
 	"hero",
-	"human",
 	"idea",
 	"landUnit",
 	"mechanized",
@@ -415,7 +418,6 @@ static const char* const CLS_SEED_CLSD_TAG[] =
 	"missionary",
 	"mounted",
 	"naval",
-	"neanderthal",
 	"nomad",
 	"outlaw",
 	"people",
@@ -425,8 +427,11 @@ static const char* const CLS_SEED_CLSD_TAG[] =
 	"seaUnit",
 	"seaplane",
 	"settler",
+	"shrine",
 	"siege",
 	"space",
+	"speciesHuman",
+	"speciesNeanderthal",
 	"spy",
 	"stealth",
 	"synthetic",
@@ -435,7 +440,9 @@ static const char* const CLS_SEED_CLSD_TAG[] =
 	"troop",
 	"unpromotable",
 	"vtol",
+	"weaponSword",
 	"wild",
+	"woodenShip",
 	"worker",
 	NULL
 };
@@ -520,6 +527,7 @@ static const char* const CLS_SEED_CLSD_POLICY[] =
 	"noForeignTrade",
 	"noLandmarkAnger",
 	"noNonStateReligionSpread",
+	"noNukes",
 	"nonStateReligionCommerce",
 	"stateReligion",
 	"upgradeAnywhere",

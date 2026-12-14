@@ -68,6 +68,8 @@
 >   **`fires`** (sets off another trigger) /
 >   **`discover`** (`{ "base": N, "multiplier": M }`, a great person's discovery as an action: `base` research
 >   plus `multiplier` per citizen of the team, into the tech the engine picks for the player) /
+>   **`policies`** (`"policies": { "noNukes": true }` — the [§9 `policies`](10-auxiliary-bespoke-sections.md) block as
+>   an action: each policy is set on every empire) /
 >   **`quest`** (places a quest — the one object holding triggers open across turns) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
 >   `places`, `terraform`, `found`, `consumes`) is used as spelled there and never re-coined. Two outcome keys are
 >   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which

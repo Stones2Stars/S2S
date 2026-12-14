@@ -292,6 +292,8 @@ public:
 	bool discover;
 	int discoverBase;
 	int discoverMultiplier;
+	// --- `policies` (json §9): the policy keys the action sets on every empire, resolved when it applies ---
+	std::vector<std::string> policies;
 	// --- the city verbs ---
 	int reduceOccupation;                     // `revolution`: turns of unrest run down
 	std::vector<CvTriggerDuration*> durations;   // owned; every `<family>: { <scope>: { duration } }`

@@ -3,6 +3,7 @@
 
 #include "Tools/FProfiler.h"
 #include "Infos/CvClassificationIds.h"   // the generated SKILL_/TAG_/CAPABILITY_ id table
+#include "Infos/CvClassificationRegistry.h"   // keyId / keyOf -- the policies set on a player are saved by name
 
 #include "CvGameCoreDLL.h"
 #include "CvYieldInfo.h"                        // the base trade modifier identity
@@ -985,6 +986,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	// The policy dictionary, bound and ZEROED: a delta store is correct only from a known zero.
 	m_policies.bind(this);
 	m_policies.clear();
+	m_setPolicies.clear();
 	// The ability union, bound and ZEROED for the same reason -- a delta store fed by the grantor facts.
 	m_capabilities.bind(this);
 	m_capabilities.clear();
@@ -16907,6 +16909,15 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bFoundedFirstCity);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bStrike);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bNukesValid);
+		// the policies set on this player directly, by NAME: a POLICY_ id is minted per load and can move with the data
+		int iNumSetPolicies = 0;
+		WRAPPER_READ(wrapper, "CvPlayer", &iNumSetPolicies);
+		std::vector<std::string> setPolicyNames(iNumSetPolicies);
+		if (iNumSetPolicies > 0)
+		{
+			std::string* pSetPolicyNames = &setPolicyNames[0];
+			WRAPPER_READ_STRING_ARRAY(wrapper, "CvPlayer", iNumSetPolicies, pSetPolicyNames);
+		}
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bDisableHuman); // AI_AUTO_PLAY - 07/09/08 - jdog5000
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStabilityIndex);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStabilityIndexAverage);
@@ -16983,13 +16994,16 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_iAnarchyTurns = 0;
 		changeAnarchyTurnsInternal(iLoadedAnarchyTurns);
 		// makeNukesValid is already commit + announce with no effects of its own, so the load calls it directly.
-		// ⚠ It guards on the RAW member while the old in-read emit tested isNukesValid(), which folds in the
-		// GAMEOPTION_NO_NUKES ban -- so a loaded empire that HAS nuke availability under a world ban now
-		// announces its availability, correctly: the ban is CvGame's own independent fact, and a consumer
-		// wanting "can this empire nuke" reads both.
+		// It guards on the RAW member, so an empire that HAS nuke availability under the no-nukes policy
+		// announces it: the policy is its own fact, and a consumer wanting "can this empire nuke" reads both.
 		const bool bLoadedNukesValid = m_bNukesValid;
 		m_bNukesValid = false;
 		makeNukesValid(bLoadedNukesValid);
+		// a name the data no longer mints is dropped
+		for (size_t iName = 0; iName < setPolicyNames.size(); ++iName)
+		{
+			setPolicy(ClassificationRegistry::keyId(CLSD_POLICY, setPolicyNames[iName]), true);
+		}
 		// The HANDICAP is CvInitCore state (deserialized before the players) with no internal setter on this
 		// object, so no slot landing above announces it -- the reseed does, here. The modifier folds the
 		// handicap's families into this player's packages off this fact (event-spine.md: a genuine cascade
@@ -18181,6 +18195,20 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bFoundedFirstCity);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bStrike);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bNukesValid);
+		{
+			int iNumSetPolicies = (int)m_setPolicies.size();
+			WRAPPER_WRITE(wrapper, "CvPlayer", iNumSetPolicies);
+			std::vector<std::string> setPolicyNames;
+			for (size_t iPolicy = 0; iPolicy < m_setPolicies.size(); ++iPolicy)
+			{
+				setPolicyNames.push_back(ClassificationRegistry::keyOf(CLSD_POLICY, m_setPolicies[iPolicy]));
+			}
+			if (iNumSetPolicies > 0)
+			{
+				std::string* pSetPolicyNames = &setPolicyNames[0];
+				WRAPPER_WRITE_STRING_ARRAY(wrapper, "CvPlayer", iNumSetPolicies, pSetPolicyNames);
+			}
+		}
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bDisableHuman); // AI_AUTO_PLAY - 07/09/08 - jdog5000
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStabilityIndex);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStabilityIndexAverage);
@@ -22836,6 +22864,30 @@ bool CvPlayer::canHaveBuilder(BuildTypes eBuild) const
 }
 
 
+void CvPlayer::setPolicy(int iPolicy, bool bSet)
+{
+	if (iPolicy < 0)
+	{
+		return;
+	}
+	std::vector<int>::iterator it = std::lower_bound(m_setPolicies.begin(), m_setPolicies.end(), iPolicy);
+	const bool bWasSet = it != m_setPolicies.end() && *it == iPolicy;
+	if (bWasSet == bSet)
+	{
+		return;
+	}
+	if (bSet)
+	{
+		m_setPolicies.insert(it, iPolicy);
+		emitEmpirePolicyAdded(getID(), iPolicy);
+	}
+	else
+	{
+		m_setPolicies.erase(it);
+		emitEmpirePolicyRemoved(getID(), iPolicy);
+	}
+}
+
 //TB Nukefix
 bool CvPlayer::isNukesValid() const
 {
@@ -22852,9 +22904,8 @@ void CvPlayer::makeNukesValid(bool bValid)
 	const bool bWasValid = m_bNukesValid;
 	m_bNukesValid = bValid;
 	// This empire's nuke AVAILABILITY flipped (it built or lost the nuke-enabling building). The guard reads the RAW
-	// member, never the composed 3-state: availability and the world BAN are two independent facts now, so the ban
-	// being up must not mask a genuine availability change -- and testing the composed state would announce one
-	// where nothing moved. A consumer wanting "can this empire nuke" reads both facts.
+	// member: availability and the no-nukes policy are two independent facts, so the policy must not mask a genuine
+	// availability change. A consumer wanting "can this empire nuke" reads both facts.
 	if (bValid != bWasValid)
 	{
 		if (bValid)

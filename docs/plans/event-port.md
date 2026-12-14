@@ -113,14 +113,19 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   Castle author none.
 - A spawn is created on its plot whether or not the plot holds units; json §8 places a spawn only on a plot holding
   none ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
-- The grant channel `noNukes` (`"grant": { "noNukes": true }`, the UN vote's effect name), applied as a permanent
-  ban on the world's no-nukes count, as the legacy event's `changeNoNukesCount(1)` did (Overwhelm).
+- A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
+  does ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)). Today one `PLAYER_VOTE_NEVER` fails the
+  resolution for every member (`CvGame`'s vote count), and the defier takes only the anger.
+- No help text shows a policy — a civic's, a resolution's or an action's `policies`: a policy is minted at load and
+  has no text of its own.
 - A token `max` on a `spread` (`DEFAULT_PLAYER_COUNT`) is read as the entry it is (Crusade).
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.
 
 ## After the port
+- A finer end to a policy a resolution or an event set: an empire that no longer cares about it lets it go, where
+  today a repeal ends it on every empire ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)).
 - The event loops by category ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)):
   how each loop is driven and how it picks among its events, the fire loop on flammability first.
 

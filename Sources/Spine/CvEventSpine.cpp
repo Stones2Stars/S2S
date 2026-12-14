@@ -406,6 +406,8 @@ enum SpineDomainField
 	// The AMENITY_* classification id a city amenity crossing names. SFT_INT: it is a runtime-minted OPEN-registry
 	// id with no SFT kind of its own, so the consumer resolves the name (event-spine.md: carry entity IDs).
 	SPF_AMENITY,
+	// The POLICY_* classification id an empire policy fact names, SFT_INT for the same reason as SPF_AMENITY.
+	SPF_POLICY,
 	// the SAVELOAD block fact: WHICH serialized block, and how many records it carried
 	SPF_BLOCK,
 	// the DIPLOMATIC REFUSAL an AI gave when asked whether it would still trade an item (SFT_DENIAL, NO_DENIAL = none)
@@ -440,8 +442,6 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_GAME_HANDICAP_REMOVED:            return "[SPINE/GAME] gameHandicapRemoved";
 	case SEVT_GAME_GLOBAL_DEFINE_ADDED:         return "[SPINE/GAME] gameGlobalDefineAdded";
 	case SEVT_GAME_GLOBAL_DEFINE_REMOVED:       return "[SPINE/GAME] gameGlobalDefineRemoved";
-	case SEVT_WORLD_NUKES_BANNED_ADDED:         return "[SPINE/WORLD] worldNukesBannedAdded";
-	case SEVT_WORLD_NUKES_BANNED_REMOVED:       return "[SPINE/WORLD] worldNukesBannedRemoved";
 	case SEVT_WORLD_UNIT_CREATED_COUNT_ADDED:   return "[SPINE/WORLD] worldUnitCreatedCountAdded";
 	case SEVT_AREAS_RECALCULATED:               return "[SPINE/WORLD] areasRecalculated";
 	case SEVT_TEAM_MEMBER_ADDED:                return "[SPINE/TEAM] teamMemberAdded";
@@ -454,6 +454,8 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_EMPIRE_TRAIT_REMOVED:             return "[SPINE/EMPIRE] empireTraitRemoved";
 	case SEVT_EMPIRE_PROJECT_ADDED:             return "[SPINE/EMPIRE] empireProjectAdded";
 	case SEVT_EMPIRE_PROJECT_REMOVED:           return "[SPINE/EMPIRE] empireProjectRemoved";
+	case SEVT_EMPIRE_POLICY_ADDED:              return "[SPINE/EMPIRE] empirePolicyAdded";
+	case SEVT_EMPIRE_POLICY_REMOVED:            return "[SPINE/EMPIRE] empirePolicyRemoved";
 	case SEVT_EMPIRE_HERITAGE_ADDED:            return "[SPINE/EMPIRE] empireHeritageAdded";
 	case SEVT_EMPIRE_HERITAGE_REMOVED:          return "[SPINE/EMPIRE] empireHeritageRemoved";
 	case SEVT_EMPIRE_STATE_RELIGION_ADDED:      return "[SPINE/EMPIRE] empireStateReligionAdded";
@@ -685,6 +687,7 @@ static const char* spineDomainFieldInfo(int iFieldTag, SpineFieldType* peType)
 	case SPF_FIRST_PLAYER:  *peType = SFT_PLAYER;    return "firstPlayer";
 	case SPF_SECOND_PLAYER: *peType = SFT_PLAYER;    return "secondPlayer";
 	case SPF_AMENITY:     *peType = SFT_INT;         return "amenity";
+	case SPF_POLICY:      *peType = SFT_INT;         return "policy";
 	case SPF_BLOCK:       *peType = SFT_STR;         return "block";
 	case SPF_REASON:      *peType = SFT_STR;         return "reason";
 	case SPF_DENIAL:      *peType = SFT_DENIAL;      return "denial";
@@ -1525,6 +1528,22 @@ void emitEmpireTraitRemoved(int iPlayer, int iTrait)
 	eventSpine().emit(e);
 }
 
+void emitEmpirePolicyAdded(int iPlayer, int iPolicy)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_POLICY_ADDED, iPolicy, 0, 0, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_POLICY, iPolicy).addI(SPF_OWNER, iPlayer);
+	eventSpine().emit(e);
+}
+
+void emitEmpirePolicyRemoved(int iPlayer, int iPolicy)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_POLICY_REMOVED, iPolicy, 0, 0, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_POLICY, iPolicy).addI(SPF_OWNER, iPlayer);
+	eventSpine().emit(e);
+}
+
 void emitEmpireProjectAdded(int iPlayer, int iProject, int iCount)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_PROJECT_ADDED, iProject, iCount, 0, iPlayer, -1);
@@ -1908,20 +1927,6 @@ void emitUnitCombatRemoved(int iUnitId, int iOwner, int iUnitCombat)
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_COMBAT_REMOVED, iUnitCombat, iUnitId, 0, iOwner, -1);
 	e.iDomainTag = SD_SPINE;
 	e.addI(SPF_UNITCOMBAT, iUnitCombat).addI(SPF_UNIT_ID, iUnitId).addI(SPF_OWNER, iOwner);
-	eventSpine().emit(e);
-}
-
-void emitWorldNukesBannedAdded()
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_WORLD_NUKES_BANNED_ADDED, -1, 0, 0, -1, -1);
-	e.iDomainTag = SD_SPINE;
-	eventSpine().emit(e);
-}
-
-void emitWorldNukesBannedRemoved()
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_WORLD_NUKES_BANNED_REMOVED, -1, 0, 0, -1, -1);
-	e.iDomainTag = SD_SPINE;
 	eventSpine().emit(e);
 }
 

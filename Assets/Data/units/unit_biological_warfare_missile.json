@@ -1,5 +1,6 @@
 {
  "type": "UNIT_BIOLOGICAL_WARFARE_MISSILE",
+ "disabled": "GAMEOPTION_NO_NUKES",
  "requires": {
   "build": {
    "all": [

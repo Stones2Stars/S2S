@@ -1,5 +1,6 @@
 {
  "type": "BUILDING_MANHATTAN_PROJECT",
+ "disabled": "GAMEOPTION_NO_NUKES",
  "requires": {
   "build": {
    "all": [

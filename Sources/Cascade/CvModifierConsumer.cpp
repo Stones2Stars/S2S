@@ -403,7 +403,7 @@ namespace
 		case SEVT_PLOT_OWNER_ADDED:
 		case SEVT_EMPIRE_CAPITAL_ADDED:
 		case SEVT_EMPIRE_ERA_ADDED:
-		case SEVT_WORLD_NUKES_BANNED_ADDED:
+		case SEVT_EMPIRE_POLICY_ADDED:
 		case SEVT_EMPIRE_TECH_ADDED:
 		case SEVT_EMPIRE_TRAIT_ADDED:
 		case SEVT_EMPIRE_HERITAGE_ADDED:
@@ -429,7 +429,7 @@ namespace
 		case SEVT_PLOT_OWNER_REMOVED:
 		case SEVT_EMPIRE_CAPITAL_REMOVED:
 		case SEVT_EMPIRE_ERA_REMOVED:
-		case SEVT_WORLD_NUKES_BANNED_REMOVED:
+		case SEVT_EMPIRE_POLICY_REMOVED:
 		case SEVT_EMPIRE_TECH_REMOVED:
 		case SEVT_EMPIRE_TRAIT_REMOVED:
 		case SEVT_EMPIRE_HERITAGE_REMOVED:
@@ -3115,10 +3115,9 @@ namespace
 				}
 				break;
 			}
-			// ⚠ The WORLD ban, not the empire's own nuke capability: CASC_PRED_NO_NUKES is the world verdict
-			// ([json.md] §3.5), so the ban ARRIVING is the predicate becoming true.
-			case SEVT_WORLD_NUKES_BANNED_ADDED:
-			case SEVT_WORLD_NUKES_BANNED_REMOVED:
+			// NO_NUKES is the empire's noNukes policy (json §3.5); a policy set on the player moves it
+			case SEVT_EMPIRE_POLICY_ADDED:
+			case SEVT_EMPIRE_POLICY_REMOVED:
 			{
 				mc_applyGated(DepositIndex::gatedByPredicate(CASC_PRED_NO_NUKES), mc_sourceDirection(kEvent), MMKernel::PER_SCALE_APPLIED,
 					pPlayer, NULL, NULL);
