@@ -1472,7 +1472,8 @@ static int triggersConditionNeeds(const CvCondition* pCondition, bool bAsCounter
 		{
 			iNeeds |= TRIGGER_NEEDS_COUNTERPART_CITY;
 		}
-		else if (!bAsCounterpart && pCondition->type.compare(0, 10, "PROMOTION_") == 0)
+		else if (!bAsCounterpart && (pCondition->type.compare(0, 10, "PROMOTION_") == 0
+			|| pCondition->type == "EXPERIENCE" || pCondition->type == "UNIT_LEVEL"))
 		{
 			iNeeds |= TRIGGER_NEEDS_UNIT;
 		}

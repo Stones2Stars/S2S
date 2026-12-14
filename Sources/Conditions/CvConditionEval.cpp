@@ -262,6 +262,19 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		return true;
 	}
 	if (t == "POPULATION") { iOut = cityContext != NULL ? cityContext->population() : 0; return true; }
+	// the json §3.1 tokens: the unit in context's experience points and level, the city's signed net happiness and
+	// health, the religions it has, and the gold the player has accumulated. Matched by name before the prefix
+	// branches below: UNIT_LEVEL is no unit type.
+	if (t == "EXPERIENCE")    { iOut = ctx.unit != NULL ? ctx.unit->getExperience() : 0; return true; }
+	if (t == "UNIT_LEVEL")    { iOut = ctx.unit != NULL ? ctx.unit->getLevel() : 0; return true; }
+	if (t == "NET_HAPPINESS") { iOut = cityContext != NULL ? cityContext->netHappiness() : 0; return true; }
+	if (t == "NET_HEALTH")    { iOut = cityContext != NULL ? cityContext->netHealth() : 0; return true; }
+	if (t == "RELIGION")      { iOut = cityContext != NULL ? cityContext->religionCount() : 0; return true; }
+	if (t == "TREASURY")
+	{
+		iOut = (empireContext != NULL) ? (int)std::min<int64_t>(empireContext->treasury(), MAX_INT) : 0;
+		return true;
+	}
 	// the world size's default player count (json §3.1), the yardstick a goal scales with
 	if (t == "DEFAULT_PLAYER_COUNT") { iOut = GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers(); return true; }
 	// the §3.7 SPECIALIST count token -- json.md's own first worked example of a `per` scaler. Buildings,
@@ -455,10 +468,11 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	// hide. Model: "pretend the resource/civic is present" -- a positive requirement is satisfied. STRICT gates
 	// (bTestVisible=false) never set testVisible, so the buildable-now set is unchanged.
 	if (f.testVisible && (en_starts(t, "BONUS_") || en_starts(t, "CIVIC_"))) return true;
-	if (en_starts(t, "PROPERTY_"))
+	if (en_starts(t, "PROPERTY_") || t == "NET_HAPPINESS" || t == "NET_HEALTH")
 	{
 		const int val = ev_countOf(ctx, a);
-		// A PROPERTY value is legitimately NEGATIVE, so a bound's PRESENCE decides, never its sign.
+		// A PROPERTY value, and a net happiness or health, is legitimately NEGATIVE, so a bound's PRESENCE decides,
+		// never its sign.
 		return (!a->hasMin || val >= iMin) && (!a->hasMax || val <= iMax);
 	}
 	// A typed BONUS_ presence whose reference did NOT resolve (a->id < 0 -- a curator typo like BONUS_ELEPHANT for

@@ -39,6 +39,7 @@ bool EmpireContext::isRebel() const                { return m_player != NULL && 
 int  EmpireContext::numCities() const              { return m_player != NULL ? m_player->getNumCities() : 0; }
 int  EmpireContext::currentEra() const             { return m_player != NULL ? (int)m_player->getCurrentEra() : 0; }
 int  EmpireContext::commerceRate(int eCommerce) const { return m_player != NULL ? m_player->getCommercePercent((CommerceTypes)eCommerce) : 0; }
+int64_t EmpireContext::treasury() const { return m_player != NULL ? m_player->getGold() : 0; }
 bool EmpireContext::teamHasTech(int eTech) const
 {
 	return m_player != NULL && eTech >= 0 && GET_TEAM(m_player->getTeam()).isHasTech((TechTypes)eTech);

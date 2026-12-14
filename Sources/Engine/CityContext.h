@@ -247,6 +247,12 @@ public:
 	int  numTeamWonders() const;              // CvCity::getNumTeamWonders     -- the TEAM_WONDER count token
 	int  numNationalWonders() const;          // CvCity::getNumNationalWonders -- the NATIONAL_WONDER count token
 	int  ownCulturePercent() const;           // CULTURE_PERCENTAGE -- see the CONTEXT GAP note below
+	///<summary>The city's signed net happiness and health in whole points (CvCity::netHappiness / netHealth) --
+	/// the NET_HAPPINESS / NET_HEALTH tokens (json §3.1).</summary>
+	int  netHappiness() const;
+	int  netHealth() const;
+	///<summary>How many religions the city has (CvCity::getReligionCount) -- the RELIGION token (json §3.1).</summary>
+	int  religionCount() const;
 	int  owner() const;                       // CvCity::getOwner
 	int  team() const;                        // CvCity::getTeam (the plot-bonus reveal axis)
 	const CvPlot* cityPlot() const;           // CvCity::plot -- the centre tile

@@ -108,7 +108,8 @@ never whether the two category lists differ.
 
 - **`PROPERTY_*` band atom** `{type:PROPERTY_X, scope, min?, max?}` — its "count" is the city's property value;
   **absent `min` = no lower bound** (a max-only band), the one exception to the presence=`min:1` convention.
-  Authored in `requires.operate`.
+  Authored in `requires.operate`. The signed `NET_HAPPINESS` / `NET_HEALTH` counts ([§3.1](01-types-tokens-self.md))
+  read their bounds the same way: a bound applies because it is authored, whatever its sign.
 
 - **`BUILDINGGROUP_X` and `UNITCOMBAT_X` count atoms** — a group counts what it contains, at `empire` (the implied
   scope), `team` or `world`. A building group counts the member buildings **held** at the scope (a member in

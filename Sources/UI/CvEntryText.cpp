@@ -688,6 +688,11 @@ namespace
 			// a count TOKEN threshold (ERA/POPULATION/TURN...): the count comparison reads better spelled out
 			szText = szName + CvWString::format(L" >= %d", iMin);
 		}
+		else if (condition.id < 0 && condition.hasMax)
+		{
+			// a token's ceiling, which may be signed (NET_HAPPINESS max -1 is at least one unhappy face)
+			szText = szName + CvWString::format(L" <= %d", iMax);
+		}
 		else
 		{
 			szText = szName;   // plain presence (min 1)

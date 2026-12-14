@@ -450,6 +450,9 @@ int  CityContext::ownCulturePercent() const
 		return 0;
 	return m_city->plot()->calculateCulturePercent(m_city->getOwner());
 }
+int  CityContext::netHappiness() const         { return m_city != NULL ? m_city->netHappiness() : 0; }
+int  CityContext::netHealth() const            { return m_city != NULL ? m_city->netHealth() : 0; }
+int  CityContext::religionCount() const        { return m_city != NULL ? m_city->getReligionCount() : 0; }
 int  CityContext::owner() const                { return m_city != NULL ? (int)m_city->getOwner() : (int)NO_PLAYER; }
 int  CityContext::team() const                 { return m_city != NULL ? (int)m_city->getTeam() : (int)NO_TEAM; }
 const CvPlot* CityContext::cityPlot() const    { return m_city != NULL ? m_city->plot() : NULL; }

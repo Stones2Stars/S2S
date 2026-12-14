@@ -55,10 +55,6 @@ data is what is ported:
   ([an event that comes back](../specs/triggers.md#an-event--event_namejson)): `FARM_BANDITS_AGAIN` into
   `FARM_BANDITS`, `DUSTBOWL_CONT` into `DUSTBOWL`, `MORE_FIAT_MONEY` (its two choices gated on the count) into
   `FIAT_MONEY`, and `SLAVE_REVOLT_AGAIN` into `SLAVE_REVOLT`.
-- Events that need an unhappy or unhealthy city are ordinary events whose condition reads the city's
-  `NET_HAPPINESS` / `NET_HEALTH` ([json §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)):
-  `INDUSTRIAL_ACTION`, `NATIONAL_ANTHEM`, `SHERIFF`, `SLAVE_REVOLT`, `LOOTERS` and `SNAKEOIL`, and the happy-city
-  ones (`HAPPY_HUNTING`, `FISH_FOUND`, `WHALE_FOUND`, `ELECTRIC_COMPANY`).
   Legacy armed each only after one particular choice (`FARM_BANDITS_3`, `DUSTBOWL_2`, `FIAT_MONEY_1`,
   `SLAVE_REVOLT_3`); the count is of the event, so each comes back after any of its parent's choices.
 - Six legacy triggers are off in every game today, because the per-game switch draws against a missing or zero
@@ -115,14 +111,12 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   below. The `APPLICATIONS` token reads the count a quest keeps.
 - `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
   so `destroy: self` on an event that pops on a unit disbands it.
-- The evaluator resolves the `NET_HAPPINESS` / `NET_HEALTH` tokens from the city's realized wellbeing.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - Ending another event or quest.
 - A building's choices show no picture: a picture is an event's `ui.art.image`, and plague, smallpox and Blarney
   Castle author none.
 - The event's contexts: a plot outside a city's vicinity, and a unit standing on one
   ([triggers.md](../specs/triggers.md#an-event--event_namejson)).
-- The `UNIT_LEVEL` count atom (a unit's level; Champion) is read by nothing.
 - The condition parser accepts `CIVILIZATION_` as a type reference (`cp_isTypeRef`), answering whether the empire
   is that civilization.
 - `spawns` takes the plural empire address `{ "world": { "empires": { …, "enabled": … } } }` as `attitude` does
@@ -137,12 +131,9 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - Conditions use the existing vocabulary ([json.md §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)):
   latitude, corporation headquarters (`IS_HEADQUARTERS`), plot owner (`IS_OWNED`) and another player or team
   (`IS_FOREIGN`, `{ "IS_FOREIGN": "team" }`) are registry entries already, a lake is the `TERRAIN_LAKE` atom, and impassable is a generalized plot type, so it is a
-  `foldTargets` set like `IS_WATER`. The gold accumulated is the `TREASURY` token
-  ([json.md §3.1](../specs/json/03-the-shared-vocabulary/01-types-tokens-self.md)), which the engine resolves.
+  `foldTargets` set like `IS_WATER`.
 - A count authored as `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }` on a `spawns` or a granted unit (Blackbeard,
   Henry Morgan, Crusade), and a token `max` on a `spread` (`DEFAULT_PLAYER_COUNT`), are read as the entry they are.
-- The evaluator resolves the `EXPERIENCE` token (a unit's experience points; Experienced Captain) and the
-  `RELIGION` token (the religions present in a city; Freedom Concert).
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.
