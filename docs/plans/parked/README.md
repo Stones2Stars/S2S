@@ -27,8 +27,7 @@ open remainder is the live item.
 - **Systems / data** — `improvement-category-yields`, `specialist-rebalance`,
   `global-warming-mod` (the #436 vestige-removal scope), `post-migration-content-purge` (content reclassification
   deferred until after the #428/#430 migration completes), `astrological-ancient-way-traits` (a cut trait/wonder
-  system kept for reimplementation), `ranked-target-selection` (design locked in `json.md` §3.3, implementation
-  pending), `group-consolidation` (fold overlapping unitcombats / building groups into one set and give each
+  system kept for reimplementation), `group-consolidation` (fold overlapping unitcombats / building groups into one set and give each
   a name of its own), `upgrade-chains` (building tiers as a first-class chain rather than the implicit inverse of a
   dormancy list; the ruling banning building→building obsolescence is already LANDED in `enabler.md` §2),
   `inflation-remodel` (inflation is not used in the game and #430 does not remodel it; when it returns

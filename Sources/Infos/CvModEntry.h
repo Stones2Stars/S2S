@@ -97,11 +97,12 @@ public:
 	// by the count of the city's religions matching this predicate (each religion tested via ctx.religion --
 	// cascadeCountCityReligions); NULL = unfiltered. Owned. ---
 	CvCondition* religionQual;
-	// --- the §3.3/§3.9 ranked-selection qualifiers (max:/orderedBy/orderedByDescending -- ruling 25: they ride
-	// individual entries; node-level spelling is shorthand). PARSE-CARRIED ONLY: the ranked SELECTION evaluation
-	// is the parked plan (plans/parked/ranked-target-selection.md) -- until it lands a ranked entry applies
-	// unranked, exactly as the pre-parse data did. ---
+	// --- the §3.3/§3.9 ranked-selection qualifiers (min:/max:/orderedBy/orderedByDescending; they ride individual
+	// entries, and the node-level spelling is shorthand). An action's plural `cities` reaches through them
+	// (CvVerbs::reachedCities); plans/ranked-target-selection.md is what reads them nowhere yet. ---
 	bool hasRankQual;             // any ranked qualifier present on this entry
+	///<summary>The reach's low end on an action (json §5): with rankMax, the range its count is drawn within; -1 = none.</summary>
+	int rankMin;
 	int rankMax;                  // literal `max:` N; -1 = token-carried (rankMaxToken) or absent
 	std::string rankMaxToken;     // `max:` token spelling (TARGET_NUM_CITIES); empty = literal/none
 	int orderedBySeg;             // interned metric segment id (CITY_SIZE); -1 = none
@@ -138,7 +139,7 @@ public:
 		: family(MODFAM_NONE), propertyFk(-1), scope(CASC_SCOPE_CITY), kind(-1), memberSeg(-1), targetSeg(-1),
 		  targetFk(-1), nSeg(0),
 		  value(0), unit(CASC_UNIT_FLAT), hasRange(false), rangeMax(0), aiOnly(false), enabled(NULL), disabled(NULL), unitQual(NULL), religionQual(NULL),
-		  hasRankQual(false), rankMax(-1), orderedBySeg(-1), orderedDescending(false),
+		  hasRankQual(false), rankMin(-1), rankMax(-1), orderedBySeg(-1), orderedDescending(false),
 		  hasPer(false), perTypeId(-1), perEach(1), perScope(-1),
 		  hasAbove(false), perAbove(-1)
 	{

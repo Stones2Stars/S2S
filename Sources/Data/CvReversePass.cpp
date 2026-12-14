@@ -852,8 +852,9 @@ namespace
 		pLanded->disabled = rp_cloneCondition(pEntry->disabled);
 		pLanded->unitQual = rp_cloneCondition(pEntry->unitQual);
 		pLanded->religionQual = rp_cloneCondition(pEntry->religionQual);
-		// the ranked-selection carry (ruling 25) rides the landing whole -- parse-carried, evaluation parked
+		// the ranked-selection qualifiers ride the landing whole
 		pLanded->hasRankQual = pEntry->hasRankQual;
+		pLanded->rankMin = pEntry->rankMin;
 		pLanded->rankMax = pEntry->rankMax;
 		pLanded->rankMaxToken = pEntry->rankMaxToken;
 		pLanded->orderedBySeg = pEntry->orderedBySeg;

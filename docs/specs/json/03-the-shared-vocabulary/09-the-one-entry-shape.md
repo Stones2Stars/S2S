@@ -16,7 +16,9 @@ Every deposit, grant, or conditioned value is the same shape:
   while the condition holds) · **`disabled`** default false (suppressed while it holds) · **`ai`** an optional
   sibling block applied for AI players only (same inner shape).
 - **Target qualifiers ride the ENTRY too** — the §3.3 ranked-subset qualifiers (`max:` / `orderedBy` /
-  `orderedByDescending`) and a counted-kind filter (`religion:` / `unit:` §3.7) may sit on an individual entry;
+  `orderedByDescending`, and on an action `min:`, the low end of the reach's range,
+  [§5](../05-grants-pure-payload-on-the-considered-action-t.md)) and a counted-kind filter (`religion:` / `unit:`
+  §3.7) may sit on an individual entry;
   a qualifier written at the target-node level is shorthand applying to every entry that carries none of its
   own. This is what lets ONE plural-target node hold differently-qualified deposits side by side (a largest-
   cities entry beside an every-city per-religion entry on the same `cities` node) — the entry is the universal

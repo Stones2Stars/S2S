@@ -554,3 +554,7 @@
     *(dead)* — modelled a weapon's material as a class with bonuses against lesser materials. The step from bronze
     to iron is already the unit's own strength. Replaced by weapon tags that name the kind of weapon only
     ([tags.md](../specs/tags.md)). **Never model a weapon's material or tier as a tag, a class or a bonus.**
+47. **`IS_LARGEST_CITY`** *(dead)* — "this city is among the empire's largest" as a bare predicate. A rank is a
+    selection, not a state, and the predicate baked a world constant (`TargetNumCities`) into a yes/no. Replaced by
+    `max` with `orderedBy` / `orderedByDescending` on the plural target ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md)).
+    **Never express a rank as a predicate.**

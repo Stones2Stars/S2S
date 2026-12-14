@@ -218,6 +218,15 @@ public:
 		const CvCascadeEvalCtx& ec, bool bExpected, int& iAmount);
 
 	///<summary>
+	/// The cities a plural `cities` entry reaches (json §3.3, §5): the player's cities its `enabled` admits, each
+	/// asked in its own evaluation, then ordered by its metric -- a distance measured from pOrigin's plot -- and cut
+	/// to its reach: `max`, or a count drawn within `min` and `max` off the synchronized stream. bExpected takes the
+	/// middle of that range with no draw, for a valuation.
+	///</summary>
+	static void reachedCities(const CvModEntry& entry, const CvPlayer& player, const CvCity* pOrigin, bool bExpected,
+		std::vector<CvCity*>& out);
+
+	///<summary>
 	/// A grant's amounts (json §5), handed over once. Each channel lands on its receiver: food, production,
 	/// culture and population on the city; gold and research on the player; experience on the unit in context;
 	/// espionage as points against the counterpart team; the commerce yield split by the player's sliders. Every amount landed is appended to

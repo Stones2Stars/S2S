@@ -381,11 +381,15 @@ namespace
 		return szPhrase;
 	}
 
-	// The §3.3 ranked-selection phrase ("top 3 by highest citySize") -- parse-carried quals (ruling 25).
+	// The §3.3 ranked-selection phrase ("top 3 by highest citySize", "top 4-8 by lowest DISTANCE").
 	CvWString etx_rankPhrase(const CvModEntry& entry)
 	{
 		CvWString szPhrase;
-		if (entry.rankMax >= 0)
+		if (entry.rankMin >= 0 && entry.rankMax > entry.rankMin)
+		{
+			szPhrase = CvWString::format(L"top %d-%d", entry.rankMin, entry.rankMax);
+		}
+		else if (entry.rankMax >= 0)
 		{
 			szPhrase = CvWString::format(L"top %d", entry.rankMax);
 		}

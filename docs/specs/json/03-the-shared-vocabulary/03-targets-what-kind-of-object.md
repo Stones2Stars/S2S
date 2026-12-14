@@ -19,6 +19,16 @@ lands on the scope object itself (the city — the common case). Full deposit sy
 > cities nearest the event's city). `N` is a literal (`max: 5`) or a world **token** when it tracks an engine constant — the *largest-cities* case is
 > `max: "TARGET_NUM_CITIES"` (the world-size target city count; engine `getLargestCityHappiness` =
 > `findPopulationRank() ≤ TargetNumCities`, i.e. the empire's largest *cities*, plural — **not** the single largest).
-> Engine note: the cascade adds the sort/select step in **parsing**, one place for all ranking metrics.
-> Implementation TODO: [plans/parked/ranked-target-selection.md](../../../plans/parked/ranked-target-selection.md).
+>
+> ⚖ **ONE ORDERING, USED EVERYWHERE — the FULL SET IN, the ordered and cut set OUT.** The step takes the whole
+> candidate set — the objects the plural target reaches that its entry's `enabled` admits — and returns it ordered
+> by the metric and cut to N. It walks no database and knows neither what produced the set nor who consumes it,
+> so a ranked target and the build list's sort are ONE implementation. A metric scores an object: a property of
+> one that exists (`CITY_SIZE`) or the valuation of a candidate (what a building would give), so the registry is
+> keyed by metric. Equal scores keep the set's own order, with no draw.
+> On an ACTION, `min` and `max` beside an ordering are the reach's range ([§5](../05-grants-pure-payload-on-the-considered-action-t.md):
+> how many an action reaches): the engine draws N within it and takes the first N.
+> ⛔ **A rank is never a predicate** — "is among the largest" is a selection, not a state
+> ([superseded-ideas](../../../architecture/superseded-ideas.md) #47).
+> Implementation TODO: [plans/ranked-target-selection.md](../../../plans/ranked-target-selection.md).
 

@@ -18,6 +18,7 @@
 #include "CvBuildingInfo.h"
 #include "Infos/CvClassificationRegistry.h"   // keyId -- an action's policies are set by key
 #include "Tally/CvTally.h"                    // buildingGroupMembers -- a value left on a group lands on each member
+#include "Engine/CvRankedSelection.h"         // orderAndCut -- the one ordering step a ranked reach takes
 
 bool CvVerbs::research(CvPlayer& player, int iPoints)
 {
@@ -505,7 +506,8 @@ static int vb_spreadId(const CvTriggerSpread& kSpread, const CvActionContext& co
 	return (!kSpread.corporation && context.evalCtx != NULL) ? context.evalCtx->religion : -1;
 }
 
-// The cities a plural `spread` may reach: the empire's, or every living player's, that do not have it yet.
+// The cities a plural `spread` may reach: the empire's, or every living player's, that do not have it yet and that
+// its `enabled` admits, each asked in its own evaluation.
 static void vb_spreadCandidates(const CvTriggerSpread& kSpread, int iId, const CvPlayer& player, std::vector<CvCity*>& out)
 {
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
@@ -517,10 +519,20 @@ static void vb_spreadCandidates(const CvTriggerSpread& kSpread, int iId, const C
 		}
 		foreach_(CvCity* pLoopCity, owner.cities())
 		{
-			if (kSpread.corporation ? !pLoopCity->isHasCorporation((CorporationTypes)iId) : !pLoopCity->isHasReligion((ReligionTypes)iId))
+			if (kSpread.corporation ? pLoopCity->isHasCorporation((CorporationTypes)iId) : pLoopCity->isHasReligion((ReligionTypes)iId))
 			{
-				out.push_back(pLoopCity);
+				continue;
 			}
+			if (kSpread.enabled != NULL)
+			{
+				CvCascadeEvalCtx cityEc;
+				InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), owner.getEmpireContext(), NULL, cityEc);
+				if (!MMKernel::applies(kSpread.enabled, NULL, cityEc))
+				{
+					continue;
+				}
+			}
+			out.push_back(pLoopCity);
 		}
 	}
 }
@@ -695,6 +707,43 @@ bool CvVerbs::grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& pla
 	return false;
 }
 
+// How many cities a ranked entry reaches: its `max`, or a count within `min` and `max`; -1 = every city admitted.
+static int vb_reachCount(const CvModEntry& entry, bool bExpected)
+{
+	if (entry.rankMax < 0)
+	{
+		return -1;
+	}
+	if (entry.rankMin < 0 || entry.rankMin >= entry.rankMax)
+	{
+		return entry.rankMax;
+	}
+	if (bExpected)
+	{
+		return (entry.rankMin + entry.rankMax) / 2;
+	}
+	return entry.rankMin + GC.getGame().getSorenRandNum(entry.rankMax - entry.rankMin + 1, "Action reach");
+}
+
+void CvVerbs::reachedCities(const CvModEntry& entry, const CvPlayer& player, const CvCity* pOrigin, bool bExpected,
+	std::vector<CvCity*>& out)
+{
+	foreach_(CvCity* pLoopCity, player.cities())
+	{
+		CvCascadeEvalCtx cityEc;
+		InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), player.getEmpireContext(), NULL, cityEc);
+		if (MMKernel::applies(entry.enabled, entry.disabled, cityEc))
+		{
+			out.push_back(pLoopCity);
+		}
+	}
+	if (entry.hasRankQual)
+	{
+		CvRankedSelection::orderAndCut(out, entry.orderedBySeg, entry.orderedDescending,
+			(pOrigin != NULL) ? pOrigin->plot() : NULL, vb_reachCount(entry, bExpected));
+	}
+}
+
 int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, CvUnit* pUnit, int eCounterpartTeam,
 	const CvCascadeEvalCtx& ec, std::vector<std::pair<int, int> >& applied)
 {
@@ -703,13 +752,16 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, Cv
 	const std::vector<CvModEntry*>& entries = grant.amounts();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		// `<scope>.cities`: every city of the empire takes it, each asked in its own evaluation
+		// `<scope>.cities`: every city of the empire it reaches takes it, each asked in its own evaluation
 		if (entries[i]->targetSeg == iCitiesSegment && entries[i]->targetFk < 0)
 		{
 			int iEachAmount = 0;
 			bool bLanded = false;
-			foreach_(CvCity* pLoopCity, player.cities())
+			std::vector<CvCity*> reached;
+			reachedCities(*entries[i], player, pCity, false, reached);
+			for (size_t iCity = 0; iCity < reached.size(); ++iCity)
 			{
+				CvCity* pLoopCity = reached[iCity];
 				CvCascadeEvalCtx cityEc;
 				InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), player.getEmpireContext(), NULL, cityEc);
 				int iCityAmount = 0;
@@ -2121,12 +2173,21 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 		if (iId >= 0 && kSpread.plural)
 		{
 			vb_spreadCandidates(kSpread, iId, player, cities);
-			algo::random_shuffle(cities, CvGame::SorenRand("Action spread cities"));
 			const CvCascadeEvalCtx kNoContext;
 			const int iMaxCities = spreadMaxCities(kSpread, (context.evalCtx != NULL) ? *context.evalCtx : kNoContext);
-			if (iMaxCities > 0 && (int)cities.size() > iMaxCities)
+			if (kSpread.orderedBySeg >= 0)
 			{
-				cities.resize(iMaxCities);
+				const CvPlot* pOrigin = (context.plot != NULL) ? context.plot : (context.city != NULL) ? context.city->plot() : NULL;
+				CvRankedSelection::orderAndCut(cities, kSpread.orderedBySeg, kSpread.orderedDescending, pOrigin,
+					(iMaxCities > 0) ? iMaxCities : -1);
+			}
+			else
+			{
+				algo::random_shuffle(cities, CvGame::SorenRand("Action spread cities"));
+				if (iMaxCities > 0 && (int)cities.size() > iMaxCities)
+				{
+					cities.resize(iMaxCities);
+				}
 			}
 		}
 		else if (iId >= 0 && context.city != NULL)

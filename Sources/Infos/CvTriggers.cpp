@@ -21,6 +21,7 @@
 #include "CvModEntry.h"         // jsonParsePer / jsonParseEntryLeaf -- the ONE §3.7 / §3.9 parsers
 #include "CvJsonParse.h"            // jsonResolveId / jsonX100 / jsonNoteUnconsumed
 #include "Engine/CvStatus.h"        // unitStatusOfName -- whether a granted status is a unit's (the context it needs)
+#include "Engine/CvRankedSelection.h"   // hasMetric -- an ordering the one step can score
 #include <ctype.h>
 
 // The ONE spelling of the free-promotion happening (CvTriggers.h states what it means).
@@ -101,6 +102,7 @@ void CvTriggerAction::clear()
 	for (size_t i = 0; i < spreads.size(); ++i)
 	{
 		delete spreads[i].maxEntry;
+		delete spreads[i].enabled;
 	}
 	spreads.clear();
 	policies.clear();
@@ -1063,7 +1065,8 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 		return true;
 	}
 	// `spread` (json §5): `{ <religion | corporation | RELIGION_X | CORPORATION_X>: <strength> }` into the city in
-	// context, or `{ <kind>: { <empire | world>: { "cities": { "value": <strength>, "max": N } } } }` into several.
+	// context, or `{ <kind>: { <empire | world>: { "cities": { "value": <strength>, "max": N, "orderedBy"?,
+	// "enabled"? } } } }` into several.
 	// `religion` / `corporation` name the one in context; a keyed id names one.
 	if (szKey == "spread" && val.is<picojson::object>())
 	{
@@ -1078,6 +1081,9 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 			kSpread.world = false;
 			kSpread.maxCities = 0;
 			kSpread.maxEntry = NULL;
+			kSpread.orderedBySeg = -1;
+			kSpread.orderedDescending = false;
+			kSpread.enabled = NULL;
 			if (kSpread.id < 0 && kindIt->first != "religion" && kindIt->first != "corporation")
 			{
 				++pAction->unreadVerbs;   // jsonResolveId reported the unresolved id
@@ -1125,6 +1131,19 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 							kSpread.maxEntry = jsonParseCountBound(leafIt->second, CASC_SCOPE_EMPIRE, "triggers.action.spread.cities", "max");
 							bRead = bRead && kSpread.maxEntry != NULL;
 						}
+						else if ((leafIt->first == "orderedBy" || leafIt->first == "orderedByDescending")
+						&& leafIt->second.is<std::string>()
+						&& CvRankedSelection::hasMetric(modSegmentIntern(leafIt->second.get<std::string>())))
+						{
+							kSpread.orderedBySeg = modSegmentIntern(leafIt->second.get<std::string>());
+							kSpread.orderedDescending = (leafIt->first == "orderedByDescending");
+						}
+						else if (leafIt->first == "enabled")
+						{
+							delete kSpread.enabled;
+							kSpread.enabled = cascadeParseCondition(leafIt->second);
+							bRead = bRead && kSpread.enabled != NULL;
+						}
 						else
 						{
 							jsonNoteUnconsumed("triggers.action.spread.cities", leafIt->first);
@@ -1145,6 +1164,7 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 			else
 			{
 				delete kSpread.maxEntry;
+				delete kSpread.enabled;
 				++pAction->unreadVerbs;
 			}
 		}

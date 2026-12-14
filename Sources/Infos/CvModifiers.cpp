@@ -12,6 +12,7 @@
 #include "CvModifiers.h"
 #include "CvJsonConditionParse.h"   // cascadeParseCondition -- the ONE human->condition boundary
 #include "CvJsonParse.h"            // jsonClassifyKey / jsonParseScope / jsonIsScopeToken / jsonX100 / jsonResolveId
+#include "Engine/CvRankedSelection.h"   // hasMetric -- an ordering the one step can score
 #include <algorithm>
 
 namespace
@@ -312,27 +313,34 @@ void CvModifiers::conditionedRange(ModifierFamily eFamily, size_t& iBeginOut, si
 //
 //	The node-level §3.9 qualifier shorthand (json §3.9: "a qualifier written at the target-node level is
 //	shorthand applying to every entry that carries none of its own"): the counted-kind filters (`unit:` /
-//	`religion:`) + the ranked-selection pair (`max:` / `orderedBy(Descending):`, ruling 25). Gathered per walk
+//	`religion:`) + the ranked-selection qualifiers (`min:` / `max:` / `orderedBy(Descending):`). Gathered per walk
 //	node, consumed as qualifiers -- never address segments, never count-by-type leaves. Value-shape
 //	discriminated: an OBJECT-valued `max` stays a MEMBER segment (tradeRoutes.<scope>.max.{unit}); only a
-//	number/token `max` is the ranked qualifier.
+//	number/token `max` is the ranked qualifier, and only a number `min` beside a magnitude leaf.
 //
 struct ModNodeQuals
 {
 	const picojson::value* unitQual;       // string predicate
 	const picojson::value* religionQual;   // string predicate
+	const picojson::value* minQual;        // number
 	const picojson::value* maxQual;        // number, or a token string (TARGET_NUM_CITIES)
 	const picojson::value* orderedQual;    // string metric (CITY_SIZE)
 	bool orderedDescending;
-	ModNodeQuals() : unitQual(NULL), religionQual(NULL), maxQual(NULL), orderedQual(NULL), orderedDescending(false) {}
+	ModNodeQuals() : unitQual(NULL), religionQual(NULL), minQual(NULL), maxQual(NULL), orderedQual(NULL), orderedDescending(false) {}
 };
 
 namespace
 {
 	// Stamp the ranked-selection qualifiers onto an entry from raw picojson values (entry-form and node-form
-	// share this). CARRY-only: the ranked SELECTION evaluation is the parked ranked-target-selection plan.
-	void mod_stampRankQuals(CvModEntry* pEntry, const picojson::value* pMax, const picojson::value* pOrdered, bool bDescending)
+	// share this). An ordering the one step cannot score is reported, and the entry stays unordered.
+	void mod_stampRankQuals(CvModEntry* pEntry, const picojson::value* pMin, const picojson::value* pMax,
+	                        const picojson::value* pOrdered, bool bDescending)
 	{
+		if (pMin != NULL && pMin->is<double>())
+		{
+			pEntry->hasRankQual = true;
+			pEntry->rankMin = (int)pMin->get<double>();
+		}
 		if (pMax != NULL)
 		{
 			pEntry->hasRankQual = true;
@@ -347,8 +355,14 @@ namespace
 		}
 		if (pOrdered != NULL && pOrdered->is<std::string>())
 		{
+			const int iMetric = modSegmentIntern(pOrdered->get<std::string>());
+			if (!CvRankedSelection::hasMetric(iMetric))
+			{
+				jsonNoteUnconsumed("rankedSelection", pOrdered->get<std::string>());
+				return;
+			}
 			pEntry->hasRankQual = true;
-			pEntry->orderedBySeg = modSegmentIntern(pOrdered->get<std::string>());
+			pEntry->orderedBySeg = iMetric;
 			pEntry->orderedDescending = bDescending;
 		}
 	}
@@ -461,9 +475,8 @@ namespace
 		}
 	}
 
-	// One `{value, unit?, religion?, max?, orderedBy(Descending)?, per?, enabled?, disabled?}` entry object
-	// (§3.9; `unit:`/`religion:` = the §3.7 counted-kind filters; max/orderedBy* = the §3.3 ranked qualifiers,
-	// parse-CARRIED per ruling 25).
+	// One `{value, unit?, religion?, min?, max?, orderedBy(Descending)?, per?, enabled?, disabled?}` entry object
+	// (§3.9; `unit:`/`religion:` = the §3.7 counted-kind filters; min/max/orderedBy* = the §3.3 ranked qualifiers).
 	CvModEntry* mod_parseEntryObject(const picojson::object& o, CvCascUnit eUnit, CvCascScope eScope)
 	{
 		picojson::object::const_iterator valueIt = o.find("value");
@@ -485,6 +498,8 @@ namespace
 			pEntry->religionQual = cascadeParseCondition(it->second);
 		}
 		{
+			picojson::object::const_iterator minIt = o.find("min");
+			const picojson::value* pMin = (minIt != o.end()) ? &minIt->second : NULL;
 			picojson::object::const_iterator maxIt = o.find("max");
 			const picojson::value* pMax = (maxIt != o.end() && !maxIt->second.is<picojson::object>()) ? &maxIt->second : NULL;
 			picojson::object::const_iterator ordAscIt = o.find("orderedBy");
@@ -500,7 +515,7 @@ namespace
 			{
 				pOrdered = &ordAscIt->second;
 			}
-			mod_stampRankQuals(pEntry, pMax, pOrdered, bDescending);
+			mod_stampRankQuals(pEntry, pMin, pMax, pOrdered, bDescending);
 		}
 		if ((it = o.find("per")) != o.end())
 		{
@@ -726,9 +741,9 @@ void CvModifiers::parseLeaf(const std::vector<std::string>& segments, const pico
 		{
 			pEntry->religionQual = cascadeParseCondition(*nodeQuals.religionQual);
 		}
-		if (!pEntry->hasRankQual && (nodeQuals.maxQual != NULL || nodeQuals.orderedQual != NULL))
+		if (!pEntry->hasRankQual && (nodeQuals.minQual != NULL || nodeQuals.maxQual != NULL || nodeQuals.orderedQual != NULL))
 		{
-			mod_stampRankQuals(pEntry, nodeQuals.maxQual, nodeQuals.orderedQual, nodeQuals.orderedDescending);
+			mod_stampRankQuals(pEntry, nodeQuals.minQual, nodeQuals.maxQual, nodeQuals.orderedQual, nodeQuals.orderedDescending);
 		}
 		mod_stampDecode(pEntry, decode);
 		// the slot sums are NOT folded here: finalizeCompiled derives them from the retained entry list at
@@ -776,6 +791,10 @@ void CvModifiers::walk(std::vector<std::string>& segments, const picojson::value
 		{
 			nodeQuals.religionQual = &qualIt->second;
 		}
+		else if (qualIt->first == "min" && bHasMagnitudeLeaf && qualIt->second.is<double>())
+		{
+			nodeQuals.minQual = &qualIt->second;
+		}
 		else if (qualIt->first == "max" && !qualIt->second.is<picojson::object>())
 		{
 			nodeQuals.maxQual = &qualIt->second;
@@ -793,7 +812,7 @@ void CvModifiers::walk(std::vector<std::string>& segments, const picojson::value
 	}
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
-		if (&it->second == nodeQuals.unitQual || &it->second == nodeQuals.religionQual
+		if (&it->second == nodeQuals.unitQual || &it->second == nodeQuals.religionQual || &it->second == nodeQuals.minQual
 		 || &it->second == nodeQuals.maxQual || &it->second == nodeQuals.orderedQual)
 		{
 			continue;   // a qualifier key itself

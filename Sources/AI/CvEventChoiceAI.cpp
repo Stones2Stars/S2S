@@ -161,7 +161,13 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 			++iUnvalued;
 			continue;
 		}
-		iWorth += (amounts[i]->targetSeg == iCitiesSegment) ? iAmountWorth * iCities : iAmountWorth;
+		if (amounts[i]->targetSeg == iCitiesSegment)
+		{
+			std::vector<CvCity*> reached;
+			CvVerbs::reachedCities(*amounts[i], player, pCity, true, reached);
+			iAmountWorth *= (int)reached.size();
+		}
+		iWorth += iAmountWorth;
 	}
 
 	static const int iKeyBuildings   = CvGrants::key("buildings");
