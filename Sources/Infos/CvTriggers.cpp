@@ -1622,7 +1622,8 @@ static int triggersActionPlace(const CvTriggerAction& kAction)
 {
 	const int iBoth = TRIGGER_NEEDS_CITY | TRIGGER_NEEDS_PLOT;
 	int iPlace = 0;
-	if (kAction.destroySelf || kAction.propertyId >= 0 || kAction.deposits != NULL) iPlace |= iBoth;
+	// `destroy: self` adds no place: it lands on the unit or city the context already holds (triggers.md)
+	if (kAction.propertyId >= 0 || kAction.deposits != NULL) iPlace |= iBoth;
 	for (size_t i = 0; i < kAction.destroys.size(); ++i)
 	{
 		const CvTriggerDestroyKind eKind = kAction.destroys[i]->kind;
@@ -1720,7 +1721,7 @@ static int triggersConditionNeeds(const CvCondition* pCondition, bool bAsCounter
 			iNeeds |= TRIGGER_NEEDS_COUNTERPART_CITY;
 		}
 		else if (!bAsCounterpart && (pCondition->type.compare(0, 10, "PROMOTION_") == 0
-			|| pCondition->type == "EXPERIENCE" || pCondition->type == "UNIT_LEVEL"))
+			|| pCondition->type == "EXPERIENCE" || pCondition->type == "UNIT_LEVEL" || pCondition->scope == CASC_SCOPE_UNIT))
 		{
 			iNeeds |= TRIGGER_NEEDS_UNIT;
 		}

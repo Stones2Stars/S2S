@@ -1686,6 +1686,11 @@ bool CvVerbs::canLand(const CvTriggerAction& action, const CvActionContext& cont
 			}
 		}
 	}
+	// `destroy: self` needs a self in context: the feature that carries the action, a unit or a city
+	if (action.destroySelf && context.selfFeature == NULL && context.unit == NULL && context.city == NULL)
+	{
+		return false;
+	}
 	return true;
 }
 
@@ -2029,11 +2034,23 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 	}
 
 	// `destroy: self` -- the carrier's own removal, where the caller names a feature as the carrier
+	// `self` is the object the action happens on (triggers.md): the feature that carries it, else the unit in
+	// context, else the city -- which the caller disbands once it is done with it
 	if (action.destroySelf)
 	{
 		if (context.selfFeature != NULL && context.selfFeature->getFeatureType() != NO_FEATURE)
 		{
 			context.selfFeature->setFeatureType(NO_FEATURE);
+			report.destroyedSelf = true;
+		}
+		else if (context.unit != NULL)
+		{
+			context.unit->kill(true);
+			report.destroyedSelf = true;
+		}
+		else if (context.city != NULL)
+		{
+			report.selfCity = context.city;
 			report.destroyedSelf = true;
 		}
 		else

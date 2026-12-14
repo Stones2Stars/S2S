@@ -103,10 +103,13 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   Knowledge), and a `flat` beside a `duration` in one scope (two authorings, read as the timer alone).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
-- A quest placed on a unit or a plot is held there (Crusade's `{ "IS_OWNED": "self" }`), with the event's contexts
-  below. The `APPLICATIONS` token reads the count a quest keeps.
-- `self` in an event is the object it happens on ([triggers.md](../specs/triggers.md#choices-fires-and-quests)),
-  so `destroy: self` on an event that pops on a unit disbands it.
+- An event's target may be the counterpart's city, and a quest on a target follows it
+  ([triggers.md](../specs/triggers.md#choices-fires-and-quests)): the search takes the counterpart's cities when an
+  entry involves a counterpart and a city, and a quest held on its target is asked again on the target's facts
+  (`SEVT_PLOT_OWNER_*`, `SEVT_PLOT_CITY_*`, `SEVT_CITY_OWNER_*`) instead of closing when the city is not the
+  player's. Crusade is the user. The `APPLICATIONS` token reads the count a quest keeps.
+- Lost at Sea authors `destroy: self` with a condition naming only ocean terrain, so it involves no unit for `self`
+  to be.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - Ending another event or quest.

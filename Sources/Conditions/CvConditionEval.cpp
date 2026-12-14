@@ -469,6 +469,11 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	// hide. Model: "pretend the resource/civic is present" -- a positive requirement is satisfied. STRICT gates
 	// (bTestVisible=false) never set testVisible, so the buildable-now set is unchanged.
 	if (f.testVisible && (en_starts(t, "BONUS_") || en_starts(t, "CIVIC_"))) return true;
+	// a UNIT_X atom at `unit` scope (json §3.2: the unit scope is the unit itself): the unit in context is that type
+	if (a->scope == CASC_SCOPE_UNIT && en_starts(t, "UNIT_"))
+	{
+		return ctx.unit != NULL && a->id >= 0 && (int)ctx.unit->getUnitType() == a->id;
+	}
 	// CIVILIZATION_X (json §3.4): the empire in context is that civilization, and only an NPC one may be named
 	if (en_starts(t, "CIVILIZATION_"))
 	{

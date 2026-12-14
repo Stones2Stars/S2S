@@ -61,9 +61,12 @@ struct CvActionReport
 	int granted;                                 // civics, resources and specialists a grant handed over
 	int timers;                                  // timers a duration ran: a city's, or the empire's anarchy
 	int unapplied;
+	///<summary>The city `destroy: self` names when the city is the object the action happens on. It is not
+	/// destroyed here: the caller disbands it once nothing it still does reads the city.</summary>
+	CvCity* selfCity;
 	CvActionReport() : buildings(0), occupationReduced(0), happinessTurns(0), healed(0), terraformed(false),
 		founded(false), destroyedSelf(false), destroyed(0), collateralHit(0), relations(0), spread(0), deposited(0),
-		granted(0), timers(0), unapplied(0) {}
+		granted(0), timers(0), unapplied(0), selfCity(NULL) {}
 };
 
 //

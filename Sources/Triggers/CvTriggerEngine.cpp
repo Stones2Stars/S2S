@@ -1340,8 +1340,9 @@ struct TrEventApplied
 	int iTimers;
 	int iOccupationReduced;
 	int iUnapplied;
+	CvCity* pSelfCity;   // the city `destroy: self` names, disbanded once the event is done with it (tr_disbandSelfCity)
 	TrEventApplied() : iBuildings(0), iUnits(0), iPlaced(0), iAmounts(0), iFired(0), iDestroyed(0), iDeposited(0), iGranted(0),
-		iRelations(0), iSpread(0), iCollateral(0), iTimers(0), iOccupationReduced(0), iUnapplied(0) {}
+		iRelations(0), iSpread(0), iCollateral(0), iTimers(0), iOccupationReduced(0), iUnapplied(0), pSelfCity(NULL) {}
 };
 
 ///<summary>The context a `fires` carries forward beyond the city and plot its spine fact names -- the unit, the
@@ -1521,6 +1522,14 @@ static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, con
 	kApplied.iTimers += report.timers;
 	kApplied.iOccupationReduced += report.occupationReduced;
 	kApplied.iUnapplied += report.unapplied;
+	if (report.destroyedSelf)
+	{
+		++kApplied.iDestroyed;
+	}
+	if (report.selfCity != NULL)
+	{
+		kApplied.pSelfCity = report.selfCity;
+	}
 	if (kAction.consumes)
 	{
 		++kApplied.iUnapplied;   // an event has no acting unit to spend
@@ -1532,6 +1541,19 @@ static void tr_applyEventAction(const CvTriggerAction& kAction, int iPlayer, con
 	{
 		tr_placeQuest(iPlayer, *kAction.quest, context);
 	}
+}
+
+// The city `destroy: self` named, disbanded through the one engine step once the event has said and done all it
+// does with it (triggers.md: `self` is the object the event happens on).
+static void tr_disbandSelfCity(TrEventApplied& kApplied)
+{
+	if (kApplied.pSelfCity == NULL)
+	{
+		return;
+	}
+	CvCity* pCity = kApplied.pSelfCity;
+	kApplied.pSelfCity = NULL;
+	GET_PLAYER(pCity->getOwner()).disband(pCity);
 }
 
 // Whether a choice is offered in a context (triggers.md, what a choice offers): its own `enabled` / `disabled`
@@ -1816,6 +1838,7 @@ static void tr_closeQuestWith(int iPlayer, const CvTriggerQuest& kQuest, const C
 	tr_applyEventAction(kEntry.action, iPlayer, kContext, tr_eventActionCtx(iPlayer, NO_EVENT, kContext, ec), kApplied);
 	tr_tellPlayer(kEntry.text, player, kContext, ec);
 	tr_announce(kEntry.announcement, player, kContext, ec);
+	tr_disbandSelfCity(kApplied);
 }
 
 // A quest is asked again while it is being asked: an action a closing quest applies can move a count, and the fact
@@ -2169,6 +2192,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			tr_tellPlayer(pEntry->text, pickedPlayer, kPicked, ec);
 			tr_announce(pEntry->announcement, pickedPlayer, kPicked, ec);
 			pickedPlayer.addEventOccurrence((EventTypes)iEvent);
+			tr_disbandSelfCity(kApplied);
 		}
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
 		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_DESTROYED, kApplied.iDestroyed).addI(TF_DEPOSITED, kApplied.iDeposited).addI(TF_GRANTED, kApplied.iGranted)
@@ -2271,6 +2295,7 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 		tr_addContext(ev, kContext);
 		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, kContext, tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec), kApplied);
 		tr_announce(pEntry->choices[iChoice]->announcement, player, kContext, ec);
+		tr_disbandSelfCity(kApplied);
 		ev.addI(TF_BUILDINGS, kApplied.iBuildings).addI(TF_UNITS, kApplied.iUnits).addI(TF_PLACED, kApplied.iPlaced)
 		  .addI(TF_AMOUNTS, kApplied.iAmounts).addI(TF_FIRED, kApplied.iFired).addI(TF_DESTROYED, kApplied.iDestroyed).addI(TF_DEPOSITED, kApplied.iDeposited).addI(TF_GRANTED, kApplied.iGranted)
 		  .addI(TF_RELATIONS, kApplied.iRelations).addI(TF_SPREAD, kApplied.iSpread).addI(TF_COLLATERAL, kApplied.iCollateral)

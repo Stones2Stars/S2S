@@ -207,7 +207,10 @@ the unit, a bonus on the plot. An effect on every object of a kind takes its plu
   (`"places": "BONUS_COPPER_ORE"`). ⛔ Data is data and the engine handles it: whatever rules the engine keeps about
   where something can land are never restated as a condition in the data, so they can change without touching it.
 - **`self` is the object the event happens on** — the unit, the city, the plot, or the player when it happens to
-  the empire as a whole. An event that pops on a unit and disbands it authors `"destroy": "self"`.
+  the empire as a whole. An event that pops on a unit and disbands it authors `"destroy": "self"`. It is the most
+  particular object in context: the unit when the event involves one, else its city; `destroy: self` disbands that
+  unit, or the city once the event has said and done everything else, and cannot land where the context holds
+  neither. It adds nothing to what the event involves: an event whose conditions name no unit has no unit for it.
 - **A second party is the counterpart.** When it answers, the choice is an event the first party's option `fires`:
   it runs in the same context with the two roles swapped, so the counterpart is its empire in context and the
   first party its counterpart, and it offers its own `choices` like any other — so the second answer travels and applies
@@ -235,7 +238,13 @@ never by a sweep over every open quest each turn. Its `success` and `fail` condi
 they read — a building count, a unit count, a tech — and a condition no count fact answers is re-asked on every
 fact a quest listens to. A quest is also asked when it is placed, since a goal already met has no fact still to
 come. `success` is asked first; a quest whose city is no longer the empire's, or whose counterpart is no longer in the
-game, has no context to be asked in and closes unapplied. Each step is a `[TRIGGERS/quest]` line in `Cascade.log`: placed (with the units its promotions
+game, has no context to be asked in and closes unapplied.
+⚖ **AN EVENT'S TARGET MAY BE ANOTHER PLAYER'S CITY, AND A QUEST ON IT FOLLOWS THE TARGET.** When an entry involves
+a counterpart and a city, the counterpart's cities are targets the event can happen at, as the player's own are
+(step 3 below): Crusade's target is the other player's holy city. A quest placed there is held on its target and
+asked again when a fact about the target arrives — its plot's owner, the city on it, that city's owner — and it
+succeeds when the target's state becomes what its `success` asks: Crusade's when the holy city's plot is the
+empire's. A target that changes hands is the quest's business, never a context lost. Each step is a `[TRIGGERS/quest]` line in `Cascade.log`: placed (with the units its promotions
 reached), `succeeded`, `failed` or `lost`. It is the one thing on this plane that waits across turns, and every standing
 trigger an action leaves behind is a quest: a goal to reach, a repeatable handout, a trigger that gets worse each
 time it applies. The name is what sets it apart from an ordinary `triggers` entry, which fires and is done.
