@@ -5664,7 +5664,7 @@ void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTr
 		szBuffer.append(NEWLINE);
 		if (kSpread.plural)
 		{
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPREAD_CITIES", szFaith.GetCString(), std::max(1, kSpread.maxCities)));
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPREAD_CITIES", szFaith.GetCString(), std::max(1, CvVerbs::spreadMaxCities(kSpread, ec))));
 		}
 		else if (pCity != NULL)
 		{

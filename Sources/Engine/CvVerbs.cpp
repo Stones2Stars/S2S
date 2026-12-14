@@ -490,6 +490,11 @@ bool CvVerbs::purge(CvCity& city, PlayerTypes eActor, bool bCorporation, int iId
 
 // The religion or corporation one `spread` carries in this context: the one it names, or the religion in context
 // (-1 = none in hand).
+int CvVerbs::spreadMaxCities(const CvTriggerSpread& kSpread, const CvCascadeEvalCtx& ec)
+{
+	return (kSpread.maxEntry != NULL) ? expectedAmount(*kSpread.maxEntry, ec) / 100 : kSpread.maxCities;
+}
+
 static int vb_spreadId(const CvTriggerSpread& kSpread, const CvActionContext& context)
 {
 	if (kSpread.id >= 0)
@@ -2104,9 +2109,11 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 		{
 			vb_spreadCandidates(kSpread, iId, player, cities);
 			algo::random_shuffle(cities, CvGame::SorenRand("Action spread cities"));
-			if (kSpread.maxCities > 0 && (int)cities.size() > kSpread.maxCities)
+			const CvCascadeEvalCtx kNoContext;
+			const int iMaxCities = spreadMaxCities(kSpread, (context.evalCtx != NULL) ? *context.evalCtx : kNoContext);
+			if (iMaxCities > 0 && (int)cities.size() > iMaxCities)
 			{
-				cities.resize(kSpread.maxCities);
+				cities.resize(iMaxCities);
 			}
 		}
 		else if (iId >= 0 && context.city != NULL)

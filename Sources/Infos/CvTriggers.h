@@ -193,7 +193,8 @@ private:
 
 ///<summary>One `spread` (json §5): a religion or a corporation into cities, as a missionary spreads it -- the one
 /// it names, or with -1 the religion in context -- at `strength` percent, into the city in context or, through
-/// the plural target, into up to `maxCities` cities of the empire or the world (0 = every city).</summary>
+/// the plural target, into up to `max` cities of the empire or the world: `maxCities` as authored (0 = every city),
+/// or `maxEntry` when `max` is a token or an entry (json §3.1; CvVerbs::spreadMaxCities reads either).</summary>
 struct CvTriggerSpread
 {
 	bool corporation;
@@ -202,6 +203,7 @@ struct CvTriggerSpread
 	bool plural;
 	bool world;
 	int maxCities;
+	CvModEntry* maxEntry;   // owned by the action; NULL = maxCities
 };
 
 ///<summary>One `attitude` (json §5): `value` for `duration` turns, with the text key of its reason, between the

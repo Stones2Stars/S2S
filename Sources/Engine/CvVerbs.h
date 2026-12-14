@@ -13,6 +13,7 @@ class CvModEntry;
 class CvPlayer;
 class CvPlot;
 class CvTriggerAction;
+struct CvTriggerSpread;
 class CvUnit;
 struct CvCascadeEvalCtx;
 struct CvCascadeEvalFlags;
@@ -191,6 +192,10 @@ public:
 	///<summary>How many a grant entry hands over: its count entries summed at their expected value
 	/// (`{ "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }`), else iCount when it authors none.</summary>
 	static int grantedCount(const std::vector<CvModEntry*>* pEntries, int iCount, const CvActionContext& context);
+
+	///<summary>How many cities a plural `spread` reaches at most: its `max` as authored, or what its token or entry
+	/// counts in that evaluation (`DEFAULT_PLAYER_COUNT`, json §3.1); 0 = every city.</summary>
+	static int spreadMaxCities(const CvTriggerSpread& kSpread, const CvCascadeEvalCtx& ec);
 
 	///<summary>A uniformly random map plot on which the condition holds for this player (and acting unit), or NULL
 	/// when none does. One draw on the synchronized stream, taken only when there is a choice.</summary>

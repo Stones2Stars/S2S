@@ -50,6 +50,10 @@ void jsonParsePer(CvModEntry* entry, const picojson::value& v);
 // The ONE §3.9 leaf parser: a bare number, one entry object (with its `ai` sibling), or a list of either ->
 // compiled entries appended to `out`, which owns them. Shared: a modifier leaf and a trigger's `weight`.
 void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascScope eScope, std::vector<CvModEntry*>& out);
+///<summary>A count bound authored as a token or a §3.9 entry (json §3.1): `"DEFAULT_PLAYER_COUNT"` is one per that
+/// token, `{ "value": 9, "per": "WORLD_SIZE_MULTIPLIER" }` the entry as written. NULL for a number; a bound that
+/// reads as neither is noted as szWhere / szKey and answers NULL. The caller owns the entry.</summary>
+CvModEntry* jsonParseCountBound(const picojson::value& bound, CvCascScope eScope, const char* szWhere, const char* szKey);
 
 // One compiled §3.9 modifier entry. Owns its enabled/disabled/unit-qualifier condition trees. Noncopyable.
 class CvModEntry

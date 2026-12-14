@@ -118,7 +118,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   resolution for every member (`CvGame`'s vote count), and the defier takes only the anger.
 - No help text shows a policy — a civic's, a resolution's or an action's `policies`: a policy is minted at load and
   has no text of its own.
-- A token `max` on a `spread` (`DEFAULT_PLAYER_COUNT`) is read as the entry it is (Crusade).
 - Ranked target selection, `orderedBy` / `orderedByDescending` + `max`, with the `CITY_SIZE` and `DISTANCE` metrics
   ([json §3.3](../specs/json/03-the-shared-vocabulary/03-targets-what-kind-of-object.md); the parked
   [ranked-target-selection.md](parked/ranked-target-selection.md)); Super Virus reaches the cities nearest its city.

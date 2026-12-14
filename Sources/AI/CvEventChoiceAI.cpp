@@ -438,7 +438,7 @@ static int eca_spreadWorth(const CvTriggerSpread& kSpread, const CvActionContext
 	{
 		iPerCity += 15;
 	}
-	const int iCities = kSpread.plural ? std::max(1, kSpread.maxCities) : 1;
+	const int iCities = kSpread.plural ? std::max(1, CvVerbs::spreadMaxCities(kSpread, *context.evalCtx)) : 1;
 	return iCities * iPerCity * CvGameSpeedScale::speedPercent() / 100;
 }
 

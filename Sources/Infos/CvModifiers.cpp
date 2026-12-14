@@ -583,6 +583,34 @@ namespace
 	}
 }
 
+CvModEntry* jsonParseCountBound(const picojson::value& bound, CvCascScope eScope, const char* szWhere, const char* szKey)
+{
+	if (bound.is<double>())
+	{
+		return NULL;
+	}
+	picojson::value kLeaf = bound;
+	if (bound.is<std::string>())
+	{
+		picojson::object kPerToken;
+		kPerToken["value"] = picojson::value(1.0);
+		kPerToken["per"] = bound;
+		kLeaf = picojson::value(kPerToken);
+	}
+	std::vector<CvModEntry*> aEntries;
+	jsonParseEntryLeaf(kLeaf, CASC_UNIT_FLAT, eScope, aEntries);
+	for (size_t i = 1; i < aEntries.size(); ++i)
+	{
+		delete aEntries[i];
+	}
+	if (aEntries.empty())
+	{
+		jsonNoteUnconsumed(szWhere, szKey);
+		return NULL;
+	}
+	return aEntries[0];
+}
+
 void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascScope eScope, std::vector<CvModEntry*>& out)
 {
 	if (leaf.is<double>())   // a bare, always-on value

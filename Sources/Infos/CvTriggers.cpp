@@ -98,6 +98,10 @@ void CvTriggerAction::clear()
 	consumes = false;
 	war = false;
 	forcePeace = false;
+	for (size_t i = 0; i < spreads.size(); ++i)
+	{
+		delete spreads[i].maxEntry;
+	}
 	spreads.clear();
 	policies.clear();
 	for (size_t i = 0; i < attitudes.size(); ++i)
@@ -1073,6 +1077,7 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 			kSpread.plural = false;
 			kSpread.world = false;
 			kSpread.maxCities = 0;
+			kSpread.maxEntry = NULL;
 			if (kSpread.id < 0 && kindIt->first != "religion" && kindIt->first != "corporation")
 			{
 				++pAction->unreadVerbs;   // jsonResolveId reported the unresolved id
@@ -1113,9 +1118,15 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 						{
 							kSpread.maxCities = (int)leafIt->second.get<double>();
 						}
+						else if (leafIt->first == "max")
+						{
+							// a token or an entry (json §3.1): `"DEFAULT_PLAYER_COUNT"` is one city per player
+							delete kSpread.maxEntry;
+							kSpread.maxEntry = jsonParseCountBound(leafIt->second, CASC_SCOPE_EMPIRE, "triggers.action.spread.cities", "max");
+							bRead = bRead && kSpread.maxEntry != NULL;
+						}
 						else
 						{
-							// a token `max` (DEFAULT_PLAYER_COUNT) waits on the world tokens' resolver
 							jsonNoteUnconsumed("triggers.action.spread.cities", leafIt->first);
 							bRead = false;
 						}
@@ -1133,6 +1144,7 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 			}
 			else
 			{
+				delete kSpread.maxEntry;
 				++pAction->unreadVerbs;
 			}
 		}
