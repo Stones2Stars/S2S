@@ -97,7 +97,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   to be.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
-- Ending another event or quest.
 - A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
   does ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)). Today one `PLAYER_VOTE_NEVER` fails the
   resolution for every member (`CvGame`'s vote count), and the defier takes only the anger.
