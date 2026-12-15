@@ -9,5 +9,4 @@ subset, one ordering used everywhere); this list is only what is not done. The o
   moves.
 - `TARGET_NUM_CITIES` resolves nowhere as a token (`CvWorldInfo::getTargetNumCities` holds the number).
 - The build list's sort goes through the same step.
-- Whether a deposit's `min` selects the bottom N, and how ties compare with the engine's `findPopulationRank` for
-  the largest-cities happiness.
+- Whether a deposit's `min` selects the bottom N.

@@ -13,8 +13,8 @@ class CvPlot;
 class CvRankedSelection
 {
 public:
-	///<summary>Whether the metric is one the step can score: `CITY_SIZE` (population) or `DISTANCE` (plot distance
-	/// from the origin).</summary>
+	///<summary>Whether the metric is one the step can score: `CITY_SIZE` (the engine's population rank,
+	/// CvCity::findPopulationRank) or `DISTANCE` (plot distance from the origin).</summary>
 	static bool hasMetric(int iMetricSegment);
 
 	///<summary>Orders the cities by the metric, ascending or descending, measured from pOrigin for a distance, and

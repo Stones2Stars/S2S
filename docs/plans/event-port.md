@@ -49,8 +49,8 @@ data is what is ported:
   does. One the plane cannot express is dropped, and listed here with the reason. An event that needs a construct
   of its own, which nothing else would use, is dropped too: the language does not grow for one event, and whoever
   wants such an event authors it afresh.
-- **Quest closes** are the opening event's `quest`: each `<NAME>_DONE` closes `EVENT_<NAME>_1`, and
-  `MODERNOLYMPICS` closes `EVENT_ANCIENTOLYMPICS_2`.
+- **Quest closes** are the opening event's `quest`: each `<NAME>_DONE` closes `EVENT_<NAME>`, and
+  `MODERNOLYMPICS` closes `EVENT_ANCIENTOLYMPICS`.
 - **Comebacks fold into their parent**, which reads its own occurrence count
   ([an event that comes back](../specs/triggers.md#an-event--event_namejson)): `FARM_BANDITS_AGAIN` into
   `FARM_BANDITS`, `DUSTBOWL_CONT` into `DUSTBOWL`, `MORE_FIAT_MONEY` (its two choices gated on the count) into
@@ -98,7 +98,8 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - Giving something is a `grant`, landing on the object of its own scope in the context
   ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
   yet: an amount on a named target (`research` onto one tech by its key), and a percent of a channel other than
-  research and food. Attitude is not a grant: it is the `attitude` action below.
+  research and food — Super Virus's `population.city.percent` loss in each of its four choices lands nowhere.
+  Attitude is not a grant: it is the `attitude` action below.
 - A `flat` beside a `duration` in one scope has no store to land in (two authorings, read as the timer alone).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.

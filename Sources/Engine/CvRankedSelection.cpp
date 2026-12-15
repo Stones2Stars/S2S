@@ -20,11 +20,13 @@ namespace
 		return modSegmentCached("DISTANCE", iCache);
 	}
 
+	// CITY_SIZE is the engine's own population rank within the owner's cities (1 = largest, no two equal), negated so
+	// a higher score is a larger city.
 	int rs_score(const CvCity& city, int iMetricSegment, const CvPlot* pOrigin)
 	{
 		if (iMetricSegment == rs_citySizeSegment())
 		{
-			return city.getPopulation();
+			return -city.findPopulationRank();
 		}
 		if (pOrigin != NULL)
 		{

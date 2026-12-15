@@ -26,6 +26,9 @@ lands on the scope object itself (the city — the common case). Full deposit sy
 > so a ranked target and the build list's sort are ONE implementation. A metric scores an object: a property of
 > one that exists (`CITY_SIZE`) or the valuation of a candidate (what a building would give), so the registry is
 > keyed by metric. Equal scores keep the set's own order, with no draw.
+> ⚖ **A METRIC THE ENGINE ALREADY RANKS BY IS READ FROM THAT RANKING, NEVER COMPARED AGAIN.** `CITY_SIZE` is the
+> engine's population rank within the owner's cities (`CvCity::findPopulationRank`: the larger city first, the
+> lower city id first between equals), the one the largest-cities rule has always used.
 > On an ACTION, `min` and `max` beside an ordering are the reach's range ([§5](../05-grants-pure-payload-on-the-considered-action-t.md):
 > how many an action reaches): the engine draws N within it and takes the first N.
 > ⛔ **A rank is never a predicate** — "is among the largest" is a selection, not a state
