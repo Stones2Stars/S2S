@@ -54,8 +54,18 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > store's one write path; no status announces through a fact of its own.
 
 ## What a state is (recap)
-- **A SPECIFIC COUNTER, DECREMENTED EVERY TURN** — applied to the unit, ticking down, over at zero.
+- **A BUFF OR A DEBUFF, AND A COUNTER DECREMENTED EVERY TURN** — applied to its object, ticking down, over at zero.
   Unlike a *mutable* skill (persists until changed) or an *immutable* tag (set at creation).
+- ⚖ **A STATUS CARRIES ITS OWN SIZE — one system for every buff and debuff, never a second one beside it.** A held
+  status is an INSTANCE: which status, its size, and the turns it has left. A status with a size (+1 happiness for
+  10 turns) is a DEPOSIT like any other: its size folds into the object's package in its family — applied on the
+  status fact that starts it, withdrawn on the one that ends it, through the modifier's ordinary fold — so every
+  read, tooltip and valuation sees it as the yield it is, and nothing reads it beside the package; a status
+  with none is size 0 and acts through what it gates — most statuses are this kind, straight up removing a
+  side of the object's state while they hold (We Love the King Day its maintenance, others its unhappiness, a
+  blackout its power, a paralysis its movement). Two instances on one
+  object stay two — each keeps its own size and turns, they add up while both run, and each ends on its own
+  ([json.md §8](json/09-classification-unit-skillstagsstate-building-a.md)).
 - ⚑ **The block's name is `status`** ([json.md §8](json.md)); this file is its glossary.
 - ⛔ **A status is NOT a skill**, and mis-filing one as a skill is a recurring error the owner has rejected more
   than once: a skill is an ability the unit HAS, a status is a condition something PUT ON it for N turns. The
@@ -152,9 +162,12 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > it is FORWARDED under the STORES-vs-FORWARDS split ([contexts.md](../cascade.md)) — storing it a
 > second time would be the duplication that rule exists to prevent. ⚠ This is the sentence to re-read before
 > "wiring statuses into" anything: the wiring is a `hasStatus` call at the point of use.
-> ⚑ **That is also why the generic fact is enough.** With no machine folding on a status, per-status facts would
-> buy a routing precision nobody consumes — while costing an engine change per authored status.
-> ⚠ **Two things qualify this, and they are DIFFERENT KINDS of exception — do not collapse them.**
+> ⚑ **That is also why the generic fact is enough.** It carries which status and its size, which is all the one
+> machine that folds a status (the modifier, for a sized one) needs; per-status facts would buy a routing
+> precision nobody consumes — while costing an engine change per authored status.
+> ⚠ **Three things qualify this, and they are DIFFERENT KINDS of exception — do not collapse them.**
+> - **A SIZED status is a deposit**, so the modifier consumes its fact like any source's: the size applies to
+>   the holder's package on the status starting and withdraws on its ending (§ a status carries its own size).
 > - **A cross-machine READER, effect still object-local.** `CITYSTATUS_POWER_DISABLED` gates
 >   `CvCity::isPowered()`, which `HAS_POWER` reads. The rule survives intact: the consumer reads the verdict off
 >   the CITY and the fact only tells it to re-gate — the fact carries the trigger, never the value. Something
@@ -166,14 +179,16 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > different scope's objects ⇒ it is the golden-age class: the holder announces, and a consumer lands a status on
 > each object the effect reaches. ⛔ The storage never moves up to the announcing scope.
 
-> **⛔ A STATUS IS MIDDLEWARE BETWEEN A SOURCE AND ITS TARGETS — IT GATES WHAT IS DELIVERED, NEVER WHAT IS STORED
->.** A status lives as middleware — inputs and outputs — so if blackout, even
+> **⛔ A SIZELESS STATUS IS MIDDLEWARE BETWEEN A SOURCE AND ITS TARGETS — IT GATES WHAT IS DELIVERED, NEVER WHAT IS
+> STORED.** (A sized status delivers its own size, above; what it never does is gate or change another source's
+> store.) A status lives as middleware — inputs and outputs — so if blackout, even
 > though power amenity is operational, it doesn't get to the targets."* The source keeps its own truth and the
 > status decides whether that truth reaches anyone.
 > ⚑ **The worked case is POWER, and the two planes stay entirely separate** (§ the id→COUNT note above): the
 > `AMENITY_PROVIDES_POWER` refcount is untouched by a blackout — two power plants are two live grantors
 > throughout an outage — while the city delivers nothing. ⛔ So a status is NEVER folded into the store it
-> gates, never given a grantor's `±1`, and never becomes a cascade input.
+> gates and never given a grantor's `±1`; what reaches the cascade from a status is its own size, as a deposit
+> in its family, and a sizeless status reaches it only through what it gates.
 > ⚑ **This GENERALIZES an instance the specs already carried:** a city under WLTKD or disorder emits **0 instead
 > of its maintenance package** ([economy.md](../reference/economy.md) — *"the package is sent out to the rest of
 > the cascade only if no status negates it"*, suppressing the CONSUMPTION of the value and never its contents).
