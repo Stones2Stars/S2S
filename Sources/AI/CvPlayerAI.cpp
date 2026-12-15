@@ -1709,7 +1709,7 @@ void CvPlayerAI::AI_makeAssignWorkDirty()
 
 void CvPlayerAI::AI_assignWorkingPlots()
 {
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return; // No point
 	}
@@ -3997,7 +3997,7 @@ short CvPlayerAI::AI_fundingHealth(int iExtraExpense, int iExtraExpenseMod) cons
 short CvPlayerAI::AI_fundingHealthUncached(int iExtraExpense, int iExtraExpenseMod) const
 {
 	PROFILE_FUNC();
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		return 100;
 	}
@@ -16664,7 +16664,7 @@ void CvPlayerAI::AI_doCommerce()
 
 	FAssertMsg(!isHumanPlayer(), "isHuman did not return false as expected");
 
-	if (isNPC() || getAnarchyTurns() > 0)
+	if (isNPC() || getStatus(PLAYERSTATUS_ANARCHY) > 0)
 	{
 		return;
 	}
@@ -17299,7 +17299,7 @@ void CvPlayerAI::AI_doCivics()
 		// If we have no anarchy or if we're in a golden age that will still be going
 		//	next time we get an opportunity to change civs just do it (it's costless)
 		if (getMaxAnarchyTurns() != 0
-		&& (!isGoldenAge() || GC.getDefineINT("MIN_REVOLUTION_TURNS") >= getGoldenAgeTurns()))
+		&& (!hasStatus(PLAYERSTATUS_GOLDEN_AGE) || GC.getDefineINT("MIN_REVOLUTION_TURNS") >= getStatus(PLAYERSTATUS_GOLDEN_AGE)))
 		{
 			if (iBestCivicsValue - iCurCivicsValue < m_iCivicSwitchMinDeltaThreshold)
 			{
@@ -17474,7 +17474,7 @@ void CvPlayerAI::AI_doCivics()
 		}
 		m_iCivicSwitchMinDeltaThreshold = (iBestCivicsValue - iCurCivicsValue) * 2;
 		revolution(paeBestCivic);
-		AI_setCivicTimer((getMaxAnarchyTurns() == 0 || isGoldenAge()) ? GC.getDefineINT("MIN_REVOLUTION_TURNS") : CIVIC_CHANGE_DELAY);
+		AI_setCivicTimer((getMaxAnarchyTurns() == 0 || hasStatus(PLAYERSTATUS_GOLDEN_AGE)) ? GC.getDefineINT("MIN_REVOLUTION_TURNS") : CIVIC_CHANGE_DELAY);
 	}
 	else
 	{

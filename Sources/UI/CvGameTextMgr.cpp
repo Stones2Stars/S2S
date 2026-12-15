@@ -457,9 +457,9 @@ void CvGameTextMgr::setInterfaceTime(CvWString& szString, PlayerTypes ePlayer)
 {
 	CvWString szTempBuffer;
 
-	if (GET_PLAYER(ePlayer).isGoldenAge())
+	if (GET_PLAYER(ePlayer).hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
-		szString.Format(L"%c(%d) ", gDLL->getSymbolID(GOLDEN_AGE_CHAR), GET_PLAYER(ePlayer).getGoldenAgeTurns());
+		szString.Format(L"%c(%d) ", gDLL->getSymbolID(GOLDEN_AGE_CHAR), GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_GOLDEN_AGE));
 	}
 	else
 	{
@@ -6772,7 +6772,7 @@ void CvGameTextMgr::getCityHoverLines(CvCity& city, CityBreakdownSubject eSubjec
 		{
 			kTextLines.push_back(gDLL->getText("TXT_KEY_ANGER_RESISTANCE"));
 		}
-		if (bHappiness && GET_PLAYER(city.getOwner()).isAnarchy())
+		if (bHappiness && GET_PLAYER(city.getOwner()).hasStatus(PLAYERSTATUS_ANARCHY))
 		{
 			kTextLines.push_back(gDLL->getText("TXT_KEY_ANGER_ANARCHY"));
 		}
@@ -7252,7 +7252,7 @@ void CvGameTextMgr::setConvertHelp(CvWStringBuffer& szBuffer, PlayerTypes ePlaye
 
 	szBuffer.assign(gDLL->getText("TXT_KEY_MISC_CANNOT_CONVERT_TO", szReligion.GetCString()));
 
-	if (GET_PLAYER(ePlayer).isAnarchy())
+	if (GET_PLAYER(ePlayer).hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WHILE_IN_ANARCHY"));
 	}
@@ -7261,11 +7261,11 @@ void CvGameTextMgr::setConvertHelp(CvWStringBuffer& szBuffer, PlayerTypes ePlaye
 		szBuffer.append(L". ");
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_ALREADY_STATE_REL"));
 	}
-	else if (GET_PLAYER(ePlayer).getConversionTimer() > 0)
+	else if (GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_CONVERSION_COOLDOWN) > 0)
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_ANOTHER_REVOLUTION_RECENTLY"));
 		szBuffer.append(L". ");
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getConversionTimer()));
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_CONVERSION_COOLDOWN)));
 	}
 }
 
@@ -7273,15 +7273,15 @@ void CvGameTextMgr::setRevolutionHelp(CvWStringBuffer& szBuffer, PlayerTypes ePl
 {
 	szBuffer.assign(gDLL->getText("TXT_KEY_MISC_CANNOT_CHANGE_CIVICS"));
 
-	if (GET_PLAYER(ePlayer).isAnarchy())
+	if (GET_PLAYER(ePlayer).hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WHILE_IN_ANARCHY"));
 	}
-	else if (GET_PLAYER(ePlayer).getRevolutionTimer() > 0)
+	else if (GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN) > 0)
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_ANOTHER_REVOLUTION_RECENTLY"));
 		szBuffer.append(L" : ");
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getRevolutionTimer()));
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN)));
 	}
 }
 

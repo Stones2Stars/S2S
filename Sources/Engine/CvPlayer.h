@@ -13,6 +13,7 @@
 #include "AI/CvHunterAI.h"
 #include "AI/CvDecisionAI.h"
 #include "CvGameObject.h"
+#include "Engine/CvStatus.h"   // PlayerStatus + the status model (an applied counter, ticking down)
 #include "UI/CvBuildLists.h"
 #include "CvPlotGroup.h"
 #include "CvProperties.h"
@@ -499,21 +500,30 @@ public:
 	// ⚠ `makeNukesValid` needs no twin -- it is already commit + announce with no effects of its own.
 	void setCurrentEraInternal(EraTypes eNewValue);
 	void setLastStateReligionInternal(ReligionTypes eNewReligion);
-	void changeGoldenAgeTurnsInternal(int iChange);
-	void changeAnarchyTurnsInternal(int iChange);
 	void setCommercePercentInternal(CommerceTypes eIndex, int iNewValue);
 
-	int getGoldenAgeTurns() const;
-	bool isGoldenAge() const;
+	// --- PLAYER STATUS (Engine/CvStatus.h, docs/specs/state.md) -- an applied counter, ticking down, over at zero;
+	// the same shape as the city's and the unit's. ---
+	///<summary>The turns a status has left; 0 when it is not held.</summary>
+	int getStatus(PlayerStatus eStatus) const;
+	///<summary>Whether a status is held: more than zero turns left.</summary>
+	bool hasStatus(PlayerStatus eStatus) const;
+	///<summary>The store's one write path: sets the turns left and announces the 0-crossing as
+	/// SEVT_EMPIRE_STATUS_ADDED / _REMOVED. A status's start and end effects belong to its own changer.</summary>
+	void setStatus(PlayerStatus eStatus, int iTurns);
+	void changeStatus(PlayerStatus eStatus, int iChange);
+	///<summary>Reduces, by one turn, every held status that ticks on eStep, through its own changer. A status that
+	/// reduces only if held when the player's own step began is passed that verdict in abHeldAtStepStart.</summary>
+	void doStatusTurn(PlayerStatusTick eStep, const bool (&abHeldAtStepStart)[NUM_PLAYER_STATUSES]);
+
+	///<summary>Changes the golden age's turns; starting one ends anarchy and announces it to every player met.</summary>
 	void changeGoldenAgeTurns(int iChange);
 	int getGoldenAgeLength() const;
 
 	int getNumUnitGoldenAges() const;
 	void changeNumUnitGoldenAges(int iChange);
 
-	int getAnarchyTurns() const;
-	bool isAnarchy() const;
-
+	///<summary>Changes anarchy's turns; anarchy does not land on an empire in a golden age.</summary>
 	void changeAnarchyTurns(int iChange, bool bHideMessages = false);
 
 	int getStrikeTurns() const;
@@ -673,14 +683,6 @@ public:
 	bool isNoForeignCorporations() const;
 
 	int getTradeRoutes() const;
-
-	int getRevolutionTimer() const;
-	void setRevolutionTimer(int iNewValue);
-	void changeRevolutionTimer(int iChange);
-
-	int getConversionTimer() const;
-	void setConversionTimer(int iNewValue);
-	void changeConversionTimer(int iChange);
 
 	bool isStateReligion() const;
 	bool isNoNonStateReligionSpread() const;
@@ -1707,10 +1709,9 @@ protected:
 	int64_t m_iGold;
 	int m_iGoldPerTurn;
 	int m_iAdvancedStartPoints;
-	int m_iGoldenAgeTurns;
+	int m_aiStatusTurns[NUM_PLAYER_STATUSES];
 	int m_iNumUnitGoldenAges;
 	int m_iStrikeTurns;
-	int m_iAnarchyTurns;
 	int m_iMaxAnarchyTurns;
 	int m_iMinAnarchyTurns;
 	int m_iGreatPeopleCreated;
@@ -1739,8 +1740,6 @@ protected:
 	int m_iExtraHappiness;
 	int m_iExtraHappinessUnattributed;
 	int m_iWarWearinessPercentAnger;
-	int m_iRevolutionTimer;
-	int m_iConversionTimer;
 	int m_iStateReligionUnitProductionModifier;
 	int m_iStateReligionBuildingProductionModifier;
 	int m_iCapitalCityID;

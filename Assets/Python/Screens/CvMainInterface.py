@@ -2377,12 +2377,12 @@ class CvMainInterface:
 					x, y, w, h = self.xywhTechBar
 					screen.setImageButton("WID|TECH|ProgBar0", "", x, y, w, h, eWidGen, iCurrentResearch, 0)
 					x += w / 2
-					if CyPlayer.isAnarchy():
+					if CyPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 						# Anarchy shows only the label + turn timer: the bar fill and its tick marks are the
 						# LAST research redraw's leftovers, so both clear or they render under the label.
 						screen.hide("ResearchBar")
 						self.researchBarDC.drawTickMarks(screen, 0, 0, 0)
-						szTxt = TRNSLTR.getText("INTERFACE_ANARCHY", (CyPlayer.getAnarchyTurns(),))
+						szTxt = TRNSLTR.getText("INTERFACE_ANARCHY", (CyPlayer.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY),))
 						screen.setText("WID|TECH|ProgBar1", "", szTxt, 1<<2, x, 2, 0, eFontGame, eWidGen, iCurrentResearch, 0)
 					elif iCurrentResearch != -1:
 
@@ -2494,7 +2494,7 @@ class CvMainInterface:
 				szTxt += " - "
 			szTxt += "%.1f%%" %(100 * iTurn / float(iMaxTurns))
 		# Golden Age
-		iTurnsGA = self.CyPlayer.getGoldenAgeTurns()
+		iTurnsGA = self.CyPlayer.getStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE)
 		if iTurnsGA > 0:
 			if szTxt:
 				szTxt += sep
@@ -5291,7 +5291,7 @@ class CvMainInterface:
 		player = self.CyPlayer
 		iconCommerceGold = self.iconCommerceList[0]
 		szTxt += "\n%s: %d" % (iconCommerceGold, player.getGold())
-		if player.isAnarchy():
+		if player.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 			self.updateTooltip(screen, szTxt)
 			return
 

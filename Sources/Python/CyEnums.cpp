@@ -144,6 +144,14 @@ void CyEnums::pythonPublish()
 		.value("STATUS_PARALYZED", STATUS_PARALYZED)
 		;
 
+	// The PLAYER STATUS vocabulary -- what CyPlayer.getStatus / hasStatus / changeStatus are indexed by.
+	python::enum_<PlayerStatus>("PlayerStatus")
+		.value("PLAYERSTATUS_GOLDEN_AGE", PLAYERSTATUS_GOLDEN_AGE)
+		.value("PLAYERSTATUS_ANARCHY", PLAYERSTATUS_ANARCHY)
+		.value("PLAYERSTATUS_REVOLUTION_COOLDOWN", PLAYERSTATUS_REVOLUTION_COOLDOWN)
+		.value("PLAYERSTATUS_CONVERSION_COOLDOWN", PLAYERSTATUS_CONVERSION_COOLDOWN)
+		;
+
 	python::enum_<CvCascScope>("CascScope")
 		.value("CASC_SCOPE_WORLD",  CASC_SCOPE_WORLD)
 		.value("CASC_SCOPE_TEAM",   CASC_SCOPE_TEAM)

@@ -407,7 +407,7 @@ namespace
 		case SEVT_EMPIRE_TECH_ADDED:
 		case SEVT_EMPIRE_TRAIT_ADDED:
 		case SEVT_EMPIRE_HERITAGE_ADDED:
-		case SEVT_EMPIRE_GOLDEN_AGE_ADDED:
+		case SEVT_EMPIRE_STATUS_ADDED:
 		case SEVT_EMPIRE_HANDICAP_ADDED:
 		case SEVT_EMPIRE_STATE_RELIGION_ADDED: return 1;
 
@@ -433,7 +433,7 @@ namespace
 		case SEVT_EMPIRE_TECH_REMOVED:
 		case SEVT_EMPIRE_TRAIT_REMOVED:
 		case SEVT_EMPIRE_HERITAGE_REMOVED:
-		case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:
+		case SEVT_EMPIRE_STATUS_REMOVED:
 		case SEVT_EMPIRE_HANDICAP_REMOVED:
 		case SEVT_EMPIRE_STATE_RELIGION_REMOVED: return -1;
 
@@ -815,7 +815,7 @@ namespace
 					iSpeedPercent, iEraPercent, kPlayer.getGrowthThreshold(pCity->getPopulation()),
 					pCity->foodConsumption(), pCity->getFoodConsumedPerPopulation(), pCity->foodDifference(),
 					GC.getDefineINT("BASE_CITY_GROWTH_THRESHOLD"), GC.getDefineINT("CITY_GROWTH_MULTIPLIER"),
-					kPlayer.isNormalAI() ? 1 : 0, kPlayer.isGoldenAge() ? 1 : 0);
+					kPlayer.isNormalAI() ? 1 : 0, kPlayer.hasStatus(PLAYERSTATUS_GOLDEN_AGE) ? 1 : 0);
 				// ⚑ The RATE beside the threshold, decomposed. The two numbers a city grows on are what it NEEDS
 				// and what it MAKES; the census carried only the first, so a food deficit could be attributed to
 				// the threshold and never to a term of the rate.
@@ -2984,9 +2984,13 @@ namespace
 			// PlotContext consumes that city fact for exactly this reason (pc_cityAxisFor) and announces the
 			// crossing, and the predicate route above then binds the plot AND the city standing on it, which is
 			// the same reach this case had. Applying it here as well would double the crossing.
-			case SEVT_EMPIRE_GOLDEN_AGE_ADDED:
-			case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:
+			case SEVT_EMPIRE_STATUS_ADDED:
+			case SEVT_EMPIRE_STATUS_REMOVED:
 			{
+				if (kEvent.iType != PLAYERSTATUS_GOLDEN_AGE)
+				{
+					break;
+				}
 				mc_applyGated(DepositIndex::gatedByPredicate(CASC_PRED_IS_GOLDEN_AGE), mc_sourceDirection(kEvent), MMKernel::PER_SCALE_APPLIED,
 					pPlayer, NULL, NULL);
 				// the golden-age member-mirror (the ledgered engine carve-out) applies at the receiver

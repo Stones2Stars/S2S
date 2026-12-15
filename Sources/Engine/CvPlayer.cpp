@@ -1015,10 +1015,12 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_iGold = 0;
 	m_iGoldPerTurn = 0;
 	m_iAdvancedStartPoints = -1;
-	m_iGoldenAgeTurns = 0;
+	for (int iStatus = 0; iStatus < NUM_PLAYER_STATUSES; ++iStatus)
+	{
+		m_aiStatusTurns[iStatus] = 0;
+	}
 	m_iNumUnitGoldenAges = 0;
 	m_iStrikeTurns = 0;
-	m_iAnarchyTurns = 0;
 	m_iMaxAnarchyTurns = 0;
 	m_iMinAnarchyTurns = 0;
 	m_iGreatPeopleCreated = 0;
@@ -1048,8 +1050,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_iExtraHappiness = 0;
 	m_iExtraHappinessUnattributed = 0;
 	m_iWarWearinessPercentAnger = 0;
-	m_iRevolutionTimer = 0;
-	m_iConversionTimer = 0;
 	m_iStateReligionUnitProductionModifier = 0;
 	m_iStateReligionBuildingProductionModifier = 0;
 	m_iCapitalCityID = FFreeList::INVALID_INDEX;
@@ -3729,10 +3729,9 @@ void CvPlayer::doTurn()
 	PROFILE_FUNC();
 	PERF_SCOPE("CvPlayer::doTurn", getID());
 
-	tickAttitudeRecords();
+	emitTurnStep(SEVT_EMPIRE_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 
-	// Only decrement the GA counter at the end of this function if GA started before this point, i.e last turn.
-	const bool bWasGoldenAgeLastTurn = getGoldenAgeTurns() > 0; 
+	tickAttitudeRecords();
 
 #ifdef VALIDATION_FOR_PLOT_GROUPS
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
@@ -3820,16 +3819,6 @@ void CvPlayer::doTurn()
 
 	{ PERF_SCOPE("doTurn.AI_doTurnPre", getID()); AI_doTurnPre(); }
 
-	if (getRevolutionTimer() > 0)
-	{
-		changeRevolutionTimer(-1);
-	}
-
-	if (getConversionTimer() > 0)
-	{
-		changeConversionTimer(-1);
-	}
-
 	setConscriptCount(0);
 
 	resetUpgradeRoundCount();
@@ -3863,27 +3852,14 @@ void CvPlayer::doTurn()
 		PROFILE("CvPlayer::doTurn.DoCityTurn");
 		PERF_SCOPE("doTurn.cities", getID());
 
+		emitTurnStep(SEVT_CITIES_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 		algo::for_each(cities_safe(), CvCity::fn::doTurn());
+		emitTurnStep(SEVT_CITIES_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 	}
 
 	if (GC.isDCM_ACTIVE_DEFENSE())
 	{
 		algo::for_each(units(), CvUnit::fn::doActiveDefense());
-	}
-
-	if (getGoldenAgeTurns() > 0)
-	{
-		FAssert(getAnarchyTurns() < 1);
-
-		if (bWasGoldenAgeLastTurn)
-		{
-			changeGoldenAgeTurns(-1);
-		}
-	}
-	else if (getAnarchyTurns() > 0)
-	{
-		m_iNumAnarchyTurns++; // Increment stat counter for turns we have spent in anarchy
-		changeAnarchyTurns(-1);
 	}
 
 	verifyCivics();
@@ -3924,6 +3900,8 @@ void CvPlayer::doTurn()
 		GC.getGame().updateColoredPlots();
 	}
 	CvEventReporter::getInstance().endPlayerTurn( GC.getGame().getGameTurn(),  getID());
+
+	emitTurnStep(SEVT_EMPIRE_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 }
 
 void CvPlayer::doMultiMapTurn()
@@ -3959,7 +3937,9 @@ void CvPlayer::doMultiMapTurn()
 	{
 		PROFILE("CvPlayer::doTurn.DoCityTurn");
 
+		emitTurnStep(SEVT_CITIES_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 		algo::for_each(cities_safe(), CvCity::fn::doTurn());
+		emitTurnStep(SEVT_CITIES_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 	}
 
 	if (GC.isDCM_ACTIVE_DEFENSE())
@@ -3999,6 +3979,8 @@ void CvPlayer::doTurnUnits()
 {
 	PROFILE_FUNC();
 	PERF_SCOPE("CvPlayer::doTurnUnits", getID());
+
+	emitTurnStep(SEVT_UNITS_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 
 	AI_doTurnUnitsPre();
 
@@ -4085,6 +4067,8 @@ void CvPlayer::doTurnUnits()
 	gDLL->getInterfaceIFace()->setDirty(UnitInfo_DIRTY_BIT, true);
 
 	AI_doTurnUnitsPost();
+
+	emitTurnStep(SEVT_UNITS_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 }
 
 
@@ -4092,7 +4076,7 @@ void CvPlayer::verifyCivics()
 {
 	PROFILE_FUNC();
 
-	if (!isAnarchy())
+	if (!hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 		{
@@ -7349,7 +7333,7 @@ int CvPlayer::calculateUnitSupply() const
 
 int CvPlayer::calculateUnitSupply(int& iPaidUnits, int& iBaseSupplyCost, int& iDifficultyCost) const
 {
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		iPaidUnits = 0;
 		iBaseSupplyCost = 0;
@@ -7395,7 +7379,7 @@ int CvPlayer::calculateUnitSupply(int& iPaidUnits, int& iBaseSupplyCost, int& iD
 
 int64_t CvPlayer::calculatePreInflatedCosts(CvCityBreakdown* pBreakdown) const
 {
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return 0;
 	}
@@ -7466,7 +7450,7 @@ int CvPlayer::getInflationMod10000() const
 int64_t CvPlayer::getInflationCost() const
 {
 	const int64_t iPreInflatedCost = calculatePreInflatedCosts();
-	return isAnarchy() ? 0 : iPreInflatedCost * getInflationMod10000() / 10000 - iPreInflatedCost;
+	return hasStatus(PLAYERSTATUS_ANARCHY) ? 0 : iPreInflatedCost * getInflationMod10000() / 10000 - iPreInflatedCost;
 }
 
 int CvPlayer::getInflationPercent() const
@@ -7476,7 +7460,7 @@ int CvPlayer::getInflationPercent() const
 
 int64_t CvPlayer::getFinalExpense(CvCityBreakdown* pBreakdown) const
 {
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return 0;
 	}
@@ -7529,7 +7513,7 @@ short CvPlayer::getProfitMargin(int64_t &iNetExpenses, int iExtraExpense, int iE
 {
 	PROFILE_FUNC();
 
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		return 100;
 	}
@@ -7962,12 +7946,12 @@ bool CvPlayer::canDoCivics(CivicTypes eCivic) const
 bool CvPlayer::canRevolution(CivicTypes* paeNewCivics) const
 {
 	PROFILE_EXTRA_FUNC();
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		return false;
 	}
 
-	if (getRevolutionTimer() > 0)
+	if (getStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN) > 0)
 	{
 		return false;
 	}
@@ -8045,7 +8029,7 @@ void CvPlayer::revolution(CivicTypes* paeNewCivics, bool bForce)
 
 	NoteCivicsSwitched(iCivicChanges);
 
-	setRevolutionTimer(std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100) + iAnarchyLength);
+	setStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN, std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100) + iAnarchyLength);
 
 	if (getID() == GC.getGame().getActivePlayer())
 	{
@@ -8081,12 +8065,12 @@ bool CvPlayer::canConvert(ReligionTypes eReligion) const
 		return false;
 	}
 
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return false;
 	}
 
-	if (getConversionTimer() > 0)
+	if (getStatus(PLAYERSTATUS_CONVERSION_COOLDOWN) > 0)
 	{
 		return false;
 	}
@@ -8129,7 +8113,7 @@ void CvPlayer::convert(ReligionTypes eReligion)
 	//TB set religion - this will work even after Ideas project is implemented which will add the religion unitcombat to the unit trained in a city that has a primary faith.  If a Religion defining unitcombat is on the unit, giving the unit the state religion will be overridden.  (The discord between state religion and unit religion may also be programmed to later impact the unit morale when morale is implemented)
 	algo::for_each(units(), CvUnit::fn::defineReligion());
 
-	setConversionTimer(std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100) + iAnarchyLength);
+	setStatus(PLAYERSTATUS_CONVERSION_COOLDOWN, std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100) + iAnarchyLength);
 }
 
 
@@ -8371,7 +8355,7 @@ void CvPlayer::foundCorporation(CorporationTypes eCorporation)
 int CvPlayer::getCivicAnarchyLength(CivicTypes* paeNewCivics) const
 {
 	PROFILE_EXTRA_FUNC();
-	if (isGoldenAge())
+	if (hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
 		return 0;
 	}
@@ -8438,7 +8422,7 @@ int CvPlayer::getCivicAnarchyLength(CivicTypes* paeNewCivics) const
 
 int CvPlayer::getReligionAnarchyLength() const
 {
-	if (isGoldenAge())
+	if (hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
 		return 0;
 	}
@@ -8812,15 +8796,75 @@ void CvPlayer::changeAdvancedStartPoints(int iChange)
 }
 
 
-int CvPlayer::getGoldenAgeTurns() const
+int CvPlayer::getStatus(PlayerStatus eStatus) const
 {
-	return m_iGoldenAgeTurns;
+	FASSERT_BOUNDS(0, NUM_PLAYER_STATUSES, eStatus);
+	return m_aiStatusTurns[eStatus];
 }
 
-
-bool CvPlayer::isGoldenAge() const
+bool CvPlayer::hasStatus(PlayerStatus eStatus) const
 {
-	return m_iGoldenAgeTurns > 0;
+	return getStatus(eStatus) > 0;
+}
+
+void CvPlayer::setStatus(PlayerStatus eStatus, int iTurns)
+{
+	FASSERT_BOUNDS(0, NUM_PLAYER_STATUSES, eStatus);
+	const int iOldTurns = m_aiStatusTurns[eStatus];
+	m_aiStatusTurns[eStatus] = std::max(0, iTurns);
+	if (iOldTurns == m_aiStatusTurns[eStatus])
+	{
+		return;
+	}
+	// the cooldowns' "wait N more turns" reads the count itself, so every change repaints it
+	if (getID() == GC.getGame().getActivePlayer())
+	{
+		gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
+	}
+	if ((iOldTurns > 0) == (m_aiStatusTurns[eStatus] > 0))
+	{
+		return;
+	}
+	if (m_aiStatusTurns[eStatus] > 0)
+	{
+		emitEmpireStatusAdded(getID(), (int)eStatus, m_aiStatusTurns[eStatus]);
+	}
+	else
+	{
+		emitEmpireStatusRemoved(getID(), (int)eStatus, 0);
+	}
+}
+
+void CvPlayer::changeStatus(PlayerStatus eStatus, int iChange)
+{
+	setStatus(eStatus, getStatus(eStatus) + iChange);
+}
+
+void CvPlayer::doStatusTurn(PlayerStatusTick eStep, const bool (&abHeldAtStepStart)[NUM_PLAYER_STATUSES])
+{
+	for (int iStatus = 0; iStatus < NUM_PLAYER_STATUSES; ++iStatus)
+	{
+		const PlayerStatus eStatus = (PlayerStatus)iStatus;
+		if (PLAYER_STATUS_TICKS[iStatus] != eStep || !hasStatus(eStatus)
+		|| (PLAYER_STATUS_ONLY_IF_HELD_AT_STEP_START[iStatus] && !abHeldAtStepStart[iStatus]))
+		{
+			continue;
+		}
+		// through each status's own changer, so its end runs the effects its start ran
+		switch (eStatus)
+		{
+		case PLAYERSTATUS_GOLDEN_AGE:
+			changeGoldenAgeTurns(-1);
+			break;
+		case PLAYERSTATUS_ANARCHY:
+			m_iNumAnarchyTurns++;   // the statistic of turns spent in anarchy
+			changeAnarchyTurns(-1);
+			break;
+		default:
+			changeStatus(eStatus, -1);
+			break;
+		}
+	}
 }
 
 // ══════════════════════ THE INTERNAL SLOT SETTERS (#430) ══════════════════════
@@ -8865,55 +8909,6 @@ void CvPlayer::setLastStateReligionInternal(ReligionTypes eNewReligion)
 	}
 }
 
-// The turn counter ticks down every turn, so only the on<->off FLIP is a fact -- the IS_GOLDEN_AGE-conditioned
-// deposits ride it, and a non-flip must not announce.
-void CvPlayer::changeGoldenAgeTurnsInternal(int iChange)
-{
-	if (iChange == 0)
-	{
-		return;
-	}
-	const bool bWasGoldenAge = m_iGoldenAgeTurns > 0;
-	m_iGoldenAgeTurns += iChange;
-	FASSERT_NOT_NEGATIVE(m_iGoldenAgeTurns);
-	if (bWasGoldenAge == isGoldenAge())
-	{
-		return;
-	}
-	if (isGoldenAge())
-	{
-		emitEmpireGoldenAgeAdded(getID());
-	}
-	else
-	{
-		emitEmpireGoldenAgeRemoved(getID());
-	}
-}
-
-// The IS_ANARCHY verdict crossing, same shape: the counter ticks, only the crossing is the fact.
-void CvPlayer::changeAnarchyTurnsInternal(int iChange)
-{
-	if (iChange == 0)
-	{
-		return;
-	}
-	const bool bOldAnarchy = isAnarchy();
-	m_iAnarchyTurns += iChange;
-	FASSERT_NOT_NEGATIVE(getAnarchyTurns());
-	if (bOldAnarchy == isAnarchy())
-	{
-		return;
-	}
-	if (isAnarchy())
-	{
-		emitEmpireAnarchyAdded(getID());
-	}
-	else
-	{
-		emitEmpireAnarchyRemoved(getID());
-	}
-}
-
 // The slider is synced player state every city's realized per-commerce rate is built on (modifier.md par.2a).
 // ⚠ It does NOT rebalance -- that is the public setter's effect, and it lands each channel it moves back
 // through HERE, so every moved channel announces its own fact from one body.
@@ -8941,16 +8936,16 @@ void CvPlayer::changeGoldenAgeTurns(int iChange)
 	PROFILE_EXTRA_FUNC();
 	if (iChange != 0)
 	{
-		const bool bWasGoldenAge = m_iGoldenAgeTurns > 0;
+		const bool bWasGoldenAge = hasStatus(PLAYERSTATUS_GOLDEN_AGE);
 
-		// The commit and the flip fact; then this setter's own EFFECTS below.
-		changeGoldenAgeTurnsInternal(iChange);
+		// The commit and the crossing fact; then this setter's own EFFECTS below.
+		changeStatus(PLAYERSTATUS_GOLDEN_AGE, iChange);
 
-		if (bWasGoldenAge != isGoldenAge())
+		if (bWasGoldenAge != hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 		{
 			if (!bWasGoldenAge)
 			{
-				changeAnarchyTurns(-getAnarchyTurns());
+				changeAnarchyTurns(-getStatus(PLAYERSTATUS_ANARCHY));
 				((CvPlayerAI*)this)->AI_startGoldenAge();
 			}
 
@@ -9033,35 +9028,28 @@ void CvPlayer::changeStrikeTurns(int iChange)
 }
 
 
-int CvPlayer::getAnarchyTurns() const
-{
-	return m_iAnarchyTurns;
-}
-
-
-bool CvPlayer::isAnarchy() const
-{
-	return (getAnarchyTurns() > 0);
-}
-
-
 void CvPlayer::changeAnarchyTurns(int iChange, bool bHideMessages)
 {
+	// a golden age and anarchy never coexist (state.md): a golden age starting ends anarchy, and none lands during one
+	if (iChange > 0 && hasStatus(PLAYERSTATUS_GOLDEN_AGE))
+	{
+		return;
+	}
 	if (iChange != 0)
 	{
-		const bool bOldAnarchy = isAnarchy();
+		const bool bOldAnarchy = hasStatus(PLAYERSTATUS_ANARCHY);
 
 		// The commit and the crossing fact; then this setter's own EFFECTS below.
-		changeAnarchyTurnsInternal(iChange);
+		changeStatus(PLAYERSTATUS_ANARCHY, iChange);
 
-		if (bOldAnarchy != isAnarchy())
+		if (bOldAnarchy != hasStatus(PLAYERSTATUS_ANARCHY))
 		{
 			updateTradeRoutes();
 			updateCorporation();
 
 			AI_makeAssignWorkDirty();
 
-			if (isAnarchy() && !bHideMessages)
+			if (hasStatus(PLAYERSTATUS_ANARCHY) && !bHideMessages)
 			{
 				AddDLLMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MISC_REVOLUTION_HAS_BEGUN").GetCString(), "AS2D_REVOLTSTART", MESSAGE_TYPE_MAJOR_EVENT, NULL, (ColorTypes)GC.getInfoTypeForString("COLOR_WARNING_TEXT"));
 			}
@@ -10012,59 +10000,6 @@ int CvPlayer::getTradeRoutes() const
 
 
 
-
-int CvPlayer::getRevolutionTimer() const
-{
-	return m_iRevolutionTimer;
-}
-
-
-void CvPlayer::setRevolutionTimer(int iNewValue)
-{
-	if (getRevolutionTimer() != iNewValue)
-	{
-		m_iRevolutionTimer = iNewValue;
-		FASSERT_NOT_NEGATIVE(getRevolutionTimer());
-
-		if (getID() == GC.getGame().getActivePlayer())
-		{
-			gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
-		}
-	}
-}
-
-
-void CvPlayer::changeRevolutionTimer(int iChange)
-{
-	setRevolutionTimer(getRevolutionTimer() + iChange);
-}
-
-
-int CvPlayer::getConversionTimer() const
-{
-	return m_iConversionTimer;
-}
-
-
-void CvPlayer::setConversionTimer(int iNewValue)
-{
-	if (getConversionTimer() != iNewValue)
-	{
-		m_iConversionTimer = iNewValue;
-		FASSERT_NOT_NEGATIVE(getConversionTimer());
-
-		if (getID() == GC.getGame().getActivePlayer())
-		{
-			gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
-		}
-	}
-}
-
-
-void CvPlayer::changeConversionTimer(int iChange)
-{
-	setConversionTimer(getConversionTimer() + iChange);
-}
 
 
 bool CvPlayer::isStateReligion() const
@@ -12967,7 +12902,7 @@ int CvPlayer::getSingleCivicUpkeep(CivicTypes eCivic, bool bIgnoreAnarchy) const
 	{
 		return 0;
 	}
-	if (!bIgnoreAnarchy && isAnarchy())
+	if (!bIgnoreAnarchy && hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return 0;
 	}
@@ -14806,7 +14741,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 	else if (kMission.getPlayerAnarchyCounter() > 0)
 	{
 		// Player anarchy timer: can't add more turns of anarchy to player already in the midst of it
-		if (!GET_PLAYER(eTargetPlayer).isAnarchy())
+		if (!GET_PLAYER(eTargetPlayer).hasStatus(PLAYERSTATUS_ANARCHY))
 		{
 			iMissionCost = iBaseMissionCost * CvGameSpeedScale::speedPercent() / 100;
 		}
@@ -15383,7 +15318,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 	if (NO_PLAYER != eTargetPlayer && kMission.getSwitchCivicCostFactor() > 0)
 	{
 		GET_PLAYER(eTargetPlayer).setCivics((CivicOptionTypes) GC.getCivicInfo((CivicTypes)iExtraData).getCivicOption(), (CivicTypes)iExtraData);
-		GET_PLAYER(eTargetPlayer).setRevolutionTimer(std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100));
+		GET_PLAYER(eTargetPlayer).setStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN, std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100));
 		bSomethingHappened = true;
 		szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_SWITCH_CIVIC", GC.getCivicInfo((CivicTypes)iExtraData).getDescription()).GetCString();
 	}
@@ -15394,7 +15329,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 		szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_SWITCH_RELIGION", GC.getReligionInfo((ReligionTypes)iExtraData).getDescription()).GetCString();
 
 		GET_PLAYER(eTargetPlayer).setLastStateReligion((ReligionTypes)iExtraData);
-		GET_PLAYER(eTargetPlayer).setConversionTimer(std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100));
+		GET_PLAYER(eTargetPlayer).setStatus(PLAYERSTATUS_CONVERSION_COOLDOWN, std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100));
 		bSomethingHappened = true;
 	}
 	// Player Anarchy
@@ -16863,10 +16798,10 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iTotalLandScored);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGoldPerTurn);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iAdvancedStartPoints);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iGoldenAgeTurns);
+		// The statuses deserialize WHOLESALE here and LAND through setStatus below, once the team is known.
+		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_PLAYER_STATUSES, m_aiStatusTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNumUnitGoldenAges);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStrikeTurns);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iAnarchyTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iMaxAnarchyTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGreatPeopleCreated);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGreatGeneralsCreated);
@@ -16887,8 +16822,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iExtraHealth);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iExtraHappiness);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iExtraHappinessUnattributed);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iRevolutionTimer);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iConversionTimer);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStateReligionUnitProductionModifier);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStateReligionBuildingProductionModifier);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iCapitalCityID);
@@ -16985,14 +16918,14 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_eCurrentEra = NO_ERA;
 		setCurrentEraInternal((EraTypes)iLoadedCurrentEra);
 		setLastStateReligionInternal((ReligionTypes)iLoadedLastStateReligion);
-		// A save can be taken mid-golden-age or mid-revolution, and both counters deserialized WHOLESALE earlier
-		// in this read -- so take the loaded turns, zero the counter, and hand it back for the on/off crossing.
-		const int iLoadedGoldenAgeTurns = m_iGoldenAgeTurns;
-		m_iGoldenAgeTurns = 0;
-		changeGoldenAgeTurnsInternal(iLoadedGoldenAgeTurns);
-		const int iLoadedAnarchyTurns = m_iAnarchyTurns;
-		m_iAnarchyTurns = 0;
-		changeAnarchyTurnsInternal(iLoadedAnarchyTurns);
+		// A save can be taken mid-golden-age or mid-revolution: each status deserialized WHOLESALE earlier in this
+		// read, so take its loaded turns, zero the slot, and hand it back to setStatus for its on/off crossing.
+		for (int iStatus = 0; iStatus < NUM_PLAYER_STATUSES; ++iStatus)
+		{
+			const int iLoadedStatusTurns = m_aiStatusTurns[iStatus];
+			m_aiStatusTurns[iStatus] = 0;
+			setStatus((PlayerStatus)iStatus, iLoadedStatusTurns);
+		}
 		// makeNukesValid is already commit + announce with no effects of its own, so the load calls it directly.
 		// It guards on the RAW member, so an empire that HAS nuke availability under the no-nukes policy
 		// announces it: the policy is its own fact, and a consumer wanting "can this empire nuke" reads both.
@@ -18148,10 +18081,9 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iTotalLandScored);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGoldPerTurn);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iAdvancedStartPoints);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGoldenAgeTurns);
+		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_PLAYER_STATUSES, m_aiStatusTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNumUnitGoldenAges);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStrikeTurns);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iAnarchyTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iMaxAnarchyTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGreatPeopleCreated);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGreatGeneralsCreated);
@@ -18171,8 +18103,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iExtraHealth);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iExtraHappiness);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iExtraHappinessUnattributed);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iRevolutionTimer);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iConversionTimer);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStateReligionUnitProductionModifier);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStateReligionBuildingProductionModifier);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCapitalCityID);

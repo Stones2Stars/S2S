@@ -33,8 +33,8 @@ bool EmpireContext::hasTrait(int eTrait) const     { return m_player != NULL && 
 bool EmpireContext::hasHeritage(int eHeritage) const { return m_player != NULL && eHeritage >= 0 && m_player->hasHeritage((HeritageTypes)eHeritage); }
 bool EmpireContext::hasEmpireBuilding(int eBuilding) const { return m_player != NULL && eBuilding >= 0 && m_player->hasEmpireBuilding((BuildingTypes)eBuilding); }
 bool EmpireContext::isEmpireBuildingActive(int eBuilding) const { return m_player != NULL && eBuilding >= 0 && m_player->isEmpireBuildingActive((BuildingTypes)eBuilding); }
-bool EmpireContext::isGoldenAge() const            { return m_player != NULL && m_player->isGoldenAge(); }
-bool EmpireContext::isAnarchy() const              { return m_player != NULL && m_player->isAnarchy(); }
+bool EmpireContext::isGoldenAge() const            { return m_player != NULL && m_player->hasStatus(PLAYERSTATUS_GOLDEN_AGE); }
+bool EmpireContext::isAnarchy() const              { return m_player != NULL && m_player->hasStatus(PLAYERSTATUS_ANARCHY); }
 bool EmpireContext::isRebel() const                { return m_player != NULL && m_player->isRebel(); }
 int  EmpireContext::numCities() const              { return m_player != NULL ? m_player->getNumCities() : 0; }
 int  EmpireContext::currentEra() const             { return m_player != NULL ? (int)m_player->getCurrentEra() : 0; }

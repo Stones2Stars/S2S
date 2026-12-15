@@ -1752,7 +1752,7 @@ class Revolution:
 
 		taxesIdx = 0
 		finIdx = 0
-		if( iNetCommerce > 20 and iFundedPercent > iThresholdPercent + 25 and not pPlayer.isMinorCiv() and not pPlayer.isAnarchy() ) :
+		if( iNetCommerce > 20 and iFundedPercent > iThresholdPercent + 25 and not pPlayer.isMinorCiv() and not pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) ) :
 			# Great long-term financial situation
 			finIdx = min([((iFundedPercent - (iThresholdPercent+25))/4 + cultPerc/5),4 + iEra])
 			if( bIsRevWatch ) :
@@ -1815,7 +1815,7 @@ class Revolution:
 		BugUtil.debug("Empire Stability Marker 6, %d", civStabilityIdx)
 		# Any civic or religion changes cause anarchy for non-spiritual civs
 		# TODO: single turn anarchy doesn't show up at beginning or end of players turn
-		if( pPlayer.isAnarchy() ) :
+		if( pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) ) :
 			if self.LOG_DEBUG: print "[REV] Revolt: The %s is in anarchy!" % pPlayer.getCivilizationDescription(0)
 			if( bIsRevWatch ) : negList.append( (-100, TRNSLTR.getText("TXT_KEY_REV_WATCH_ANARCHY",())) )
 			if( pPlayer.isRebel() ) :
@@ -1826,7 +1826,7 @@ class Revolution:
 				civStabilityIdx -= 70
 			revIdxHistEvents += 100
 		BugUtil.debug("Empire Stability Marker 7, %d", civStabilityIdx)
-		if( pPlayer.isGoldenAge() ) :
+		if( pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE) ) :
 			if self.LOG_DEBUG: print "[REV] Revolt: The %s are in their golden age!" % pPlayer.getCivilizationDescription(0)
 			if( bIsRevWatch ) : posList.append( (10, TRNSLTR.getText("TXT_KEY_REV_WATCH_GOLDEN_AGE",())) )
 			civRevIdx -= 20
@@ -1942,7 +1942,7 @@ class Revolution:
 
 		iGold = player.getGold()
 
-		if iGold < 100 or player.isAnarchy():
+		if iGold < 100 or player.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 			return
 
 		for cityX in player.cities():
@@ -4764,7 +4764,7 @@ class Revolution:
 				newCivicOption = INFO.civicOptions().getValue( newCivic )
 				pPlayer.setCivics( newCivicOption, newCivic )
 				iSpiritual = CvUtil.getActiveTraitId(RevDefs.sXMLSpiritual)
-				pPlayer.changeRevolutionTimer(5)
+				pPlayer.changeStatus(PlayerStatus.PLAYERSTATUS_REVOLUTION_COOLDOWN, 5)
 				if( not pPlayer.hasTrait(iSpiritual) ) :
 					if( pPlayer.getCurrentEra() > GC.getNumEraInfos()/2 ) :
 						pPlayer.changeAnarchyTurns(2)

@@ -644,19 +644,24 @@ void CyPlayer::changeEspionageSpendingWeightAgainstTeam(int /*TeamTypes*/ eIndex
 	m_pPlayer->changeEspionageSpendingWeightAgainstTeam((TeamTypes) eIndex, iChange);
 }
 
-int CyPlayer::getGoldenAgeTurns() const
+int CyPlayer::getStatus(int /*PlayerStatus*/ eStatus) const
 {
-	return m_pPlayer->getGoldenAgeTurns();
+	return m_pPlayer->getStatus((PlayerStatus)eStatus);
+}
+
+bool CyPlayer::hasStatus(int /*PlayerStatus*/ eStatus) const
+{
+	return m_pPlayer->hasStatus((PlayerStatus)eStatus);
+}
+
+void CyPlayer::changeStatus(int /*PlayerStatus*/ eStatus, int iChange)
+{
+	m_pPlayer->changeStatus((PlayerStatus)eStatus, iChange);
 }
 
 int CyPlayer::getGoldenAgeLength() const
 {
 	return m_pPlayer->getGoldenAgeLength();
-}
-
-bool CyPlayer::isGoldenAge() const
-{
-	return m_pPlayer->isGoldenAge();
 }
 
 void CyPlayer::changeGoldenAgeTurns(int iChange)
@@ -667,16 +672,6 @@ void CyPlayer::changeGoldenAgeTurns(int iChange)
 void CyPlayer::changeNumUnitGoldenAges(int iChange)
 {
 	m_pPlayer->changeNumUnitGoldenAges(iChange);
-}
-
-int CyPlayer::getAnarchyTurns() const
-{
-	return m_pPlayer->getAnarchyTurns();
-}
-
-bool CyPlayer::isAnarchy() const
-{
-	return m_pPlayer->isAnarchy();
 }
 
 void CyPlayer::changeAnarchyTurns(int iChange)
@@ -773,16 +768,6 @@ int CyPlayer::getWarWearinessPercentAnger() const
 int CyPlayer::getTradeRoutes() const
 {
 	return m_pPlayer->getTradeRoutes();
-}
-
-int CyPlayer::getRevolutionTimer() const
-{
-	return m_pPlayer->getRevolutionTimer();
-}
-
-void CyPlayer::changeRevolutionTimer(int addTime)
-{
-	m_pPlayer->changeRevolutionTimer(addTime);
 }
 
 bool CyPlayer::isStateReligion() const

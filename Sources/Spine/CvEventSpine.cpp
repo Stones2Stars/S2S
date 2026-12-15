@@ -15,6 +15,7 @@
 #include "Engine/CapabilityContext.h"      // the empire-ability union's own consumer
 #include "Engine/TraitContext.h"           // the held-trait set's own consumer
 #include "Engine/DemographicsContext.h"    // the power and assets ledgers' own consumer
+#include "Engine/CvStatusConsumer.h"       // the status stores' ticker
 #include "CvCascadeChannelRegistry.h"      // the [CASCADE] mask decode (channel names per scope)
 #include "Spine/CvEventSpine.h"
 #include "Tools/CvHttpServer.h"   // the /events STREAM consumer (isEnabled + publishEvent)
@@ -460,10 +461,14 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_EMPIRE_HERITAGE_REMOVED:          return "[SPINE/EMPIRE] empireHeritageRemoved";
 	case SEVT_EMPIRE_STATE_RELIGION_ADDED:      return "[SPINE/EMPIRE] empireStateReligionAdded";
 	case SEVT_EMPIRE_STATE_RELIGION_REMOVED:    return "[SPINE/EMPIRE] empireStateReligionRemoved";
-	case SEVT_EMPIRE_GOLDEN_AGE_ADDED:          return "[SPINE/EMPIRE] empireGoldenAgeAdded";
-	case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:        return "[SPINE/EMPIRE] empireGoldenAgeRemoved";
-	case SEVT_EMPIRE_ANARCHY_ADDED:             return "[SPINE/EMPIRE] empireAnarchyAdded";
-	case SEVT_EMPIRE_ANARCHY_REMOVED:           return "[SPINE/EMPIRE] empireAnarchyRemoved";
+	case SEVT_EMPIRE_STATUS_ADDED:              return "[SPINE/EMPIRE] empireStatusAdded";
+	case SEVT_EMPIRE_STATUS_REMOVED:            return "[SPINE/EMPIRE] empireStatusRemoved";
+	case SEVT_EMPIRE_TURN_STARTED:              return "[SPINE/EMPIRE] empireTurnStarted";
+	case SEVT_EMPIRE_TURN_ENDED:                return "[SPINE/EMPIRE] empireTurnEnded";
+	case SEVT_CITIES_TURN_STARTED:              return "[SPINE/EMPIRE] citiesTurnStarted";
+	case SEVT_CITIES_TURN_ENDED:                return "[SPINE/EMPIRE] citiesTurnEnded";
+	case SEVT_UNITS_TURN_STARTED:               return "[SPINE/EMPIRE] unitsTurnStarted";
+	case SEVT_UNITS_TURN_ENDED:                 return "[SPINE/EMPIRE] unitsTurnEnded";
 	case SEVT_EMPIRE_REBEL_ADDED:               return "[SPINE/EMPIRE] empireRebelAdded";
 	case SEVT_EMPIRE_REBEL_REMOVED:             return "[SPINE/EMPIRE] empireRebelRemoved";
 	case SEVT_EMPIRE_MODDER_OPTION_ADDED:       return "[SPINE/EMPIRE] empireModderOptionAdded";
@@ -789,6 +794,9 @@ void spineRegisterConsumers()
 	demographicsContextRegisterConsumer();
 	enablerRegisterConsumer();
 	modifierRegisterConsumer();
+	// The STATUS ticker reduces every status store on the steps of a player's turn (docs/specs/state.md). It builds
+	// no state the machines read; each reduction announces through its scope's status fact, which they consume.
+	statusRegisterConsumer();
 	// The TRIGGER machine (json.md §5: a grant is a trigger with a null condition) registers LAST, and that is the
 	// same contract one line up rather than a separate rule: it READS both of the state-building machines' output --
 	// the per-scope CONTEXTS (every entry condition evaluates through getCityContext().fillEvalCtx /
@@ -1592,35 +1600,19 @@ void emitEmpireStateReligionRemoved(int iPlayer, int iReligion)
 	eventSpine().emit(e);
 }
 
-void emitEmpireGoldenAgeAdded(int iPlayer)
+void emitEmpireStatusAdded(int iPlayer, int iStatus, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_GOLDEN_AGE_ADDED, -1, 0, 0, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_ADDED, iStatus, 0, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
+	e.addI(SPF_OWNER, iPlayer).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitEmpireGoldenAgeRemoved(int iPlayer)
+void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_GOLDEN_AGE_REMOVED, -1, 0, 0, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_REMOVED, iStatus, 0, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
-	eventSpine().emit(e);
-}
-
-void emitEmpireAnarchyAdded(int iPlayer)
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_ANARCHY_ADDED, -1, 0, 0, iPlayer, -1);
-	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
-	eventSpine().emit(e);
-}
-
-void emitEmpireAnarchyRemoved(int iPlayer)
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_ANARCHY_REMOVED, -1, 0, 0, iPlayer, -1);
-	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
+	e.addI(SPF_OWNER, iPlayer).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -2246,6 +2238,15 @@ void emitTurnStarted(int iTurn, int iPlayer)
 void emitTurnEnded(int iTurn, int iPlayer)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_TURN_ENDED, iTurn, 0, 0, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iTurn);
+	eventSpine().emit(e);
+}
+
+//	The steps of a player's turn: one fact per step, carrying the turn and the player, the turn-boundary shape.
+void emitTurnStep(SpineDomainEvent eStep, int iTurn, int iPlayer)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, eStep, iTurn, 0, 0, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
 	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iTurn);
 	eventSpine().emit(e);

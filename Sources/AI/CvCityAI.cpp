@@ -1187,7 +1187,7 @@ void CvCityAI::AI_chooseProduction()
 	const PlayerTypes eOwner = getOwner();
 	CvPlayerAI& player = GET_PLAYER(eOwner);
 
-	if (player.isAnarchy())
+	if (player.hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return;
 	}

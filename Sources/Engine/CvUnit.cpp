@@ -1906,7 +1906,6 @@ void CvUnit::doTurn()
 		m_iSleepTimer = 0;
 	}
 
-	doStatusTurn();
 	//TB Combat Mods (Att&DefCounter)
 	if (getAttackCount()>0)
 	{

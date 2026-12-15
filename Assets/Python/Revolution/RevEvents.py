@@ -754,7 +754,7 @@ def onReligionFounded(argsList):
 
 	if iReligion > -1:
 		player = GC.getPlayer(argsList[1])
-		if not player.isAnarchy():
+		if not player.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 			iStateReligion = player.getStateReligion()
 			if iStateReligion > -1 and iStateReligion != iReligion:
 				pCity = GC.getGame().getHolyCity(iReligion)

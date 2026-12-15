@@ -894,7 +894,7 @@ int64_t cascadePlotGoldenAge100(int iX, int iY, int iChannel, int64_t iOperand10
 		return 0;
 	}
 	const PlayerTypes eOwner = pPlot->getOwner();
-	if (eOwner == NO_PLAYER || !GET_PLAYER(eOwner).isGoldenAge())
+	if (eOwner == NO_PLAYER || !GET_PLAYER(eOwner).hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
 		return 0;
 	}

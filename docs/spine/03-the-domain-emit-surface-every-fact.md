@@ -21,6 +21,20 @@ named SSE frame carrying `{"turn","gameId"}`. The player pair emits for **every*
 going active/inactive is a state mutation, and the spine's contract is that every mutation emits while CONSUMERS
 filter (a consumer wanting humans only tests the player field) — a deliberately partial emit surface is what
 defeats the missed-emit tripwire.
+⚖ **EVERY IMPORTANT TIMING IN A TURN IS A FACT, NOT ONLY ITS BOUNDARIES — one fact per STEP of the run, never
+one per object.** A player's turn runs in steps — the player, then its cities, then its units — and each step
+announces that it starts and that it ends: `SEVT_EMPIRE_TURN_STARTED` / `_ENDED` around the player's own step
+(`CvPlayer::doTurn`, inside the turn-active pair `SEVT_TURN_STARTED` / `_ENDED`), `SEVT_CITIES_TURN_STARTED` /
+`_ENDED` around each pass over its cities, `SEVT_UNITS_TURN_STARTED` / `_ENDED` around each pass over its units,
+each carrying the game turn in `iType` and the player in `iC`. ⚖ **The deposit cycle is what a turn closes
+on:** the player's own step and its cities' step add the turn's production, gold, research and the rest, and
+once `SEVT_CITIES_TURN_ENDED` has fired the new turn has begun in substance — units move and the player prepares
+the next cycle. A status bound to the deposits (a golden age, anarchy) ends exactly there. ⚑ The brackets are also the diagnostic
+trail: a step's log lines sit between its two facts, so where a turn is, and what each step did, reads straight
+off the log — an AI decision above all.
+Whatever happens once a turn at a particular point — a status ticking down above all
+([state.md](../specs/state.md)) — listens for the fact that marks that step, never a direct call placed inside a
+turn's processing.
 
 **⛔ ADD ALL THE EVENTS, EVER — the ONLY bar is DUPLICATES.** *"As long as it's not duplicate events, go
 nuts, add all the events, ever."* The emit surface is meant to be EXHAUSTIVE: every state mutation in the engine

@@ -103,7 +103,8 @@ store that owns the verdict, and by nothing else. ⚠ Government centre and fres
 no pair of their own: nothing gates their delivery, so the refcount crossing IS their verdict and a bespoke
 fact for either would be one happening announced twice. POWER is the exception and keeps its own pair — it
 announces the GATED verdict (`isPowered`), which genuinely differs from the store crossing),
-**`SEVT_EMPIRE_ANARCHY_ADDED / _REMOVED`** (`CvPlayer::changeAnarchyTurns`), **`SEVT_EMPIRE_CITY_COUNT_ADDED /
+**`SEVT_EMPIRE_STATUS_ADDED / _REMOVED`** (`CvPlayer::setStatus` at a player status's 0-crossing, carrying the
+`PlayerStatus` — golden age, anarchy, the two cooldowns — the player's twin of `SEVT_CITY_STATUS`), **`SEVT_EMPIRE_CITY_COUNT_ADDED /
 _REMOVED`** (`CvPlayer::initCity` once the new city is initialized, `CvPlayer::deleteCity` after the removal, and the
 in-read half in `CvPlayer::read` once the list has landed, carrying the whole count — the empire tally beside the
 per-city `SEVT_CITY_OWNER_*`, whose removal half fires while the city still resolves and is still counted),

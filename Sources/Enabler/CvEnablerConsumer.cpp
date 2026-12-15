@@ -578,9 +578,9 @@ private:
 			}
 			break;
 		}
-		case SEVT_EMPIRE_GOLDEN_AGE_ADDED:
-		case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:
-			if (kEvent.iC >= 0 && kEvent.iC < MAX_PLAYERS)
+		case SEVT_EMPIRE_STATUS_ADDED:
+		case SEVT_EMPIRE_STATUS_REMOVED:
+			if (kEvent.iType == PLAYERSTATUS_GOLDEN_AGE && kEvent.iC >= 0 && kEvent.iC < MAX_PLAYERS)
 			{
 				BuildingEnabler::onPlayerGateClass((PlayerTypes)kEvent.iC, BuildingEnabler::GATE_GOLDEN_AGE);
 				UnitEnabler::onPlayerGateClass((PlayerTypes)kEvent.iC, UnitEnabler::GATE_GOLDEN_AGE);

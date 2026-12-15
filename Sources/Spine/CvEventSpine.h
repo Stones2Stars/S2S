@@ -323,14 +323,6 @@ enum SpineDomainEvent
 	// iType = Religion, iC = player. DOMAIN.
 	SEVT_EMPIRE_STATE_RELIGION_ADDED   = 38,
 	SEVT_EMPIRE_STATE_RELIGION_REMOVED = 39,
-	// The player ENTERED / LEFT a golden age (CvPlayer::changeGoldenAgeTurns, at its 0-crossing). iC = player. DOMAIN.
-	SEVT_EMPIRE_GOLDEN_AGE_ADDED    = 40,
-	SEVT_EMPIRE_GOLDEN_AGE_REMOVED  = 41,
-	// The player ENTERED / LEFT anarchy (CvPlayer::changeAnarchyTurns, at its 0-crossing). Anarchy zeroes the
-	// empire's commerce and suspends civic/corporation effects, so IS_ANARCHY is a live cascade input.
-	// iC = player. DOMAIN.
-	SEVT_EMPIRE_ANARCHY_ADDED       = 42,
-	SEVT_EMPIRE_ANARCHY_REMOVED     = 43,
 	// The player's ERA advanced (CvPlayer::setCurrentEra) -- a BROAD player-scope cascade input: heritage era-stacked
 	// commerce, every ERA-counter-threshold deposit, and ERA requires atoms. A SLOT REPLACEMENT: the outgoing era is
 	// REMOVED, the incoming ADDED. iType = the era, iC = player. DOMAIN.
@@ -503,6 +495,19 @@ enum SpineDomainEvent
 	/// (CvPlayer::setPolicy). iType = the POLICY_ classification id, iC = player. DOMAIN.</summary>
 	SEVT_EMPIRE_POLICY_ADDED          = 223,
 	SEVT_EMPIRE_POLICY_REMOVED        = 224,
+	// The STEPS of a player's turn (docs/spine § every important timing in a turn is a fact): its own step
+	// (CvPlayer::doTurn), each pass over its cities, each pass over its units -- one fact per step, never per
+	// object. iType = the game turn, iC = player. DOMAIN.
+	SEVT_EMPIRE_TURN_STARTED          = 225,
+	SEVT_EMPIRE_TURN_ENDED            = 226,
+	SEVT_CITIES_TURN_STARTED          = 227,
+	SEVT_CITIES_TURN_ENDED            = 228,
+	SEVT_UNITS_TURN_STARTED           = 229,
+	SEVT_UNITS_TURN_ENDED             = 230,
+	// A player STATUS (Engine/CvStatus.h) began / ended -- its 0-crossing, from CvPlayer::setStatus, the store's one
+	// write path. iType = the PlayerStatus, iB = the turns it holds, iC = player. DOMAIN.
+	SEVT_EMPIRE_STATUS_ADDED          = 231,
+	SEVT_EMPIRE_STATUS_REMOVED        = 232,
 	// A city's PROPERTY value crossed one of the band BOUNDARIES the authored `requires.operate` clauses declare
 	// -- the value ROSE across one (_ADDED) or FELL across one (_REMOVED). iType = the PROPERTY_, iC = owner,
 	// iSrcLoc = cityId. DOMAIN.
@@ -1058,10 +1063,9 @@ void emitEmpireHeritageRemoved(int iPlayer, int iHeritage);
 // A state-religion SWAP calls REMOVED(outgoing) then ADDED(incoming).
 void emitEmpireStateReligionAdded(int iPlayer, int iReligion);
 void emitEmpireStateReligionRemoved(int iPlayer, int iReligion);
-void emitEmpireGoldenAgeAdded(int iPlayer);
-void emitEmpireGoldenAgeRemoved(int iPlayer);
-void emitEmpireAnarchyAdded(int iPlayer);
-void emitEmpireAnarchyRemoved(int iPlayer);
+///<summary>A player status's 0-crossing (Engine/CvStatus.h), from CvPlayer::setStatus.</summary>
+void emitEmpireStatusAdded(int iPlayer, int iStatus, int iTurns);
+void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iTurns);
 void emitEmpireRebelAdded(int iPlayer);
 void emitEmpireRebelRemoved(int iPlayer);
 void emitEmpireModderOptionAdded(int iPlayer, int iOption, int iValue);
@@ -1185,6 +1189,8 @@ void emitCityPropertyBandRemoved(int iCityId, int iOwner, int iProperty);
 // ONCE, and the file + /events stream consumers carry it for free.
 void emitTurnStarted(int iTurn, int iPlayer);
 void emitTurnEnded(int iTurn, int iPlayer);
+///<summary>A step of a player's turn starting or ending (SEVT_EMPIRE / CITIES / UNITS_TURN_STARTED / _ENDED).</summary>
+void emitTurnStep(SpineDomainEvent eStep, int iTurn, int iPlayer);
 // A city was FOUNDED. Call from CvPlayer::found once the city exists, BEFORE the settle-time provisions run.
 // The founding unit is passed so its `grants.buildings` (json §5) can resolve against the new city.
 void emitCityFounded(int iOwner, int iCity, int iFounderType, int iFounderId);

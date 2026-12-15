@@ -1650,9 +1650,6 @@ void CvCity::doTurn()
 	PROFILE("CvCity::doTurn()");
 	PERF_SCOPE("city.doTurn", getOwner());
 
-	// Statuses tick FIRST, so a status re-applied later this turn by its own condition survives.
-	doStatusTurn();
-
 	// [CIT/proplevel] -- per-city property snapshot at the start of each turn (crime/disease/
 	// education/...), so property TRENDS are trackable from the log over turns -- hard to eyeball
 	// in-game. One line per active property: val = current level, change = per-turn drift.
@@ -4197,7 +4194,7 @@ bool CvCity::isCoastal(int iMinWaterSize) const
 
 bool CvCity::isDisorder() const
 {
-	return (isOccupation() || GET_PLAYER(getOwner()).isAnarchy());
+	return (isOccupation() || GET_PLAYER(getOwner()).hasStatus(PLAYERSTATUS_ANARCHY));
 }
 
 bool CvCity::isHolyCity(ReligionTypes eIndex) const
@@ -6170,7 +6167,7 @@ int CvCity::getTotalGreatPeopleRateModifier(CvCityBreakdown* pBreakdown) const
 		}
 	}
 
-	if (owner.isGoldenAge())
+	if (owner.hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
 		iModifier += GC.getGOLDEN_AGE_GREAT_PEOPLE_MODIFIER();
 		if (pBreakdown != NULL)

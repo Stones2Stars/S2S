@@ -59,8 +59,8 @@ public:
 	// verdict, both the object's own O(1) data -- FORWARDED, never stored (the STORES-vs-FORWARDS split).
 	bool hasEmpireBuilding(int eBuilding) const;         // CvPlayer::hasEmpireBuilding
 	bool isEmpireBuildingActive(int eBuilding) const;    // CvPlayer::isEmpireBuildingActive
-	bool isGoldenAge() const;                 // CvPlayer::isGoldenAge (IS_GOLDEN_AGE)
-	bool isAnarchy() const;                   // CvPlayer::isAnarchy (IS_ANARCHY)
+	bool isGoldenAge() const;                 // the player's golden-age status (IS_GOLDEN_AGE)
+	bool isAnarchy() const;                   // the player's anarchy status (IS_ANARCHY)
 	bool isRebel() const;                     // CvPlayer::isRebel (IS_REBEL)
 	int  numCities() const;                   // CvPlayer::getNumCities (the CITY counter)
 	int  currentEra() const;                  // CvPlayer::getCurrentEra (the ERA counter's engine value; 0-based)

@@ -29,12 +29,29 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > store replaces the hand-named counter, never the crossing logic ([save.md §6](save.md): audit a changer's
 > whole body before cutting it).
 
-> ⚖ **A DURATION-1 STATUS IS THE NATURAL SHAPE FOR "WHILE X HOLDS".** We Love the King/Emperor Day is a
-> ONE-TURN status re-applied every turn by a trigger while its conditions match — so it lapses by simply not
-> being re-applied, and needs no separate clear. The trigger owns the TEST; the counter owns the ENDING.
+> ⚖ **A SHORT STATUS RE-APPLIED EVERY TURN IS THE NATURAL SHAPE FOR "WHILE X HOLDS".** We Love the King/Emperor
+> Day is re-applied every turn by its condition while its conditions match — so it lapses by simply not being
+> re-applied. The trigger owns the TEST; the counter owns the ENDING.
 > ⛔ **Its legacy trigger wiring STAYS:** re-homing that per-turn condition test is funky, so the status
 > owns the storage and the read while the existing code owns deciding whether the conditions match. That is a
 > ruled carve-out, not a half-migration to finish opportunistically.
+
+> ⚖ **EACH STATUS TICKS ON THE FACT FOR A STEP OF ITS PLAYER'S TURN** — one fact per scope layer, never one per
+> object ([every important timing in a turn is a fact](../spine/03-the-domain-emit-surface-every-fact.md)) — and
+> the step is named beside the status: a city's statuses on `SEVT_CITIES_TURN_STARTED`, before anything in the
+> city's turn re-applies them; a unit's on `SEVT_UNITS_TURN_STARTED`; the player's two cooldowns on
+> `SEVT_CITIES_TURN_STARTED`, after its civic and religion choice; golden age and anarchy on
+> `SEVT_CITIES_TURN_ENDED`, once the cities' deposits are done. The tick is the step's fact, never a call placed
+> inside a turn's processing. A player's statuses reduce once a turn, on the city step of the player's own run
+> (between its `SEVT_EMPIRE_TURN_STARTED` and `_ENDED`), never again on the other maps' passes.
+> ⚖ **A held status is reduced at its tick, with one declared condition: a golden age reduces only if it was
+> held when the player's own step began**, so a golden age begun during that step — by an event at the turn's
+> start, by a building in the city pass — covers as many city passes as its length, exactly as it always has.
+> ⚖ **A golden age and anarchy never coexist.** A golden age starting ends anarchy at once, and anarchy does
+> not land on an empire in a golden age.
+> ⚖ **A crossing is ANNOUNCED by its scope's own status fact** — `SEVT_UNIT_STATUS_ADDED / _REMOVED`,
+> `SEVT_CITY_STATUS_ADDED / _REMOVED`, `SEVT_EMPIRE_STATUS_ADDED / _REMOVED` — carrying which status, from the
+> store's one write path; no status announces through a fact of its own.
 
 ## What a state is (recap)
 - **A SPECIFIC COUNTER, DECREMENTED EVERY TURN** — applied to the unit, ticking down, over at zero.
@@ -102,9 +119,9 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > land-on-each-city design below as the complete model is what leaves the empire-side effects homeless.
 
 > **⚖ GOLDEN AGE AND ANARCHY REACH EVERY CITY BY LANDING A STATUS ON EACH CITY.** The player holds the status;
-> its CITY-reaching half is driven by the empire-scope happening — `SEVT_EMPIRE_GOLDEN_AGE_ADDED` / `_REMOVED`
-> and `SEVT_EMPIRE_ANARCHY_ADDED` / `_REMOVED` — and each city holds the per-city EFFECT as an ordinary city
-> status.
+> its CITY-reaching half is driven by the empire-scope happening — `SEVT_EMPIRE_STATUS_ADDED` / `_REMOVED`
+> carrying `PLAYERSTATUS_GOLDEN_AGE` or `PLAYERSTATUS_ANARCHY` — and each city holds the per-city EFFECT as an
+> ordinary city status.
 > ⚑ **So the object-local rule is not broken by them — it is RESTORED by the fan.** Once the per-city effect is
 > city-held, `hasStatus()` at the point of use is the whole wiring again, exactly as everywhere else.
 > ⚠ **But the fan is not the whole model** (the callout above): an empire-side effect — the anarchy countdown

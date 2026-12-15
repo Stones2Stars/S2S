@@ -127,7 +127,7 @@ class WBPlayerScreen:
 		iY += 30
 		screen.setButtonGFC("GoldenAgePlus", "", "", 20, iY, 24, 24, WidgetTypes.WIDGET_PYTHON, 1030, -1, ButtonStyles.BUTTON_STYLE_CITY_PLUS)
 		screen.setButtonGFC("GoldenAgeMinus", "", "", 45, iY, 24, 24, WidgetTypes.WIDGET_PYTHON, 1031, -1, ButtonStyles.BUTTON_STYLE_CITY_MINUS)
-		sText = u"%s: %d" %(CyTranslator().getText("TXT_KEY_CONCEPT_GOLDEN_AGE", ()), pPlayer.getGoldenAgeTurns())
+		sText = u"%s: %d" %(CyTranslator().getText("TXT_KEY_CONCEPT_GOLDEN_AGE", ()), pPlayer.getStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE))
 		screen.setLabel("GoldenAgeText", "Background", "<font=3>" + sText + "</font>", 1<<0, 75, iY + 1, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		iY += 30
@@ -139,7 +139,7 @@ class WBPlayerScreen:
 		iY += 30
 		screen.setButtonGFC("AnarchyPlus", "", "", 20, iY, 24, 24, WidgetTypes.WIDGET_PYTHON, 1030, -1, ButtonStyles.BUTTON_STYLE_CITY_PLUS)
 		screen.setButtonGFC("AnarchyMinus", "", "", 45, iY, 24, 24, WidgetTypes.WIDGET_PYTHON, 1031, -1, ButtonStyles.BUTTON_STYLE_CITY_MINUS)
-		sText = CyTranslator().getText("TXT_KEY_WB_ANARCHY", (pPlayer.getAnarchyTurns(),))
+		sText = CyTranslator().getText("TXT_KEY_WB_ANARCHY", (pPlayer.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY),))
 		screen.setLabel("AnarchyText", "Background", "<font=3>" + sText + "</font>", 1<<0, 75, iY + 1, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		iY += 30
@@ -347,7 +347,7 @@ class WBPlayerScreen:
 			if inputClass.getData1() == 1030:
 				pPlayer.changeGoldenAgeTurns(iChange)
 			elif inputClass.getData1() == 1031:
-				pPlayer.changeGoldenAgeTurns(- min(iChange, pPlayer.getGoldenAgeTurns()))
+				pPlayer.changeGoldenAgeTurns(- min(iChange, pPlayer.getStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE)))
 			self.placeStats()
 
 		elif inputClass.getFunctionName().find("GPRequired") > -1:
@@ -361,7 +361,7 @@ class WBPlayerScreen:
 			if inputClass.getData1() == 1030:
 				pPlayer.changeAnarchyTurns(iChange)
 			elif inputClass.getData1() == 1031:
-				pPlayer.changeAnarchyTurns(- min(iChange, pPlayer.getAnarchyTurns()))
+				pPlayer.changeAnarchyTurns(- min(iChange, pPlayer.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY)))
 			self.placeStats()
 
 		elif inputClass.getFunctionName().find("CommerceFlexible") > -1:

@@ -57,9 +57,33 @@ static const char* const UNIT_STATUS_NAMES[NUM_UNIT_STATUSES] = { "paralyze" };
 
 enum PlayerStatus
 {
-	PLAYERSTATUS_GOLDEN_AGE = 0,   // the empire-wide boost period
+	PLAYERSTATUS_GOLDEN_AGE = 0,           // the empire-wide boost period; starting one ends anarchy
+	PLAYERSTATUS_ANARCHY,                  // city disorder, empire-wide; never lands during a golden age
+	PLAYERSTATUS_REVOLUTION_COOLDOWN,      // the turns until civics may change again
+	PLAYERSTATUS_CONVERSION_COOLDOWN,      // the turns until the state religion may change again
 	NUM_PLAYER_STATUSES
 };
+
+///<summary>Each PlayerStatus's authored name (the state.md glossary), index-parallel to the enum.</summary>
+static const char* const PLAYER_STATUS_NAMES[NUM_PLAYER_STATUSES] =
+	{ "goldenAge", "anarchy", "revolutionCooldown", "conversionCooldown" };
+
+///<summary>The step of the player's own turn a player status ticks on (state.md): before the cities' deposits, or
+/// once they are done.</summary>
+enum PlayerStatusTick
+{
+	PLAYERSTATUS_TICK_CITIES_STARTED = 0,
+	PLAYERSTATUS_TICK_CITIES_ENDED
+};
+
+///<summary>Each PlayerStatus's tick step, index-parallel to the enum.</summary>
+static const PlayerStatusTick PLAYER_STATUS_TICKS[NUM_PLAYER_STATUSES] =
+	{ PLAYERSTATUS_TICK_CITIES_ENDED, PLAYERSTATUS_TICK_CITIES_ENDED,
+	  PLAYERSTATUS_TICK_CITIES_STARTED, PLAYERSTATUS_TICK_CITIES_STARTED };
+
+///<summary>Whether a PlayerStatus reduces only if it was held when the player's own step began (state.md: a
+/// golden age begun during that step covers as many city passes as its length), index-parallel to the enum.</summary>
+static const bool PLAYER_STATUS_ONLY_IF_HELD_AT_STEP_START[NUM_PLAYER_STATUSES] = { true, false, false, false };
 
 enum CityStatus
 {

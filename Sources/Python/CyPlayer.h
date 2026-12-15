@@ -174,13 +174,16 @@ public:
 	void setEspionageSpendingWeightAgainstTeam(int /*TeamTypes*/ eIndex, int iValue);
 	void changeEspionageSpendingWeightAgainstTeam(int /*TeamTypes*/ eIndex, int iChange);
 
-	int getGoldenAgeTurns() const;
+	///<summary>The turns a player status (PlayerStatus) has left; 0 when it is not held.</summary>
+	int getStatus(int /*PlayerStatus*/ eStatus) const;
+	///<summary>Whether a player status (PlayerStatus) is held.</summary>
+	bool hasStatus(int /*PlayerStatus*/ eStatus) const;
+	///<summary>Changes a player status's turns through the store's write path (a cooldown; golden age and anarchy
+	/// change through their own verbs, which run their start and end effects).</summary>
+	void changeStatus(int /*PlayerStatus*/ eStatus, int iChange);
 	int getGoldenAgeLength() const;
-	bool isGoldenAge() const;
 	void changeGoldenAgeTurns(int iChange);
 	void changeNumUnitGoldenAges(int iChange);
-	int getAnarchyTurns() const;
-	bool isAnarchy() const;
 	void changeAnarchyTurns(int iChange);
 	void changeGreatGeneralsThresholdModifier(int iChange);
 
@@ -213,8 +216,6 @@ public:
 
 	int getWarWearinessPercentAnger() const;
 	int getTradeRoutes() const;
-	int getRevolutionTimer() const;
-	void changeRevolutionTimer(int addTime);
 
 	bool isStateReligion() const;
 	int getStateReligionUnitProductionModifier() const;

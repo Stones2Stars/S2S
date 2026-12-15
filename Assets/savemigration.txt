@@ -2460,3 +2460,9 @@ CvPlayer::m_paiBuildingGroupMaking        (int array, per building group)
 EventTriggeredData::m_eTrigger             (event trigger enum)
 | The world no-nukes count was removed: the ban is the noNukes policy, set on every empire and saved on the player.
 CvGame::m_iNoNukesCount                  (int)
+| The player's golden age, anarchy and two cooldowns moved onto its status store (CvPlayer::m_aiStatusTurns); an
+| existing save's in-flight golden age, anarchy and cooldowns are not carried across (docs/specs/state.md).
+CvPlayer::m_iGoldenAgeTurns              (int)
+CvPlayer::m_iAnarchyTurns                (int)
+CvPlayer::m_iRevolutionTimer             (int)
+CvPlayer::m_iConversionTimer             (int)
