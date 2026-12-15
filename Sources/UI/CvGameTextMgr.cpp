@@ -2700,6 +2700,8 @@ void CvGameTextMgr::parseTraits(CvWStringBuffer &szHelpString, TraitTypes eTrait
 	{
 		appendEntryLines(szHelpString, kTrait, aeDisplayFamilies[iFamily]);
 	}
+	// the policies it enacts (json §9)
+	appendClassificationLines(szHelpString, kTrait.getPolicies());
 }
 
 
@@ -4822,6 +4824,8 @@ void CvGameTextMgr::appendEntityBlocks(CvWStringBuffer& szBuffer, const CvInfo& 
 	//	⚠ It spans FAMILIES, so it cannot live inside the per-family pass: food, production and commerce are
 	//	three families and one line.
 	appendEntityEffectLines(szBuffer, info, aeFamilies, iFamilyCount);
+	//	the policies it enacts (json §9) -- what it does to the empire, named as the classification lines name a key
+	appendClassificationLines(szBuffer, info.getPolicies());
 
 	//	WHAT IT LEADS TO. Reading order is what it DOES (the families above), then what it GIVES YOU (here), then
 	//	what it NEEDS (the requires block below) -- and "what does this unlock" is the first question anyone asks
@@ -5422,6 +5426,12 @@ static CvWString gt_destroyedName(const CvTriggerDestroy& kDestroy, const CvPlot
 void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTriggerAction& action,
 	const CvPlayer& player, const CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec, int iDepth) const
 {
+	// the policies it sets on every empire (json §9), named as the classification lines name a key
+	for (size_t iPolicy = 0; iPolicy < action.policies.size(); ++iPolicy)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(entryClassificationName(action.policies[iPolicy]));
+	}
 	if (action.grant != NULL)
 	{
 		const CvGrants& grant = *action.grant;
