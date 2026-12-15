@@ -33,6 +33,13 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "trigger": "onConstructed",
+   "enabled": { "type": "BUILDING_ACHIEVEMENT_CULTURAL", "scope": "world", "max": 1 },
+   "action": { "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } }
+  }
+ ],
  "ui": {
   "art": {
    "movie": {

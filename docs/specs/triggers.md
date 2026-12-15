@@ -73,8 +73,11 @@ pollution stage — sits on that band's effect building (the building the band p
 ⚖ **AN EVENT THAT ONLY CARRIES AN OUTCOME'S EFFECT IS THE OUTCOME'S.** Where a unit's mission sets off an event
 whose sole job is to apply what the mission does — or places a building whose only reward arrives as an event —
 the effect is authored on the outcome itself, in the [§8 verbs](json/09-classification-unit-skillstagsstate-building-a.md),
-and there is no event: the lawyer's litigation is `"purge": "corporation"` on its outcome, and an achievement's
-reward rides the great person's construct that places the achievement building.
+and there is no event: the lawyer's litigation is `"purge": "corporation"` on its outcome.
+⚖ **A REWARD FOR AN ENTITY'S OWN ARRIVAL IS A TRIGGER ON THAT ENTITY, NEVER AN EVENT.** An achievement's reward is
+the achievement building's own `onConstructed` trigger
+([json §5](json/05-grants-pure-payload-on-the-considered-action-t.md)), gated by the building's world count so only
+the first empire in the world to place it is rewarded.
 
 ⛔ **OUT OF SCOPE — the remaining Python-driven subsystems.** Goody huts and espionage are Python-based and stay
 OUT of the machine. Their C++ apply helpers (`receiveGoody`, `doEspionageMission`) are the hand-over mechanism for

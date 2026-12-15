@@ -40,6 +40,12 @@
 >   `on*` happening may be ANOTHER entity's moment in scope (a building acting `onCreation` of a unit in its
 >   city; a trait acting `onFound` of each new city) — that is exactly what distinguishes a trigger from a
 >   grant (the source's OWN considered action, implicit, never written).
+>   ⚖ **`onConstructed` is a building's OWN arrival, for an effect beyond what a grant hands over.** On a building it
+>   fires when that building arrives in a city — built, granted or placed, which are one arrival — and never for
+>   another building, with the entry's `enabled` and `chance` asked like any trigger's. It is withheld wherever the
+>   first-build's provisions are (a conquest, a load, WorldBuilder). The worked case is an achievement:
+>   `{ "trigger": "onConstructed", "enabled": { "type": "BUILDING_ACHIEVEMENT_X", "scope": "world", "max": 1 },
+>   "action": { "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } } }`.
 > - **`chance`** — the odds, always here on the trigger, never inside a payload; scalable by the §3.7 `per`. A
 >   `chance` carrying ONLY a `per` (no `value`) means the scaled count IS the odds — the roll is
 >   per-count-derived (the property-spawn shape the data authors). An event authors **`weight`** in its place, its

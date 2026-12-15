@@ -40,11 +40,8 @@ data is what is ported:
   ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)); no `EVENT_` is authored for it:
   - `LAWYER_LITIGATION`: the lawyer's outcome (`unit_lawyer.json`, `MISSION_LAWYER_REMOVE_CORPORATIONS`) purges the
     city's corporations itself, `"purge": "corporation"`.
-  - The eight `<NAME>_ACHIEVEMENT` triggers: the achievement building is `notConstructible`, placed only by a great
-    person's construct, so `EVENT_ACHIEVEMENT`'s reward (10 happy turns in every city of the empire) rides that
-    construct. It goes only to the first player in the world to place each achievement, as it does today.
-  These are the only two: no other outcome, Python path or engine call sets off an event (the event-trigger screen
-  and WorldBuilder are developer tools).
+  It is the only one: no other outcome, Python path or engine call sets off an event (the event-trigger screen and
+  WorldBuilder are developer tools).
 - **An event whose legacy effect is a Python callback is recreated as proper triggers** from what the callback
   does. One the plane cannot express is dropped, and listed here with the reason. An event that needs a construct
   of its own, which nothing else would use, is dropped too: the language does not grow for one event, and whoever
@@ -95,8 +92,6 @@ gold, and the amounts gold, research, food, production, culture and population),
 `spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
 deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
 on a building, a city or the empire, inflation, free civilian upkeep).
-- The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
-  and goes.
 - The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
 - Lost at Sea authors `destroy: self` with a condition naming only ocean terrain, so it involves no unit for `self`
   to be.

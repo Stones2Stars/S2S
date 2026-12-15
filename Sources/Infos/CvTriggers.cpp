@@ -26,6 +26,7 @@
 
 // The ONE spelling of the free-promotion happening (CvTriggers.h states what it means).
 const char* const TRIGGER_UNIT_ENTERED_CITY = "onUnitEnteredCity";
+const char* const TRIGGER_CONSTRUCTED = "onConstructed";
 
 CvTriggerAction::CvTriggerAction()
 	: destroySelf(false), reachMin(-1), reachMax(-1), grant(NULL),

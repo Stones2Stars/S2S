@@ -34,6 +34,11 @@ class CvTriggers;
 // property-scaled criminal spawn, json.md §5).
 extern const char* const TRIGGER_UNIT_ENTERED_CITY;
 
+///<summary>The happening of a building's own construction (json.md §5): on a building, `onConstructed` fires when
+/// that building arrives in a city -- built, granted or placed, which are one arrival -- and never for another
+/// building.</summary>
+extern const char* const TRIGGER_CONSTRUCTED;
+
 ///<summary>
 /// One promotion inside an `action.promote.promotions` list, with the gate deciding WHICH UNITS may take it.
 /// The gate is PER PROMOTION rather than per entry, which is the whole reason this is a type: one source hands

@@ -584,6 +584,57 @@ static void tr_applyBuildingFirstBuild(const CvInfo* j, int iBuilding, int iPlay
 	}
 }
 
+static int tr_triggerChance10000(const CvCity* pCity, const CvTriggerEntry* pEntry);
+
+// The building's own `onConstructed` entries (json.md §5): asked in the city it arrived in, each through its own
+// condition and odds, and applied through the one verb applier.
+static void tr_applyConstructed(const CvInfo* j, int iPlayer, int iCity)
+{
+	// gated as the first-build's one-shot provisions are: none while the game is still being set up, or from WorldBuilder
+	if (j->getTriggers() == NULL || !GC.getGame().isFinalInitialized() || gDLL->GetWorldBuilderMode())
+	{
+		return;
+	}
+	CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	CvCity* pCity = player.getCity(iCity);
+	if (pCity == NULL)
+	{
+		return;
+	}
+	const std::vector<CvTriggerEntry*>& entries = j->getTriggers()->entries();
+	for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
+	{
+		const CvTriggerEntry* pEntry = entries[iEntry];
+		if (pEntry->happening != TRIGGER_CONSTRUCTED)
+		{
+			continue;
+		}
+		CvCascadeEvalCtx ec;
+		pCity->getCityContext().fillEvalCtx(ec);
+		player.getEmpireContext().fillEvalCtx(ec);
+		EnablerKernel::wireOperatingBuildings(pCity, ec);
+		if (!tr_entryHolds(*pEntry, ec))
+		{
+			continue;
+		}
+		if (pEntry->chanceValue > 0 || pEntry->chancePerTypeId >= 0)
+		{
+			const int iChance = tr_triggerChance10000(pCity, pEntry);
+			if (iChance <= 0 || GC.getGame().getSorenRandNum(10000, "Trigger Constructed Check") >= iChance)
+			{
+				continue;
+			}
+		}
+		CvActionContext context;
+		context.player = &player;
+		context.city = pCity;
+		context.plot = pCity->plot();
+		context.evalCtx = &ec;
+		CvActionReport report;
+		CvVerbs::apply(pEntry->action, context, report);
+	}
+}
+
 static void tr_resolveBuilding(int iBuilding, int iPlayer, int iCity)
 {
 	const CvInfo* j = InfoRepo<CvBuildingInfo>::get().get(iBuilding);
@@ -610,7 +661,11 @@ static void tr_resolveBuilding(int iBuilding, int iPlayer, int iCity)
 	// APPLY -- the machine hands the provisions over; legacy's bFirst block is deleted. Withheld exactly when the
 	// resolution is (load bracket, or a conquest/restore that is not a genuine first acquisition).
 	const bool bApplied = !s_bSuppressed && (iCity >= 0);
-	if (bApplied) tr_applyBuildingFirstBuild(j, iBuilding, iPlayer, iCity);
+	if (bApplied)
+	{
+		tr_applyBuildingFirstBuild(j, iBuilding, iPlayer, iCity);
+		tr_applyConstructed(j, iPlayer, iCity);
+	}
 
 	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_BUILDING, 1)
 		.addI(TF_SUPPRESSED, s_bSuppressed ? 1 : 0).addI(TF_FIRSTACQUIRE, s_bFirstAcquire ? 1 : 0)
