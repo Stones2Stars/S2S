@@ -95,7 +95,9 @@ gold, and the amounts gold, research, food, production, culture and population),
 `spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
 deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
 on a building, a city or the empire, inflation, free civilian upkeep).
-- A `flat` beside a `duration` in one scope has no store to land in (two authorings, read as the timer alone).
+- A `flat` beside a `duration` is the timed effect's size ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)),
+  but the happiness timer gives the fixed `TEMP_HAPPY` and the parse reports the `flat` unread (Earth Day,
+  Treasury Plundered).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
 - The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
@@ -161,8 +163,8 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   applies, so it does not desync.
 - A legacy trigger that checks the player can adopt the civic a choice switches to is that choice's own
   landability (Carnation Revolution, the Generals' Putsch, Less Dictator, Compulsory Democracy); the revolution
-  cooldown it also checks is `revolutionCooldown` ([state.md](../specs/state.md)), which is not wired, so it is
-  not ported.
+  cooldown it also checks is the `revolutionCooldown` player status ([state.md](../specs/state.md)), which these
+  events read once the player statuses land ([player-statuses.md](player-statuses.md)).
 - Hurricane and Monsoon offer both their choices, as Cyclone does: legacy offered the population loss only when
   no building could be destroyed.
 - Carnation Revolution's switch to Republic and Planned, and its two turns of anarchy, apply whether the

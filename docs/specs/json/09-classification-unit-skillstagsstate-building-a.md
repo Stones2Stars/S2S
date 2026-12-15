@@ -219,7 +219,12 @@ restricts nothing and is one. The question is whose property it is, never who is
   > unit's or a nuke's collateral does — `damage` percent, never past `limit`, all units when `maxUnits` is absent;
   > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { <scope>: { "duration": N } }`**, N turns, landing on
   > the object of its scope in the context: `happiness: { "city": { "duration": 5 } }` is happy turns, `hurryAnger`
-  > hurry anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes ·
+  > hurry anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes.
+  > ⚖ **A magnitude beside the `duration` is the size of that timed effect, never a lasting deposit**:
+  > `happiness: { "empire": { "cities": { "duration": 10, "flat": 1 } } }` is +1 happiness in every city for 10
+  > turns, and it ends with the turns. A timed effect that has a size always authors it; the engine supplies none.
+  > Two timed effects on one object stay two: each keeps its own size and turns, they add up while both run, and
+  > each ends on its own ·
   > a granted `research` lands on the research in progress, or on one tech by the §6 named-entity key
   > (`"research": { "empire": { "techs": { "TECH_X": { "percent": 70 } } } }`), which cannot land once the team
   > holds that tech; a `percent` on a granted amount is N percent of what that channel holds — a tech's cost for

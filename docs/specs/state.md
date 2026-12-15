@@ -82,8 +82,6 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 | `revolutionCooldown` | how long until CIVICS may be changed again | `m_iRevolutionTimer`, longhand |
 | `conversionCooldown` | how long until the STATE RELIGION may be changed again | `m_iConversionTimer`, longhand |
 
-⛔ **None is wired, deliberately** — see the carve-out below; `CvPlayer` carries no status store at all.
-
 > **⚖ ANARCHY IS CITY DISORDER, EMPIRE-WIDE — AND IT IS AN EMPIRE-SIDE STATUS IN ITS OWN RIGHT.** The
 > city half is already the model working: `CvCity::isDisorder()` is `isOccupation() || owner.isAnarchy()`, so
 > an anarchic empire's cities are in disorder and the [economy.md](../reference/economy.md) participation gate
@@ -103,27 +101,15 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > ⚠ **The city fan is therefore anarchy's CITY HALF, never its whole expression** — reading the
 > land-on-each-city design below as the complete model is what leaves the empire-side effects homeless.
 
-> **⛔ GOLDEN AGE AND ANARCHY ARE THE TWO DELIBERATE EXCEPTIONS, AND THEY ARE NOT WIRED.** They remain the
-> hand-named `m_iGoldenAgeTurns` / `m_iAnarchyTurns` on `CvPlayer`, and **the existing engine handles their
-> empire-wide effect today**. `PlayerStatus` is forward intent; nothing implements it, and `CvPlayer` carries no
-> status store. **A held decision, not an unfinished conversion** — do not read the enum entry as wired.
->
-> **⚖ THE DESIGN IS SETTLED — this is SEQUENCING, not an open question.** Their CITY-reaching half
-> resolves by **landing a status ON EACH CITY**, driven by the empire-scope happening:
-> `SEVT_EMPIRE_GOLDEN_AGE_ADDED` / `_REMOVED` and `SEVT_EMPIRE_ANARCHY_ADDED` / `_REMOVED`, both of which
-> **already exist**. The player holds the status; each city holds the per-city EFFECT as an ordinary city
-> status. What is missing is only the consumer that does the landing.
+> **⚖ GOLDEN AGE AND ANARCHY REACH EVERY CITY BY LANDING A STATUS ON EACH CITY.** The player holds the status;
+> its CITY-reaching half is driven by the empire-scope happening — `SEVT_EMPIRE_GOLDEN_AGE_ADDED` / `_REMOVED`
+> and `SEVT_EMPIRE_ANARCHY_ADDED` / `_REMOVED` — and each city holds the per-city EFFECT as an ordinary city
+> status.
 > ⚑ **So the object-local rule is not broken by them — it is RESTORED by the fan.** Once the per-city effect is
 > city-held, `hasStatus()` at the point of use is the whole wiring again, exactly as everywhere else.
 > ⚠ **But the fan is not the whole model** (the callout above): an empire-side effect — the anarchy countdown
 > displacing the research line, the two post-anarchy countdowns barring their own action — is held and read at
 > the PLAYER, and has no city to land on.
->
-> **⛔ AND IT IS BUILT AT THE END, WHEN THE STRUCTURE IS SET — NOT AS PART OF INITIAL SETUP:** *"that is
-> how rollerskating happens."* ⛔ Do not wire the consumer now, and do not re-home the two members onto a player
-> store to "prepare" for it — both look like progress while pre-committing a structure that is not settled yet.
-> ⚠ This is an owner-ruled ORDERING, so ["deferred" is banned](../../AGENTS.md#design) does not
-> reach it: the work is named, its design is decided, and its position in the sequence is the ruling.
 
 > **⚖ THE STORE IS SERIALIZED; WHAT IS NOT CARRIED IS THE CONVERSION.** Turns-remaining is genuine
 > NON-DERIVABLE state — nothing reconstructs *"three turns of blackout left"* from anything else — so it is
@@ -157,8 +143,8 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 >   the CITY and the fact only tells it to re-gate — the fact carries the trigger, never the value. Something
 >   outside listens; the effect still lands where the status is held.
 > - **An EFFECT that lands on ANOTHER scope's objects** — golden age and anarchy, held by the player and acting
->   on every city (the carve-out above). These resolve by FANNING the empire happening into a per-city status,
->   after which they are ordinary again; they are unwired on ORDER, not on doubt.
+>   on every city (the callout above). These resolve by FANNING the empire happening into a per-city status,
+>   after which they are ordinary again.
 > ⇒ **The test for any new status: where does its EFFECT land?** On its holder ⇒ ordinary, wire it. On a
 > different scope's objects ⇒ it is the golden-age class: the holder announces, and a consumer lands a status on
 > each object the effect reaches. ⛔ The storage never moves up to the announcing scope.

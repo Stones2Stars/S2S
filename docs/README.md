@@ -134,6 +134,8 @@ Verify against the tree before acting on any claim that something is built.
   owner-LOCKED property audit; the migration's remaining work lives as short per-concept bullets in
   `specs/`/`reference/`, not as a standing worklist here.
 - **[plans/event-port.md](plans/event-port.md)** — #425, random events onto the trigger plane: what is left.
+- **[plans/player-statuses.md](plans/player-statuses.md)** — golden age, anarchy and the two cooldowns onto the
+  player's status store.
 - **[plans/revolutions-port.md](plans/revolutions-port.md)** — revolutions onto the trigger plane, after the event port.
 - **[plans/ranked-target-selection.md](plans/ranked-target-selection.md)** — `max` + `orderedBy` on a plural target:
   the one ordering step, and the deposits that wait on it.
