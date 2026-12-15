@@ -474,7 +474,6 @@ public:
 	bool isFriendlyCity(const CvUnit& kUnit, bool bCheckImprovement) const;
 	bool isEnemyCity(const CvUnit& kUnit, bool bOnlyRealCities = false) const;
 
-	bool isOccupation() const;
 	bool isBeingWorked() const;
 
 	bool isUnit() const;

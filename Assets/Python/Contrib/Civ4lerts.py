@@ -558,10 +558,10 @@ class CityOccupation(AbstractCityTestAlert):
 		AbstractCityTestAlert.__init__(self, eventManager)
 
 	def _passesTest(self, cityId):
-		return GC.getPlayer(cityId[0]).getCity(cityId[1]).isOccupation()
+		return GC.getPlayer(cityId[0]).getCity(cityId[1]).hasStatus(CityStatus.CITYSTATUS_UNREST)
 
 	def _willPassTest(self, cityId):
-		if not GC.getPlayer(cityId[0]).getCity(cityId[1]).isOccupation():
+		if not GC.getPlayer(cityId[0]).getCity(cityId[1]).hasStatus(CityStatus.CITYSTATUS_UNREST):
 			return False
 		return GC.getPlayer(cityId[0]).getCity(cityId[1]).getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION] > 1
 

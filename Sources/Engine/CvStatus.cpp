@@ -116,6 +116,17 @@ void CvStatusStore::takeInstances(std::vector<CvStatusInstance>& out)
 	m_instances.clear();
 }
 
+void CvStatusStore::dropUnannounced(int iStatus)
+{
+	for (size_t i = m_instances.size(); i-- > 0;)
+	{
+		if (m_instances[i].iStatus == iStatus)
+		{
+			m_instances.erase(m_instances.begin() + i);
+		}
+	}
+}
+
 void CvStatusStore::clear()
 {
 	m_instances.clear();

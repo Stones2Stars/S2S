@@ -1431,7 +1431,7 @@ class CvCityDesc:
 		if self.iDamage > 0:
 			GC.getPlayer(iOwner).getCity(iCity).setDefenseDamage(self.iDamage)
 		if self.iOccupation > 0:
-			GC.getPlayer(iOwner).getCity(iCity).setOccupation(self.iOccupation)
+			GC.getPlayer(iOwner).getCity(iCity).setStatus(CityStatus.CITYSTATUS_UNREST, self.iOccupation)
 
 	def postApply(self):
 		print "CvCityDesc.postApply"

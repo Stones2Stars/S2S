@@ -166,11 +166,6 @@ bool CyPlot::isCity() const
 	return m_pPlot ? m_pPlot->isCity() : false;
 }
 
-bool CyPlot::isOccupation() const
-{
-	return m_pPlot ? m_pPlot->isOccupation() : false;
-}
-
 int CyPlot::getNumDefenders(int /*PlayerTypes*/ ePlayer) const
 {
 	return m_pPlot ? m_pPlot->getNumDefenders((PlayerTypes) ePlayer) : -1;

@@ -1264,7 +1264,7 @@ int64_t InfoValuation::cityReceiverRate(const CvCity& city, int iChannel, CityRa
 	// MEMBER and therefore its own channel -- a plain package read at the empire, never a re-walk of the traits
 	// that fed it. It applies only while the golden age holds, which is the whole of what the mirror means.
 	const PlayerTypes eBaseOwner = city.getOwner();
-	if (eBaseOwner != NO_PLAYER && GET_PLAYER(eBaseOwner).hasStatus(PLAYERSTATUS_GOLDEN_AGE))
+	if (eBaseOwner != NO_PLAYER && city.hasStatus(CITYSTATUS_GOLDEN_AGE))
 	{
 		for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 		{

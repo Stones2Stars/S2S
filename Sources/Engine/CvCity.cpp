@@ -460,7 +460,7 @@ void CvCity::getCountdowns(int (&countdowns)[NUM_CITY_COUNTDOWN_KINDS]) const
 	countdowns[COUNTDOWN_DEFY_RESOLUTION_ANGER]         = getDefyResolutionAngerTimer();
 	countdowns[COUNTDOWN_DEFY_RESOLUTION_ANGER_PERIOD]  = flatDefyResolutionAngerLength();
 	countdowns[COUNTDOWN_HAPPINESS]                     = getStatus(CITYSTATUS_HAPPINESS);
-	countdowns[COUNTDOWN_OCCUPATION]                    = getOccupationTimer();
+	countdowns[COUNTDOWN_OCCUPATION]                    = getStatus(CITYSTATUS_UNREST);
 	countdowns[COUNTDOWN_ESPIONAGE_HAPPINESS]           = getEspionageHappinessCounter();
 	countdowns[COUNTDOWN_ESPIONAGE_HEALTH]              = getEspionageHealthCounter();
 	countdowns[COUNTDOWN_REV_REQUEST_ANGER]             = getRevRequestAngerTimer();
@@ -573,7 +573,7 @@ void CvCity::getCityFlags(int (&flags)[NUM_CITY_FLAGS]) const
 	flags[CITY_FLAG_CAPITAL]               = isCapital() ? 1 : 0;
 	flags[CITY_FLAG_GOVERNMENT_CENTER]     = isGovernmentCenter() ? 1 : 0;
 	flags[CITY_FLAG_POWER]                 = isPowered() ? 1 : 0;
-	flags[CITY_FLAG_OCCUPATION]            = isOccupation() ? 1 : 0;
+	flags[CITY_FLAG_OCCUPATION]            = hasStatus(CITYSTATUS_UNREST) ? 1 : 0;
 	flags[CITY_FLAG_PLUNDERED]             = isPlundered() ? 1 : 0;
 	flags[CITY_FLAG_QUARANTINED]           = 0;   // the quarantine feeder is data-dead (curator: bQuarantine unauthored); column kept for schema stability
 	flags[CITY_FLAG_CONNECTED_TO_CAPITAL]  = isConnectedToCapital() ? 1 : 0;
@@ -1057,7 +1057,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iAirUnitCapacity = 0;
 	m_iDefenseDamage = 0;
 	m_iLastDefenseDamage = 0;
-	m_iOccupationTimer = 0;
 	m_iCultureUpdateTimer = 0;
 	m_icachedPropertyNeedsTurn = 0;
 	m_iCiv = NO_CIVILIZATION;
@@ -1748,11 +1747,6 @@ void CvCity::doTurn()
 		changeCultureUpdateTimer(-1);
 	}
 
-	if (getOccupationTimer() > 0)
-	{
-		changeOccupationTimer(-1);
-	}
-
 	if (getHurryAngerTimer() > 0)
 	{
 		changeHurryAngerTimer(-1);
@@ -1793,7 +1787,7 @@ void CvCity::doTurn()
 		changeEspionageHappinessCounter(-1);
 	}
 
-	if (isOccupation() || (angryPopulation() > 0) || (healthRate() < 0))
+	if (hasStatus(CITYSTATUS_UNREST) || (angryPopulation() > 0) || (healthRate() < 0))
 	{
 		setWeLoveTheKingDay(false);
 	}
@@ -4185,7 +4179,7 @@ bool CvCity::isCoastal(int iMinWaterSize) const
 
 bool CvCity::isDisorder() const
 {
-	return (isOccupation() || GET_PLAYER(getOwner()).hasStatus(PLAYERSTATUS_ANARCHY));
+	return hasStatus(CITYSTATUS_UNREST) || hasStatus(CITYSTATUS_ANARCHY);
 }
 
 bool CvCity::isHolyCity(ReligionTypes eIndex) const
@@ -6154,7 +6148,7 @@ int CvCity::getTotalGreatPeopleRateModifier(CvCityBreakdown* pBreakdown) const
 		}
 	}
 
-	if (owner.hasStatus(PLAYERSTATUS_GOLDEN_AGE))
+	if (hasStatus(CITYSTATUS_GOLDEN_AGE))
 	{
 		iModifier += GC.getGOLDEN_AGE_GREAT_PEOPLE_MODIFIER();
 		if (pBreakdown != NULL)
@@ -7865,7 +7859,7 @@ int CvCity::getTotalDefense(bool bIgnoreBuilding) const
 
 int CvCity::getDefenseModifier(bool bIgnoreBuilding) const
 {
-	if (isOccupation())
+	if (hasStatus(CITYSTATUS_UNREST))
 	{
 		return 0;
 	}
@@ -7880,48 +7874,6 @@ int CvCity::getDefenseStandingPercent() const
 		return 100;
 	}
 	return 100 * (iMaxDamage - getDefenseDamage()) / iMaxDamage;
-}
-
-
-int CvCity::getOccupationTimer() const
-{
-	return m_iOccupationTimer;
-}
-
-
-bool CvCity::isOccupation() const
-{
-	return m_iOccupationTimer > 0;
-}
-
-
-void CvCity::setOccupationTimer(int iNewValue)
-{
-	FASSERT_NOT_NEGATIVE(iNewValue);
-
-	if (m_iOccupationTimer != iNewValue)
-	{
-		const bool wasOccupation = m_iOccupationTimer > 0;
-
-		m_iOccupationTimer = iNewValue;
-
-		if (wasOccupation != isOccupation())
-		{
-			updateCorporation();
-			updateTradeRoutes();
-
-			updateCultureLevel(true);
-
-			AI_setAssignWorkDirty(true);
-		}
-		setInfoDirty(true);
-	}
-}
-
-
-void CvCity::changeOccupationTimer(int iChange)
-{
-	setOccupationTimer(m_iOccupationTimer + iChange);
 }
 
 
@@ -8029,6 +7981,15 @@ static void cityAnnounceStatuses(CvCity& city, const std::vector<CvStatusCrossin
 	for (size_t i = 0; i < crossings.size(); ++i)
 	{
 		const CvStatusCrossing& kCrossing = crossings[i];
+		// unrest starting or ending moves what a city in disorder still does: its corporations, its trade routes,
+		// its culture level and which citizens work
+		if (kCrossing.iStatus == CITYSTATUS_UNREST)
+		{
+			city.updateCorporation();
+			city.updateTradeRoutes();
+			city.updateCultureLevel(true);
+			city.AI_setAssignWorkDirty(true);
+		}
 		if (kCrossing.bAdded)
 		{
 			emitCityStatusAdded(city.getID(), city.getOwner(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns);
@@ -8050,6 +8011,8 @@ void CvCity::setStatus(CityStatus eStatus, int iTurns)
 	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
 	std::vector<CvStatusCrossing> crossings;
 	m_statuses.set(eStatus, iTurns, crossings);
+	// the city bar shows a status's turns, so every change repaints it
+	setInfoDirty(true);
 	cityAnnounceStatuses(*this, crossings);
 }
 
@@ -8080,10 +8043,17 @@ void CvCity::tickStatus(CityStatus eStatus)
 	cityAnnounceStatuses(*this, crossings);
 }
 
-void CvCity::doStatusTurn()
+void CvCity::doStatusTurn(CityStatusTick eStep)
 {
 	std::vector<CvStatusCrossing> crossings;
-	m_statuses.tickAll(crossings);
+	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
+	{
+		if (CITY_STATUS_TICKS[iStatus] == eStep && m_statuses.holds(iStatus))
+		{
+			m_statuses.tick(iStatus, crossings);
+			setInfoDirty(true);
+		}
+	}
 	cityAnnounceStatuses(*this, crossings);
 }
 
@@ -8381,7 +8351,7 @@ void CvCity::updateCultureLevel(bool bUpdatePlotGroups)
 	}
 	CvGameAI& GAME = GC.getGame();
 
-	if (!isOccupation())
+	if (!hasStatus(CITYSTATUS_UNREST))
 	{
 		const GameSpeedTypes eSpeed = GAME.getGameSpeedType();
 		const int64_t iCulture = getCultureTimes100(getOwner()) / 100;
@@ -13032,7 +13002,6 @@ void CvCity::readBody(FDataStreamBase* pStream)
 
 	WRAPPER_READ(wrapper, "CvCity", &m_iDefenseDamage);
 	WRAPPER_READ(wrapper, "CvCity", &m_iLastDefenseDamage);
-	WRAPPER_READ(wrapper, "CvCity", &m_iOccupationTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iCultureUpdateTimer);
 
 	WRAPPER_READ(wrapper, "CvCity", &m_bNeverLost);
@@ -13186,7 +13155,7 @@ void CvCity::readBody(FDataStreamBase* pStream)
 			for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
 			{
 				const CvStatusInstance& kStatus = loadedStatuses[iStatus];
-				if (kStatus.iStatus < 0 || kStatus.iStatus >= NUM_CITY_STATUSES)
+				if (kStatus.iStatus < 0 || kStatus.iStatus >= NUM_CITY_STATUSES || CITY_STATUS_MIRRORS[kStatus.iStatus] >= 0)
 				{
 					continue;
 				}
@@ -13677,14 +13646,24 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvCity", m_iAirUnitCapacity);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iDefenseDamage);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iLastDefenseDamage);
-	WRAPPER_WRITE(wrapper, "CvCity", m_iOccupationTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iCultureUpdateTimer);
 
 	WRAPPER_WRITE(wrapper, "CvCity", m_bNeverLost);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bBombarded);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bDrafted);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bAirliftTargeted);
-	STATUS_STORE_WRITE(wrapper, "CvCity", m_statuses);
+	{
+		// the statuses the city mirrors from its owner are the owner's to save, and land again on load
+		CvStatusStore savedStatuses = m_statuses;
+		for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
+		{
+			if (CITY_STATUS_MIRRORS[iStatus] >= 0)
+			{
+				savedStatuses.dropUnannounced(iStatus);
+			}
+		}
+		STATUS_STORE_WRITE(wrapper, "CvCity", savedStatuses);
+	}
 	EVENT_GRANTS_WRITE(wrapper, "CvCity", m_eventGrants);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bCitizensAutomated);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bProductionAutomated);

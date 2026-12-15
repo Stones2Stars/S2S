@@ -160,8 +160,8 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   applies, so it does not desync.
 - A legacy trigger that checks the player can adopt the civic a choice switches to is that choice's own
   landability (Carnation Revolution, the Generals' Putsch, Less Dictator, Compulsory Democracy); the revolution
-  cooldown it also checks is the `revolutionCooldown` player status ([state.md](../specs/state.md)), which these
-  events read once the player statuses land ([player-statuses.md](player-statuses.md)).
+  cooldown it also checks is the `revolutionCooldown` player status ([state.md](../specs/state.md)), which
+  `CvPlayer::canRevolution` reads.
 - Hurricane and Monsoon offer both their choices, as Cyclone does: legacy offered the population loss only when
   no building could be destroyed.
 - Carnation Revolution's switch to Republic and Planned, and its two turns of anarchy, apply whether the

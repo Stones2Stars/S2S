@@ -840,7 +840,7 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 			int iReduce = getReduceAnarchyLength(kUnit);
 			if (iReduce)
 			{
-				const int iOccupation = pCity->getOccupationTimer();
+				const int iOccupation = pCity->getStatus(CITYSTATUS_UNREST);
 				iReduce = std::min(iReduce, iOccupation);
 				iValue += iReduce * 50; // pure guess, might be more or less valuable or some more complex code might be needed
 			}

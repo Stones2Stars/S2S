@@ -1025,11 +1025,6 @@ public:
 	/// MAX_CITY_DEFENSE_DAMAGE, rounded down.</summary>
 	int getDefenseStandingPercent() const;
 
-	int getOccupationTimer() const;
-	bool isOccupation() const;
-	void setOccupationTimer(int iNewValue);
-	void changeOccupationTimer(int iChange);
-
 	int getCultureUpdateTimer() const;
 	void setCultureUpdateTimer(int iNewValue);
 	void changeCultureUpdateTimer(int iChange);
@@ -1062,7 +1057,8 @@ public:
 	int getStatusSize(CityStatus eStatus, bool bDebuffs) const;
 	///<summary>Takes a turn off every instance of one status, ending those that reach zero.</summary>
 	void tickStatus(CityStatus eStatus);
-	void doStatusTurn();
+	///<summary>Reduces by a turn every status that ticks on this step of the player's turn (CITY_STATUS_TICKS).</summary>
+	void doStatusTurn(CityStatusTick eStep);
 
 	bool isCitizensAutomated() const;
 	void setCitizensAutomated(bool bNewValue);
@@ -1748,7 +1744,6 @@ protected:
 	int m_iAirUnitCapacity;
 	int m_iDefenseDamage;
 	int m_iLastDefenseDamage;
-	int m_iOccupationTimer;
 	int m_iCultureUpdateTimer;
 	// Mutable as its used in caching
 	mutable int m_icachedPropertyNeedsTurn;

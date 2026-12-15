@@ -1204,6 +1204,8 @@ public:
 	safe_city_iterator endCitiesSafe() const { return safe_city_iterator(); }
 	typedef bst::iterator_range<safe_city_iterator> safe_city_range;
 	safe_city_range cities_safe() const { return safe_city_range(beginCitiesSafe(), endCitiesSafe()); }
+	///<summary>Every city of the player on every map, where cities() covers the current map only.</summary>
+	void getCitiesOnEveryMap(std::vector<CvCity*>& cities) const;
 
 	// deprecated, use city_iterator
 	CvCity* firstCity(int* pIterIdx, bool bRev = false) const;

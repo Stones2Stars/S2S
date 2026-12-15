@@ -39,7 +39,8 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > ⚖ **EACH STATUS TICKS ON THE FACT FOR A STEP OF ITS PLAYER'S TURN** — one fact per scope layer, never one per
 > object ([every important timing in a turn is a fact](../spine/03-the-domain-emit-surface-every-fact.md)) — and
 > the step is named beside the status: a city's statuses on `SEVT_CITIES_TURN_STARTED`, before anything in the
-> city's turn re-applies them; a unit's on `SEVT_UNITS_TURN_STARTED`; the player's two cooldowns on
+> city's turn re-applies them, except its unrest, on `SEVT_CITIES_TURN_ENDED`, once the cities' deposits are done;
+> the statuses a city mirrors from its owner never (the fan, below); a unit's on `SEVT_UNITS_TURN_STARTED`; the player's two cooldowns on
 > `SEVT_CITIES_TURN_STARTED`, after its civic and religion choice; golden age and anarchy on
 > `SEVT_CITIES_TURN_ENDED`, once the cities' deposits are done. The tick is the step's fact, never a call placed
 > inside a turn's processing. A player's statuses reduce once a turn, on the city step of the player's own run
@@ -102,6 +103,9 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 | `weLoveTheKingDay` | the celebration; a DURATION-1 status re-applied every turn while its conditions hold | its own bool + timer |
 | `powerDisabled` | a blackout — the city's power is out for N turns and comes back on its own | `m_iDisabledPowerTimer`, longhand |
 | `happiness` | a happiness buff or debuff of its own size for N turns — the `happiness` family's timed effect, a deposit in the city's package | `m_iHappinessTimer`, which gave the fixed `TEMP_HAPPY` |
+| `unrest` | the city's unrest from any source but its owner's anarchy — a conquest's occupation, a culture revolt, an espionage revolt, an event's `occupationTime`; a city in unrest is in disorder | `m_iOccupationTimer`, longhand |
+| `goldenAge` | the owner's golden age, mirrored on the city (the fan, below) | read off the owner |
+| `anarchy` | the owner's anarchy, mirrored on the city (the fan, below); a city in anarchy is in disorder | read off the owner |
 
 **PLAYER** (`PlayerStatus`)
 
@@ -113,7 +117,7 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 | `conversionCooldown` | how long until the STATE RELIGION may be changed again | `m_iConversionTimer`, longhand |
 
 > **⚖ ANARCHY IS CITY DISORDER, EMPIRE-WIDE — AND IT IS AN EMPIRE-SIDE STATUS IN ITS OWN RIGHT.** The
-> city half is already the model working: `CvCity::isDisorder()` is `isOccupation() || owner.isAnarchy()`, so
+> city half is already the model working: `CvCity::isDisorder()` is the city's `unrest` or its mirrored `anarchy`, so
 > an anarchic empire's cities are in disorder and the [economy.md](../reference/economy.md) participation gate
 > already declines their packages at the Σ. ⛔ That does NOT make anarchy a purely city-landed effect: it
 > ALSO acts at the empire — the research line is replaced by an anarchy COUNTDOWN — so the player genuinely
@@ -135,6 +139,12 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > its CITY-reaching half is driven by the empire-scope happening — `SEVT_EMPIRE_STATUS_ADDED` / `_REMOVED`
 > carrying `PLAYERSTATUS_GOLDEN_AGE` or `PLAYERSTATUS_ANARCHY` — and each city holds the per-city EFFECT as an
 > ordinary city status.
+> ⚖ **A MIRRORED STATUS IS THE OWNER'S, LANDED — so the city never ticks it, never saves it, and it is never
+> granted to the city directly.** It holds exactly while the owner holds the player status it mirrors
+> (`CITY_STATUS_MIRRORS`, `Engine/CvStatus.h`), so it ends when the owner's does, at the end of the city pass. It
+> lands on every city of the owner, on every map, at the owner's crossing, and on a single city at
+> `SEVT_CITY_OWNER_ADDED`, which covers a city founded, acquired or loaded — the load needs nothing of its own.
+> ⚠ A PLOT is not a city, so a plot's golden-age leg reads its owner's status, not a city's.
 > ⚑ **So the object-local rule is not broken by them — it is RESTORED by the fan.** Once the per-city effect is
 > city-held, `hasStatus()` at the point of use is the whole wiring again, exactly as everywhere else.
 > ⚠ **But the fan is not the whole model** (the callout above): an empire-side effect — the anarchy countdown
@@ -187,7 +197,7 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > store.) A status lives as middleware — inputs and outputs — so if blackout, even
 > though power amenity is operational, it doesn't get to the targets."* The source keeps its own truth and the
 > status decides whether that truth reaches anyone.
-> ⚑ **The worked case is POWER, and the two planes stay entirely separate** (§ the id→COUNT note above): the
+> ⚑ **The worked case is POWER, and the two planes stay entirely separate** (§ a status's turns are not an amenity's count, above): the
 > `AMENITY_PROVIDES_POWER` refcount is untouched by a blackout — two power plants are two live grantors
 > throughout an outage — while the city delivers nothing. ⛔ So a status is NEVER folded into the store it
 > gates and never given a grantor's `±1`; what reaches the cascade from a status is its own size, as a deposit
@@ -211,11 +221,11 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > plane C holding deposits nothing withdraws. The fold owns that announcement
 > ([contexts.md](../cascade.md)), and the status crossing reaches the fold for that reason alone.
 
-> **⚖ THE CROSSING IS ANNOUNCED, AND THE FACT IS GENERIC OVER THE STATUS.** `CvCity::setStatus` is the ONE write
-> path — the per-turn tick and the LOAD both come through it — and it emits `SEVT_CITY_STATUS_ADDED` /
-> `_REMOVED` at the 0-crossing only, carrying WHICH status in `iType`.
-> ⚠ **The load therefore LANDS through it, never straight into the array.** The store deserializes wholesale, so
-> a status written directly into the slot announces nothing and every consumer gating on it reads a holder that
+> **⚖ THE CROSSING IS ANNOUNCED, AND THE FACT IS GENERIC OVER THE STATUS.** Every write to a city's store — set,
+> add, the per-turn tick and the LOAD — reports its crossings to the ONE place that announces them, which emits
+> `SEVT_CITY_STATUS_ADDED` / `_REMOVED` at the 0-crossing only, carrying WHICH status in `iType` and its size.
+> ⚠ **The load therefore LANDS through those writes, never straight into the store.** The store deserializes
+> wholesale, so a status left in it as read announces nothing and every consumer gating on it reads a holder that
 > is not held — the same hole the plot substrate had. ⛔ That id is not the discriminator
 > [a fact names the happening](../spine/03-the-domain-emit-surface-every-fact/01-a-fact-names-the-happening.md#-a-fact-names-the-happening--something-changed-is-not-a-fact) bans: it names which
 > member of an OPEN registry moved, exactly as a religion or property id does, and the direction is in the event

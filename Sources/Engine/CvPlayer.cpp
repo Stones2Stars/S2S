@@ -2529,7 +2529,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		const int iHurryAngerTimer = pOldCity->getHurryAngerTimer();
 		const int iConscriptAngerTimer = pOldCity->getConscriptAngerTimer();
 		const int iDefyResolutionAngerTimer = pOldCity->getDefyResolutionAngerTimer();
-		const int iOccupationTimer = pOldCity->getOccupationTimer();
+		const int iOccupationTimer = pOldCity->getStatus(CITYSTATUS_UNREST);
 
 		std::string scriptData = pOldCity->getScriptData();
 		const int iRevIdx = pOldCity->getRevolutionIndex();
@@ -2721,7 +2721,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 
 			if (!bRecapture)
 			{
-				pNewCity->changeOccupationTimer(iOccupationTimer);
+				pNewCity->changeStatus(CITYSTATUS_UNREST, iOccupationTimer);
 			}
 		}
 
@@ -2744,7 +2744,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 
 				iOccupationTime /= 100000; // 100*1000
 
-				pNewCity->changeOccupationTimer(iOccupationTime);
+				pNewCity->changeStatus(CITYSTATUS_UNREST, iOccupationTime);
 			}
 			GC.getMap().verifyUnitValidPlot();
 
@@ -13604,6 +13604,18 @@ void CvPlayer::deletePlotGroup(int iID)
 }
 
 
+void CvPlayer::getCitiesOnEveryMap(std::vector<CvCity*>& cities) const
+{
+	for (size_t iMap = 0; iMap < m_cities.size(); ++iMap)
+	{
+		int iIterIdx = 0;
+		for (CvCity* pCity = m_cities[iMap]->beginIter(&iIterIdx); pCity != NULL; pCity = m_cities[iMap]->nextIter(&iIterIdx))
+		{
+			cities.push_back(pCity);
+		}
+	}
+}
+
 CvCity* CvPlayer::firstCity(int *pIterIdx, bool bRev) const
 {
 	return !bRev ? m_cities[CURRENT_MAP]->beginIter(pIterIdx) : m_cities[CURRENT_MAP]->endIter(pIterIdx);
@@ -14723,7 +14735,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 	{
 		FAssert(pCity);
 		// Cannot make a city revolt if it's already revolting
-		if (pCity && pCity->getOccupationTimer() == 0)
+		if (pCity && pCity->getStatus(CITYSTATUS_UNREST) == 0)
 		{
 			iMissionCost = iBaseMissionCost;
 		}
@@ -15107,7 +15119,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 					iTurns *= CvGameSpeedScale::speedPercent();
 					iTurns /= 100;
 				pCity->changeCultureUpdateTimer(iTurns);
-				pCity->changeOccupationTimer(iTurns);
+				pCity->changeStatus(CITYSTATUS_UNREST, iTurns);
 				bSomethingHappened = true;
 				bShowExplosion = true;
 				strcpy(szSound, "AS2D_REVOLTSTART");
@@ -15117,7 +15129,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 			if (kMission.isRevolt())
 			{
 				pCity->changeRevolutionIndex(1000 + GC.getGame().getSorenRandNum(1000, "City Revolt"));
-				pCity->changeOccupationTimer(kMission.getCityRevoltCounter());
+				pCity->changeStatus(CITYSTATUS_UNREST, kMission.getCityRevoltCounter());
 				bSomethingHappened = true;
 				strcpy(szSound, "AS2D_REVOLTSTART");
 				szBuffer = bCaught ?

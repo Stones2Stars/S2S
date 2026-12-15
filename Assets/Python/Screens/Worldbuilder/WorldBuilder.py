@@ -1325,7 +1325,7 @@ class WorldBuilder:
 		pNewCity.setStoredFood(pOldCity.getFood())
 		pNewCity.setHighestPopulation(pOldCity.getHighestPopulation())
 		pNewCity.setNeverLost(pOldCity.isNeverLost())
-		pNewCity.setOccupation(pOldCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION])
+		pNewCity.setStatus(CityStatus.CITYSTATUS_UNREST, pOldCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION])
 		pNewCity.setOverflowProduction(pOldCity.getOverflowProduction())
 		pNewCity.setPlundered(pOldCity.isPlundered())
 		pNewCity.setProductionProgress(pOldCity.getProductionProgress())

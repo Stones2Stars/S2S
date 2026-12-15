@@ -108,15 +108,45 @@ enum CityStatus
 	CITYSTATUS_POWER_DISABLED,
 	// A happiness buff or debuff of its own size for N turns -- the `happiness` family's timed effect (json §8).
 	CITYSTATUS_HAPPINESS,
+	// The city's unrest from any source but its owner's anarchy -- a conquest's occupation, a culture revolt, an
+	// espionage revolt, an event's `occupationTime`. A city in unrest is in disorder.
+	CITYSTATUS_UNREST,
+	// The owner's golden age and anarchy, landed on each of its cities (state.md, the fan): held while the owner
+	// holds them, never ticked or saved by the city.
+	CITYSTATUS_GOLDEN_AGE,
+	CITYSTATUS_ANARCHY,
 	NUM_CITY_STATUSES
 };
 
 ///<summary>Each CityStatus's authored name (the state.md glossary), index-parallel to the enum.</summary>
-static const char* const CITY_STATUS_NAMES[NUM_CITY_STATUSES] = { "weLoveTheKingDay", "powerDisabled", "happiness" };
+static const char* const CITY_STATUS_NAMES[NUM_CITY_STATUSES] =
+	{ "weLoveTheKingDay", "powerDisabled", "happiness", "unrest", "goldenAge", "anarchy" };
 
 ///<summary>The family a sized CityStatus deposits its size into, index-parallel to the enum; MODFAM_NONE for a
 /// status that acts only through what it gates (state.md).</summary>
-static const ModifierFamily CITY_STATUS_FAMILIES[NUM_CITY_STATUSES] = { MODFAM_NONE, MODFAM_NONE, MODFAM_HAPPINESS };
+static const ModifierFamily CITY_STATUS_FAMILIES[NUM_CITY_STATUSES] =
+	{ MODFAM_NONE, MODFAM_NONE, MODFAM_HAPPINESS, MODFAM_NONE, MODFAM_NONE, MODFAM_NONE };
+
+///<summary>The step of the player's turn a city status ticks on (state.md): as the city pass starts, before anything
+/// in a city's turn re-applies it; as the pass ends, once the cities' deposits are done; or never, for a status the
+/// city mirrors from its owner, which ends when the owner's does.</summary>
+enum CityStatusTick
+{
+	CITYSTATUS_TICK_CITIES_STARTED = 0,
+	CITYSTATUS_TICK_CITIES_ENDED,
+	CITYSTATUS_TICK_NEVER
+};
+
+///<summary>Each CityStatus's tick step, index-parallel to the enum.</summary>
+static const CityStatusTick CITY_STATUS_TICKS[NUM_CITY_STATUSES] =
+	{ CITYSTATUS_TICK_CITIES_STARTED, CITYSTATUS_TICK_CITIES_STARTED, CITYSTATUS_TICK_CITIES_STARTED,
+	  CITYSTATUS_TICK_CITIES_ENDED, CITYSTATUS_TICK_NEVER, CITYSTATUS_TICK_NEVER };
+
+///<summary>The PlayerStatus a CityStatus mirrors from the city's owner (state.md, the fan), or -1 for a status the
+/// city holds in its own right. A mirrored status is landed from the owner, and is never ticked, saved or granted
+/// to the city directly. Index-parallel to the enum.</summary>
+static const int CITY_STATUS_MIRRORS[NUM_CITY_STATUSES] =
+	{ -1, -1, -1, -1, PLAYERSTATUS_GOLDEN_AGE, PLAYERSTATUS_ANARCHY };
 
 ///<summary>One held status (state.md): which status, its size (0 for one that acts only through what it gates), and
 /// the turns it has left.</summary>
@@ -160,6 +190,9 @@ public:
 	void tickAll(std::vector<CvStatusCrossing>& crossings);
 	///<summary>Moves every instance out, leaving the store empty -- how a loaded store lands back through its owner.</summary>
 	void takeInstances(std::vector<CvStatusInstance>& out);
+	///<summary>Removes a status's instances and announces nothing -- for a copy of the store being saved without
+	/// the statuses that are not saved.</summary>
+	void dropUnannounced(int iStatus);
 	void clear();
 
 	//	Serialization support (the CvEventGrantStore shape: the owner's class name must be a literal at the call site).
@@ -214,7 +247,8 @@ inline int cityStatusOfName(const char* szName)
 {
 	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
 	{
-		if (strcmp(CITY_STATUS_NAMES[iStatus], szName) == 0) return iStatus;
+		// a status the city mirrors from its owner is the owner's to hold, never granted to the city
+		if (CITY_STATUS_MIRRORS[iStatus] < 0 && strcmp(CITY_STATUS_NAMES[iStatus], szName) == 0) return iStatus;
 	}
 	return -1;
 }

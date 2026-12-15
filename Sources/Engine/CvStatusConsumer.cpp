@@ -29,6 +29,18 @@ namespace
 		GET_PLAYER((PlayerTypes)iPlayer).doStatusTurn(eStep, s_abHeldAtStepStart[iPlayer]);
 	}
 
+	//	The fan (state.md): each city status mirroring a player status holds while its owner holds that status.
+	void sc_landMirrors(CvCity& city, const CvPlayer& owner)
+	{
+		for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
+		{
+			if (CITY_STATUS_MIRRORS[iStatus] >= 0)
+			{
+				city.setStatus((CityStatus)iStatus, owner.getStatus((PlayerStatus)CITY_STATUS_MIRRORS[iStatus]));
+			}
+		}
+	}
+
 	void sc_onEvent(const CvSpineEvent& kEvent)
 	{
 		const int iPlayer = kEvent.iC;
@@ -55,13 +67,40 @@ namespace
 			// before anything in a city's turn re-applies a status
 			foreach_(CvCity* pCity, player.cities_safe())
 			{
-				pCity->doStatusTurn();
+				pCity->doStatusTurn(CITYSTATUS_TICK_CITIES_STARTED);
 			}
 			sc_tickPlayer(iPlayer, PLAYERSTATUS_TICK_CITIES_STARTED);
 			break;
 		case SEVT_CITIES_TURN_ENDED:
+			// once the cities' deposits are done
+			foreach_(CvCity* pCity, player.cities_safe())
+			{
+				pCity->doStatusTurn(CITYSTATUS_TICK_CITIES_ENDED);
+			}
 			sc_tickPlayer(iPlayer, PLAYERSTATUS_TICK_CITIES_ENDED);
 			break;
+		case SEVT_EMPIRE_STATUS_ADDED:
+		case SEVT_EMPIRE_STATUS_REMOVED:
+		{
+			// the player's status starting or ending, landed on each of its cities, on every map
+			std::vector<CvCity*> cities;
+			player.getCitiesOnEveryMap(cities);
+			for (size_t iCity = 0; iCity < cities.size(); ++iCity)
+			{
+				sc_landMirrors(*cities[iCity], player);
+			}
+			break;
+		}
+		case SEVT_CITY_OWNER_ADDED:
+		{
+			// a city founded, acquired or loaded takes its owner's statuses
+			CvCity* pCity = player.getCity(kEvent.iSrcLoc);
+			if (pCity != NULL)
+			{
+				sc_landMirrors(*pCity, player);
+			}
+			break;
+		}
 		case SEVT_UNITS_TURN_STARTED:
 			// the units step runs the units standing on the map
 			foreach_(CvUnit* pUnit, player.units_safe())

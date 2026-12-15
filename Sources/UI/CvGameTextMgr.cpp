@@ -6771,11 +6771,11 @@ void CvGameTextMgr::getCityHoverLines(CvCity& city, CityBreakdownSubject eSubjec
 	if (eSubject == CITY_BREAKDOWN_HAPPINESS || eSubject == CITY_BREAKDOWN_HEALTH)
 	{
 		const bool bHappiness = (eSubject == CITY_BREAKDOWN_HAPPINESS);
-		if (bHappiness && city.isOccupation())
+		if (bHappiness && city.hasStatus(CITYSTATUS_UNREST))
 		{
 			kTextLines.push_back(gDLL->getText("TXT_KEY_ANGER_RESISTANCE"));
 		}
-		if (bHappiness && GET_PLAYER(city.getOwner()).hasStatus(PLAYERSTATUS_ANARCHY))
+		if (bHappiness && city.hasStatus(CITYSTATUS_ANARCHY))
 		{
 			kTextLines.push_back(gDLL->getText("TXT_KEY_ANGER_ANARCHY"));
 		}
@@ -7482,9 +7482,9 @@ void CvGameTextMgr::buildCityBillboardIconString( CvWStringBuffer& szBuffer, CvC
 	}
 
 	// XXX out this in bottom bar???
-	if (pCity->isOccupation())
+	if (pCity->hasStatus(CITYSTATUS_UNREST))
 	{
-		szBuffer.append(CvWString::format(L" (%c:%d)", gDLL->getSymbolID(OCCUPATION_CHAR), pCity->getOccupationTimer()));
+		szBuffer.append(CvWString::format(L" (%c:%d)", gDLL->getSymbolID(OCCUPATION_CHAR), pCity->getStatus(CITYSTATUS_UNREST)));
 	}
 
 	// defense icon and text

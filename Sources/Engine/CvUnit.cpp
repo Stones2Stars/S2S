@@ -6212,7 +6212,7 @@ int CvUnit::healRate(const CvPlot* pPlot, bool bHealCheck) const
 
 		const CvCity* pCity = pPlot->getPlotCity();
 
-		if (pCity && !pCity->isOccupation())
+		if (pCity && !pCity->hasStatus(CITYSTATUS_UNREST))
 		{
 			int aiHeals[NUM_HEAL_KINDS];
 			pCity->getHealKinds(aiHeals);
@@ -6320,7 +6320,7 @@ int CvUnit::getHealRateAsType(const CvPlot* pPlot, bool bHealCheck, UnitCombatTy
 
 		const CvCity* pCity = pPlot->getPlotCity();
 
-		if (pCity && !pCity->isOccupation())
+		if (pCity && !pCity->hasStatus(CITYSTATUS_UNREST))
 		{
 			int aiHeals[NUM_HEAL_KINDS];
 			pCity->getHealKinds(aiHeals);
@@ -9119,7 +9119,7 @@ bool CvUnit::greatWork()
 	if (pCity != NULL)
 	{
 		pCity->setCultureUpdateTimer(0);
-		pCity->setOccupationTimer(0);
+		pCity->setStatus(CITYSTATUS_UNREST, 0);
 
 		const int iCultureToAdd = 100 * getGreatWorkCulture();
 		const int iNumTurnsApplied = GC.getDefineINT("GREAT_WORKS_CULTURE_TURNS") * CvGameSpeedScale::speedPercent() / 100;

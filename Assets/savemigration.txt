@@ -2473,3 +2473,6 @@ CvUnit::m_aiStatusTurns                  (int array, per unit status)
 CvCity::m_aiStatusTurns                  (int array, per city status)
 CvPlayer::m_aiStatusTurns                (int array, per player status)
 CvCity::m_iHappinessTimer                (int)
+| A city's unrest moved onto its status store (unrest); an existing save's unrest is not carried across
+| (docs/specs/state.md).
+CvCity::m_iOccupationTimer               (int)

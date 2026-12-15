@@ -81,10 +81,10 @@ bool CvVerbs::promote(CvUnit& unit, int ePromotion)
 
 int CvVerbs::reduceOccupation(CvCity& city, int iTurns)
 {
-	const int iReduce = std::min(iTurns, city.getOccupationTimer());
+	const int iReduce = std::min(iTurns, city.getStatus(CITYSTATUS_UNREST));
 	if (iReduce > 0)
 	{
-		city.changeOccupationTimer(-iReduce);
+		city.changeStatus(CITYSTATUS_UNREST, -iReduce);
 	}
 	return std::max(iReduce, 0);
 }
@@ -1729,7 +1729,7 @@ static void vb_runTimer(CvCity& city, const CvTriggerDuration& kDuration, const 
 		city.changeHurryAngerTimer(iTurns);
 		break;
 	case TRIGGER_TIMER_OCCUPATION:
-		city.changeOccupationTimer(iTurns);
+		city.changeStatus(CITYSTATUS_UNREST, iTurns);
 		break;
 	default:
 		++report.unapplied;   // the empire's anarchy is not a city timer

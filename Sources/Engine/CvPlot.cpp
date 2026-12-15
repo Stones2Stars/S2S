@@ -1084,7 +1084,7 @@ void CvPlot::updateCulture(bool bBumpUnits, bool bUpdatePlotGroups)
 PlayerTypes CvPlot::getCityRevoltAttacker() const
 {
 	const CvCity* pCity = getPlotCity();
-	if (pCity == NULL || pCity->isOccupation())
+	if (pCity == NULL || pCity->hasStatus(CITYSTATUS_UNREST))
 	{
 		return NO_PLAYER;
 	}
@@ -1169,7 +1169,7 @@ void CvPlot::checkCityRevolt()
 			else
 			{
 				pCity->changeNumRevolts(eCulturalOwner, 1);
-				pCity->changeOccupationTimer(
+				pCity->changeStatus(CITYSTATUS_UNREST,
 					CvGameSpeedScale::speedPercent()
 					*
 					(GC.getDefineINT("BASE_REVOLT_OCCUPATION_TURNS") + iCityStrength100 * GC.getDefineINT("REVOLT_OCCUPATION_TURNS_PERCENT") / 10000)
@@ -5101,14 +5101,6 @@ bool CvPlot::isHasValidBonus() const
 bool CvPlot::isEnemyCity(const CvUnit& kUnit, bool bOnlyRealCities) const
 {
 	return isCity(!bOnlyRealCities) && getTeam() != NO_TEAM && kUnit.isEnemy(getTeam(), this);
-}
-
-
-bool CvPlot::isOccupation() const
-{
-	const CvCity* pCity = getPlotCity();
-
-	return pCity ? pCity->isOccupation() : false;
 }
 
 

@@ -10012,7 +10012,7 @@ void CvUnitAI::AI_attackAirMove()
 			iDefenders -= 1;
 		}
 
-		if (pCity->getOccupationTimer() > 1)
+		if (pCity->getStatus(CITYSTATUS_UNREST) > 1)
 		{
 			iDefenders -= 1;
 		}
@@ -12243,7 +12243,7 @@ bool CvUnitAI::AI_guardCityMinDefender(bool bSearch)
 								{
 									int iValue = (iDefendersNeed - iDefendersHave) * 20;
 									iValue += 2 * std::min(15, iCurrentTurn - pLoopCity->getGameTurnAcquired());
-									if (pLoopCity->isOccupation())
+									if (pLoopCity->hasStatus(CITYSTATUS_UNREST))
 									{
 										iValue += 5;
 									}
@@ -23001,7 +23001,7 @@ int CvUnitAI::AI_airOffenseBaseValue(const CvPlot* pPlot) const
 			iDefenders -= 1;
 		}
 
-		if (pCity->getOccupationTimer() > 1)
+		if (pCity->getStatus(CITYSTATUS_UNREST) > 1)
 		{
 			iDefenders -= 1;
 		}

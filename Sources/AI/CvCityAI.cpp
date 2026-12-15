@@ -1188,7 +1188,7 @@ void CvCityAI::AI_chooseProduction()
 	const PlayerTypes eOwner = getOwner();
 	CvPlayerAI& player = GET_PLAYER(eOwner);
 
-	if (player.hasStatus(PLAYERSTATUS_ANARCHY))
+	if (hasStatus(CITYSTATUS_ANARCHY))
 	{
 		return;
 	}
@@ -1711,7 +1711,7 @@ void CvCityAI::AI_chooseProduction()
 		rebelOffenseTypes.push_back(std::make_pair(UNITAI_COUNTER, 100));
 		rebelOffenseTypes.push_back(std::make_pair(UNITAI_ATTACK_CITY, 75));
 
-		if (isOccupation())
+		if (hasStatus(CITYSTATUS_UNREST))
 		{
 			// Probably just captured ... may be getting defensive units,
 			// but need to build offense to keep rolling
@@ -1890,7 +1890,7 @@ void CvCityAI::AI_chooseProduction()
 	}
 
 	// #SPEC 3  ?)
-	if (isOccupation())
+	if (hasStatus(CITYSTATUS_UNREST))
 	{
 		// try picking forge, etc, any duration
 		if (AI_chooseBuilding(BUILDINGFOCUS_PRODUCTION))

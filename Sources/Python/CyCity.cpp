@@ -569,6 +569,26 @@ void CyCity::changeDefyResolutionAngerTimer(int iChange)
 	m_pCity->changeDefyResolutionAngerTimer(iChange);
 }
 
+int CyCity::getStatus(int /*CityStatus*/ eStatus) const
+{
+	return m_pCity->getStatus((CityStatus)eStatus);
+}
+
+bool CyCity::hasStatus(int /*CityStatus*/ eStatus) const
+{
+	return m_pCity->hasStatus((CityStatus)eStatus);
+}
+
+void CyCity::setStatus(int /*CityStatus*/ eStatus, int iTurns)
+{
+	m_pCity->setStatus((CityStatus)eStatus, iTurns);
+}
+
+void CyCity::changeStatus(int /*CityStatus*/ eStatus, int iChange)
+{
+	m_pCity->changeStatus((CityStatus)eStatus, iChange);
+}
+
 void CyCity::addStatus(int /*CityStatus*/ eStatus, int iSize, int iTurns)
 {
 	m_pCity->addStatus((CityStatus)eStatus, iSize, iTurns);
@@ -653,16 +673,6 @@ int CyCity::getTotalDefense(bool bIgnoreBuilding) const
 int CyCity::getDefenseModifier(bool bIgnoreBuilding) const
 {
 	return m_pCity->getDefenseModifier(bIgnoreBuilding);
-}
-
-bool CyCity::isOccupation() const
-{
-	return m_pCity->isOccupation();
-}
-
-void CyCity::changeOccupation(int iChange)
-{
-	m_pCity->changeOccupationTimer(iChange);
 }
 
 bool CyCity::isNeverLost() const
@@ -2056,13 +2066,6 @@ bool CyCity::setName(std::wstring szName, bool bFound)
 	pCity->setName(szName.c_str(), bFound);
 	return true;
 }
-bool CyCity::setOccupation(int iTurns)
-{
-	CvCity* pCity = m_pCity;
-	if (pCity == NULL) return false;
-	pCity->setOccupationTimer(iTurns);
-	return true;
-}
 bool CyCity::setOriginalOwner(int iOriginalOwner)
 {
 	CvCity* pCity = m_pCity;
@@ -2152,7 +2155,6 @@ void CyCity::pythonPublish()
 		.def("changeFreeBonus", &CyCity::changeFreeBonus)
 		.def("changeGreatPeopleProgress", &CyCity::changeGreatPeopleProgress)
 		.def("changeGreatPeopleUnitProgress", &CyCity::changeGreatPeopleUnitProgress)
-		.def("changeOccupation", &CyCity::changeOccupation)
 		.def("changeProduction", &CyCity::changeProduction)
 		.def("changeReligionInfluence", &CyCity::changeReligionInfluence)
 		.def("clearOrderQueue", &CyCity::clearOrderQueue)
@@ -2217,7 +2219,6 @@ void CyCity::pythonPublish()
 		.def("setDefenseDamage", &CyCity::setDefenseDamage)
 		.def("setGrantedExtra", &CyCity::setGrantedExtra)
 		.def("setName", &CyCity::setName)
-		.def("setOccupation", &CyCity::setOccupation)
 		.def("setOriginalOwner", &CyCity::setOriginalOwner)
 		.def("setPopulation", &CyCity::setPopulation)
 		.def("setReligion", &CyCity::setReligion)
@@ -2354,7 +2355,6 @@ void CyCity::pythonPublish()
 		.def("isCapital",             &CyCity::isCapital)
 		.def("isGovernmentCenter",    &CyCity::isGovernmentCenter)
 		.def("isDisorder",            &CyCity::isDisorder)
-		.def("isOccupation",          &CyCity::isOccupation)
 		.def("getFlags",              &CyCity::getFlags)
 		.def("getProperties",         &CyCity::getProperties)
 		.def("getReligions",          &CyCity::getReligions)
@@ -2452,6 +2452,10 @@ void CyCity::pythonPublish()
 		.def("canConscript",          &CyCity::canConscript)
 		.def("getHurryAngerTimer",    &CyCity::getHurryAngerTimer)
 		.def("getConscriptAngerTimer", &CyCity::getConscriptAngerTimer)
+		.def("getStatus",             &CyCity::getStatus, "int (CityStatus eStatus)")
+		.def("hasStatus",             &CyCity::hasStatus, "bool (CityStatus eStatus)")
+		.def("setStatus",             &CyCity::setStatus, "void (CityStatus eStatus, int iTurns)")
+		.def("changeStatus",          &CyCity::changeStatus, "void (CityStatus eStatus, int iChange)")
 		.def("addStatus",             &CyCity::addStatus, "void (CityStatus eStatus, int iSize, int iTurns)")
 		.def("getStatusSize",         &CyCity::getStatusSize, "int (CityStatus eStatus, bool bDebuffs)")
 		.def("tickStatus",            &CyCity::tickStatus, "void (CityStatus eStatus)")

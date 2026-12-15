@@ -1,9 +1,11 @@
 # Golden Age — how it influences everything
 
 A **golden age** is a temporary, player-wide boost period: the player status `PLAYERSTATUS_GOLDEN_AGE`
-([state.md](../specs/state.md)), whose count is the turns remaining. Every effect below is gated on
-`hasStatus(PLAYERSTATUS_GOLDEN_AGE)` and stops the turn the count hits 0. It is reduced once the cities'
-deposits are done (`SEVT_CITIES_TURN_ENDED`), and only if it was held when the player's own step began.
+([state.md](../specs/state.md)), whose count is the turns remaining. Each of the player's cities mirrors it as
+`CITYSTATUS_GOLDEN_AGE`, so an effect on a city (its great-people rate, its golden-age base) is gated on the city's
+status and an effect on the empire or a plot on the player's; every one stops the turn the count hits 0. It is
+reduced once the cities' deposits are done (`SEVT_CITIES_TURN_ENDED`), and only if it was held when the player's
+own step began.
 
 > **⚖ A GOLDEN AGE INSTANTLY ENDS ANARCHY — it is not merely mutually exclusive with it.** On the
 > 0 → non-zero crossing `changeGoldenAgeTurns` runs `changeAnarchyTurns(-getStatus(PLAYERSTATUS_ANARCHY))`, so an

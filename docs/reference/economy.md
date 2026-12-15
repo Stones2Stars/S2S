@@ -53,9 +53,8 @@ hand out what their difficulty steps add (`calcFinalUnitUpkeepFrom`, `calculateU
   > ONE-TURN status re-applied every turn ([state.md](../specs/state.md)); marking on it would thrash the cache
   > every turn over a number that never moved — the stored value stays real, and the read just declines to
   > forward it.
-  > ⚑ `isDisorder()` is the OR of two ticking counters — the city's occupation timer and the player's anarchy
-  > turns, a CITY status and a PLAYER status composed into one verdict
-  > ([CvStatus.h](../../Sources/Engine/CvStatus.h)). The legacy `population > 0` guard is dropped.
+  > ⚑ `isDisorder()` is the OR of two city statuses — the city's own `unrest` and the `anarchy` it mirrors from its
+  > owner ([state.md](../specs/state.md), [CvStatus.h](../../Sources/Engine/CvStatus.h)). The legacy `population > 0` guard is dropped.
   > ⚖ **There is NO effective-modifier sum to maintain, and no area surface.** The percent stack IS the roll-up
   > over the chain the city sits under (team + empire + city), so the hand-summed city + player + area +
   > connected-city legs collapse into one read. Three of those legs were never kinds but CONDITIONS wearing a
