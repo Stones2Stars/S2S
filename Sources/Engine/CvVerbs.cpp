@@ -6,6 +6,7 @@
 #include "Engine/CvPlot.h"
 #include "Engine/CvUnit.h"
 #include "CvUnitInfo.h"
+#include "Infos/CvClassificationIds.h"   // CLS_SKILL_ALWAYS_HOSTILE -- a spawn hostile to everyone
 #include "CvGrants.h"
 #include "CvTriggers.h"                   // CvTriggerAction -- the one action object
 #include "Engine/CvMap.h"                 // the map walk of a spawn's `anywhere`
@@ -31,10 +32,49 @@ bool CvVerbs::research(CvPlayer& player, int iPoints, TechTypes eTech)
 	return true;
 }
 
+// The plot a spawn is created on (json §8): its own, unless a unit there is at war with it. A created unit neither
+// moves nor fights to get where it stands, so only its placement keeps it off its enemies: it goes to the nearest
+// ring around holding an empty plot it can stand on, out to the widest city vicinity, one of that ring's picked off
+// the synchronized stream. With none, it is not spawned.
+static const CvPlot* vb_spawnPlot(const CvPlayer& receiver, const CvUnitInfo& kUnit, const CvPlot& plot)
+{
+	const int iAlwaysHostile = kUnit.hasSkill(CLS_SKILL_ALWAYS_HOSTILE) ? 1 : 0;
+	if (plot.plotCount(PUF_isEnemy, receiver.getID(), iAlwaysHostile) == 0)
+	{
+		return &plot;
+	}
+	for (int iRadius = 1; iRadius <= CITY_PLOTS_RADIUS; ++iRadius)
+	{
+		std::vector<const CvPlot*> ring;
+		foreach_(const CvPlot* pLoopPlot, plot.rect(iRadius, iRadius))
+		{
+			if (stepDistance(plot.getX(), plot.getY(), pLoopPlot->getX(), pLoopPlot->getY()) != iRadius
+			|| pLoopPlot->getNumUnits() > 0 || pLoopPlot->isCity() || pLoopPlot->isImpassable(receiver.getTeam())
+			|| (kUnit.getDomain() == DOMAIN_SEA && !pLoopPlot->isWater())
+			|| (kUnit.getDomain() == DOMAIN_LAND && pLoopPlot->isWater()))
+			{
+				continue;
+			}
+			ring.push_back(pLoopPlot);
+		}
+		if (!ring.empty())
+		{
+			return ring[(ring.size() == 1) ? 0 : GC.getGame().getSorenRandNum((int)ring.size(), "Spawn Plot")];
+		}
+	}
+	return NULL;
+}
+
 CvUnit* CvVerbs::spawn(CvPlayer& receiver, int eUnit, int eUnitAI, const CvPlot& plot)
 {
-	const UnitAITypes eAI = (eUnitAI >= 0) ? (UnitAITypes)eUnitAI : (UnitAITypes)GC.getUnitInfo((UnitTypes)eUnit).getDefaultUnitAI();
-	CvUnit* pUnit = receiver.createUnit((UnitTypes)eUnit, plot.getX(), plot.getY(), eAI);
+	const CvUnitInfo& kUnit = GC.getUnitInfo((UnitTypes)eUnit);
+	const CvPlot* pPlace = vb_spawnPlot(receiver, kUnit, plot);
+	if (pPlace == NULL)
+	{
+		return NULL;
+	}
+	const UnitAITypes eAI = (eUnitAI >= 0) ? (UnitAITypes)eUnitAI : (UnitAITypes)kUnit.getDefaultUnitAI();
+	CvUnit* pUnit = receiver.createUnit((UnitTypes)eUnit, pPlace->getX(), pPlace->getY(), eAI);
 	if (pUnit == NULL)
 	{
 		return NULL;

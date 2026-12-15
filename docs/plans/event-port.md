@@ -98,8 +98,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - Ending another event or quest.
-- A spawn is created on its plot whether or not the plot holds units; json §8 places a spawn only on a plot holding
-  none ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)).
 - A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
   does ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)). Today one `PLAYER_VOTE_NEVER` fails the
   resolution for every member (`CvGame`'s vote count), and the defier takes only the anger.
@@ -179,8 +177,8 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   only describes it, and the spawn searches for no plot of its own
   ([the data never targets](../specs/triggers.md#choices-fires-and-quests)). A land spawn's plot is described by
   `{ "BORDERS": "self" }` alone; the legacy test that its landmass holds one of the player's cities is not ported.
-  The legacy test that a sea spawn's plot holds no units is the engine's placement
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)), never a condition.
+  The legacy test that a sea spawn's plot holds no units is the engine's placement, which keeps a spawn off its
+  enemies ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)), never a condition.
 - Legacy `ClearEvents` is not authored. Of its 51 uses, 45 close a quest, which its `success` trigger already does,
   and 6 disarm a comeback, which the occurrence count replaces.
 - An event's amounts, and the turns of its timed effects, scale with game speed in the engine at grant time, as an

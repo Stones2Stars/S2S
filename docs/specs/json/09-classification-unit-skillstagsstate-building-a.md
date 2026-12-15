@@ -205,10 +205,13 @@ restricts nothing and is one. The question is whose property it is, never who is
   > (an event's barbarians: `"enabled": "CIVILIZATION_NPC_BARBARIAN"`); each unit is created holding `promotions`, a list of `PROMOTION_` ids — on the acting unit's plot by default, in the nearest
   > city, in the capital, or on a random map plot where the `anywhere` condition holds; `count` units (1 when absent; the
   > data alone decides how many, scalable by `per` such as `WORLD_SIZE_MULTIPLIER`), each given the `UNITAI_` named
-  > by `unitAI`, or the engine's choice when absent; the engine places a spawn only on a plot holding no units — only
-  > movement and combat keep warring units apart and the plot itself enforces nothing, so a created unit, which
-  > neither moves nor fights to get there, is kept off other units by its placement. Warring units that share a plot
-  > anyway coexist until one moves off; that is accepted, never a defect to build around · **`places`** a bonus, a feature or an improvement on the plot (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one; a list places each, `[ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ]`), or one of
+  > by `unitAI`, or the engine's choice when absent; a spawn shares its plot with units it is not at war with, and one
+  > at war with a unit there is placed on the nearest EMPTY plot around it instead — a plot holding no units, not a
+  > city, one it can stand on — searched ring by ring out to the widest city vicinity, one of that ring's picked off
+  > the synchronized stream, and with none it is not spawned. Only movement and combat keep warring units apart and
+  > the plot itself enforces nothing, so a created unit, which neither moves nor fights to get there, is kept off its
+  > enemies by its placement. Warring units that share a plot anyway coexist until one moves off; that is accepted,
+  > never a defect to build around · **`places`** a bonus, a feature or an improvement on the plot (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one; a list places each, `[ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ]`), or one of
   > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice ·
   > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot (a list sets each entry whose `enabled` holds, as a `places` entry may carry its own `enabled`) · **`promote`** `{promotions}` ·
   > **`fires`** a trigger · **`consumes`** the unit · **`grant`** what the outcome hands over once, the §5 grant
