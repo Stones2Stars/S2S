@@ -70,12 +70,14 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 - ⛔ **A status is NOT a skill**, and mis-filing one as a skill is a recurring error the owner has rejected more
   than once: a skill is an ability the unit HAS, a status is a condition something PUT ON it for N turns. The
   curator therefore maps no status tag into `skills` — an unmapped tag reports loudly instead.
-- **The read is `count > 0`** — a status HOLDS while its value is above zero, the ordinary
-  `ContextDict` semantic ([contexts.md](../cascade.md)). Expiry IS the counter reaching 0; there
-  is no separate present/absent plane beside it.
-- ⚠ **It is id→COUNT like a city's `amenities`, but the COUNT MEANS SOMETHING ELSE** — an amenity's count is a
-  refcount of live grantors (moved when events add or repeal one), a status's is TURNS REMAINING and moves on
-  its own. Same shape, different model; do not merge the mechanisms.
+- **The read is "held"** — a status HOLDS while one of its instances has turns left, and its turns are its
+  longest instance's. Expiry IS the turns reaching 0; there is no separate present/absent plane beside it. A status
+  with no size keeps ONE instance, whose turns are set and changed; a sized one gains an instance per application.
+- ⚠ **A status's turns are not an amenity's count** — an amenity's count is a refcount of live grantors (moved
+  when events add or repeal one), a status's turns move on their own. Different models; do not merge the
+  mechanisms.
+- ⚑ **ONE store holds every scope's statuses** (`CvStatusStore`, `Engine/CvStatus.h`): the unit, the city and the
+  player keep the same instances and announce the same crossings, each in its own scope's fact.
 - Applied by an action's `grant` (above); a pseudo-promotion or a Python handler standing in for one is legacy to
   re-home.
 
@@ -99,6 +101,7 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 |---|---|---|
 | `weLoveTheKingDay` | the celebration; a DURATION-1 status re-applied every turn while its conditions hold | its own bool + timer |
 | `powerDisabled` | a blackout — the city's power is out for N turns and comes back on its own | `m_iDisabledPowerTimer`, longhand |
+| `happiness` | a happiness buff or debuff of its own size for N turns — the `happiness` family's timed effect, a deposit in the city's package | `m_iHappinessTimer`, which gave the fixed `TEMP_HAPPY` |
 
 **PLAYER** (`PlayerStatus`)
 

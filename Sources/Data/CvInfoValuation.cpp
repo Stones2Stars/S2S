@@ -1634,6 +1634,9 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 	int aiSpecialists[NUM_WELLBEING_CHANNELS];
 	city.getWellbeingFrom(CvCity::WELLBEING_LEG_SPECIALISTS, aiSpecialists);
 	kBreakdown.addAmount(CITY_BREAKDOWN_TERM_SPECIALISTS_WELLBEING, aiSpecialists[eWellbeing]);
+	// what the city's happiness statuses deposit on this side: their buffs on happiness, their debuffs on anger
+	const int iStatusHappiness = (eWellbeing == WELLBEING_HAPPINESS || eWellbeing == WELLBEING_ANGER)
+		? 100 * city.getStatusSize(CITYSTATUS_HAPPINESS, eWellbeing == WELLBEING_ANGER) : 0;
 	{
 		// A side's deposits are authored on the pair's positive channel and land on its twin when negative.
 		const bool bHealthPair = (eWellbeing == WELLBEING_HEALTH || eWellbeing == WELLBEING_UNHEALTH);
@@ -1658,7 +1661,9 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 				}
 			}
 		}
-		kBreakdown.addSourceLines(kPerSource, CITY_BREAKDOWN_AMOUNT, aiDeposits[eWellbeing] - aiSpecialists[eWellbeing]);
+		// A happiness STATUS deposits with no source of its own; it is the temporary-happiness line below.
+		kBreakdown.addSourceLines(kPerSource, CITY_BREAKDOWN_AMOUNT,
+			aiDeposits[eWellbeing] - aiSpecialists[eWellbeing] - iStatusHappiness);
 	}
 
 	// ---- the raw-state terms the calculation adds ----
@@ -1670,10 +1675,11 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_VASSALS, kTerms.vassalHappiness);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_REVOLUTION_SUCCESS, kTerms.revSuccessHappiness);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_EVENTS, kTerms.eventGrantedHappiness);
-		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_TEMPORARY_HAPPINESS, kTerms.happinessTimer, city.getHappinessTimer());
+		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_TEMPORARY_HAPPINESS, iStatusHappiness, city.getStatus(CITYSTATUS_HAPPINESS));
 		break;
 	case WELLBEING_ANGER:
 	{
+		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_TEMPORARY_HAPPINESS, iStatusHappiness, city.getStatus(CITYSTATUS_HAPPINESS));
 		// The percent terms are summed and applied to the citizens once, cut to whole citizens; each line is its
 		// share before the cut, and the cut is its own line.
 		const int64_t iCitizens = city.getPopulation();

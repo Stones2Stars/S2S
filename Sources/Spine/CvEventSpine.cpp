@@ -1067,35 +1067,35 @@ void emitCityPowerRemoved(int iCity, int iOwner)
 
 // The derived 0-CROSSING only -- a status ticks down every turn and a per-decrement emit would announce
 // a fact that did not change. The general rule for every timer-backed fact.
-void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iTurns)
+void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_ADDED, iStatus, 0, iTurns, iOwner, iCity);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_ADDED, iStatus, iSize, iTurns, iOwner, iCity);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iTurns)
+void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_REMOVED, iStatus, 0, iTurns, iOwner, iCity);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_REMOVED, iStatus, iSize, iTurns, iOwner, iCity);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot)
+void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_STATUS_ADDED, iStatus, iUnit, iTurns, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot)
+void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_STATUS_REMOVED, iStatus, iUnit, iTurns, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1600,19 +1600,19 @@ void emitEmpireStateReligionRemoved(int iPlayer, int iReligion)
 	eventSpine().emit(e);
 }
 
-void emitEmpireStatusAdded(int iPlayer, int iStatus, int iTurns)
+void emitEmpireStatusAdded(int iPlayer, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_ADDED, iStatus, 0, iTurns, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_ADDED, iStatus, iSize, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iTurns)
+void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_REMOVED, iStatus, 0, iTurns, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_REMOVED, iStatus, iSize, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 

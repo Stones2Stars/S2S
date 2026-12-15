@@ -69,7 +69,7 @@
       "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_3",
       "production": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": 4 } } } },
       "gold": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": -8 } } } },
-      "happiness": { "city": { "duration": 10 } }
+      "happiness": { "city": { "duration": 10, "flat": 1 } }
      }
     ]
    }

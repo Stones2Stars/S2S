@@ -129,6 +129,7 @@ void CvTriggerAction::clear()
 CvTriggerDuration::~CvTriggerDuration()
 {
 	delete entry;
+	delete size;
 }
 
 int CvTriggerAction::durationTurns(CvTriggerTimer eTimer) const
@@ -139,6 +140,20 @@ int CvTriggerAction::durationTurns(CvTriggerTimer eTimer) const
 		if (durations[i]->timer == eTimer && !entry.isConditioned() && !entry.hasPer)
 		{
 			return entry.value / 100;
+		}
+	}
+	return 0;
+}
+
+int CvTriggerAction::durationSize(CvTriggerTimer eTimer) const
+{
+	for (size_t i = 0; i < durations.size(); ++i)
+	{
+		const CvModEntry& entry = *durations[i]->entry;
+		if (durations[i]->timer == eTimer && !entry.isConditioned() && !entry.hasPer)
+		{
+			const CvModEntry* pSize = durations[i]->size;
+			return (pSize != NULL && !pSize->isConditioned() && !pSize->hasPer) ? pSize->value / 100 : 0;
 		}
 	}
 	return 0;
@@ -745,10 +760,40 @@ static void triggersParseDeposit(CvTriggerAction* pAction, const std::string& sz
 	pAction->deposits->parseChannels(channels);
 }
 
-// The node a timed family's scope reaches (json §8): its `duration` is the turns, an ordinary §3.9 entry, and the
-// node's own `enabled` / `disabled` apply to it (§3.9: a qualifier on the node is shorthand for its entries'). Any
-// other key beside it -- a `flat` is a deposit, the value plane -- is reported and counted unread.
-static void triggersParseDurationNode(CvTriggerAction* pAction, CvTriggerTimer eTimer, bool bEveryCity,
+// A leaf of a timed node with the node's own `enabled` / `disabled` folded in (§3.9: a qualifier on the node is
+// shorthand for its entries').
+static picojson::value triggersQualifiedLeaf(const picojson::value& value, const picojson::object& node)
+{
+	picojson::object::const_iterator enabledIt = node.find("enabled");
+	picojson::object::const_iterator disabledIt = node.find("disabled");
+	if (enabledIt == node.end() && disabledIt == node.end())
+	{
+		return value;
+	}
+	picojson::object entry;
+	if (value.is<picojson::object>())
+	{
+		entry = value.get<picojson::object>();
+	}
+	else
+	{
+		entry["value"] = value;
+	}
+	if (enabledIt != node.end() && entry.count("enabled") == 0)
+	{
+		entry["enabled"] = enabledIt->second;
+	}
+	if (disabledIt != node.end() && entry.count("disabled") == 0)
+	{
+		entry["disabled"] = disabledIt->second;
+	}
+	return picojson::value(entry);
+}
+
+// The node a timed family's scope reaches (json §8): its `duration` is the turns, an ordinary §3.9 entry, and for a
+// family whose status has a size, the `flat` beside it is that size -- always authored, so a sized family without
+// one is reported. Any other key beside them is reported and counted unread.
+static void triggersParseDurationNode(CvTriggerAction* pAction, CvTriggerTimer eTimer, bool bSized, bool bEveryCity,
 	CvCascScope eScope, const picojson::value& node, const std::string& szPath)
 {
 	if (!node.is<picojson::object>())
@@ -765,39 +810,45 @@ static void triggersParseDurationNode(CvTriggerAction* pAction, CvTriggerTimer e
 		++pAction->unreadVerbs;
 		return;
 	}
-	picojson::value leaf = durationIt->second;
-	picojson::object::const_iterator enabledIt = o.find("enabled");
-	picojson::object::const_iterator disabledIt = o.find("disabled");
-	if (enabledIt != o.end() || disabledIt != o.end())
+	picojson::object::const_iterator flatIt = o.find("flat");
+	if (bSized && flatIt == o.end())
 	{
-		picojson::object entry;
-		if (leaf.is<picojson::object>())
-		{
-			entry = leaf.get<picojson::object>();
-		}
-		else
-		{
-			entry["value"] = leaf;
-		}
-		if (enabledIt != o.end() && entry.count("enabled") == 0)
-		{
-			entry["enabled"] = enabledIt->second;
-		}
-		if (disabledIt != o.end() && entry.count("disabled") == 0)
-		{
-			entry["disabled"] = disabledIt->second;
-		}
-		leaf = picojson::value(entry);
+		jsonNoteUnconsumed(szPath, "noSize");
+		++pAction->unreadVerbs;
+		return;
 	}
+	const picojson::value leaf = triggersQualifiedLeaf(durationIt->second, o);
 	std::vector<CvModEntry*> entries;
 	jsonParseEntryLeaf(leaf, CASC_UNIT_FLAT, eScope, entries);
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		pAction->durations.push_back(new CvTriggerDuration(eTimer, bEveryCity, entries[i]));
+		CvModEntry* pSize = NULL;
+		if (bSized)
+		{
+			std::vector<CvModEntry*> sizes;
+			jsonParseEntryLeaf(triggersQualifiedLeaf(flatIt->second, o), CASC_UNIT_FLAT, eScope, sizes);
+			for (size_t iSize = 0; iSize < sizes.size(); ++iSize)
+			{
+				if (pSize == NULL)
+				{
+					pSize = sizes[iSize];
+				}
+				else
+				{
+					delete sizes[iSize];
+				}
+			}
+			if (sizes.size() != 1)
+			{
+				jsonNoteUnconsumed(szPath, "sizeNotOneEntry");
+				++pAction->unreadVerbs;
+			}
+		}
+		pAction->durations.push_back(new CvTriggerDuration(eTimer, bEveryCity, entries[i], pSize));
 	}
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
-		if (it->first != "duration" && it->first != "enabled" && it->first != "disabled")
+		if (it->first != "duration" && it->first != "enabled" && it->first != "disabled" && !(bSized && it->first == "flat"))
 		{
 			jsonNoteUnconsumed(szPath, it->first);
 			++pAction->unreadVerbs;
@@ -1290,13 +1341,14 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 	{
 		const char* szFamily;
 		CvTriggerTimer eTimer;
+		bool bSized;   // the status it lands carries a size, authored as the `flat` beside the duration (json §8)
 	};
 	static const TimedFamily akTimed[] =
 	{
-		{ "happiness",      TRIGGER_TIMER_HAPPY },
-		{ "hurryAnger",     TRIGGER_TIMER_HURRY_ANGER },
-		{ "occupationTime", TRIGGER_TIMER_OCCUPATION },
-		{ "anarchy",        TRIGGER_TIMER_ANARCHY },
+		{ "happiness",      TRIGGER_TIMER_HAPPY,       true },
+		{ "hurryAnger",     TRIGGER_TIMER_HURRY_ANGER, false },
+		{ "occupationTime", TRIGGER_TIMER_OCCUPATION,  false },
+		{ "anarchy",        TRIGGER_TIMER_ANARCHY,     false },
 	};
 	for (int iTimed = 0; iTimed < (int)(sizeof(akTimed) / sizeof(akTimed[0])); ++iTimed)
 	{
@@ -1329,16 +1381,18 @@ static bool triggersParseVerb(CvTriggerAction* pAction, const std::string& szKey
 			}
 			if (scopeIt->first == "city")
 			{
-				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, false, CASC_SCOPE_CITY, node, szPath + ".city");
+				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, akTimed[iTimed].bSized, false, CASC_SCOPE_CITY, node,
+					szPath + ".city");
 			}
 			else if (scopeIt->first == "empire" && node.is<picojson::object>() && node.get<picojson::object>().count("cities") != 0)
 			{
-				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, true, CASC_SCOPE_CITY,
+				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, akTimed[iTimed].bSized, true, CASC_SCOPE_CITY,
 					node.get<picojson::object>().find("cities")->second, szPath + ".empire.cities");
 			}
 			else if (scopeIt->first == "empire")
 			{
-				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, false, CASC_SCOPE_EMPIRE, node, szPath + ".empire");
+				triggersParseDurationNode(pAction, akTimed[iTimed].eTimer, akTimed[iTimed].bSized, false, CASC_SCOPE_EMPIRE, node,
+					szPath + ".empire");
 			}
 			else
 			{

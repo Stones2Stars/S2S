@@ -459,7 +459,7 @@ void CvCity::getCountdowns(int (&countdowns)[NUM_CITY_COUNTDOWN_KINDS]) const
 	countdowns[COUNTDOWN_CONSCRIPT_ANGER_PERIOD]        = flatConscriptAngerLength();
 	countdowns[COUNTDOWN_DEFY_RESOLUTION_ANGER]         = getDefyResolutionAngerTimer();
 	countdowns[COUNTDOWN_DEFY_RESOLUTION_ANGER_PERIOD]  = flatDefyResolutionAngerLength();
-	countdowns[COUNTDOWN_HAPPINESS]                     = getHappinessTimer();
+	countdowns[COUNTDOWN_HAPPINESS]                     = getStatus(CITYSTATUS_HAPPINESS);
 	countdowns[COUNTDOWN_OCCUPATION]                    = getOccupationTimer();
 	countdowns[COUNTDOWN_ESPIONAGE_HAPPINESS]           = getEspionageHappinessCounter();
 	countdowns[COUNTDOWN_ESPIONAGE_HEALTH]              = getEspionageHealthCounter();
@@ -1045,7 +1045,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iRevSuccessTimer = 0;
 	m_iConscriptAngerTimer = 0;
 	m_iDefyResolutionAngerTimer = 0;
-	m_iHappinessTimer = 0;
 	m_iMilitaryHappinessUnits = 0;
 	m_iExtraHappiness = 0;
 	m_iExtraHealth = 0;
@@ -1073,10 +1072,7 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_bBombarded = false;
 	m_bDrafted = false;
 	m_bAirliftTargeted = false;
-	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = 0;
-	}
+	m_statuses.clear();
 	m_bCitizensAutomated = true;
 	m_bProductionAutomated = false;
 	m_bWallOverride = false;
@@ -1780,11 +1776,6 @@ void CvCity::doTurn()
 	if (getDefyResolutionAngerTimer() > 0)
 	{
 		changeDefyResolutionAngerTimer(-1);
-	}
-
-	if (getHappinessTimer() > 0)
-	{
-		changeHappinessTimer(-1);
 	}
 
 	if (getLandmarkAngerTimer() > 0)
@@ -4509,10 +4500,7 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 	// (docs/cascade.md §2b (unit-carried modifiers apply on top, live)) -- which is exactly why unit movement dirties no wellbeing cache.
 	kTerms.militaryHappiness = 100 * std::max(0, getMilitaryHappiness());
 	kTerms.celebrityHappiness = 100 * std::max(0, getCelebrityHappiness());
-	if (getHappinessTimer() > 0)
-	{
-		kTerms.happinessTimer = 100 * GC.getTEMP_HAPPY();
-	}
+	// (A happiness STATUS is a deposit in the city's package -- docs/specs/state.md -- so it is not a term here.)
 	// The event-granted accumulators are one signed quantity that splits across the pair by SIGN (§2b: a
 	// sanctioned read of genuine one-shot event state, not a ride-in).
 	const int iEventGranted = getExtraHappiness() + owner.getExtraHappiness();
@@ -4524,7 +4512,6 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.vassalHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.militaryHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.celebrityHappiness;
-	wellbeing[WELLBEING_HAPPINESS] += kTerms.happinessTimer;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.eventGrantedHappiness;
 
 	// (3) The ANGER side. The abolish gates zero it WHOLESALE -- they are hard off-switches, not modifiers
@@ -7467,23 +7454,6 @@ int CvCity::flatDefyResolutionAngerLength() const
 }
 
 
-int CvCity::getHappinessTimer() const
-{
-	return m_iHappinessTimer;
-}
-
-
-void CvCity::changeHappinessTimer(int iChange)
-{
-	if (iChange != 0)
-	{
-		m_iHappinessTimer += iChange;
-		FASSERT_NOT_NEGATIVE(getHappinessTimer());
-
-		AI_setAssignWorkDirty(true);
-	}
-}
-
 
 bool CvCity::isNoUnhappiness() const CITY_HAS_AMENITY(getCityContext(), "abolishedAnger")
 
@@ -8044,7 +8014,7 @@ void CvCity::setPlundered(bool bNewValue)
 int CvCity::getStatus(CityStatus eStatus) const
 {
 	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
-	return m_aiStatusTurns[eStatus];
+	return m_statuses.turns(eStatus);
 }
 
 bool CvCity::hasStatus(CityStatus eStatus) const
@@ -8052,27 +8022,35 @@ bool CvCity::hasStatus(CityStatus eStatus) const
 	return getStatus(eStatus) > 0;
 }
 
-// The ONE write path for every city status, so the HOLDS-crossing announces from exactly one place -- the tick
-// below and every applier alike come through here.
+// Every status crossing announces from here -- the one place, whichever write moved the store. Only a 0-CROSSING is
+// a fact: a status ticking 5 -> 4 moves nothing a consumer gates on.
+static void cityAnnounceStatuses(CvCity& city, const std::vector<CvStatusCrossing>& crossings)
+{
+	for (size_t i = 0; i < crossings.size(); ++i)
+	{
+		const CvStatusCrossing& kCrossing = crossings[i];
+		if (kCrossing.bAdded)
+		{
+			emitCityStatusAdded(city.getID(), city.getOwner(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns);
+		}
+		else
+		{
+			emitCityStatusRemoved(city.getID(), city.getOwner(), kCrossing.iStatus, kCrossing.iSize, 0);
+		}
+		// a sized status moves the city's wellbeing, so its citizens are re-assigned
+		if (kCrossing.iSize != 0)
+		{
+			city.AI_setAssignWorkDirty(true);
+		}
+	}
+}
+
 void CvCity::setStatus(CityStatus eStatus, int iTurns)
 {
 	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
-	const bool bWasHeld = m_aiStatusTurns[eStatus] > 0;
-	m_aiStatusTurns[eStatus] = std::max(0, iTurns);
-	// Only the 0-CROSSING is a fact: a status ticking 5 -> 4 moves nothing a consumer gates on, and the gate IS
-	// `count > 0`. The general rule for every timer-backed fact.
-	if (bWasHeld == (m_aiStatusTurns[eStatus] > 0))
-	{
-		return;
-	}
-	if (m_aiStatusTurns[eStatus] > 0)
-	{
-		emitCityStatusAdded(getID(), getOwner(), (int)eStatus, m_aiStatusTurns[eStatus]);
-	}
-	else
-	{
-		emitCityStatusRemoved(getID(), getOwner(), (int)eStatus, 0);
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.set(eStatus, iTurns, crossings);
+	cityAnnounceStatuses(*this, crossings);
 }
 
 void CvCity::changeStatus(CityStatus eStatus, int iChange)
@@ -8080,16 +8058,33 @@ void CvCity::changeStatus(CityStatus eStatus, int iChange)
 	setStatus(eStatus, getStatus(eStatus) + iChange);
 }
 
+void CvCity::addStatus(CityStatus eStatus, int iSize, int iTurns)
+{
+	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.add(eStatus, iSize, iTurns, crossings);
+	cityAnnounceStatuses(*this, crossings);
+}
+
+int CvCity::getStatusSize(CityStatus eStatus, bool bDebuffs) const
+{
+	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
+	return m_statuses.heldSize(eStatus, bDebuffs);
+}
+
+void CvCity::tickStatus(CityStatus eStatus)
+{
+	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.tick(eStatus, crossings);
+	cityAnnounceStatuses(*this, crossings);
+}
+
 void CvCity::doStatusTurn()
 {
-	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
-	{
-		if (m_aiStatusTurns[iStatus] > 0)
-		{
-			// Through setStatus, so the turn a status runs out announces its expiry like any other crossing.
-			setStatus((CityStatus)iStatus, m_aiStatusTurns[iStatus] - 1);
-		}
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.tickAll(crossings);
+	cityAnnounceStatuses(*this, crossings);
 }
 
 bool CvCity::isWeLoveTheKingDay() const
@@ -13024,7 +13019,6 @@ void CvCity::readBody(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &m_iRevSuccessTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iConscriptAngerTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iDefyResolutionAngerTimer);
-	WRAPPER_READ(wrapper, "CvCity", &m_iHappinessTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iMilitaryHappinessUnits);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraHappiness);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraHealth);
@@ -13048,7 +13042,7 @@ void CvCity::readBody(FDataStreamBase* pStream)
 	// The statuses deserialize WHOLESALE here and LAND through setStatus below, once m_eOwner is off the stream
 	// -- a status fact names the owner like every other city fact. Written straight into the array they would
 	// announce nothing, and every consumer gating on one would read a city that is not held.
-	WRAPPER_READ_ARRAY(wrapper, "CvCity", NUM_CITY_STATUSES, m_aiStatusTurns);
+	STATUS_STORE_READ(wrapper, "CvCity", m_statuses);
 	EVENT_GRANTS_READ(wrapper, "CvCity", m_eventGrants);
 	WRAPPER_READ(wrapper, "CvCity", &m_bCitizensAutomated);
 	WRAPPER_READ(wrapper, "CvCity", &m_bProductionAutomated);
@@ -13184,15 +13178,26 @@ void CvCity::readBody(FDataStreamBase* pStream)
 		}
 		// Culture level carries the city's radius/vicinity footprint with it.
 		setCultureLevelInternal((CultureLevelTypes)iLoadedCultureLevel);
-		// The held STATUSES, landed the same way as the wholesale arrays above: take the deserialized turns,
-		// zero the slot, hand it back to setStatus so the HOLDS-crossing announces from its one write path.
-		for (iI = 0; iI < NUM_CITY_STATUSES; ++iI)
+		// The held STATUSES, landed the same way as the wholesale arrays above: take the deserialized instances out
+		// of the store and hand each back through its write path, so its crossing announces from the one place.
 		{
-			if (m_aiStatusTurns[iI] > 0)
+			std::vector<CvStatusInstance> loadedStatuses;
+			m_statuses.takeInstances(loadedStatuses);
+			for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
 			{
-				const int iLoadedStatusTurns = m_aiStatusTurns[iI];
-				m_aiStatusTurns[iI] = 0;
-				setStatus((CityStatus)iI, iLoadedStatusTurns);
+				const CvStatusInstance& kStatus = loadedStatuses[iStatus];
+				if (kStatus.iStatus < 0 || kStatus.iStatus >= NUM_CITY_STATUSES)
+				{
+					continue;
+				}
+				if (kStatus.iSize == 0)
+				{
+					setStatus((CityStatus)kStatus.iStatus, kStatus.iTurns);
+				}
+				else
+				{
+					addStatus((CityStatus)kStatus.iStatus, kStatus.iSize, kStatus.iTurns);
+				}
 			}
 		}
 		// (No in-read GOVERNMENT-CENTRE emit: the verdict is no longer a deserialized counter but the city's amenity
@@ -13660,7 +13665,6 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvCity", m_iRevSuccessTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iConscriptAngerTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iDefyResolutionAngerTimer);
-	WRAPPER_WRITE(wrapper, "CvCity", m_iHappinessTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iMilitaryHappinessUnits);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraHappiness);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraHealth);
@@ -13680,7 +13684,7 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvCity", m_bBombarded);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bDrafted);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bAirliftTargeted);
-	WRAPPER_WRITE_ARRAY(wrapper, "CvCity", NUM_CITY_STATUSES, m_aiStatusTurns);
+	STATUS_STORE_WRITE(wrapper, "CvCity", m_statuses);
 	EVENT_GRANTS_WRITE(wrapper, "CvCity", m_eventGrants);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bCitizensAutomated);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bProductionAutomated);

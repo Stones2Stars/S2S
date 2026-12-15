@@ -400,7 +400,10 @@ static int eca_durationWorth(const CvTriggerDuration& kDuration, const CvActionC
 	switch (kDuration.timer)
 	{
 	case TRIGGER_TIMER_HAPPY:
-		return iCities * iTurns * 10;
+	{
+		const int iSize = (kDuration.size != NULL) ? CvVerbs::expectedAmount(*kDuration.size, *context.evalCtx) / 100 : 0;
+		return iCities * iTurns * iSize * 10;
+	}
 	case TRIGGER_TIMER_HURRY_ANGER:
 		return -iCities * iTurns * 6 * GC.getHURRY_ANGER_DIVISOR() * CvGameSpeedScale::speedPercent() / 100;
 	case TRIGGER_TIMER_OCCUPATION:

@@ -2,13 +2,16 @@
 #ifndef CV_STATUS_H
 #define CV_STATUS_H
 
+#include "CvInfoKinds.h"   // ModifierFamily -- the family a sized status deposits into
+
 //
 //	STATUS -- an APPLIED COUNTER THAT TICKS DOWN, one enum per SCOPE that carries them.
 //
-//	⚖ THE MODEL (owner): something applies a status, it decrements EVERY TURN, and it is OVER at zero. The scope
-//	owner holds an id -> TURNS-REMAINING dictionary and the gate is simply `count > 0` -- so expiry needs no
-//	second fact, and no per-status named accessor exists (`hasStatus(STATUS_X)` IS the read; a named twin per
-//	status is the per-channel getter shape this rebuild deletes).
+//	⚖ THE MODEL (docs/specs/state.md): a status is a buff or a debuff -- something applies it, it decrements EVERY
+//	TURN, and it is OVER at zero. The scope owner holds its INSTANCES (CvStatusStore below): which status, its size,
+//	and its turns left; the gate is simply "held", so expiry needs no second fact, and no per-status named accessor
+//	exists (`hasStatus(STATUS_X)` IS the read; a named twin per status is the per-channel getter shape this rebuild
+//	deletes).
 //
 //	⚖ IT IS NOT A UNIT CONCEPT -- IT IS A SCOPE ONE (owner). A unit is paralyzed, a PLAYER is in a golden age, a
 //	CITY is celebrating. All three are the same mechanic: applied, ticking, over. So each scope that carries
@@ -103,11 +106,98 @@ enum CityStatus
 	// simply lost, because migrating a transient counter is not worth it for a short-term changeover (owner).
 	// The status STORE itself serializes like every other, so a blackout applied from here on survives a save.
 	CITYSTATUS_POWER_DISABLED,
+	// A happiness buff or debuff of its own size for N turns -- the `happiness` family's timed effect (json §8).
+	CITYSTATUS_HAPPINESS,
 	NUM_CITY_STATUSES
 };
 
 ///<summary>Each CityStatus's authored name (the state.md glossary), index-parallel to the enum.</summary>
-static const char* const CITY_STATUS_NAMES[NUM_CITY_STATUSES] = { "weLoveTheKingDay", "powerDisabled" };
+static const char* const CITY_STATUS_NAMES[NUM_CITY_STATUSES] = { "weLoveTheKingDay", "powerDisabled", "happiness" };
+
+///<summary>The family a sized CityStatus deposits its size into, index-parallel to the enum; MODFAM_NONE for a
+/// status that acts only through what it gates (state.md).</summary>
+static const ModifierFamily CITY_STATUS_FAMILIES[NUM_CITY_STATUSES] = { MODFAM_NONE, MODFAM_NONE, MODFAM_HAPPINESS };
+
+///<summary>One held status (state.md): which status, its size (0 for one that acts only through what it gates), and
+/// the turns it has left.</summary>
+struct CvStatusInstance
+{
+	int iStatus;
+	int iSize;
+	int iTurns;
+};
+
+///<summary>An instance beginning or ending -- the 0-crossing its owner announces as its scope's status fact.</summary>
+struct CvStatusCrossing
+{
+	int iStatus;
+	int iSize;
+	int iTurns;
+	bool bAdded;
+};
+
+///<summary>
+/// The status store every scope holds -- ONE implementation for the unit, the city and the player (state.md).
+/// It keeps the instances and reports each crossing to its owner, which announces it; it never announces itself,
+/// so no owner gains a virtual base. A status of size 0 holds one instance whose turns are set and changed; a sized
+/// status is a new instance per application, so two stay two and each ends on its own.
+///</summary>
+class CvStatusStore
+{
+public:
+	///<summary>The turns left on a status's longest-running instance; 0 when it is not held.</summary>
+	int turns(int iStatus) const;
+	bool holds(int iStatus) const;
+	///<summary>The summed size of a status's held buffs (bDebuffs false) or the summed magnitude of its debuffs.</summary>
+	int heldSize(int iStatus, bool bDebuffs) const;
+	///<summary>Sets the turns of a status's size-0 instance, starting or ending it at the 0-crossing.</summary>
+	void set(int iStatus, int iTurns, std::vector<CvStatusCrossing>& crossings);
+	///<summary>Adds a new instance of a status with a size, for iTurns turns.</summary>
+	void add(int iStatus, int iSize, int iTurns, std::vector<CvStatusCrossing>& crossings);
+	///<summary>Reduces every instance of one status by a turn, ending those that reach zero.</summary>
+	void tick(int iStatus, std::vector<CvStatusCrossing>& crossings);
+	///<summary>Reduces every instance by a turn, ending those that reach zero.</summary>
+	void tickAll(std::vector<CvStatusCrossing>& crossings);
+	///<summary>Moves every instance out, leaving the store empty -- how a loaded store lands back through its owner.</summary>
+	void takeInstances(std::vector<CvStatusInstance>& out);
+	void clear();
+
+	//	Serialization support (the CvEventGrantStore shape: the owner's class name must be a literal at the call site).
+	int count() const;
+	const CvStatusInstance& instance(int iIndex) const;
+	void resize(int iCount);
+	CvStatusInstance& mutableInstance(int iIndex);
+
+private:
+	std::vector<CvStatusInstance> m_instances;
+};
+
+#define STATUS_STORE_READ(wrapper, className, store)                                                      \
+	{                                                                                                     \
+		int iStatusCount = 0;                                                                             \
+		WRAPPER_READ_DECORATED(wrapper, className, &iStatusCount, "StatusCount");                         \
+		(store).resize(iStatusCount);                                                                     \
+		for (int iStatusIndex = 0; iStatusIndex < iStatusCount; iStatusIndex++)                           \
+		{                                                                                                 \
+			CvStatusInstance& kStatus = (store).mutableInstance(iStatusIndex);                            \
+			WRAPPER_READ_DECORATED(wrapper, className, &kStatus.iStatus, "StatusType");                   \
+			WRAPPER_READ_DECORATED(wrapper, className, &kStatus.iSize,   "StatusSize");                   \
+			WRAPPER_READ_DECORATED(wrapper, className, &kStatus.iTurns,  "StatusTurns");                  \
+		}                                                                                                 \
+	}
+
+#define STATUS_STORE_WRITE(wrapper, className, store)                                                     \
+	{                                                                                                     \
+		const int iStatusCount = (store).count();                                                         \
+		WRAPPER_WRITE_DECORATED(wrapper, className, iStatusCount, "StatusCount");                         \
+		for (int iStatusIndex = 0; iStatusIndex < iStatusCount; iStatusIndex++)                           \
+		{                                                                                                 \
+			const CvStatusInstance& kStatus = (store).instance(iStatusIndex);                             \
+			WRAPPER_WRITE_DECORATED(wrapper, className, kStatus.iStatus, "StatusType");                   \
+			WRAPPER_WRITE_DECORATED(wrapper, className, kStatus.iSize,   "StatusSize");                   \
+			WRAPPER_WRITE_DECORATED(wrapper, className, kStatus.iTurns,  "StatusTurns");                  \
+		}                                                                                                 \
+	}
 
 ///<summary>The status an authored name names, at one scope (state.md): the engine reads a `status` grant's name
 /// here when it applies it. -1 for a name that scope does not hold.</summary>

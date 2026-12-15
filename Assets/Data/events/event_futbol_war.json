@@ -24,7 +24,7 @@
       "text": "TXT_KEY_EVENT_FUTBOL_WAR_1",
       "announcement": "TXT_KEY_EVENTWORLD_FUTBOL_WAR_1",
       "grant": { "units": [ { "unit": "UNIT_INFANTRY", "count": 3 } ] },
-      "happiness": { "empire": { "cities": { "duration": 10 } } },
+      "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } },
       "fires": "EVENT_FUTBOL_WAR_OTHER_1"
      },
      {

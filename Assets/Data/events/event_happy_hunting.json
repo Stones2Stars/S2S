@@ -25,7 +25,7 @@
      { "text": "TXT_KEY_EVENT_HAPPY_HUNTING_1", "grant": { "food": { "city": { "flat": 40 } } } },
      {
       "text": "TXT_KEY_EVENT_HAPPY_HUNTING_2",
-      "happiness": { "city": { "duration": 2 } },
+      "happiness": { "city": { "duration": 2, "flat": 1 } },
       "grant": { "food": { "city": { "flat": 100 } }, "gold": { "empire": { "flat": -5 } } }
      }
     ]

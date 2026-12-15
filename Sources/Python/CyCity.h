@@ -303,7 +303,12 @@ public:
 	int getConscriptAngerTimer() const;
 	void changeConscriptAngerTimer(int iChange);
 	void changeDefyResolutionAngerTimer(int iChange);
-	void changeHappinessTimer(int iChange);
+	///<summary>Adds a sized city status (CityStatus) of iSize for iTurns turns.</summary>
+	void addStatus(int /*CityStatus*/ eStatus, int iSize, int iTurns);
+	///<summary>The summed size of a city status's buffs, or with bDebuffs the summed magnitude of its debuffs.</summary>
+	int getStatusSize(int /*CityStatus*/ eStatus, bool bDebuffs) const;
+	///<summary>Takes a turn off every instance of a city status, ending those that reach zero.</summary>
+	void tickStatus(int /*CityStatus*/ eStatus);
 
 	int getFood() const;
 	int getMaxProductionOverflow() const;

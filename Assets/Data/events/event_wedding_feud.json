@@ -49,7 +49,7 @@
         }
        }
       },
-      "happiness": { "empire": { "cities": { "duration": { "value": 30, "enabled": "STATE_RELIGION_IN_CITY" } } } },
+      "happiness": { "empire": { "cities": { "duration": { "value": 30, "enabled": "STATE_RELIGION_IN_CITY" }, "flat": 1 } } },
       "fires": "EVENT_WEDDING_FEUD_OTHER_2"
      },
      {

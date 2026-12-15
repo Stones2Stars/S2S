@@ -36,7 +36,6 @@ public:
 	PromotionTypes getPromotionType() const;
 	BonusTypes getBonusType() const;
 	const CvProperties* getProperties() const;
-	int getHappinessTimer() const;
 	int getReduceAnarchyLength(const CvUnit& kUnit) const;
 	int getChancePerPop() const;
 	bool isKill() const;

@@ -1313,7 +1313,9 @@ class WorldBuilder:
 		pNewCity.changeExtraHealth(pOldCity.getExtraHealth() - pNewCity.getExtraHealth())
 		pNewCity.changeExtraTradeRoutes(pOldCity.getExtraTradeRoutes() - pNewCity.getExtraTradeRoutes())
 		pNewCity.changeGreatPeopleProgress(pOldCity.getGreatPeopleProgress() - pNewCity.getGreatPeopleProgress())
-		pNewCity.changeHappinessTimer(pOldCity.getCountdowns()[CityCountdownKind.COUNTDOWN_HAPPINESS] - pNewCity.getCountdowns()[CityCountdownKind.COUNTDOWN_HAPPINESS])
+		iHappyTurns = pOldCity.getCountdowns()[CityCountdownKind.COUNTDOWN_HAPPINESS]
+		pNewCity.addStatus(CityStatus.CITYSTATUS_HAPPINESS, pOldCity.getStatusSize(CityStatus.CITYSTATUS_HAPPINESS, False), iHappyTurns)
+		pNewCity.addStatus(CityStatus.CITYSTATUS_HAPPINESS, -pOldCity.getStatusSize(CityStatus.CITYSTATUS_HAPPINESS, True), iHappyTurns)
 		pNewCity.changeHurryAngerTimer(pOldCity.getHurryAngerTimer() - pNewCity.getHurryAngerTimer())
 		pNewCity.setAirliftTargeted(pOldCity.isAirliftTargeted())
 		pNewCity.setBombarded(pOldCity.isBombarded())

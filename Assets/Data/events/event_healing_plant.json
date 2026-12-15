@@ -14,7 +14,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_HEALING_PLANT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_HEALING_PLANT_1", "happiness": { "empire": { "cities": { "duration": 10 } } } },
+     { "text": "TXT_KEY_EVENT_HEALING_PLANT_1", "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } },
      {
       "text": "TXT_KEY_EVENT_HEALING_PLANT_2",
       "hurryAnger": { "empire": { "cities": { "duration": 10 } } },

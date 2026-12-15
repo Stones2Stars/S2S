@@ -10,7 +10,7 @@
    "action": {
     "choices": [
      { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_1", "grant": { "gold": { "empire": { "flat": { "min": 400, "max": 1900 } } } } },
-     { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_2", "happiness": { "city": { "duration": 20 } } }
+     { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_2", "happiness": { "city": { "duration": 20, "flat": 1 } } }
     ]
    }
   }

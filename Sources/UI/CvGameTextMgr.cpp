@@ -5542,11 +5542,14 @@ void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTr
 		switch (kDuration.timer)
 		{
 		case TRIGGER_TIMER_HAPPY:
+		{
+			const int iSize = (kDuration.size != NULL) ? CvVerbs::expectedAmount(*kDuration.size, ec) / 100 : 0;
 			szBuffer.append(NEWLINE);
 			szBuffer.append(bInCity
-				? gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", GC.getTEMP_HAPPY(), iTurns, pCity->getNameKey())
-				: gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY", GC.getTEMP_HAPPY(), iTurns));
+				? gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", iSize, iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY", iSize, iTurns));
 			break;
+		}
 		case TRIGGER_TIMER_HURRY_ANGER:
 			szBuffer.append(NEWLINE);
 			szBuffer.append(bInCity

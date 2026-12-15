@@ -1606,10 +1606,8 @@ protected:
 	int m_iKamikazePercent;
 	int m_iBaseCombat100;
 	DirectionTypes m_eFacingDirection;
-	// UnitStatus -> TURNS REMAINING. Dense over the hand-maintained enum, which IS the dictionary while
-	// the key set is fixed and small -- and it serializes under ONE named array tag rather than repeated
-	// per-entry tags. It becomes a real id-keyed map if/when statuses become load-minted STATUS_* infos.
-	int m_aiStatusTurns[NUM_UNIT_STATUSES];
+	// The unit's held statuses (Engine/CvStatus.h), keyed by UnitStatus.
+	CvStatusStore m_statuses;
 
 	bool m_bCanRespawn;
 	bool m_bSurvivor;

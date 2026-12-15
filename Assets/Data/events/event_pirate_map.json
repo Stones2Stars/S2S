@@ -26,7 +26,7 @@
      {
       "text": "TXT_KEY_EVENT_PIRATE_MAP_2",
       "grant": { "gold": { "empire": { "flat": -500 } } },
-      "happiness": { "city": { "duration": 3 } }
+      "happiness": { "city": { "duration": 3, "flat": 1 } }
      },
      {
       "text": "TXT_KEY_EVENT_PIRATE_MAP_3",

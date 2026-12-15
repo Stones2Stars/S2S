@@ -2505,7 +2505,7 @@ class CvEventManager:
 					CyPlayer = GC.getPlayer(iPlayer)
 					if CyPlayer.getTeam() == iDefender:
 						for CyCity in CyPlayer.cities():
-							CyCity.changeHappinessTimer(10)
+							CyCity.addStatus(CityStatus.CITYSTATUS_HAPPINESS, 1, 10)
 							CyUnit = CyPlayer.createUnit(CyCity.getConscriptUnit(), CyCity.getX(), CyCity.getY(), UnitAITypes.NO_UNITAI, DirectionTypes.NO_DIRECTION)
 							CyCity.addProductionExperience(CyUnit, True)
 

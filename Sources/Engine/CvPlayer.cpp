@@ -1015,10 +1015,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_iGold = 0;
 	m_iGoldPerTurn = 0;
 	m_iAdvancedStartPoints = -1;
-	for (int iStatus = 0; iStatus < NUM_PLAYER_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = 0;
-	}
+	m_statuses.clear();
 	m_iNumUnitGoldenAges = 0;
 	m_iStrikeTurns = 0;
 	m_iMaxAnarchyTurns = 0;
@@ -8799,7 +8796,7 @@ void CvPlayer::changeAdvancedStartPoints(int iChange)
 int CvPlayer::getStatus(PlayerStatus eStatus) const
 {
 	FASSERT_BOUNDS(0, NUM_PLAYER_STATUSES, eStatus);
-	return m_aiStatusTurns[eStatus];
+	return m_statuses.turns(eStatus);
 }
 
 bool CvPlayer::hasStatus(PlayerStatus eStatus) const
@@ -8810,28 +8807,28 @@ bool CvPlayer::hasStatus(PlayerStatus eStatus) const
 void CvPlayer::setStatus(PlayerStatus eStatus, int iTurns)
 {
 	FASSERT_BOUNDS(0, NUM_PLAYER_STATUSES, eStatus);
-	const int iOldTurns = m_aiStatusTurns[eStatus];
-	m_aiStatusTurns[eStatus] = std::max(0, iTurns);
-	if (iOldTurns == m_aiStatusTurns[eStatus])
+	if (getStatus(eStatus) == std::max(0, iTurns))
 	{
 		return;
 	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.set(eStatus, iTurns, crossings);
 	// the cooldowns' "wait N more turns" reads the count itself, so every change repaints it
 	if (getID() == GC.getGame().getActivePlayer())
 	{
 		gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
 	}
-	if ((iOldTurns > 0) == (m_aiStatusTurns[eStatus] > 0))
+	for (size_t i = 0; i < crossings.size(); ++i)
 	{
-		return;
-	}
-	if (m_aiStatusTurns[eStatus] > 0)
-	{
-		emitEmpireStatusAdded(getID(), (int)eStatus, m_aiStatusTurns[eStatus]);
-	}
-	else
-	{
-		emitEmpireStatusRemoved(getID(), (int)eStatus, 0);
+		const CvStatusCrossing& kCrossing = crossings[i];
+		if (kCrossing.bAdded)
+		{
+			emitEmpireStatusAdded(getID(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns);
+		}
+		else
+		{
+			emitEmpireStatusRemoved(getID(), kCrossing.iStatus, kCrossing.iSize, 0);
+		}
 	}
 }
 
@@ -16799,7 +16796,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGoldPerTurn);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iAdvancedStartPoints);
 		// The statuses deserialize WHOLESALE here and LAND through setStatus below, once the team is known.
-		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_PLAYER_STATUSES, m_aiStatusTurns);
+		STATUS_STORE_READ(wrapper, "CvPlayer", m_statuses);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNumUnitGoldenAges);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStrikeTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iMaxAnarchyTurns);
@@ -16919,12 +16916,18 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		setCurrentEraInternal((EraTypes)iLoadedCurrentEra);
 		setLastStateReligionInternal((ReligionTypes)iLoadedLastStateReligion);
 		// A save can be taken mid-golden-age or mid-revolution: each status deserialized WHOLESALE earlier in this
-		// read, so take its loaded turns, zero the slot, and hand it back to setStatus for its on/off crossing.
-		for (int iStatus = 0; iStatus < NUM_PLAYER_STATUSES; ++iStatus)
+		// read, so take the loaded instances out and hand each back to setStatus for its on/off crossing.
 		{
-			const int iLoadedStatusTurns = m_aiStatusTurns[iStatus];
-			m_aiStatusTurns[iStatus] = 0;
-			setStatus((PlayerStatus)iStatus, iLoadedStatusTurns);
+			std::vector<CvStatusInstance> loadedStatuses;
+			m_statuses.takeInstances(loadedStatuses);
+			for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
+			{
+				const CvStatusInstance& kStatus = loadedStatuses[iStatus];
+				if (kStatus.iStatus >= 0 && kStatus.iStatus < NUM_PLAYER_STATUSES)
+				{
+					setStatus((PlayerStatus)kStatus.iStatus, kStatus.iTurns);
+				}
+			}
 		}
 		// makeNukesValid is already commit + announce with no effects of its own, so the load calls it directly.
 		// It guards on the RAW member, so an empire that HAS nuke availability under the no-nukes policy
@@ -18081,7 +18084,7 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iTotalLandScored);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGoldPerTurn);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iAdvancedStartPoints);
-		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_PLAYER_STATUSES, m_aiStatusTurns);
+		STATUS_STORE_WRITE(wrapper, "CvPlayer", m_statuses);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNumUnitGoldenAges);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStrikeTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iMaxAnarchyTurns);

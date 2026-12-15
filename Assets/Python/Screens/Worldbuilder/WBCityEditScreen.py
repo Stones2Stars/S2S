@@ -512,9 +512,10 @@ class WBCityEditScreen:
 
 		elif inputClass.getFunctionName().find("CityTemporaryHappy") > -1:
 			if inputClass.getData1() == 1030:
-				pCity.changeHappinessTimer(iChange)
+				pCity.addStatus(CityStatus.CITYSTATUS_HAPPINESS, 1, iChange)
 			elif inputClass.getData1() == 1031:
-				pCity.changeHappinessTimer(- min(iChange, pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_HAPPINESS]))
+				for i in xrange(iChange):
+					pCity.tickStatus(CityStatus.CITYSTATUS_HAPPINESS)
 			self.placeStats()
 
 		elif inputClass.getFunctionName() == "WBCityProduction":

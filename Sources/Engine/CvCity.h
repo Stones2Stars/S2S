@@ -431,7 +431,6 @@ public:
 		int vassalHappiness;
 		int militaryHappiness;
 		int celebrityHappiness;
-		int happinessTimer;
 		int eventGrantedHappiness;
 		bool noUnhappiness;
 		int overcrowdingPercentAnger;
@@ -738,9 +737,6 @@ public:
 	int getDefyResolutionAngerTimer() const;
 	void changeDefyResolutionAngerTimer(int iChange);
 	int flatDefyResolutionAngerLength() const;
-
-	int getHappinessTimer() const;
-	void changeHappinessTimer(int iChange);
 
 	bool isNoUnhappiness() const;
 
@@ -1059,6 +1055,13 @@ public:
 	bool hasStatus(CityStatus eStatus) const;
 	void setStatus(CityStatus eStatus, int iTurns);
 	void changeStatus(CityStatus eStatus, int iChange);
+	///<summary>Adds a sized status for iTurns turns -- a buff or debuff of its own size, a new instance beside any
+	/// other of the same status (state.md).</summary>
+	void addStatus(CityStatus eStatus, int iSize, int iTurns);
+	///<summary>The summed size of a sized status's held buffs, or with bDebuffs the summed magnitude of its debuffs.</summary>
+	int getStatusSize(CityStatus eStatus, bool bDebuffs) const;
+	///<summary>Takes a turn off every instance of one status, ending those that reach zero.</summary>
+	void tickStatus(CityStatus eStatus);
 	void doStatusTurn();
 
 	bool isCitizensAutomated() const;
@@ -1696,7 +1699,6 @@ protected:
 	int m_iRevSuccessTimer;
 	int m_iConscriptAngerTimer;
 	int m_iDefyResolutionAngerTimer;
-	int m_iHappinessTimer;
 	int m_iMilitaryHappinessUnits;
 	int m_iExtraHappiness;
 	int m_iExtraHealth;
@@ -1756,9 +1758,8 @@ protected:
 	bool m_bBombarded;
 	bool m_bDrafted;
 	bool m_bAirliftTargeted;
-	// CityStatus -> TURNS REMAINING. Replaces the hand-named WLTKD bool: WLTKD is a ONE-TURN status re-applied
-	// each turn while its conditions hold, so the bool was its legacy shape (state.md).
-	int m_aiStatusTurns[NUM_CITY_STATUSES];
+	// The city's held statuses (Engine/CvStatus.h), keyed by CityStatus.
+	CvStatusStore m_statuses;
 	bool m_bCitizensAutomated;
 	bool m_bProductionAutomated;
 	bool m_bWallOverride;

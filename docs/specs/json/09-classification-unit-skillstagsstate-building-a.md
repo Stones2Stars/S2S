@@ -218,7 +218,7 @@ restricts nothing and is one. The question is whose property it is, never who is
   > `collateral` `{ damage, limit, maxUnits? }` as a one-shot damages the units on the plot it lands on as a siege
   > unit's or a nuke's collateral does — `damage` percent, never past `limit`, all units when `maxUnits` is absent;
   > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { <scope>: { "duration": N } }`**, N turns, landing on
-  > the object of its scope in the context: `happiness: { "city": { "duration": 5 } }` is happy turns, `hurryAnger`
+  > the object of its scope in the context: `happiness: { "city": { "duration": 5, "flat": 1 } }` is +1 happiness for 5 turns, `hurryAnger`
   > hurry anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes.
   > ⚖ **A timed effect is a STATUS — a buff or a debuff — on the object it lands on
   > ([state.md](../state.md)), and a magnitude beside the `duration` is that status's size, never a lasting

@@ -95,12 +95,10 @@ gold, and the amounts gold, research, food, production, culture and population),
 `spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
 deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
 on a building, a city or the empire, inflation, free civilian upkeep).
-- A `flat` beside a `duration` is the timed effect's size ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)),
-  but the happiness timer gives the fixed `TEMP_HAPPY` and the parse reports the `flat` unread (Earth Day,
-  Treasury Plundered).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
 - The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
+- Game speed: nothing in the grant path scales an amount or a timed effect's turns yet (the disposition below).
 - Lost at Sea authors `destroy: self` with a condition naming only ocean terrain, so it involves no unit for `self`
   to be.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
@@ -191,9 +189,9 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)), never a condition.
 - Legacy `ClearEvents` is not authored. Of its 51 uses, 45 close a quest, which its `success` trigger already does,
   and 6 disarm a comeback, which the occurrence count replaces.
-- An event's amounts scale with game speed in the engine at grant time, as an outcome's do
-  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); no event authors it. Legacy scaled
-  only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too.
+- An event's amounts, and the turns of its timed effects, scale with game speed in the engine at grant time, as an
+  outcome's do ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); no event authors
+  it. Legacy scaled only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too.
 
 ## Defects found on the way
 - Oil's condition asks for hills (`HAS_HILLS`) while `BONUS_OIL` places on flatlands only, so the place it

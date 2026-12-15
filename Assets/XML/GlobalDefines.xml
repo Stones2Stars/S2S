@@ -917,10 +917,6 @@
 		<iDefineIntVal>20</iDefineIntVal>
 	</Define>
 	<Define>
-		<DefineName>TEMP_HAPPY</DefineName>
-		<iDefineIntVal>1</iDefineIntVal>
-	</Define>
-	<Define>
 		<DefineName>BASE_WAR_WEARINESS_MULTIPLIER</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>
 	</Define>

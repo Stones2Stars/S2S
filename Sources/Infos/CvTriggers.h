@@ -181,11 +181,13 @@ enum CvTriggerTimer
 class CvTriggerDuration
 {
 public:
-	CvTriggerDuration(CvTriggerTimer eTimer, bool bEveryCity, CvModEntry* pEntry) : timer(eTimer), everyCity(bEveryCity), entry(pEntry) {}
+	CvTriggerDuration(CvTriggerTimer eTimer, bool bEveryCity, CvModEntry* pEntry, CvModEntry* pSize)
+		: timer(eTimer), everyCity(bEveryCity), entry(pEntry), size(pSize) {}
 	~CvTriggerDuration();
 	CvTriggerTimer timer;
 	bool everyCity;
-	CvModEntry* entry;   // owned; the turns, ×100
+	CvModEntry* entry;   // owned; the turns
+	CvModEntry* size;    // owned; the status's size -- the `flat` beside the duration (json §8) -- or NULL when it has none
 private:
 	CvTriggerDuration(const CvTriggerDuration&);              // noncopyable -- owns its entry
 	CvTriggerDuration& operator=(const CvTriggerDuration&);
@@ -318,6 +320,8 @@ public:
 	///<summary>The turns a timer runs as authored, for a text or a valuation: its first entry with no condition and
 	/// no `per`, 0 when there is none.</summary>
 	int durationTurns(CvTriggerTimer eTimer) const;
+	///<summary>The size of that same timed status as authored (json §8), 0 when it has none.</summary>
+	int durationSize(CvTriggerTimer eTimer) const;
 
 private:
 	CvTriggerAction(const CvTriggerAction&);            // noncopyable -- owns the promotions + the nested grant

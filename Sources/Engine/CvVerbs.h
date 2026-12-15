@@ -50,6 +50,7 @@ struct CvActionReport
 	int buildings;
 	int occupationReduced;
 	int happinessTurns;
+	int happinessSize;                           // the size of the happiness status it added
 	int healed;                                  // units set to full health
 	bool terraformed;
 	bool founded;
@@ -65,7 +66,7 @@ struct CvActionReport
 	///<summary>The city `destroy: self` names when the city is the object the action happens on. It is not
 	/// destroyed here: the caller disbands it once nothing it still does reads the city.</summary>
 	CvCity* selfCity;
-	CvActionReport() : buildings(0), occupationReduced(0), happinessTurns(0), healed(0), terraformed(false),
+	CvActionReport() : buildings(0), occupationReduced(0), happinessTurns(0), happinessSize(0), healed(0), terraformed(false),
 		founded(false), destroyedSelf(false), destroyed(0), collateralHit(0), relations(0), spread(0), deposited(0),
 		granted(0), timers(0), unapplied(0), selfCity(NULL) {}
 };

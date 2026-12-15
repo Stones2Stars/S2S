@@ -18,7 +18,7 @@
      {
       "text": "TXT_KEY_EVENT_WIZE_COUNCIL_2",
       "occupationTime": { "city": { "duration": 2 } },
-      "happiness": { "city": { "duration": -50 } },
+      "happiness": { "city": { "duration": 50, "flat": -1 } },
       "culture": { "city": { "buildings": { "BUILDING_ELDER_COUNCIL": { "flat": 1 } } } },
       "research": { "city": { "buildings": { "BUILDING_ELDER_COUNCIL": { "flat": 1 } } } }
      }

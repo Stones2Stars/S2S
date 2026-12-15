@@ -17,7 +17,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_COMMUNITY_BOND",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_COMMUNITY_BOND_1", "grant": { "culture": { "city": { "flat": 130 } } }, "happiness": { "city": { "duration": 5 } } }
+     { "text": "TXT_KEY_EVENT_COMMUNITY_BOND_1", "grant": { "culture": { "city": { "flat": 130 } } }, "happiness": { "city": { "duration": 5, "flat": 1 } } }
     ]
    }
   }

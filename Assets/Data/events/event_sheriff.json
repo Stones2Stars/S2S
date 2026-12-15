@@ -19,12 +19,12 @@
      {
       "text": "TXT_KEY_EVENT_SHERIFF_2",
       "grant": { "gold": { "empire": { "flat": -250 } } },
-      "happiness": { "city": { "duration": 5 } }
+      "happiness": { "city": { "duration": 5, "flat": 1 } }
      },
      {
       "text": "TXT_KEY_EVENT_SHERIFF_3",
       "grant": { "gold": { "empire": { "flat": { "min": -1100, "max": -100 } } } },
-      "happiness": { "city": { "duration": 30 } }
+      "happiness": { "city": { "duration": 30, "flat": 1 } }
      },
      {
       "text": "TXT_KEY_EVENT_SHERIFF_4",

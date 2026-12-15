@@ -16,7 +16,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_HARRY_POTTER",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_HARRY_POTTER_1", "happiness": { "empire": { "cities": { "duration": 30 } } } },
+     { "text": "TXT_KEY_EVENT_HARRY_POTTER_1", "happiness": { "empire": { "cities": { "duration": 30, "flat": 1 } } } },
      {
       "text": "TXT_KEY_EVENT_HARRY_POTTER_2",
       "grant": { "buildings": { "empire": { "cities": [ "BUILDING_LIBRARY" ] } } },

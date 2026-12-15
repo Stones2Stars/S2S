@@ -18,7 +18,7 @@
      {
       "text": "TXT_KEY_EVENT_CORRUPT_SENATE_2",
       "grant": { "gold": { "empire": { "flat": -250 } } },
-      "happiness": { "empire": { "cities": { "duration": 5 } } }
+      "happiness": { "empire": { "cities": { "duration": 5, "flat": 1 } } }
      }
     ]
    }

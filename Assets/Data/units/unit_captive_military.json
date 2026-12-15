@@ -431,55 +431,55 @@
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 1 } },
+      "happiness": { "city": { "duration": 1, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 3 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_ALTER_I", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 2 } },
+      "happiness": { "city": { "duration": 2, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 6 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_ALTER_II", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 3 } },
+      "happiness": { "city": { "duration": 3, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 2 } },
+      "happiness": { "city": { "duration": 2, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 6 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID_ALTER_I", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 4 } },
+      "happiness": { "city": { "duration": 4, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_DRUID_ALTER_II", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 6 } },
+      "happiness": { "city": { "duration": 6, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 24 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 2 } },
+      "happiness": { "city": { "duration": 2, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 6 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN_ALTER_I", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 4 } },
+      "happiness": { "city": { "duration": 4, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 12 } } }
      },
      {
       "requires": { "outcome": "OUTCOME_SACRIFICE_CAPTIVE_MESOAMERICAN_ALTER_II", "plot": "IS_OWNED" },
       "chance": 100,
-      "happiness": { "city": { "duration": 6 } },
+      "happiness": { "city": { "duration": 6, "flat": 1 } },
       "grant": { "culture": { "city": { "flat": 24 } } }
      }
     ]

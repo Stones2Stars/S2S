@@ -794,10 +794,7 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_iExperiencePercent = 0;
 	m_iKamikazePercent = 0;
 	m_eFacingDirection = DIRECTION_SOUTH;
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = 0;
-	}
+	m_statuses.clear();
 
 	m_bCanRespawn = false; // Koshling - intentionally not saved - m_bCanrespawn should never persist in saves
 	// as it is used only within a combat round and set upon unit death IF the unit has outstanding oneUpCount.
@@ -1026,10 +1023,7 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	m_iExperiencePercent = other.m_iExperiencePercent;
 	m_iKamikazePercent = other.m_iKamikazePercent;
 	m_eFacingDirection = other.m_eFacingDirection;
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = other.m_aiStatusTurns[iStatus];
-	}
+	m_statuses = other.m_statuses;
 	m_bCanRespawn = other.m_bCanRespawn;
 	m_bSurvivor = other.m_bSurvivor;
 	m_bMadeAttack = other.m_bMadeAttack;
@@ -15626,7 +15620,7 @@ void CvUnit::rotateFacingDirectionCounterClockwise()
 int CvUnit::getStatus(UnitStatus eStatus) const
 {
 	FASSERT_BOUNDS(0, NUM_UNIT_STATUSES, eStatus);
-	return m_aiStatusTurns[eStatus];
+	return m_statuses.turns(eStatus);
 }
 
 // The gate IS the counter: held while there are turns left. There is no separate present/absent plane, so
@@ -15636,28 +15630,31 @@ bool CvUnit::hasStatus(UnitStatus eStatus) const
 	return getStatus(eStatus) > 0;
 }
 
-// The ONE write path for every unit status, so the HOLDS-crossing announces from exactly one place -- the tick
-// below, the load, and every applier alike come through here.
+// Every status crossing announces from here -- the one place, whichever write moved the store. Only a 0-CROSSING is
+// a fact: a status ticking 5 -> 4 moves nothing a consumer gates on.
+static void unitAnnounceStatuses(const CvUnit& unit, const std::vector<CvStatusCrossing>& crossings)
+{
+	const int iPlotNum = (unit.plot() != NULL) ? GC.getMap().plotNum(unit.getX(), unit.getY()) : -1;
+	for (size_t i = 0; i < crossings.size(); ++i)
+	{
+		const CvStatusCrossing& kCrossing = crossings[i];
+		if (kCrossing.bAdded)
+		{
+			emitUnitStatusAdded(unit.getID(), (int)unit.getOwner(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns, iPlotNum);
+		}
+		else
+		{
+			emitUnitStatusRemoved(unit.getID(), (int)unit.getOwner(), kCrossing.iStatus, kCrossing.iSize, 0, iPlotNum);
+		}
+	}
+}
+
 void CvUnit::setStatus(UnitStatus eStatus, int iTurns)
 {
 	FASSERT_BOUNDS(0, NUM_UNIT_STATUSES, eStatus);
-	const bool bWasHeld = m_aiStatusTurns[eStatus] > 0;
-	m_aiStatusTurns[eStatus] = std::max(0, iTurns);
-	// Only the 0-CROSSING is a fact: a status ticking 5 -> 4 moves nothing a consumer gates on, and the gate IS
-	// `count > 0`. The general rule for every timer-backed fact.
-	if (bWasHeld == (m_aiStatusTurns[eStatus] > 0))
-	{
-		return;
-	}
-	const int iPlotNum = (plot() != NULL) ? GC.getMap().plotNum(getX(), getY()) : -1;
-	if (m_aiStatusTurns[eStatus] > 0)
-	{
-		emitUnitStatusAdded(getID(), (int)getOwner(), (int)eStatus, m_aiStatusTurns[eStatus], iPlotNum);
-	}
-	else
-	{
-		emitUnitStatusRemoved(getID(), (int)getOwner(), (int)eStatus, 0, iPlotNum);
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.set(eStatus, iTurns, crossings);
+	unitAnnounceStatuses(*this, crossings);
 }
 
 void CvUnit::changeStatus(UnitStatus eStatus, int iChange)
@@ -15668,14 +15665,9 @@ void CvUnit::changeStatus(UnitStatus eStatus, int iChange)
 // One tick per turn for every held status; a status reaching zero is simply no longer held.
 void CvUnit::doStatusTurn()
 {
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
-	{
-		if (m_aiStatusTurns[iStatus] > 0)
-		{
-			// Through setStatus, so the turn a status runs out announces its expiry like any other crossing.
-			setStatus((UnitStatus)iStatus, m_aiStatusTurns[iStatus] - 1);
-		}
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.tickAll(crossings);
+	unitAnnounceStatuses(*this, crossings);
 }
 
 
@@ -18459,17 +18451,20 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_transportUnit.iID);
 
 	WRAPPER_READ_ARRAY(wrapper, "CvUnit", NUM_DOMAIN_TYPES, m_aiExtraDomainModifier);
-	// The statuses deserialize WHOLESALE, then LAND through setStatus: take the loaded turns, zero the slot, hand
-	// it back to the one write path so the HOLDS-crossing announces. Written straight into the array they would
-	// announce nothing and every consumer gating on one would read a unit that is not held.
-	WRAPPER_READ_ARRAY(wrapper, "CvUnit", NUM_UNIT_STATUSES, m_aiStatusTurns);
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
+	// The statuses deserialize WHOLESALE, then LAND through the one write path, so each crossing announces. Left
+	// in the store as read they would announce nothing and every consumer gating on one would read a unit that is
+	// not held. A unit's statuses carry no size.
+	STATUS_STORE_READ(wrapper, "CvUnit", m_statuses);
 	{
-		if (m_aiStatusTurns[iStatus] > 0)
+		std::vector<CvStatusInstance> loadedStatuses;
+		m_statuses.takeInstances(loadedStatuses);
+		for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
 		{
-			const int iLoadedStatusTurns = m_aiStatusTurns[iStatus];
-			m_aiStatusTurns[iStatus] = 0;
-			setStatus((UnitStatus)iStatus, iLoadedStatusTurns);
+			const CvStatusInstance& kStatus = loadedStatuses[iStatus];
+			if (kStatus.iStatus >= 0 && kStatus.iStatus < NUM_UNIT_STATUSES)
+			{
+				setStatus((UnitStatus)kStatus.iStatus, kStatus.iTurns);
+			}
 		}
 	}
 
@@ -19141,7 +19136,7 @@ void CvUnit::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvUnit", m_transportUnit.iID);
 
 	WRAPPER_WRITE_ARRAY(wrapper, "CvUnit", NUM_DOMAIN_TYPES, m_aiExtraDomainModifier);
-	WRAPPER_WRITE_ARRAY(wrapper, "CvUnit", NUM_UNIT_STATUSES, m_aiStatusTurns);
+	STATUS_STORE_WRITE(wrapper, "CvUnit", m_statuses);
 
 	WRAPPER_WRITE_STRING(wrapper, "CvUnit", m_szName);
 	WRAPPER_WRITE_STRING(wrapper, "CvUnit", m_szUniqueNameKey);

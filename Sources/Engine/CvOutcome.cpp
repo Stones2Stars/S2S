@@ -220,11 +220,6 @@ const CvProperties* CvOutcome::getProperties() const
 	return &m_Properties;
 }
 
-int CvOutcome::getHappinessTimer() const
-{
-	return m_action.durationTurns(TRIGGER_TIMER_HAPPY);
-}
-
 int CvOutcome::getReduceAnarchyLength(const CvUnit&) const
 {
 	return m_action.reduceOccupation;
@@ -689,7 +684,7 @@ bool CvOutcome::execute(CvUnit &kUnit, PlayerTypes eDefeatedUnitPlayer, UnitType
 		if (report.happinessTurns != 0)
 		{
 			szBuffer.append(L" ");
-			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", GC.getTEMP_HAPPY(), report.happinessTurns));
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", report.happinessSize, report.happinessTurns));
 		}
 		if (report.occupationReduced)
 		{
@@ -833,7 +828,7 @@ int CvOutcome::AI_getValueInPlot(const CvUnit &kUnit, const CvPlot &kPlot, bool 
 			{
 				if (pCity->netHappiness(1) < 0)
 				{
-					iValue += m_action.durationTurns(TRIGGER_TIMER_HAPPY) * 10;
+					iValue += m_action.durationTurns(TRIGGER_TIMER_HAPPY) * m_action.durationSize(TRIGGER_TIMER_HAPPY) * 10;
 				}
 			}
 
@@ -1000,9 +995,9 @@ void CvOutcome::buildDisplayString(CvWStringBuffer &szBuffer, const CvUnit& kUni
 
 		if (m_action.durationTurns(TRIGGER_TIMER_HAPPY) != 0)
 		{
-			const int iHappy = GC.getTEMP_HAPPY();
 			szBuffer.append(L" ");
-			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", iHappy, m_action.durationTurns(TRIGGER_TIMER_HAPPY)));
+			szBuffer.append(gDLL->getText("TXT_KEY_OUTCOME_TEMP_HAPPY", m_action.durationSize(TRIGGER_TIMER_HAPPY),
+				m_action.durationTurns(TRIGGER_TIMER_HAPPY)));
 		}
 
 		if (m_action.reduceOccupation > 0)
@@ -1105,6 +1100,7 @@ void CvOutcome::getCheckSum(uint32_t& iSum) const
 		}
 	}
 	CheckSum(iSum, m_action.durationTurns(TRIGGER_TIMER_HAPPY));
+	CheckSum(iSum, m_action.durationSize(TRIGGER_TIMER_HAPPY));
 	CheckSum(iSum, m_action.reduceOccupation);
 	m_Properties.getCheckSum(iSum);
 	CheckSumC(iSum, m_szPythonCallback);

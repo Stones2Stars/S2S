@@ -24,7 +24,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_IMPEACHMENT",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_IMPEACHMENT_1", "happiness": { "empire": { "cities": { "duration": 20 } } } },
+     { "text": "TXT_KEY_EVENT_IMPEACHMENT_1", "happiness": { "empire": { "cities": { "duration": 20, "flat": 1 } } } },
      {
       "text": "TXT_KEY_EVENT_IMPEACHMENT_2",
       "grant": { "gold": { "empire": { "flat": -500 } } },

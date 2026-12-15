@@ -28,7 +28,7 @@
        "gold": { "empire": { "flat": { "min": -500, "max": -250 } } },
        "culture": { "city": { "flat": 500 } }
       },
-      "happiness": { "city": { "duration": 30 } }
+      "happiness": { "city": { "duration": 30, "flat": 1 } }
      },
      {
       "text": "TXT_KEY_EVENT_IDITAROD_3",

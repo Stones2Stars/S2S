@@ -2335,6 +2335,33 @@ namespace
 				}
 				break;
 			}
+			// A SIZED city status is a deposit (docs/specs/state.md): its size folds into the city's flat package in
+			// its family while it holds -- applied as it starts, withdrawn as it ends. A wellbeing size below zero
+			// routes to the opposing channel, as every wellbeing deposit does at fill.
+			case SEVT_CITY_STATUS_ADDED:
+			case SEVT_CITY_STATUS_REMOVED:
+			{
+				const CvCity* pCity = mc_city(pPlayer, kEvent.iSrcLoc);
+				if (pCity == NULL || kEvent.iA == 0 || kEvent.iType < 0 || kEvent.iType >= NUM_CITY_STATUSES
+				|| CITY_STATUS_FAMILIES[kEvent.iType] == MODFAM_NONE)
+				{
+					break;
+				}
+				int iChannel = CascadeChannelRegistry::channelLookup(CITY_STATUS_FAMILIES[kEvent.iType], (int)CHANNEL_AMOUNT, -1);
+				int64_t iValue = 100 * (int64_t)kEvent.iA;
+				const int iTwin = CascadeChannelRegistry::wellbeingTwin(iChannel);
+				if (iValue < 0 && iTwin >= 0)
+				{
+					iChannel = iTwin;
+					iValue = -iValue;
+				}
+				if (iChannel >= 0)
+				{
+					pCity->getBuildingYields().applyFlat(iChannel,
+						kEvent.iEventId == SEVT_CITY_STATUS_ADDED ? iValue : -iValue);
+				}
+				break;
+			}
 			// The PRESENCE happenings -- re-resolve everything CONDITIONED on holding this building. Both
 			// directions do the same work here and that is not the fact being non-specific: a condition atom
 			// naming the building is re-resolved against CURRENT state either way, so the direction is genuinely

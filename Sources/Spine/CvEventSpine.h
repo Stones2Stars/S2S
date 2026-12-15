@@ -976,10 +976,10 @@ void emitCityPowerAdded(int iCity, int iOwner);
 void emitCityPowerRemoved(int iCity, int iOwner);
 // A STATUS crossing. Call at the derived CROSSING only -- a status ticks down every turn, and a per-decrement emit
 // would announce a fact that did not change.
-void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iTurns);
-void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iTurns);
-void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot);
-void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot);
+void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iSize, int iTurns);
+void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iSize, int iTurns);
+void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot);
+void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot);
 // The city's amenity fold crossing 0 <-> non-zero on ONE key (SEVT_CITY_AMENITY_ADDED / _REMOVED above).
 // Government centre and fresh water ride this; POWER does not -- it announces the GATED verdict instead.
 void emitCityAmenityAdded(int iCity, int iOwner, int iAmenity, int iCount);
@@ -1064,8 +1064,8 @@ void emitEmpireHeritageRemoved(int iPlayer, int iHeritage);
 void emitEmpireStateReligionAdded(int iPlayer, int iReligion);
 void emitEmpireStateReligionRemoved(int iPlayer, int iReligion);
 ///<summary>A player status's 0-crossing (Engine/CvStatus.h), from CvPlayer::setStatus.</summary>
-void emitEmpireStatusAdded(int iPlayer, int iStatus, int iTurns);
-void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iTurns);
+void emitEmpireStatusAdded(int iPlayer, int iStatus, int iSize, int iTurns);
+void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iSize, int iTurns);
 void emitEmpireRebelAdded(int iPlayer);
 void emitEmpireRebelRemoved(int iPlayer);
 void emitEmpireModderOptionAdded(int iPlayer, int iOption, int iValue);

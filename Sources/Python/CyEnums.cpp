@@ -152,6 +152,13 @@ void CyEnums::pythonPublish()
 		.value("PLAYERSTATUS_CONVERSION_COOLDOWN", PLAYERSTATUS_CONVERSION_COOLDOWN)
 		;
 
+	// The CITY STATUS vocabulary -- what CyCity.addStatus / getStatusSize / tickStatus are indexed by.
+	python::enum_<CityStatus>("CityStatus")
+		.value("CITYSTATUS_WE_LOVE_THE_KING_DAY", CITYSTATUS_WE_LOVE_THE_KING_DAY)
+		.value("CITYSTATUS_POWER_DISABLED", CITYSTATUS_POWER_DISABLED)
+		.value("CITYSTATUS_HAPPINESS", CITYSTATUS_HAPPINESS)
+		;
+
 	python::enum_<CvCascScope>("CascScope")
 		.value("CASC_SCOPE_WORLD",  CASC_SCOPE_WORLD)
 		.value("CASC_SCOPE_TEAM",   CASC_SCOPE_TEAM)

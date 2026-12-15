@@ -17,7 +17,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CONTROVERSIAL_PHILOSOPHER",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_1", "happiness": { "empire": { "cities": { "duration": 15 } } } },
+     { "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_1", "happiness": { "empire": { "cities": { "duration": 15, "flat": 1 } } } },
      {
       "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_2",
       "happiness": { "city": { "flat": -2 } },

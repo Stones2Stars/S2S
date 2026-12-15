@@ -1709,7 +1709,7 @@ protected:
 	int64_t m_iGold;
 	int m_iGoldPerTurn;
 	int m_iAdvancedStartPoints;
-	int m_aiStatusTurns[NUM_PLAYER_STATUSES];
+	CvStatusStore m_statuses;   // the player's held statuses (Engine/CvStatus.h), keyed by PlayerStatus
 	int m_iNumUnitGoldenAges;
 	int m_iStrikeTurns;
 	int m_iMaxAnarchyTurns;

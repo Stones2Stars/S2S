@@ -569,9 +569,19 @@ void CyCity::changeDefyResolutionAngerTimer(int iChange)
 	m_pCity->changeDefyResolutionAngerTimer(iChange);
 }
 
-void CyCity::changeHappinessTimer(int iChange)
+void CyCity::addStatus(int /*CityStatus*/ eStatus, int iSize, int iTurns)
 {
-	m_pCity->changeHappinessTimer(iChange);
+	m_pCity->addStatus((CityStatus)eStatus, iSize, iTurns);
+}
+
+int CyCity::getStatusSize(int /*CityStatus*/ eStatus, bool bDebuffs) const
+{
+	return m_pCity->getStatusSize((CityStatus)eStatus, bDebuffs);
+}
+
+void CyCity::tickStatus(int /*CityStatus*/ eStatus)
+{
+	m_pCity->tickStatus((CityStatus)eStatus);
 }
 
 int CyCity::getFood() const
@@ -2442,7 +2452,9 @@ void CyCity::pythonPublish()
 		.def("canConscript",          &CyCity::canConscript)
 		.def("getHurryAngerTimer",    &CyCity::getHurryAngerTimer)
 		.def("getConscriptAngerTimer", &CyCity::getConscriptAngerTimer)
-		.def("changeHappinessTimer",  &CyCity::changeHappinessTimer)
+		.def("addStatus",             &CyCity::addStatus, "void (CityStatus eStatus, int iSize, int iTurns)")
+		.def("getStatusSize",         &CyCity::getStatusSize, "int (CityStatus eStatus, bool bDebuffs)")
+		.def("tickStatus",            &CyCity::tickStatus, "void (CityStatus eStatus)")
 		.def("changeEventAnger",      &CyCity::changeEventAnger)
 		.def("setBuildingCommerceChange", &CyCity::setBuildingCommerceChange)
 		.def("isCitizensAutomated",   &CyCity::isCitizensAutomated)

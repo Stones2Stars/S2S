@@ -1701,19 +1701,30 @@ static void vb_applyPlotVerbs(const CvTriggerAction& action, const CvActionConte
 	}
 }
 
-// A city timer run for N turns (negative shortens it): the engine timer each timed family names, and nothing else.
-static void vb_runTimer(CvCity& city, CvTriggerTimer eTimer, int iTurns, CvActionReport& report)
+// A timed family run in a city for N turns: the status or engine timer each family names, and nothing else. A
+// sized status is a new instance of its size (json §8); an unsized timer's negative turns shorten it.
+static void vb_runTimer(CvCity& city, const CvTriggerDuration& kDuration, const CvCascadeEvalCtx& ec, CvActionReport& report)
 {
+	const int iTurns = CvVerbs::entryAmount(*kDuration.entry, ec) / 100;
 	if (iTurns == 0)
 	{
 		return;
 	}
-	switch (eTimer)
+	switch (kDuration.timer)
 	{
 	case TRIGGER_TIMER_HAPPY:
-		city.changeHappinessTimer(iTurns);
+	{
+		const int iSize = (kDuration.size != NULL) ? CvVerbs::entryAmount(*kDuration.size, ec) / 100 : 0;
+		if (iTurns < 0 || iSize == 0)
+		{
+			++report.unapplied;
+			return;
+		}
+		city.addStatus(CITYSTATUS_HAPPINESS, iSize, iTurns);
 		report.happinessTurns = iTurns;
+		report.happinessSize = iSize;
 		break;
+	}
 	case TRIGGER_TIMER_HURRY_ANGER:
 		city.changeHurryAngerTimer(iTurns);
 		break;
@@ -2015,12 +2026,12 @@ void CvVerbs::apply(const CvTriggerAction& action, const CvActionContext& contex
 			{
 				CvCascadeEvalCtx ec;
 				InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), player.getEmpireContext(), NULL, ec);
-				vb_runTimer(*pLoopCity, kDuration.timer, entryAmount(*kDuration.entry, ec) / 100, report);
+				vb_runTimer(*pLoopCity, kDuration, ec, report);
 			}
 		}
 		else if (context.city != NULL && context.evalCtx != NULL)
 		{
-			vb_runTimer(*context.city, kDuration.timer, entryAmount(*kDuration.entry, *context.evalCtx) / 100, report);
+			vb_runTimer(*context.city, kDuration, *context.evalCtx, report);
 		}
 		else
 		{

@@ -24,7 +24,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_ASSASSIN_DISCOVERED_3",
-      "happiness": { "empire": { "cities": { "duration": 15 } } },
+      "happiness": { "empire": { "cities": { "duration": 15, "flat": 1 } } },
       "upkeep": { "empire": { "freeCivilian": { "flat": 10 } } },
       "grant": {
        "units": [

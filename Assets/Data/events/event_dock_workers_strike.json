@@ -20,7 +20,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_DOCK_WORKERS_STRIKE",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_1", "happiness": { "city": { "duration": 15 } } },
+     { "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_1", "happiness": { "city": { "duration": 15, "flat": 1 } } },
      {
       "text": "TXT_KEY_EVENT_DOCK_WORKERS_STRIKE_2",
       "grant": { "gold": { "empire": { "flat": { "min": -250, "max": -50 } } } }

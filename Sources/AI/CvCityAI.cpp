@@ -874,7 +874,8 @@ bool CvCityAI::AI_avoidGrowth()
 
 		if (getFoodTurnsLeft() == 1)
 		{
-			const int iHappyFacesLeft = netHappiness(getHappinessTimer() > 0 ? GC.getTEMP_HAPPY() : 0);
+			// the faces left once the city grows, not counting happiness that is only a status and will run out
+			const int iHappyFacesLeft = netHappiness(1) - getStatusSize(CITYSTATUS_HAPPINESS, false);
 
 			if (iHappyFacesLeft < 1)
 			{
