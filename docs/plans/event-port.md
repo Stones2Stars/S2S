@@ -98,7 +98,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.
 - The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
-- Game speed: nothing in the grant path scales an amount or a timed effect's turns yet (the disposition below).
 - Lost at Sea authors `destroy: self` with a condition naming only ocean terrain, so it involves no unit for `self`
   to be.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
@@ -191,7 +190,9 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   and 6 disarm a comeback, which the occurrence count replaces.
 - An event's amounts, and the turns of its timed effects, scale with game speed in the engine at grant time, as an
   outcome's do ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); no event authors
-  it. Legacy scaled only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too.
+  it. Legacy scaled only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too. The grant
+  path does not apply it yet; that is tracked outside the port in
+  [#622](https://github.com/Stones2Stars/S2S/issues/622).
 
 ## Defects found on the way
 - Oil's condition asks for hills (`HAS_HILLS`) while `BONUS_OIL` places on flatlands only, so the place it
