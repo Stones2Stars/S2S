@@ -87,9 +87,9 @@ public:
 	///</summary>
 	static void apply(const CvTriggerAction& action, const CvActionContext& context, CvActionReport& report);
 
-	///<summary>`research`: points into the tech the player is researching. False when nothing is being
-	/// researched, so nothing landed.</summary>
-	static bool research(CvPlayer& player, int iPoints);
+	///<summary>`research`: points into eTech, or into the tech the player is researching when eTech is NO_TECH.
+	/// False when there is no tech to put them into, so nothing landed.</summary>
+	static bool research(CvPlayer& player, int iPoints, TechTypes eTech);
 
 	///<summary>`spawns` and a granted unit: created on the plot through the one creation step, with the given AI
 	/// (-1 = its default), an exile moved off the plot it surfaced on, and its turn spent. Nothing about the unit
@@ -210,9 +210,10 @@ public:
 
 	///<summary>
 	/// The human amount grant entry i hands over to this player and city: a `flat` as authored; a `percent` as that
-	/// percent of what its channel holds -- the cost of the research in progress for research, the city's stored
-	/// food for food (json §8). bExpected takes a range's middle with no draw, for a text. False when the entry has
-	/// nothing to hand over here: a target, or a percent whose channel holds nothing here to take it of.
+	/// percent of what its channel holds -- the cost of the research in progress for research, or of the tech a
+	/// `techs` key names, the city's stored food for food, the city's population for population (json §8).
+	/// bExpected takes a range's middle with no draw, for a text. False when the entry has nothing to hand over
+	/// here: a named tech the team holds, any other named target, or a percent whose channel holds nothing here.
 	///</summary>
 	static bool grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& player, const CvCity* pCity,
 		const CvCascadeEvalCtx& ec, bool bExpected, int& iAmount);
@@ -228,7 +229,8 @@ public:
 
 	///<summary>
 	/// A grant's amounts (json §5), handed over once. Each channel lands on its receiver: food, production,
-	/// culture and population on the city; gold and research on the player; experience on the unit in context;
+	/// culture and population on the city; gold and research on the player, research into the tech a `techs` key
+	/// names when it names one; experience on the unit in context;
 	/// espionage as points against the counterpart team; the commerce yield split by the player's sliders. Every amount landed is appended to
 	/// `applied` as (channel key, human amount). Answers how many entries could not land here -- a target, a
 	/// percent with nothing to take it of, a channel with no receiver -- so the caller reports them.

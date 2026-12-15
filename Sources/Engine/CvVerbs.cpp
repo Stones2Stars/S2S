@@ -20,14 +20,14 @@
 #include "Tally/CvTally.h"                    // buildingGroupMembers -- a value left on a group lands on each member
 #include "Engine/CvRankedSelection.h"         // orderAndCut -- the one ordering step a ranked reach takes
 
-bool CvVerbs::research(CvPlayer& player, int iPoints)
+bool CvVerbs::research(CvPlayer& player, int iPoints, TechTypes eTech)
 {
-	const TechTypes eTech = player.getCurrentResearch();
-	if (eTech == NO_TECH)
+	const TechTypes eInto = (eTech != NO_TECH) ? eTech : player.getCurrentResearch();
+	if (eInto == NO_TECH)
 	{
 		return false;
 	}
-	GET_TEAM(player.getTeam()).changeResearchProgress(eTech, iPoints, player.getID());
+	GET_TEAM(player.getTeam()).changeResearchProgress(eInto, iPoints, player.getID());
 	return true;
 }
 
@@ -573,8 +573,9 @@ int CvVerbs::expectedAmount(const CvModEntry& entry, const CvCascadeEvalCtx& ec)
 }
 
 // One human amount onto its channel's receiver -- the player, the city, the unit in context, or the counterpart's
-// team for espionage. False when the channel has no receiver here.
-static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, CvUnit* pUnit, int eCounterpartTeam)
+// team for espionage; research into eNamedTech when the entry names one. False when the channel has no receiver here.
+static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, CvUnit* pUnit, int eCounterpartTeam,
+	TechTypes eNamedTech)
 {
 	static const int iKeyExperience = CvGrants::key("experience");
 	if (iChannel == iKeyExperience)
@@ -602,7 +603,7 @@ static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, 
 	}
 	if (iChannel == iKeyResearch)
 	{
-		return CvVerbs::research(player, iAmount);
+		return CvVerbs::research(player, iAmount, eNamedTech);
 	}
 	if (iChannel == iKeyEspionage)
 	{
@@ -619,7 +620,7 @@ static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, 
 	{
 		// the commerce YIELD, split as the player's own commerce is: each slider takes its share
 		player.changeGold(iAmount * player.getCommercePercent(COMMERCE_GOLD) / 100);
-		CvVerbs::research(player, iAmount * player.getCommercePercent(COMMERCE_RESEARCH) / 100);
+		CvVerbs::research(player, iAmount * player.getCommercePercent(COMMERCE_RESEARCH) / 100, NO_TECH);
 		const int iEspionage = iAmount * player.getCommercePercent(COMMERCE_ESPIONAGE) / 100;
 		if (iEspionage != 0 && eCounterpartTeam != NO_TEAM)
 		{
@@ -661,20 +662,34 @@ static bool vb_land(int iChannel, int iAmount, CvPlayer& player, CvCity* pCity, 
 	return false;
 }
 
-// What a granted percent of the channel is taken of, as a human amount; -1 where the channel holds nothing here.
-static int vb_percentBase(int iChannel, const CvPlayer& player, const CvCity* pCity)
+// The tech a `research` entry names by its §6 key (`research.empire.techs.{TECH_X}`); NO_TECH when it names none.
+static TechTypes vb_namedTech(const CvModEntry& entry, int iChannel)
 {
-	static const int iKeyResearch = CvGrants::key("research");
-	static const int iKeyFood     = CvGrants::key("food");
+	static const int iKeyResearch  = CvGrants::key("research");
+	static const int iTechsSegment = InfoValuation::keyedTargetSegment("techs");
+	return (iChannel == iKeyResearch && entry.targetSeg == iTechsSegment && entry.targetFk >= 0)
+		? (TechTypes)entry.targetFk : NO_TECH;
+}
+
+// What a granted percent of the channel is taken of, as a human amount; -1 where the channel holds nothing here.
+static int vb_percentBase(int iChannel, const CvPlayer& player, const CvCity* pCity, TechTypes eNamedTech)
+{
+	static const int iKeyResearch   = CvGrants::key("research");
+	static const int iKeyFood       = CvGrants::key("food");
+	static const int iKeyPopulation = CvGrants::key("population");
 
 	if (iChannel == iKeyResearch)
 	{
-		const TechTypes eTech = player.getCurrentResearch();
+		const TechTypes eTech = (eNamedTech != NO_TECH) ? eNamedTech : player.getCurrentResearch();
 		return (eTech != NO_TECH) ? GET_TEAM(player.getTeam()).getResearchCost(eTech) : -1;
 	}
 	if (iChannel == iKeyFood)
 	{
 		return (pCity != NULL) ? pCity->getFood() : -1;
+	}
+	if (iChannel == iKeyPopulation)
+	{
+		return (pCity != NULL) ? pCity->getPopulation() : -1;
 	}
 	return -1;
 }
@@ -684,9 +699,17 @@ bool CvVerbs::grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& pla
 {
 	const CvModEntry& entry = *grant.amounts()[i];
 	static const int iCitiesSegment = InfoValuation::keyedTargetSegment("cities");
-	if ((entry.targetSeg >= 0 && entry.targetSeg != iCitiesSegment) || entry.targetFk >= 0)
+	const TechTypes eNamedTech = vb_namedTech(entry, grant.amountChannel(i));
+	if (eNamedTech != NO_TECH)
 	{
-		return false;   // a named target: not landed by this applier yet
+		if (GET_TEAM(player.getTeam()).isHasTech(eNamedTech))
+		{
+			return false;   // a tech the team holds takes no more research
+		}
+	}
+	else if ((entry.targetSeg >= 0 && entry.targetSeg != iCitiesSegment) || entry.targetFk >= 0)
+	{
+		return false;   // any other named target has no receiver
 	}
 	const int iValue = bExpected ? expectedAmount(entry, ec) : entryAmount(entry, ec);
 	if (entry.unit == CASC_UNIT_FLAT)
@@ -696,7 +719,7 @@ bool CvVerbs::grantedAmount(const CvGrants& grant, size_t i, const CvPlayer& pla
 	}
 	if (entry.unit == CASC_UNIT_PERCENT)
 	{
-		const int iBase = vb_percentBase(grant.amountChannel(i), player, pCity);
+		const int iBase = vb_percentBase(grant.amountChannel(i), player, pCity, eNamedTech);
 		if (iBase < 0)
 		{
 			return false;
@@ -766,7 +789,7 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, Cv
 				InfoValuation::fillEvalCtx(pLoopCity->getCityContext(), player.getEmpireContext(), NULL, cityEc);
 				int iCityAmount = 0;
 				if (grantedAmount(grant, i, player, pLoopCity, cityEc, false, iCityAmount) && iCityAmount != 0
-				&& vb_land(grant.amountChannel(i), iCityAmount, player, pLoopCity, NULL, eCounterpartTeam))
+				&& vb_land(grant.amountChannel(i), iCityAmount, player, pLoopCity, NULL, eCounterpartTeam, NO_TECH))
 				{
 					iEachAmount = iCityAmount;
 					bLanded = true;
@@ -792,7 +815,8 @@ int CvVerbs::handOver(const CvGrants& grant, CvPlayer& player, CvCity* pCity, Cv
 		{
 			continue;
 		}
-		if (vb_land(grant.amountChannel(i), iAmount, player, pCity, pUnit, eCounterpartTeam))
+		if (vb_land(grant.amountChannel(i), iAmount, player, pCity, pUnit, eCounterpartTeam,
+			vb_namedTech(*entries[i], grant.amountChannel(i))))
 		{
 			applied.push_back(std::make_pair(grant.amountChannel(i), iAmount));
 		}
@@ -1842,12 +1866,15 @@ bool CvVerbs::canLand(const CvTriggerAction& action, const CvActionContext& cont
 				return false;
 			}
 		}
-		// a percent amount is a share of what its channel holds; with nothing there to take it of, it cannot land
+		// a percent amount is a share of what its channel holds, and research into a named tech needs that tech still
+		// to research; with nothing there to take it of or put it into, it cannot land
 		const std::vector<CvModEntry*>& amounts = action.grant->amounts();
 		for (size_t i = 0; i < amounts.size() && context.player != NULL && context.evalCtx != NULL; ++i)
 		{
 			int iAmount = 0;
-			if (amounts[i]->unit == CASC_UNIT_PERCENT && amounts[i]->targetSeg < 0 && amounts[i]->targetFk < 0
+			const bool bShare = amounts[i]->unit == CASC_UNIT_PERCENT && amounts[i]->targetSeg < 0 && amounts[i]->targetFk < 0;
+			const bool bNamedTech = vb_namedTech(*amounts[i], action.grant->amountChannel(i)) != NO_TECH;
+			if ((bShare || bNamedTech)
 			&& expectedAmount(*amounts[i], *context.evalCtx) != 0
 			&& !grantedAmount(*action.grant, i, *context.player, context.city, *context.evalCtx, true, iAmount))
 			{

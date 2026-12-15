@@ -95,11 +95,6 @@ gold, and the amounts gold, research, food, production, culture and population),
 `spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
 deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
 on a building, a city or the empire, inflation, free civilian upkeep).
-- Giving something is a `grant`, landing on the object of its own scope in the context
-  ([json §5](../specs/json/05-grants-pure-payload-on-the-considered-action-t.md)). What the engine does not land
-  yet: an amount on a named target (`research` onto one tech by its key), and a percent of a channel other than
-  research and food — Super Virus's `population.city.percent` loss in each of its four choices lands nowhere.
-  Attitude is not a grant: it is the `attitude` action below.
 - A `flat` beside a `duration` in one scope has no store to land in (two authorings, read as the timer alone).
 - The great person's construct carries the achievement reward; the outcome's `triggers` key then has no user left
   and goes.

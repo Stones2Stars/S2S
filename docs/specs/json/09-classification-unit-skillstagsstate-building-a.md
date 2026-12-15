@@ -221,8 +221,9 @@ restricts nothing and is one. The question is whose property it is, never who is
   > the object of its scope in the context: `happiness: { "city": { "duration": 5 } }` is happy turns, `hurryAnger`
   > hurry anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes ·
   > a granted `research` lands on the research in progress, or on one tech by the §6 named-entity key
-  > (`"research": { "empire": { "techs": { "TECH_X": { "percent": 70 } } } }`); a `percent` on a granted amount is
-  > N percent of what that channel holds — a tech's cost for `research`, the stored food for `food` · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
+  > (`"research": { "empire": { "techs": { "TECH_X": { "percent": 70 } } } }`), which cannot land once the team
+  > holds that tech; a `percent` on a granted amount is N percent of what that channel holds — a tech's cost for
+  > `research`, the stored food for `food`, the city's population for `population` · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
   > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom`
   > (conditions eval through `cascadeEvalCondition`, no BoolExpr round-trip; the `grant` parses and applies as every
   > grant does). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See
