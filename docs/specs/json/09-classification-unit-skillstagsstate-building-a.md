@@ -216,7 +216,9 @@ restricts nothing and is one. The question is whose property it is, never who is
   > never a defect to build around · **`places`** a bonus, a feature or an improvement on the plot (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one; a list places each, `[ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ]`), or one of
   > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice; a placed feature replaces the
   > plot's own, so "this becomes forest" is the whole authoring, and its variety and the improvement it leaves are the
-  > engine's; a feature that counts as a peak (`countsAsPeak`) takes the place of a peak it is placed on, leaving flat
+  > engine's. A placed feature never removes an improvement: one that does not allow the new feature keeps it off, so a
+  > forest does not age or grow over it. An action that takes the improvement with it says so with its own `destroy`,
+  > as a fire does (`"destroy": { "improvement": "random" }` beside `"places": "FEATURE_FOREST_BURNT"`); a feature that counts as a peak (`countsAsPeak`) takes the place of a peak it is placed on, leaving flat
   > land under it, wherever it is placed from (`CvPlot::setFeatureType`), so a volcano replaces a peak and a natural
   > wonder that counts as a peak takes its place in a peak range ·
   > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot (a list sets each entry whose `enabled` holds, as a `places` entry may carry its own `enabled`): `TERRAIN_HILL` or `TERRAIN_PEAK` sets the plot's relief and keeps the terrain under it, any other terrain is laid under the plot's relief, and a water terrain makes the plot water — one rule for an action and a worker's terraform build (`CvPlot::terraform`), as a condition reads `TERRAIN_HILL` as the relief · **`promote`** `{promotions}` ·

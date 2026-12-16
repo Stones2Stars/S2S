@@ -28,7 +28,7 @@
      {
       "text": "TXT_KEY_EVENT_FOREST_MASSIVE_WILDFIRE_3",
       "hurryAnger": { "city": { "duration": 30 } },
-      "destroy": { "feature": "FEATURE_FOREST" },
+      "destroy": { "improvement": "random" },
       "places": "FEATURE_FOREST_BURNT"
      }
     ]

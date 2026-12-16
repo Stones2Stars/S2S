@@ -9,7 +9,7 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_FOREST_NEW_1",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_GENERIC_CHOICE_GOOD_NEWS", "destroy": { "feature": "FEATURE_FOREST_BURNT" }, "places": "FEATURE_FOREST_YOUNG" }
+     { "text": "TXT_KEY_EVENT_GENERIC_CHOICE_GOOD_NEWS", "places": "FEATURE_FOREST_YOUNG" }
     ]
    }
   }

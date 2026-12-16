@@ -24,6 +24,7 @@
     }
    ],
    "action": {
+    "destroy": { "improvement": "random" },
     "places": "FEATURE_FOREST_BURNT",
     "collateral": {
      "damage": 19,
