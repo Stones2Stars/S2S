@@ -2367,6 +2367,7 @@ static int tr_pickCategoryEvent(int iPlayer, const CvTriggerFire& kFire, const T
 	}
 	CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT_PICK, 1);
 	ev.addI(TF_PLAYER, iPlayer).addI(TF_CANDIDATES, (int)aWeights.size());
+	tr_addContext(ev, kCarried);   // where the category was fired, so a pick that finds nothing is placeable
 	int iPicked = -1;
 	if (!aWeights.empty())
 	{
