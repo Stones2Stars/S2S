@@ -20,6 +20,8 @@
 #include "Infos/CvEraInfo.h"      // InfoRepo<CvEraInfo> (game-start era grants)
 #include "Infos/CvHandicapInfo.h" // InfoRepo<CvHandicapInfo> (game-start handicap grants)
 #include "Infos/CvEventInfo.h"    // InfoRepo<CvEventInfo> (an event set off)
+#include "CvTerrainInfo.h"        // InfoRepo<CvTerrainInfo> (a plot's terrain triggers on the global turn)
+#include "CvFeatureInfo.h"        // InfoRepo<CvFeatureInfo> (a plot's feature triggers on the global turn)
 #include "CvPopupInfo.h"          // the choice popup a fired event puts up for a human
 #include "AI/CvPlayerAI.h"        // GET_PLAYER -- the player's civ/era/handicap for the game-start resolve
 #include "AI/CvEventChoiceAI.h"   // the AI's pick among an event's choices
@@ -44,7 +46,7 @@
 #include <vector>
 
 // ===================== [GRANTS] spine domain (logging.md §4: logging is a spine CONSUMER) =====================
-enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT, TRE_EVENT_PICK, TRE_EVENT_AI_PICK, TRE_QUEST };
+enum TrEvt { TRE_BUILDING = 1, TRE_UNIT, TRE_TECH, TRE_RELIGION, TRE_CIVIC, TRE_GAMESTART, TRE_REPEAT, TRE_FOUND, TRE_ERA, TRE_EVENT, TRE_EVENT_PICK, TRE_EVENT_AI_PICK, TRE_QUEST, TRE_PLOT_TURN };
 enum GrFld
 {
 	TF_PLAYER = 1, TF_BUILDING, TF_UNIT, TF_TECH, TF_RELIGION, TF_CIVIC,
@@ -95,6 +97,7 @@ static const char* tr_prefix(int evt)
 	case TRE_EVENT_PICK: return "[TRIGGERS/eventPick]";
 	case TRE_EVENT_AI_PICK: return "[TRIGGERS/eventAIPick]";
 	case TRE_QUEST:    return "[TRIGGERS/quest]";
+	case TRE_PLOT_TURN: return "[TRIGGERS/plotTurn]";
 	default:           return "[GRANTS]";
 	}
 }
@@ -2463,6 +2466,74 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 	}
 }
 
+// THE GLOBAL TURN'S PLOT TRIGGERS (triggers.md): once per game turn, every plot's terrain and feature `onTurn`
+// entries, each with its interval, its condition and its odds off the synchronized stream, applied through the action
+// applier events use, so a `fires` sets off its event or its category's loop there. The plot's owner is its subject,
+// or the barbarian player where no one owns it. A property pulse is the property bridge's, never applied here; odds
+// scaled by a `per` have no city to scale by and are skipped, counted on the line.
+static void tr_applyPlotTurn()
+{
+	if (s_bSuppressed) return;
+	const int iGameTurn = GC.getGame().getGameTurn();
+	int iAsked = 0;
+	int iFired = 0;
+	int iSkipped = 0;
+	for (int iPlot = 0; iPlot < GC.getMap().numPlots(); ++iPlot)
+	{
+		CvPlot* pPlot = GC.getMap().plotByIndex(iPlot);
+		const CvInfo* apCarriers[2] = {
+			InfoRepo<CvTerrainInfo>::get().get((int)pPlot->getTerrainType()),
+			(pPlot->getFeatureType() != NO_FEATURE) ? InfoRepo<CvFeatureInfo>::get().get((int)pPlot->getFeatureType()) : NULL
+		};
+		for (int iCarrier = 0; iCarrier < 2; ++iCarrier)
+		{
+			const CvInfo* pCarrier = apCarriers[iCarrier];
+			if (pCarrier == NULL || pCarrier->getTriggers() == NULL)
+			{
+				continue;
+			}
+			const std::vector<CvTriggerEntry*>& entries = pCarrier->getTriggers()->entries();
+			for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
+			{
+				const CvTriggerEntry* pEntry = entries[iEntry];
+				if (pEntry->happening != "onTurn" || pEntry->action.propertyId >= 0
+				|| (pEntry->happeningInterval > 1 && (iGameTurn % pEntry->happeningInterval) != 0))
+				{
+					continue;
+				}
+				if (pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty())
+				{
+					++iSkipped;
+					continue;
+				}
+				const int iPlayer = (pPlot->getOwner() != NO_PLAYER) ? (int)pPlot->getOwner() : (int)BARBARIAN_PLAYER;
+				const TrEventContext kContext(NULL, pPlot);
+				CvCascadeEvalCtx ec;
+				tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), kContext, ec);
+				++iAsked;
+				if (!tr_entryHolds(*pEntry, ec))
+				{
+					continue;
+				}
+				if (pEntry->chanceValue > 0 && GC.getGame().getSorenRandNum(10000, "Plot Trigger Check") >= pEntry->chanceValue)
+				{
+					continue;
+				}
+				CvActionContext context = tr_eventActionCtx(iPlayer, -1, kContext, ec);
+				if (iCarrier == 1)
+				{
+					context.selfFeature = pPlot;   // a feature's own `self`
+				}
+				TrEventApplied kApplied;
+				tr_applyEventAction(pEntry->action, iPlayer, kContext, context, kApplied);
+				++iFired;
+			}
+		}
+	}
+	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_PLOT_TURN, 1)
+		.addI(TF_CANDIDATES, iAsked).addI(TF_FIRED, iFired).addI(TF_SUPPRESSED, iSkipped));
+}
+
 // THE TURN'S RANDOM EVENT (triggers.md, how an event is chosen, steps 1 and 2): one draw against the era's
 // `eventChance`, never on the game's first turn; on a hit, ONE event of the `randomEvent` category's loop, picked by
 // its weight in the player's evaluation, which then takes steps 3 and 4 like any event set off. Every draw is off
@@ -2772,7 +2843,10 @@ void CvTriggerEngine::onEvent(const CvSpineEvent& e)
 	// The per-turn provisions (increment 5). PLAYER-scoped only -- the GAME-scope boundary carries iC = -1 and is
 	// the perf/observability fact, not a grant trigger. Legacy ran the per-turn spawn inside CvCity::doTurn within
 	// CvPlayer::doTurn, so the player boundary is the ordering-faithful grain.
-	case SEVT_TURN_STARTED:     if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); tr_randomEvent(e.iC); } break;
+	case SEVT_TURN_STARTED:
+		if (e.iC >= 0) { tr_applyPerTurn(e.iC); tr_expireEventChoices(e.iC); tr_randomEvent(e.iC); }
+		else { tr_applyPlotTurn(); }   // the global turn: every plot's own triggers
+		break;
 	case SEVT_EVENT_SET_OFF:    tr_setOffEvent(e.iC, e.iType, e.iA, e.iB); break;
 	// The facts a quest's goal reads (triggers.md: a stored quest is an ordinary consumer of the spine). iC = player.
 	case SEVT_EMPIRE_BUILDING_COUNT_ADDED:

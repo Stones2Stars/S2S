@@ -585,6 +585,11 @@ soft-remove ([save.md §3](save.md)) — never a `@SAVEBREAK`.
 through a bespoke entry point has two front doors, which is the scattered-endpoint disease it exists to cure. The
 player-scoped turn event is the natural grain — legacy ran the per-turn work inside the city loop within the
 player's turn, so consuming the player boundary and walking that player's cities preserves the ordering.
+⚖ **THE MAP'S OWN TRIGGERS RUN ON THE GLOBAL TURN.** A terrain's and a feature's `onTurn` entries are asked once per
+game turn, on the game-scoped turn fact, for every plot: every player has exactly one turn in a game turn, so the
+map changes once per game turn whatever the order of play. The plot's owner is the subject, or the barbarian player
+where no one owns it, so the wilderness changes too. A property pulse on a terrain or a feature is the property
+system's, never applied here.
 
 **Perf constraint:** it must NOT re-create a per-city list of pending provisions (that list is the ledger being
 deleted). It gates on the enabler's already-maintained **operating-building set**
