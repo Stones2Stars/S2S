@@ -86,14 +86,14 @@ architecture rules that apply to DLL source.
 >
 > **⛔ HARD RULE — READING A REPLACED INFO'S XML **INTO THE GAME** IS HARD BANNED.**
 > The legacy info XMLs (`Assets/XML/**/CIV4<X>Infos.xml`) for every type we have replaced with a `CvJson<X>Info`
-> poco are **CURATOR INPUT ONLY** — the curator reads them to generate the `Assets/Data/**` JSON, which is why they
-> were kept in the repo after being removed once (their removal broke the curator). **The running GAME must NEVER
-> read them.** Concretely: **do NOT add or keep `LoadGlobalClassInfo(GC.m_pa<X>Info, "CIV4<X>Infos", …)` for a
+> poco are a **REFERENCE COPY ONLY**: obsolete XML is ARCHIVED, never deleted — it moves to `SourceArchive/Assets/`
+> at its live path ([#623](https://github.com/Stones2Stars/S2S/issues/623)), and nothing in the game or the tooling
+> relies on it. **The running GAME must NEVER read them.** Concretely: **do NOT add or keep `LoadGlobalClassInfo(GC.m_pa<X>Info, "CIV4<X>Infos", …)` for a
 > replaced type** — that loads the XML into the engine and is the exact rollerskate that keeps sneaking back
 > ("the XMLs are present, so we're allowed to use them" — NO). Replaced infos are registered + populated from the
 > **JSON** load path, not the XML shell. Symptom when violated: a JSON-only entity (e.g. `TECH_GAME_START`, which has
 > no XML entry) gets no engine id → falls out of `m_pa<X>Info`/`m_pabHasTech` → wild `isHasTech` reads / load crashes.
-> The XML files staying in the tree for the curator is **not** license to read them at runtime.
+> An XML file still sitting in `Assets/` is **not** license to read it at runtime.
 
 The build is driven by **`Tools/_Build.ps1`** (a FastBuild wrapper). Invoke it
 **from the `Sources/` directory**:
@@ -1301,10 +1301,11 @@ the total-observability bar below.)
   edit the working tree only — no commits, branch switches, pushes, or PRs unless explicitly asked. The owner builds
   the DLL from the current working tree; committing to a new branch or checking out away silently removes the
   changes from their build. **Never switch branches while the owner may be mid-build.** (Read-only git is always fine.)
-- **⛔ THE INFO JSONs (`Assets/Data/**`) ARE THE AUTHORED SOURCE — EDIT THEM DIRECTLY, and do NOT route a data fix
-  through the curator.** The data is SET and the game is LIVE on it, so the JSON is what the game is: a data change
-  lands there, only. It takes a **VERY** special case to be a curator problem at this stage — reach for the curator
-  only where the defect is genuinely a whole-corpus CONVERSION RULE, never to correct what one entry says.
+- **⛔ THE INFO JSONs (`Assets/Data/**`) ARE THE AUTHORED SOURCE — EDIT THEM DIRECTLY. THE XML → JSON CURATOR IS
+  OBSOLETE.** The data is SET and the game is LIVE on it, so the JSON is what the game is: a data change lands there,
+  only. Nothing relies on the XML → JSON curator (`Tools/Migration/`) any more — no data fix, no conversion rule and no
+  check is routed through it. ⚠ A JSON → database curator and its database → JSON twin, which carry the data to the
+  pedia website and back, are a different tool and are wanted.
   ⛔ **AND THE LEGACY XML IS OBSOLETE AS A SOURCE OF TRUTH — it CANNOT be relied on unless specifically stated.**
   It is a pre-migration snapshot that the authored JSON has since moved away from, so *"the XML says X"* settles
   NOTHING about what the game does; where the two disagree the JSON is simply right. ⚠ Do not read it to

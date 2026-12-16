@@ -64,9 +64,9 @@ data is what is ported:
   Satellites or Ecology while a national sports league is a modern thing.
 
 ## The event entity
-- Delete the legacy event XML (`Assets/XML/Events/CIV4EventInfos.xml`, `CIV4EventTriggerInfos.xml` and the
-  `Assets/Modules/zWIP/ExtraDiplomacy/` event files) once the carrier triggers are authored from it. Nothing loads
-  it; until it goes, `verify-python-callbacks.py` reports its callbacks, which name the deleted event Python.
+- The legacy event XML is archived with every other obsolete XML file, never deleted
+  ([#623](https://github.com/Stones2Stars/S2S/issues/623)); nothing loads it, and until it moves
+  `verify-python-callbacks.py` reports its callbacks, which name the deleted event Python.
 
 ## What the trigger engine must apply
 An event's values are the existing channels and families, and its verbs are the one verb vocabulary shared with
