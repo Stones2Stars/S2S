@@ -52,7 +52,7 @@
     "choices": [
      {
       "text": "TXT_KEY_EVENT_CITYFIRE_2",
-      "gold": -150,
+      "grant": { "gold": { "empire": { "flat": -150 } } },
       "destroy": {
        "building": "random"
       }
@@ -94,8 +94,12 @@
    "announcement": "TXT_KEY_EVENTTRIGGER_CIGARETTE_SMOKER",
    "action": {
     "choices": [
-     { "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_1", "gold": -150 },
-     { "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_2", "gold": -50, "destroy": { "building": "BUILDING_THEATRE" } },
+     { "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_1", "grant": { "gold": { "empire": { "flat": -150 } } } },
+     {
+      "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_2",
+      "grant": { "gold": { "empire": { "flat": -50 } } },
+      "destroy": { "building": "BUILDING_THEATRE" }
+     },
      {
       "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_3",
       "destroy": { "building": "BUILDING_THEATRE" },
@@ -128,7 +132,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_INDUSTRIAL_FIRE_2",
-      "gold": -500
+      "grant": { "gold": { "empire": { "flat": -500 } } }
      }
     ]
    }

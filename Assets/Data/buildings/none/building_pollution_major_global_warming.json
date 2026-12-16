@@ -71,7 +71,7 @@
      },
      {
       "text": "TXT_KEY_EVENT_GLOBAL_WARMING_2",
-      "gold": -5000
+      "grant": { "gold": { "empire": { "flat": -5000 } } }
      }
     ]
    }
