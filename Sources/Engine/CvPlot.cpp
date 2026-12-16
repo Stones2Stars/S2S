@@ -5285,8 +5285,14 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature, Te
 	{
 		return true;
 	}
+	const CvFeatureInfo& feature = GC.getFeatureInfo(eFeature);
 	const TerrainTypes eTerrain = terrainAfterTerraform(eAsTerrain);
-	const PlotTypes ePlotType = plotTypeAfterTerraform(eAsTerrain);
+	PlotTypes ePlotType = plotTypeAfterTerraform(eAsTerrain);
+	// a feature that counts as a peak takes the place of a peak (setFeatureType): it stands on the flat land it leaves
+	if (ePlotType == PLOT_PEAK && feature.hasCharacteristic(CLS_CHARACTERISTIC_COUNTS_AS_PEAK))
+	{
+		ePlotType = PLOT_LAND;
+	}
 	const ImprovementTypes eImprovement = bAsNoImprovement ? NO_IMPROVEMENT : getImprovementType();
 	const BonusTypes eBonus = bAsNoBonus ? NO_BONUS : getBonusType();
 	if (!bOverExistingFeature
@@ -5297,7 +5303,6 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature, Te
 	{
 		return false;
 	}
-	const CvFeatureInfo& feature = GC.getFeatureInfo(eFeature);
 
 	if (feature.hasCharacteristic(CLS_CHARACTERISTIC_UNFOUNDABLE) && isCity()
 	|| !feature.isTerrain(eTerrain)
@@ -7235,6 +7240,12 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety, bool bImprovem
 			setLandmarkType(NO_LANDMARK);
 			removeSignForAllPlayers();
 		}
+	}
+
+	// a feature that counts as a peak takes the place of the peak it is placed on: the plot under it is flat land
+	if (eNewValue != NO_FEATURE && isPeak() && GC.getFeatureInfo(eNewValue).hasCharacteristic(CLS_CHARACTERISTIC_COUNTS_AS_PEAK))
+	{
+		setPlotType(PLOT_LAND);
 	}
 
 	if (eOldFeature != eNewValue || m_iFeatureVariety != iVariety)
