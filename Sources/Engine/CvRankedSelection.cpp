@@ -53,6 +53,20 @@ bool CvRankedSelection::hasMetric(int iMetricSegment)
 
 void CvRankedSelection::orderAndCut(std::vector<CvCity*>& cities, int iMetricSegment, bool bDescending, const CvPlot* pOrigin, int iCount)
 {
+	// the cities nearest a place are the ones around it: the city standing on it is not among them
+	if (iMetricSegment == rs_distanceSegment() && pOrigin != NULL)
+	{
+		std::vector<CvCity*> around;
+		around.reserve(cities.size());
+		for (size_t i = 0; i < cities.size(); ++i)
+		{
+			if (cities[i]->plot() != pOrigin)
+			{
+				around.push_back(cities[i]);
+			}
+		}
+		cities.swap(around);
+	}
 	if (hasMetric(iMetricSegment))
 	{
 		std::vector<std::pair<int, int> > scored;

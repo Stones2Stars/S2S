@@ -16,7 +16,7 @@ lands on the scope object itself (the city — the common case). Full deposit sy
 > bare `max:` with no ordering stays a plain count threshold, so nothing existing changes. Usable in **grants,
 > conditions, and modifier targets**. **Metrics** are an extensible registry: `CITY_SIZE` (population) and
 > `DISTANCE` (plot distance from the scope object in context, so `cities.{ max: 4, orderedBy: DISTANCE }` is the 4
-> cities nearest the event's city). `N` is a literal (`max: 5`) or a world **token** when it tracks an engine constant — the *largest-cities* case is
+> cities nearest the event's city, the city standing on the origin never among them). `N` is a literal (`max: 5`) or a world **token** when it tracks an engine constant — the *largest-cities* case is
 > `max: "TARGET_NUM_CITIES"` (the world-size target city count; engine `getLargestCityHappiness` =
 > `findPopulationRank() ≤ TargetNumCities`, i.e. the empire's largest *cities*, plural — **not** the single largest).
 >

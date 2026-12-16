@@ -18,7 +18,8 @@ public:
 	static bool hasMetric(int iMetricSegment);
 
 	///<summary>Orders the cities by the metric, ascending or descending, measured from pOrigin for a distance, and
-	/// keeps the first iCount of them (all of them when iCount is negative). Equal scores keep the set's order.</summary>
+	/// keeps the first iCount of them (all of them when iCount is negative). Equal scores keep the set's order. A
+	/// distance ranks the cities around the origin, so the city standing on it is left out.</summary>
 	static void orderAndCut(std::vector<CvCity*>& cities, int iMetricSegment, bool bDescending, const CvPlot* pOrigin, int iCount);
 };
 

@@ -31,11 +31,6 @@ data is what is ported:
 - a switch the event Python makes to the first of several civics the player can adopt is one choice per civic,
   each a `grant.civics` of that one civic, offered only where it can land
   ([what a choice offers](../specs/triggers.md#choices-fires-and-quests)); the player picks, never the engine.
-- **Conditional triggers on their carrier**, outside the one-random-event pick. A legacy weight is a share of that
-  pick, not odds, so each one's `chance` is authored afresh.
-  - On the effect building the legacy trigger requires
-    ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)): `INFLUENZA`, `INFLUENZA1` and
-    `INFLUENZA2` on `BUILDING_DISEASE_COMMON_COLD`.
 - **An event that only carries an outcome's effect moves onto the outcome**
   ([triggers.md](../specs/triggers.md#-the-scope-rule--what-the-machine-is-for)); no `EVENT_` is authored for it:
   - `LAWYER_LITIGATION`: the lawyer's outcome (`unit_lawyer.json`, `MISSION_LAWYER_REMOVE_CORPORATIONS`) purges the
