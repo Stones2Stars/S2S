@@ -20,7 +20,7 @@
      { "text": "TXT_KEY_EVENT_HARRY_POTTER_1", "happiness": { "empire": { "cities": { "duration": 30, "flat": 1 } } } },
      {
       "text": "TXT_KEY_EVENT_HARRY_POTTER_2",
-      "grant": { "buildings": { "empire": { "cities": [ "BUILDING_LIBRARY" ] } } },
+      "grant": { "buildings": [ { "building": "BUILDING_LIBRARY", "scope": "empire" } ] },
       "hurryAnger": { "empire": { "cities": { "duration": 10, "enabled": "STATE_RELIGION_IN_CITY" } } },
       "attitude": {
        "world": {
