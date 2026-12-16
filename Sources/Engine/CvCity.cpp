@@ -13252,8 +13252,9 @@ void CvCity::readBody(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &iNumElts);
 	for (unsigned int i = 0; i < iNumElts; ++i)
 	{
+		// the tag is the one the list was written under, `eEvent`, whatever this local is called
 		int iDrainedEvent = NO_EVENT;
-		WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, &iDrainedEvent);
+		WRAPPER_READ_CLASS_ENUM_DECORATED_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, &iDrainedEvent, "eEvent");
 	}
 
 	// ⛔ PRE-ZERO BEFORE EVERY ONE OF THESE READS. Six drain blocks share the single `CvCity::iNumElts` tag, and a
