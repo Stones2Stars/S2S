@@ -77,7 +77,8 @@ gold, and the amounts gold, research, food, production, culture and population),
 `spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
 deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
 on a building, a city or the empire, inflation, free civilian upkeep).
-- The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
+- A quest keeps the count of its applications, but nothing resolves the token that reads it, and its form is to name
+  its carrier ([#625](https://github.com/Stones2Stars/S2S/issues/625)); no data authors it yet.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
