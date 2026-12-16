@@ -63,6 +63,8 @@ the entity's ordinary state, so it can be planned for. A property's triggers are
 against that city's value. A trigger on an entity that reads more of its context than the city — the counterpart, a
 religion, a unit — is asked in the contexts the city's own plot gives it, as an event's are
 ([how an event is chosen](#an-event--event_namejson), step 3), and fires in one picked off the synchronized stream.
+Something that happens because of a corporation, its founding included, is a trigger on that corporation, never an
+event that has to find a corporation for its context ([#626](https://github.com/Stones2Stars/S2S/issues/626)).
 A trigger meant for one playable civilization is authored on that civilization, in its own `triggers`, never as
 an event that names it: an event may name only an NPC civilization, which is in every game
 ([json §3.4](json/03-the-shared-vocabulary/04-conditions-all-any-noneof.md)).

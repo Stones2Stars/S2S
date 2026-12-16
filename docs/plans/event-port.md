@@ -79,7 +79,6 @@ deltas, and the values an event leaves (a yield or commerce on a building, a plo
 on a building, a city or the empire, inflation, free civilian upkeep).
 - A quest keeps the count of its applications, but nothing resolves the token that reads it, and its form is to name
   its carrier ([#625](https://github.com/Stones2Stars/S2S/issues/625)); no data authors it yet.
-- A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
   does ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)). Today one `PLAYER_VOTE_NEVER` fails the
@@ -96,9 +95,11 @@ on a building, a city or the empire, inflation, free civilian upkeep).
 ## Event dispositions
 - Not ported, each needing a construct of its own; whoever wants one authors it afresh: Silver Rain, Pirates of
   the Neutral Zones (a navy's summed sea strength against a difficulty-scaled threshold), Blessed Sea (it
-  counts the map's landmasses and the player's), Greed (a time limit, a war-capability test and a unit picked by
-  the resource it uses) and Corporate Expansion (a count relative to the quest's start).
-- Hostile Takeover and Great Depression are not ported: the corporation events wait on the corporation rework.
+  counts the map's landmasses and the player's) and Greed (a time limit, a war-capability test and a unit picked by
+  the resource it uses).
+- No corporation event is ported, because how corporations work is to be rethought: Hostile Takeover and Great
+  Depression become triggers on the corporation in that rework, and Corporate Expansion is not carried forward
+  ([#626](https://github.com/Stones2Stars/S2S/issues/626)).
 - Interstate is not ported: its effect, a team-wide cut to one route's movement cost, is a construct nothing else
   uses.
 - Unlimited Power is not ported: it hands a city power with no power source, going around the power mechanic,
