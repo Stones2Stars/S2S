@@ -11,21 +11,21 @@
      { "noneOf": [ "TECH_SONAR" ] },
      {
       "any": [
-       { "type": "UNIT_GALLEY", "scope": "empire", "min": 1 },
-       { "type": "UNIT_WARGALLEY", "scope": "empire", "min": 1 },
-       { "type": "UNIT_QUINQUEREME", "scope": "empire", "min": 1 },
-       { "type": "UNIT_TRIREME", "scope": "empire", "min": 1 },
-       { "type": "UNIT_CARAVEL", "scope": "empire", "min": 1 },
-       { "type": "UNIT_FLUYT", "scope": "empire", "min": 1 },
-       { "type": "UNIT_GALLEON", "scope": "empire", "min": 1 },
-       { "type": "UNIT_SLOOP", "scope": "empire", "min": 1 },
-       { "type": "UNIT_BRIGANTINE", "scope": "empire", "min": 1 },
-       { "type": "UNIT_FRIGATE", "scope": "empire", "min": 1 },
-       { "type": "UNIT_PRIVATEER", "scope": "empire", "min": 1 },
-       { "type": "UNIT_MANOWAR", "scope": "empire", "min": 1 },
-       { "type": "UNIT_SHIP_OF_THE_LINE", "scope": "empire", "min": 1 },
-       { "type": "UNIT_IRON_FRIGATE", "scope": "empire", "min": 1 },
-       { "type": "UNIT_IRONCLAD", "scope": "empire", "min": 1 }
+       { "type": "UNIT_GALLEY", "scope": "unit" },
+       { "type": "UNIT_WARGALLEY", "scope": "unit" },
+       { "type": "UNIT_QUINQUEREME", "scope": "unit" },
+       { "type": "UNIT_TRIREME", "scope": "unit" },
+       { "type": "UNIT_CARAVEL", "scope": "unit" },
+       { "type": "UNIT_FLUYT", "scope": "unit" },
+       { "type": "UNIT_GALLEON", "scope": "unit" },
+       { "type": "UNIT_SLOOP", "scope": "unit" },
+       { "type": "UNIT_BRIGANTINE", "scope": "unit" },
+       { "type": "UNIT_FRIGATE", "scope": "unit" },
+       { "type": "UNIT_PRIVATEER", "scope": "unit" },
+       { "type": "UNIT_MANOWAR", "scope": "unit" },
+       { "type": "UNIT_SHIP_OF_THE_LINE", "scope": "unit" },
+       { "type": "UNIT_IRON_FRIGATE", "scope": "unit" },
+       { "type": "UNIT_IRONCLAD", "scope": "unit" }
       ]
      }
     ]

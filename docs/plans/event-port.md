@@ -88,8 +88,6 @@ gold, and the amounts gold, research, food, production, culture and population),
 deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
 on a building, a city or the empire, inflation, free civilian upkeep).
 - The `APPLICATIONS` token reads the count a quest keeps; no data reads it yet.
-- Lost at Sea authors `destroy: self` with a condition naming only ocean terrain, so it involves no unit for `self`
-  to be.
 - A corporation in an event's context: the eval context has no corporation slot, and no event reads one yet.
 - A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
 - A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
@@ -116,6 +114,7 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   and a flat "powered" with no amount has nothing to become once power is a capacity a city draws against
   ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)); its second choice promises power to every city on the continent, delivers none in legacy, and prices it per
   city without saying whether once or per turn.
+- Tsunami is dropped: nobody has seen it in play.
 - `NATIVEGOOD_1` … `NATIVEGOOD_4` are not ported: every one's check returns false before reading anything, so they
   have never fired.
 - Not ported, each asking what nothing measures: Marathon (a war begun this turn, with the enemy's units on your

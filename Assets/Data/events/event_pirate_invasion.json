@@ -32,28 +32,23 @@
       "any": [
        {
         "type": "UNIT_FRIGATE",
-        "scope": "empire",
-        "min": 1
+        "scope": "unit"
        },
        {
         "type": "UNIT_CARAVEL",
-        "scope": "empire",
-        "min": 1
+        "scope": "unit"
        },
        {
         "type": "UNIT_GALLEON",
-        "scope": "empire",
-        "min": 1
+        "scope": "unit"
        },
        {
         "type": "UNIT_PRIVATEER",
-        "scope": "empire",
-        "min": 1
+        "scope": "unit"
        },
        {
         "type": "UNIT_SHIP_OF_THE_LINE",
-        "scope": "empire",
-        "min": 1
+        "scope": "unit"
        }
       ]
      }
