@@ -7,7 +7,6 @@
     "all": [
      "TECH_SCIENTIFIC_METHOD",
      "VICINITY",
-     "HAS_HILLS",
      {
       "terrain": [
        "TERRAIN_LUSH",

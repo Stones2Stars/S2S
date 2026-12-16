@@ -174,8 +174,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   [#622](https://github.com/Stones2Stars/S2S/issues/622).
 
 ## Defects found on the way
-- Oil's condition asks for hills (`HAS_HILLS`) while `BONUS_OIL` places on flatlands only, so the place it
-  authors lands nowhere its condition holds.
 - A feature never stands on a peak (`CvPlot::canHaveFeature`), so a volcano never forms where Volcano Eruption
   finds its Obsidian or Sulphur on a peak.
 - Rabbi's first choice promises the works go to cities "in our empire and abroad", but its follow-up
