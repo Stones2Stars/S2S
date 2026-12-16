@@ -1,9 +1,7 @@
 # Event port (#425) — what is left
 
 The design is [triggers.md](../specs/triggers.md#choices-fires-and-quests); this list is only what is not done.
-The mechanics come first ([what the trigger engine must apply](#what-the-trigger-engine-must-apply)): a missing
-mechanic holds back every event that uses it, while a missing event is one entry, authored once the mechanic it
-needs is there.
+Every legacy event is authored or disposed of below; what is left is after the port, or tracked in its own issue.
 The legacy events XML is not a source ([triggers.md](../specs/triggers.md)), so every item below is authored
 afresh. ⛔ An item that seems to need a mechanism of its own is a reading failure until proven otherwise
 ([if you think something is missing, you are most probably wrong](../../AGENTS.md#conduct)): find the existing
@@ -63,28 +61,19 @@ data is what is ported:
   obsolete-tech lists came across as they were and often fit nothing in the event. Sports League stops at
   Satellites or Ecology while a national sports league is a modern thing.
 
-## The event entity
+## Tracked in their own issues
 - The legacy event XML is archived with every other obsolete XML file, never deleted
   ([#623](https://github.com/Stones2Stars/S2S/issues/623)); nothing loads it, and until it moves
   `verify-python-callbacks.py` reports its callbacks, which name the deleted event Python.
-
-## What the trigger engine must apply
-An event's values are the existing channels and families, and its verbs are the one verb vocabulary shared with
-the outcome plane ([json.md §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)): nothing
-here is new vocabulary. What is missing is the trigger engine APPLYING them, which today covers `grant`
-(buildings, civics, culture, techs, units, golden age, population, promotions, revolution, specialists, starting
-gold, and the amounts gold, research, food, production, culture and population), `places`, `terraform`,
-`spawns` on a plot, `found`, timed happiness in a city, `revolution`, `destroy`, `promote`, `heal`, property
-deltas, and the values an event leaves (a yield or commerce on a building, a plot's yield, happiness and health
-on a building, a city or the empire, inflation, free civilian upkeep).
-- A quest keeps the count of its applications, but nothing resolves the token that reads it, and its form is to name
-  its carrier ([#625](https://github.com/Stones2Stars/S2S/issues/625)); no data authors it yet.
+- A quest keeps the count of its applications, but nothing resolves the token that reads it
+  ([#625](https://github.com/Stones2Stars/S2S/issues/625)); no data authors it yet.
 
 ## After the port
 - A finer end to a policy a resolution or an event set: an empire that no longer cares about it lets it go, where
   today a repeal ends it on every empire ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)).
-- The event loops by category ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)):
-  how each loop is driven and how it picks among its events, the fire loop on flammability first. Its five fire
+- The event loops by category beyond the random event and the woodland cycle
+  ([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md)): how each loop is driven and how
+  it picks among its events, the fire loop on flammability first. Its five fire
   events carry the legacy city-fire pictures, `Art/Event_Images/cityfire1.dds` … `cityfire5.dds`, lowest band to
   highest, as their `ui.art.image`.
 
