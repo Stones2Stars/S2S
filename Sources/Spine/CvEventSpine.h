@@ -83,7 +83,10 @@ enum SpineFieldType
 	// ⚠ NO_DENIAL is -1, i.e. "it did not refuse", which renders as "none" rather than as an out-of-range "?".
 	SFT_DENIAL,
 	// An EVENT_ entity (EventTypes -> GC.getEventInfo).
-	SFT_EVENT
+	SFT_EVENT,
+	// A status of each scope (Engine/CvStatus.h), rendered by its authored name: the status store keeps no info
+	// table, so each scope's enum resolves through its own name table.
+	SFT_PLAYER_STATUS, SFT_CITY_STATUS, SFT_UNIT_STATUS
 };
 
 //	Field identities are DOMAIN-LOCAL (owner 2026-06-18): each migrated domain defines its OWN field-tag enum + a

@@ -52,7 +52,8 @@ namings); the **system** is the [json spec](json.md) §8. Sibling of [skills.md]
 > not land on an empire in a golden age.
 > ⚖ **A crossing is ANNOUNCED by its scope's own status fact** — `SEVT_UNIT_STATUS_ADDED / _REMOVED`,
 > `SEVT_CITY_STATUS_ADDED / _REMOVED`, `SEVT_EMPIRE_STATUS_ADDED / _REMOVED` — carrying which status, from the
-> store's one write path; no status announces through a fact of its own.
+> store's one write path; no status announces through a fact of its own. Its line names the status by its authored
+> name (`status=anarchy`), beside its size (`value=`) and turns (`timer=`).
 
 ## What a state is (recap)
 - **A BUFF OR A DEBUFF, AND A COUNTER DECREMENTED EVERY TURN** — applied to its object, ticking down, over at zero.

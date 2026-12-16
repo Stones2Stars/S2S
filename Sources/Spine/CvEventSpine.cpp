@@ -34,6 +34,7 @@
 #include "UI/CvPlayerAlerts.h"          // the PLAYER-ALERT consumer -- likewise
 // typeIndex name-resolution in the consumer: the Info headers for each SFT_ kind (so GC.getXInfo(i).getType() compiles).
 // Imported DIRECTLY (no CvInfos.h umbrella -- owner 2026-06-18: that umbrella should be retired, import directly).
+#include "Engine/CvStatus.h"   // the per-scope status name tables (SFT_*_STATUS)
 #include "CvBonusInfo.h"
 #include "CvImprovementInfo.h"
 #include "CvPromotionInfo.h"
@@ -205,6 +206,18 @@ void spineRenderEventLine(char* szBuf, int iBufSize, const CvSpineEvent& kEvent)
 		case SFT_EVENT:
 			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
 				(fld.v.i >= 0 && fld.v.i < GC.getNumEventInfos()) ? GC.getEventInfo((EventTypes)fld.v.i).getType() : "?");
+			break;
+		case SFT_PLAYER_STATUS:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < NUM_PLAYER_STATUSES) ? PLAYER_STATUS_NAMES[fld.v.i] : "?");
+			break;
+		case SFT_CITY_STATUS:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < NUM_CITY_STATUSES) ? CITY_STATUS_NAMES[fld.v.i] : "?");
+			break;
+		case SFT_UNIT_STATUS:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < NUM_UNIT_STATUSES) ? UNIT_STATUS_NAMES[fld.v.i] : "?");
 			break;
 		case SFT_IMPROVEMENT:
 			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
@@ -419,7 +432,9 @@ enum SpineDomainField
 	SPF_REASON,
 	// the load-pipeline diagnostic fields (SEVT_LOAD_PIPELINE)
 	SPF_MS_REBUILD, SPF_MS_FIXPOINT, SPF_PASSES, SPF_MS_PLOTWARM, SPF_MS_PKGWARM,
-	SPF_FLIPS, SPF_CONVERGED, SPF_VERIFY_CATCH, SPF_MS_FIX_ENSURE, SPF_MS_FIX_PROCESS
+	SPF_FLIPS, SPF_CONVERGED, SPF_VERIFY_CATCH, SPF_MS_FIX_ENSURE, SPF_MS_FIX_PROCESS,
+	// WHICH status a status fact is about, per scope (each scope has its own status enum)
+	SPF_PLAYER_STATUS, SPF_CITY_STATUS, SPF_UNIT_STATUS
 };
 
 // The constant line PREFIX for each spine DOMAIN eventId ("[SPINE/<SCOPE>] <eventName>"). The variable fields
@@ -710,6 +725,9 @@ static const char* spineDomainFieldInfo(int iFieldTag, SpineFieldType* peType)
 	case SPF_VERIFY_CATCH:*peType = SFT_INT;         return "verifyCatches";
 	case SPF_MS_FIX_ENSURE:  *peType = SFT_INT;      return "fixEnsureMs";
 	case SPF_MS_FIX_PROCESS: *peType = SFT_INT;      return "fixProcessMs";
+	case SPF_PLAYER_STATUS: *peType = SFT_PLAYER_STATUS; return "status";
+	case SPF_CITY_STATUS:   *peType = SFT_CITY_STATUS;   return "status";
+	case SPF_UNIT_STATUS:   *peType = SFT_UNIT_STATUS;   return "status";
 	default:              *peType = SFT_INT;         return NULL;
 	}
 }
@@ -1071,7 +1089,7 @@ void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iSize, int iTur
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_ADDED, iStatus, iSize, iTurns, iOwner, iCity);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_CITY_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1079,7 +1097,7 @@ void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iSize, int iT
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_REMOVED, iStatus, iSize, iTurns, iOwner, iCity);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_CITY_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1087,7 +1105,7 @@ void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iSize, int iTur
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_STATUS_ADDED, iStatus, iUnit, iTurns, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_UNIT_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1095,7 +1113,7 @@ void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iSize, int iT
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_STATUS_REMOVED, iStatus, iUnit, iTurns, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_UNIT_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1604,7 +1622,7 @@ void emitEmpireStatusAdded(int iPlayer, int iStatus, int iSize, int iTurns)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_ADDED, iStatus, iSize, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_PLAYER_STATUS, iStatus).addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1612,7 +1630,7 @@ void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iSize, int iTurns)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_REMOVED, iStatus, iSize, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_PLAYER_STATUS, iStatus).addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
