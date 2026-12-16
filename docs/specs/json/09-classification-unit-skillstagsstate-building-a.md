@@ -217,7 +217,7 @@ restricts nothing and is one. The question is whose property it is, never who is
   > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice; a placed feature replaces the
   > plot's own, so "this becomes forest" is the whole authoring, and its variety and the improvement it leaves are the
   > engine's ·
-  > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot (a list sets each entry whose `enabled` holds, as a `places` entry may carry its own `enabled`) · **`promote`** `{promotions}` ·
+  > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot (a list sets each entry whose `enabled` holds, as a `places` entry may carry its own `enabled`): `TERRAIN_HILL` or `TERRAIN_PEAK` sets the plot's relief and keeps the terrain under it, any other terrain is laid under the plot's relief, and a water terrain makes the plot water — one rule for an action and a worker's terraform build (`CvPlot::terraform`), as a condition reads `TERRAIN_HILL` as the relief · **`promote`** `{promotions}` ·
   > **`fires`** a trigger · **`consumes`** the unit · **`grant`** what the outcome hands over once, the §5 grant
   > payload with each amount a full §6 address (`"grant": { "food": { "city": { "flat": { "min": 10, "max": 19 } } },
   > "gold": { "empire": { "flat": 5 } } }`), handed over by the same applier every plane calls ·

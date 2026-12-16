@@ -1650,20 +1650,56 @@ static void tr_disbandSelfCity(TrEventApplied& kApplied)
 	GET_PLAYER(pCity->getOwner()).disband(pCity);
 }
 
+static bool tr_eventInGame(const CvInfo& kEvent);
+static bool tr_eventLandsInCarried(int iPlayer, int iEvent, const CvInfo& kEvent, const TrEventContext& kCarried);
+
+// How deep the offer check is following the events a choice fires, each of which may offer choices that fire.
+static int s_iOfferDepth = 0;
+
+// Whether every event a choice's action fires by name, now, can happen in the context the `fires` carries forward
+// (triggers.md, what a choice offers). A chain deeper than an event chain may run is not followed further.
+static bool tr_firedEventsLand(const CvTriggerAction& kAction, int iPlayer, const TrEventContext& kContext)
+{
+	if (s_iOfferDepth >= TR_EVENT_MAX_DEPTH)
+	{
+		return true;
+	}
+	TrEventContext kCarried = kContext;
+	kCarried.eSetOffBy = (PlayerTypes)iPlayer;
+	bool bLands = true;
+	++s_iOfferDepth;
+	for (size_t i = 0; i < kAction.fires.size() && bLands; ++i)
+	{
+		const CvTriggerFire& kFire = kAction.fires[i];
+		if (kFire.eventId < 0 || kFire.delay > 0)
+		{
+			continue;
+		}
+		const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(kFire.eventId);
+		bLands = pEvent != NULL && pEvent->getTriggers() != NULL && tr_eventInGame(*pEvent)
+			&& tr_eventLandsInCarried(iPlayer, kFire.eventId, *pEvent, kCarried);
+	}
+	--s_iOfferDepth;
+	return bLands;
+}
+
 // Whether a choice is offered in a context (triggers.md, what a choice offers): its own `enabled` / `disabled`
-// precondition holds there, and its action can land there.
-static bool tr_eventChoiceOffered(const CvTriggerChoice& kChoice, const CvActionContext& context)
+// precondition holds there, its action can land there, and every event it fires can happen there. context is the
+// action context made from kContext.
+static bool tr_eventChoiceOffered(const CvTriggerChoice& kChoice, const CvActionContext& context, const TrEventContext& kContext)
 {
 	const CvCascadeEvalFlags kFlags;
 	const CvCascadeEvalCtx& ec = *context.evalCtx;
 	if (kChoice.enabled != NULL && !cascadeEvalCondition(kChoice.enabled, ec, kFlags)) return false;
 	if (kChoice.disabled != NULL && cascadeEvalCondition(kChoice.disabled, ec, kFlags)) return false;
-	return CvVerbs::canLand(kChoice.action, context);
+	return CvVerbs::canLand(kChoice.action, context)
+		&& tr_firedEventsLand(kChoice.action, context.player->getID(), kContext);
 }
 
 // Whether an event can happen in a context it holds in: its action can land there, or, when it offers choices, at
-// least one of them is offered there (triggers.md: the engine finds a context where it can land).
-static bool tr_eventLands(const CvTriggerEntry& kEntry, const CvActionContext& context)
+// least one of them is offered there (triggers.md: the engine finds a context where it can land). context is the
+// action context made from kContext.
+static bool tr_eventLands(const CvTriggerEntry& kEntry, const CvActionContext& context, const TrEventContext& kContext)
 {
 	if (kEntry.choices.empty())
 	{
@@ -1671,7 +1707,7 @@ static bool tr_eventLands(const CvTriggerEntry& kEntry, const CvActionContext& c
 	}
 	for (size_t i = 0; i < kEntry.choices.size(); ++i)
 	{
-		if (tr_eventChoiceOffered(*kEntry.choices[i], context))
+		if (tr_eventChoiceOffered(*kEntry.choices[i], context, kContext))
 		{
 			return true;
 		}
@@ -1834,7 +1870,7 @@ static void tr_aiPickChoice(int iPlayer, int iEvent, const CvTriggerEntry& kEntr
 	int iOffered = 0;
 	for (size_t i = 0; i < kEntry.choices.size(); ++i)
 	{
-		if (!tr_eventChoiceOffered(*kEntry.choices[i], context))
+		if (!tr_eventChoiceOffered(*kEntry.choices[i], context, kContext))
 		{
 			continue;
 		}
@@ -2282,7 +2318,7 @@ static bool tr_eventLandsInCarried(int iPlayer, int iEvent, const CvInfo& kEvent
 		const CvTriggerEntry& kEntry = *entries[iEntry];
 		CvCascadeEvalCtx ec;
 		tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), kCarried, ec);
-		if (tr_entryHolds(kEntry, ec) && tr_eventLands(kEntry, tr_eventActionCtx(iPlayer, iEvent, kCarried, ec)))
+		if (tr_entryHolds(kEntry, ec) && tr_eventLands(kEntry, tr_eventActionCtx(iPlayer, iEvent, kCarried, ec), kCarried))
 		{
 			return true;
 		}
@@ -2292,7 +2328,7 @@ static bool tr_eventLandsInCarried(int iPlayer, int iEvent, const CvInfo& kEvent
 			const int iSwappedPlayer = (int)kCarried.eCounterpart;
 			CvCascadeEvalCtx swappedEc;
 			tr_fillEventCtx(GET_PLAYER((PlayerTypes)iSwappedPlayer), kSwapped, swappedEc);
-			if (tr_entryHolds(kEntry, swappedEc) && tr_eventLands(kEntry, tr_eventActionCtx(iSwappedPlayer, iEvent, kSwapped, swappedEc)))
+			if (tr_entryHolds(kEntry, swappedEc) && tr_eventLands(kEntry, tr_eventActionCtx(iSwappedPlayer, iEvent, kSwapped, swappedEc), kSwapped))
 			{
 				return true;
 			}
@@ -2433,7 +2469,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 			tr_fillEventCtx(GET_PLAYER(eCandidatePlayer), kCandidate, ec);
 			if (!tr_entryHolds(*pEntry, ec)) continue;
 			++iHeld;
-			if (!tr_eventLands(*pEntry, tr_eventActionCtx(eCandidatePlayer, iEvent, kCandidate, ec))) continue;
+			if (!tr_eventLands(*pEntry, tr_eventActionCtx(eCandidatePlayer, iEvent, kCandidate, ec), kCandidate)) continue;
 			aContexts.push_back(aCandidates[iCandidate]);
 		}
 
@@ -2638,7 +2674,7 @@ static void tr_applyEventChoice(int iPlayer, int iRecord, int iChoice)
 	// line says so rather than claiming it applied.
 	if (pEntry != NULL && iChoice >= 0 && iChoice < (int)pEntry->choices.size()
 	&&  tr_recordCtx(*pRecord, ec, kContext)
-	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec)))
+	&&  tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec), kContext))
 	{
 		tr_addContext(ev, kContext);
 		tr_applyEventAction(pEntry->choices[iChoice]->action, iPlayer, kContext, tr_eventActionCtx(iPlayer, (int)pRecord->m_eEvent, kContext, ec), kApplied);
@@ -2745,7 +2781,7 @@ bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice)
 	{
 		return false;
 	}
-	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, (int)kRecord.m_eEvent, kContext, ec));
+	return tr_eventChoiceOffered(*pEntry->choices[iChoice], tr_eventActionCtx(kRecord.m_ePlayer, (int)kRecord.m_eEvent, kContext, ec), kContext);
 }
 
 bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,

@@ -122,8 +122,10 @@ response.
   same way; only an event's pick counts as an occurrence of it.
 - **What a choice offers is read off its action** — whether it can land — plus an optional condition for a true
   precondition, the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)'s own `enabled` / `disabled`
-  pair beside its verbs. Its help text is generated from the action, and the AI values it by what the action does; no
-  authored AI weight.
+  pair beside its verbs. A choice whose action `fires` an event by name, with no delay, is offered only where that
+  event can happen in the context the `fires` carries forward, so a choice is never offered for a follow-up that could
+  not happen; what an event's own action fires does not decide where the event itself can happen. Its help text is
+  generated from the action, and the AI values it by what the action does; no authored AI weight.
 - **The AI answers on the turn the event fires**: it values each offered choice in gold (`CvEventChoiceAI`) and
   applies the best, the first of equals, with no draw. Gold is the one scale because the choices of one event mix
   gold with buildings, units and values left on cities, and a gold amount is what most of them hand out: a building

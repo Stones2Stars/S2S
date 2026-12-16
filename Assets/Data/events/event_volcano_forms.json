@@ -3,7 +3,7 @@
  "triggers": [
   {
    "action": {
-    "terraform": [ { "terrain": "TERRAIN_ROCKY", "enabled": { "any": [ "HAS_HILLS", "HAS_PEAK", "IS_WATER" ] } } ],
+    "terraform": { "terrain": "TERRAIN_ROCKY" },
     "destroy": [ { "improvement": "random" }, { "bonus": "random" } ],
     "places": "FEATURE_VOLCANO_ACTIVE",
     "collateral": { "damage": 90, "limit": 99 },

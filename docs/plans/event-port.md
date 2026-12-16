@@ -19,8 +19,9 @@ data is what is ported:
 - a random gold range pays the stated range — legacy ignores it when the base is 0, and widens a negative base
   downward instead of across;
 - a bonus or plot requirement holds whether or not the trigger asks for a plot — legacy tests it only then;
-- a `NONE` in a plot list means "no improvement / bonus / route / feature here" (`"!HAS_IMPROVEMENT"` …) — legacy
-  drops it at load;
+- a `NONE` in a plot list means "no improvement / route / feature here" (`"!HAS_IMPROVEMENT"` …) — legacy
+  drops it at load; a `NONE` bonus is not ported, since one bonus per plot is the engine's placement rule
+  ([json §3.5](../specs/json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md));
 - a building or unit count is the stated count — legacy tests it as at least one;
 - a number the event Python picks by world size is its Standard-map amount scaled by the world size,
   `{ "value": N, "per": "WORLD_SIZE_MULTIPLIER" }`
@@ -174,8 +175,6 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   [#622](https://github.com/Stones2Stars/S2S/issues/622).
 
 ## Defects found on the way
-- A feature never stands on a peak (`CvPlot::canHaveFeature`), so a volcano never forms where Volcano Eruption
-  finds its Obsidian or Sulphur on a peak.
 - Rabbi's first choice promises the works go to cities "in our empire and abroad", but its follow-up
   (`EVENT_RABBI_OTHER_1`) spreads Judaism into the empire's own cities a second time: the event has no counterpart,
   so nothing is authored abroad.

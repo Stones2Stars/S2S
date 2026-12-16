@@ -129,10 +129,11 @@ int CvVerbs::reduceOccupation(CvCity& city, int iTurns)
 	return std::max(iReduce, 0);
 }
 
-bool CvVerbs::canPlaceBonus(const CvPlot& plot, int eBonus, int eAsTerrain, int eAsFeature, bool bAsNoBonus)
+bool CvVerbs::canPlaceBonus(const CvPlot& plot, int eBonus, int eAsTerrain, int eAsFeature, bool bAsNoBonus, bool bAsNoFeature)
 {
 	return (bAsNoBonus || plot.getBonusType(NO_TEAM) == NO_BONUS)
-		&& plot.canHaveBonus((BonusTypes)eBonus, false, (TerrainTypes)eAsTerrain, (FeatureTypes)eAsFeature, bAsNoBonus);
+		&& plot.canHaveBonus((BonusTypes)eBonus, false, (TerrainTypes)eAsTerrain, (FeatureTypes)eAsFeature, bAsNoBonus,
+			bAsNoFeature);
 }
 
 bool CvVerbs::canPlaceFeature(const CvPlot& plot, int eFeature, int eAsTerrain, bool bAsNoBonus, bool bAsNoImprovement)
@@ -982,7 +983,7 @@ static bool vb_place(CvPlot& plot, const CvTriggerPlace& place, CvActionReport& 
 		report.placedImprovements.push_back(place.id);
 		return true;
 	case TRIGGER_PLACE_TERRAIN:
-		plot.setTerrainType((TerrainTypes)place.id, true, true);
+		plot.terraform((TerrainTypes)place.id);
 		report.terraformed = true;
 		return true;
 	}
@@ -1347,7 +1348,8 @@ static bool vb_canPlace(const CvPlot& plot, const CvTriggerPlace& place, const C
 	{
 	case TRIGGER_PLACE_BONUS:
 		return CvVerbs::canPlaceBonus(plot, place.id, vb_terrainAfter(action, context),
-			vb_featureAfter(action, context, place), vb_destroysOn(action, plot, TRIGGER_DESTROY_BONUS, context));
+			vb_featureAfter(action, context, place), vb_destroysOn(action, plot, TRIGGER_DESTROY_BONUS, context),
+			vb_destroysOn(action, plot, TRIGGER_DESTROY_FEATURE, context));
 	case TRIGGER_PLACE_FEATURE:
 		return CvVerbs::canPlaceFeature(plot, place.id, vb_terrainAfter(action, context),
 			vb_destroysOn(action, plot, TRIGGER_DESTROY_BONUS, context),

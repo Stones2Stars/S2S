@@ -2828,7 +2828,7 @@ void CvPlot::updateSeeFromSight(bool bIncrement, bool bUpdatePlotGroups)
 
 
 bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude, TerrainTypes eAsTerrain, FeatureTypes eAsFeature,
-	bool bAsNoBonus) const
+	bool bAsNoBonus, bool bAsNoFeature) const
 {
 	FAssertMsg(getTerrainType() != NO_TERRAIN, "TerrainType is not assigned a valid value");
 
@@ -2841,8 +2841,9 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude, TerrainTypes 
 		return false;
 	}
 
-	const FeatureTypes eFeature = (eAsFeature != NO_FEATURE) ? eAsFeature : getFeatureType();
-	const TerrainTypes eTerrain = (eAsTerrain != NO_TERRAIN) ? eAsTerrain : getTerrainType();
+	const FeatureTypes eFeature = (eAsFeature != NO_FEATURE) ? eAsFeature : bAsNoFeature ? NO_FEATURE : getFeatureType();
+	const TerrainTypes eTerrain = terrainAfterTerraform(eAsTerrain);
+	const PlotTypes ePlotType = plotTypeAfterTerraform(eAsTerrain);
 
 	if (eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS))
 	{
@@ -2856,21 +2857,22 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude, TerrainTypes 
 		return false;
 	}
 
-	if (isHills())
+	if (ePlotType == PLOT_HILLS)
 	{
 		if (!bonus.isHills())
 		{
 			return false;
 		}
 	}
-	else if (isAsPeak())
+	else if (ePlotType == PLOT_PEAK
+	|| eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).hasCharacteristic(CLS_CHARACTERISTIC_COUNTS_AS_PEAK))
 	{
 		if (!bonus.isPeaks())
 		{
 			return false;
 		}
 	}
-	else if (isFlatlands())
+	else if (ePlotType == PLOT_LAND)
 	{
 		if (!bonus.isFlatlands())
 		{
@@ -5283,14 +5285,15 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature, Te
 	{
 		return true;
 	}
-	const TerrainTypes eTerrain = (eAsTerrain != NO_TERRAIN) ? eAsTerrain : getTerrainType();
+	const TerrainTypes eTerrain = terrainAfterTerraform(eAsTerrain);
+	const PlotTypes ePlotType = plotTypeAfterTerraform(eAsTerrain);
 	const ImprovementTypes eImprovement = bAsNoImprovement ? NO_IMPROVEMENT : getImprovementType();
 	const BonusTypes eBonus = bAsNoBonus ? NO_BONUS : getBonusType();
 	if (!bOverExistingFeature
 	&& getFeatureType() != NO_FEATURE
 	|| eImprovement != NO_IMPROVEMENT
 	&& !GC.getImprovementInfo(eImprovement).getFeatureMakesValid(eFeature)
-	|| isPeak())
+	|| ePlotType == PLOT_PEAK)
 	{
 		return false;
 	}
@@ -5299,7 +5302,7 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature, Te
 	if (feature.hasCharacteristic(CLS_CHARACTERISTIC_UNFOUNDABLE) && isCity()
 	|| !feature.isTerrain(eTerrain)
 	||  feature.hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS) && eBonus != NO_BONUS
-	||  feature.isRequiresFlatlands() && isHills()
+	||  feature.isRequiresFlatlands() && ePlotType == PLOT_HILLS
 	||  feature.isNoCoast() && isCoastal()
 	||  feature.isCoastalOnly() && !isCoastal()
 	||  feature.isNoRiver() && isRiver()
@@ -7120,6 +7123,57 @@ void CvPlot::setTerrainType(TerrainTypes eNewValue, bool bRecalculate, bool bReb
 			}
 		}
 	}
+}
+
+void CvPlot::terraform(TerrainTypes eTerrain)
+{
+	if (eTerrain == GC.getTERRAIN_HILL())
+	{
+		setPlotType(PLOT_HILLS);
+	}
+	else if (eTerrain == GC.getTERRAIN_PEAK())
+	{
+		setPlotType(PLOT_PEAK);
+	}
+	else if (eTerrain != NO_TERRAIN)
+	{
+		setTerrainType(eTerrain);
+	}
+}
+
+PlotTypes CvPlot::plotTypeAfterTerraform(TerrainTypes eTerrain) const
+{
+	if (eTerrain == NO_TERRAIN)
+	{
+		return getPlotType();
+	}
+	if (eTerrain == GC.getTERRAIN_HILL())
+	{
+		return PLOT_HILLS;
+	}
+	if (eTerrain == GC.getTERRAIN_PEAK())
+	{
+		return PLOT_PEAK;
+	}
+	if (GC.getTerrainInfo(eTerrain).isWaterTerrain())
+	{
+		return PLOT_OCEAN;
+	}
+	return isWater() ? PLOT_LAND : getPlotType();
+}
+
+TerrainTypes CvPlot::terrainAfterTerraform(TerrainTypes eTerrain) const
+{
+	if (eTerrain == NO_TERRAIN)
+	{
+		return getTerrainType();
+	}
+	if (eTerrain == GC.getTERRAIN_HILL() || eTerrain == GC.getTERRAIN_PEAK())
+	{
+		// raised out of water, the plot takes the land terrain setPlotType gives it
+		return isWater() ? (TerrainTypes)GC.getDefineINT("LAND_TERRAIN") : getTerrainType();
+	}
+	return eTerrain;
 }
 
 
@@ -9842,7 +9896,7 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, TeamTypes eTeam
 			// Set feature/terrain after removal of existing feature if necessary
 			if (GC.getBuildInfo(eBuild).getTerrainChange() != NO_TERRAIN)
 			{
-				setTerrainType ((TerrainTypes) GC.getBuildInfo(eBuild).getTerrainChange());
+				terraform((TerrainTypes)GC.getBuildInfo(eBuild).getTerrainChange());
 				bCultureDistUpdate = true;
 			}
 			if (GC.getBuildInfo(eBuild).getFeatureChange() != NO_FEATURE)
