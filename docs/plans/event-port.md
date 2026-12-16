@@ -79,10 +79,6 @@ deltas, and the values an event leaves (a yield or commerce on a building, a plo
 on a building, a city or the empire, inflation, free civilian upkeep).
 - A quest keeps the count of its applications, but nothing resolves the token that reads it, and its form is to name
   its carrier ([#625](https://github.com/Stones2Stars/S2S/issues/625)); no data authors it yet.
-- A civilization's own `triggers` are asked nowhere; no civilization authors any yet.
-- A member voting "never" defies a passed resolution: it does not hold the resolution's policy, and every other empire
-  does ([json §9](../specs/json/10-auxiliary-bespoke-sections.md)). Today one `PLAYER_VOTE_NEVER` fails the
-  resolution for every member (`CvGame`'s vote count), and the defier takes only the anger.
 
 ## After the port
 - A finer end to a policy a resolution or an event set: an empire that no longer cares about it lets it go, where
