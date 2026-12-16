@@ -2,9 +2,10 @@
  "type": "EVENT_RABBI_OTHER_1",
  "triggers": [
   {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
    "action": {
     "spread": {
-     "religion": {
+     "RELIGION_JUDAISM": {
       "empire": {
        "cities": {
         "value": 100,

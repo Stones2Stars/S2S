@@ -9,6 +9,8 @@
      "BUILDING_JEWISH_MONASTERY",
      "RELIGION_JUDAISM",
      "TECH_PAPER",
+     "IS_FOREIGN",
+     { "HAS_MET": "self" },
      {
       "noneOf": [
        "TECH_MASS_MEDIA"
@@ -39,7 +41,7 @@
      {
       "text": "TXT_KEY_EVENT_RABBI_1",
       "spread": {
-       "religion": {
+       "RELIGION_JUDAISM": {
         "empire": {
          "cities": {
           "value": 100,

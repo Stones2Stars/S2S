@@ -173,8 +173,3 @@ on a building, a city or the empire, inflation, free civilian upkeep).
   it. Legacy scaled only the choices flagged `bGameSpeedScale` (305 of 879), so the rest now scale too. The grant
   path does not apply it yet; that is tracked outside the port in
   [#622](https://github.com/Stones2Stars/S2S/issues/622).
-
-## Defects found on the way
-- Rabbi's first choice promises the works go to cities "in our empire and abroad", but its follow-up
-  (`EVENT_RABBI_OTHER_1`) spreads Judaism into the empire's own cities a second time: the event has no counterpart,
-  so nothing is authored abroad.
