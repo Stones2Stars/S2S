@@ -992,7 +992,7 @@ the total-observability bar below.)
   PROBABLY WRONG.** This
   is the rule of thumb to hold above your own judgement: a gap you perceive is a READING failure first, and a
   genuine hole almost never. ⇒ **The move is to go FIND the thing that already does this** — grep the specs, the
-  sibling curator, the calc surface, the call site itself — never to build a parallel mechanism beside it.
+  authored data, the calc surface, the call site itself — never to build a parallel mechanism beside it.
   ⚑ **The tell is the moment you catch yourself DESIGNING**, and it is worth naming because it does not feel like
   rollerskating; it feels like diligence. A new table, a new getter, a new read, a new slot "because the existing
   one does not quite fit" is the shape — and "does not quite fit" nearly always means the right one was not found.
@@ -1296,16 +1296,18 @@ the total-observability bar below.)
 
 - **⛔ CODE COMMITS ONLY AFTER THE OWNER HAS SEEN THE DIFF.** C++/Python/gameplay-code changes stay in the WORKING
   TREE until the owner has reviewed them (or explicitly says commit) — the working-tree diff IS the owner's review
-  surface. The derived-JSON regen convention below is the standing exception.
+  surface. Data under `Assets/Data/` is gameplay and follows the same rule.
 - **Only automatically branch / commit / PR when the work is tied to an active GitHub issue.** For anything else,
   edit the working tree only — no commits, branch switches, pushes, or PRs unless explicitly asked. The owner builds
   the DLL from the current working tree; committing to a new branch or checking out away silently removes the
   changes from their build. **Never switch branches while the owner may be mid-build.** (Read-only git is always fine.)
 - **⛔ THE INFO JSONs (`Assets/Data/**`) ARE THE AUTHORED SOURCE — EDIT THEM DIRECTLY. THE XML → JSON CURATOR IS
-  OBSOLETE.** The data is SET and the game is LIVE on it, so the JSON is what the game is: a data change lands there,
-  only. Nothing relies on the XML → JSON curator (`Tools/Migration/`) any more — no data fix, no conversion rule and no
-  check is routed through it. ⚠ A JSON → database curator and its database → JSON twin, which carry the data to the
-  pedia website and back, are a different tool and are wanted.
+  NO LONGER LIVE.** The data is SET and the game is LIVE on it, so the JSON is what the game is: a data change lands
+  there, only. The XML → JSON curator (`Tools/Migration/`) still runs, but its output is the JSON as converted from the
+  legacy XML, so a run OVERWRITES every manual edit made to the JSON since — and the JSON has been edited by hand.
+  Nothing relies on it: no data fix, no conversion rule and no check is routed through it, and a doc that describes it
+  as live describes the conversion as it was. ⚠ A JSON → database curator and its database → JSON twin, which carry
+  the data to the pedia website and back, are a different tool and are wanted.
   ⛔ **AND THE LEGACY XML IS OBSOLETE AS A SOURCE OF TRUTH — it CANNOT be relied on unless specifically stated.**
   It is a pre-migration snapshot that the authored JSON has since moved away from, so *"the XML says X"* settles
   NOTHING about what the game does; where the two disagree the JSON is simply right. ⚠ Do not read it to

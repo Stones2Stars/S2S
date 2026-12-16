@@ -38,12 +38,12 @@
 >
 > **DIFFUSION IS KEPT (final):** the owner briefly considered dropping property spread, then ruled
 > *"it seems to be fairly ingrained in how properties work, so may as well keep it."* So the earlier `#429` drop in
-> `curate_property.py` is **overridden** — the curator now emits the diffuse propagators + `changePropagation` into the
-> approved `properties` block, and `CvPropertyInfo` reads them into `CvPropertyPropagatorDiffuse` + the change-prop
+> `curate_property.py` is **overridden** — the data carries the diffuse propagators + `changePropagation` in the
+> approved `properties` block (the curator emitted them), and `CvPropertyInfo` reads them into `CvPropertyPropagatorDiffuse` + the change-prop
 > table. (Plot-scope sources have "no real purpose at this time" but ride along — they cost nothing.)
 >
 > **Built and compiling:** the city-scope C++ bridge (building/unit flats + decay + population baseline); the
-> curator emitting `properties.diffuse[]` / `changePropagation[]`; `CvPropertyInfo` reading them; and the
+> data carrying `properties.diffuse[]` / `changePropagation[]`; `CvPropertyInfo` reading them; and the
 > JSON→legacy-`BoolExpr`/`IntExpr` translator (`Sources/Property/CvPropertyBridge.cpp`,
 > `CascadePropertyBridge::condToBoolExpr`) — verified live: ANCIENT_CUSTOMS = exactly its 3 authored sources,
 > folklore = their 2 gated education sources.
@@ -95,9 +95,9 @@
 >   `PROPERTY_*` fold;
 > - **early-game reducers** authored through the post-curation additions layer (`Assets/Data/_additions/`).
 >
-> ⛔ Both live in the CURATOR/additions pipeline, never in the derived JSON — hand-editing `Assets/Data/**` is
-> banned, and any further balance move is a curator change → recurate + regen
-> ([recurate on every decision](../../../AGENTS.md#git--delivery)).
+> ⛔ Both are in the JSON now: the curator applied the scaling rule when it converted the data, and the reducers
+> came in through `_additions/`. Any further balance move edits `Assets/Data/**` directly
+> ([the JSON is the authored source](../../../AGENTS.md#git--delivery)).
 > Why: the ORIGINAL property design made all pollution-class `<Properties>` one-shots, but building designers
 > after the original design authored against the same block ASSUMING per-turn — the shipped XML is mixed-intent
 > data sharing one shape, and the one-shot semantic "makes no sense whatsoever". A sanctioned intentional
@@ -178,7 +178,7 @@
 - **Building/unit flat deposits**: ordinary `PROPERTY_*` modifier families — `PROPERTY_X.city.flat` / `.plot.flat` —
   on ~250 building + 114 unit files. Verified exact vs XML (`building_3d_printing_mill` air-pollution +2;
   `unit_police_dog` crime city −5/plot −3 = the implicit unit `RELATION_SAME_PLOT`).
-- **Genuine authoring gaps** (need curator + the new block): spatial **diffusion** (nothing in JSON), the one
+- **Genuine authoring gaps** (need the new block, authored in the JSON): spatial **diffusion** (nothing in JSON), the one
   **changePropagation** (`PROPERTY_FLAMMABILITY` City→Player 100%), and the `properties`-block gate predicates.
 
 ## APPROVED JSON shape — the `properties` bespoke section (json.md §9 reserves the name)
@@ -199,8 +199,8 @@ On the property's own entity (`Assets/Data/properties/<X>.json`):
 - `from`/`to` = the two objects (diffuse is two-object, unlike a `grants` pulse); `relation`+`distance` mirror the
   `grants` property-pulse vocabulary (§5). `enabled` = an ordinary condition (§3.4/§3.5).
 - The legacy `PLOT→PLOT` `Active` tag-BoolExpr gates map onto EXISTING json.md predicates (no new predicates):
-  `TAG_OWNED`→`IS_OWNED`/vicinity-owned, `TAG_PEAK`→`HAS_PEAK`, `TAG_WATER`+`TAG_CITY`→`{all:["IS_WATER",…]}`.
-  Curator applies a fixed translation table.
+  `TAG_OWNED`→`IS_OWNED`/vicinity-owned, `TAG_PEAK`→`HAS_PEAK`, `TAG_WATER`+`TAG_CITY`→`{all:["IS_WATER",…]}`,
+  one fixed translation applied as the JSON is authored.
 
 ## Implementation (one landing)
 
@@ -229,11 +229,11 @@ the ONLY engine touch (plus B3, C3 below). Does not touch `read()`, `CvPropertyS
    `CvCondition` (the pocos' `enabled`/`disabled`) into a legacy `const BoolExpr*` for the known predicate set
    (the 4 diffuse tag-gates + the building tech-gates). One `BoolExprIs`-shaped node type; NOT a general bridge.
 
-### C. Curator + data
+### C. Data
 
-1. Emit `properties.diffuse[]` / `properties.changePropagation[]` into `Assets/Data/properties/*.json` from
-   `CIV4PropertyInfos.xml` (`PROPERTYPROPAGATOR_DIFFUSE` + the one `ChangePropagators`), applying the tag→predicate
-   table. Recurate + regen; commit the regenerated data.
+1. Author `properties.diffuse[]` / `properties.changePropagation[]` in `Assets/Data/properties/*.json` directly,
+   from what `CIV4PropertyInfos.xml` carries (`PROPERTYPROPAGATOR_DIFFUSE` + the one `ChangePropagators`), applying
+   the tag→predicate table.
 2. **Empire-scope building props (5 files, `PROPERTY_FLAMMABILITY`)** — owner-decision #3: add a small gather in
    `CvGameObjectCity::foreachManipulator` to also walk the owning player's `empire`-scope-flagged building deposits
    (the minimal engine touch), so those 5 deliver. *(Confirm with owner at implement time if a non-engine route exists.)*

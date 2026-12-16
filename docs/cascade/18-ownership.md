@@ -98,8 +98,8 @@ authored shape.
 > ⚑ **AND THIS IS WHY THE SPLIT WORKS AT ALL: a trait is purely a collection of BUFFS — it unlocks no
 > promotion, building or unit.** Nothing's availability hangs off a particular trait id, so duplicating the id
 > space across two sets breaks no edge. ⚠ The dependency runs the other way and is real: a TECH names trait ids
-> to gate a developing rung, so those edges must name the ACTIVE set's ids — which is why a re-key regenerates
-> techs, not just traits.
+> to gate a developing rung, so those edges must name the ACTIVE set's ids — which is why a re-key edits the
+> techs, not just the traits.
 > **⚖ A SAVE IS RESOLVED INTO THE ACTIVE SET AT LOAD** — in a complex-trait game the stored trait resolves to the
 > complex version. A stored plain `TRAIT_X` in a game running
 > `GAMEOPTION_LEADER_COMPLEX_TRAITS` resolves into the active set. This is distinct from the
@@ -114,8 +114,8 @@ authored shape.
 > GAME takes its held ids from the leaderhead and the save is not the only source. *(The retired claim that
 > leaderheads author none was used to argue the save-side resolution was sufficient on its own.)*
 >
-> ⚠ A record that does not obey this is a CURATOR defect, and fixing it rides the curator + regen in the same
-> work item ([recurate on every decision](../../AGENTS.md#git--delivery)); the id change is
+> ⚠ A record that does not obey this is a data defect, fixed in the trait JSON itself
+> ([the JSON is the authored source](../../AGENTS.md#git--delivery)); the id change is
 > a TYPE RENAME the save layer translates via `Assets/savemigration.txt` (the rename rule below), never a removal.
 > (The enabler is unaffected either way: it reads trait *presence*; only the modifier cascade reads trait
 > *family values*.)
@@ -169,15 +169,10 @@ authored shape.
 >     replacement-variant; a developing-line (`PromotionLine`) member that UNIQUELY lacks the gate its siblings carry is
 >     a SOURCE-data bug to fix (restore the tag), not a classifier change (the `TRAIT_TIMID1` case). The active set is
 >     chosen by the live option (callout above).
->     **⛔ TRAITS ARE NOT CONTENT-LOCKED — THE CURATOR IS THE AUTHORITY AND THE FOLDERS ARE REGENERATED.**
->     A hand-maintained lock let an edge in one set point at an entity only the other has, with nothing regenerable
->     to correct it; `curate_trait` reads the legacy XML like every other curator and `--write` rewrites both
->     folders. ⚑ **Its input is the ARCHIVED XML** (`SourceArchive/Assets/**`, searched by `store.py` alongside the
->     live roots) — curator INPUT only, never a game load path
->     ([reading a replaced info's XML into the game is banned](../../AGENTS.md#build-and-test)), and unrelated to the red-ratchet
->     ban on reviving a `CvXInfo` from `SourceArchive/Infos/`. ⚠ Community-owned trait CONTENT still lands through
->     `_additions/` like any other post-curation authoring ([curators/README.md](../specs/curators/README.md)) — a
->     regenerable base with an overlay, not a frozen folder.
+>     **⛔ THE TRAIT FOLDERS ARE AUTHORED JSON, EDITED DIRECTLY, AS EVERY OTHER CATEGORY IS.** `curate_trait`
+>     produced both folders from the legacy XML; a run of it rewrites both and overwrites every edit made since
+>     ([the JSON is the authored source](../../AGENTS.md#git--delivery)), so a trait change lands in the folders
+>     themselves, and an edge in one set that points at an entity only the other has is fixed there.
 >   - **⛔ THE LADDER EDGE IS RESOLVED FROM LINE MEMBERSHIP, NEVER FROM THE ID SPELLING.** A rung `enables` the rung
 >     above it ([json.md §9](../specs/json.md): a ladder is an `enables` edge, not a section), and which rung that IS comes
 >     from the line's members ordered by `iLinePriority` — restricted to the FOLDER being emitted, so a chain simply

@@ -671,8 +671,8 @@ hardcoded per-turn wonder spawns/grants in `CvEventManager`, and effects that ar
 the model (a culture burst when a unit dies has no home in the `grants`/modifier/enabler vocabulary, which
 declares provisions on standard triggers, not arbitrary event reactions). ⚑ Their absence from any migration
 inventory is the scope boundary working, not a gap — and there is **no exposure by construction**: the grants
-machine applies only what is in the XML-derived JSON, so an effect that was never in XML never enters the JSON
-and can never double-up or be lost.
+machine applies only what is in the JSON, and an effect that lived only in Python was never converted into it, so
+it can never double-up or be lost.
 
 ## What the plane must NOT do
 
@@ -762,8 +762,8 @@ Do NOT build a "load these files, skip those" prune — that is the killed `load
 **What a new entity type requires** (skipping any of these is how an entity ends up half-wired): a folder under
 `Assets/Data/`, one object per file · the `STARTPACKAGE_` infotype prefix registered in [naming.md](naming.md) · a
 row in the ONE per-type repo dispatch (which earns it the full-registry re-map, the DepositIndex push, and an
-info-repo home) · an `_order.json` manifest · and authoring through `_additions`, since entity curation is
-complete and there is no legacy XML to convert — the unit identities never existed as data.
+info-repo home) · an `_order.json` manifest · and its entities authored directly in that folder, since there is
+no legacy XML for them — the unit identities never existed as data.
 
 ## Free promotions — TWO SOURCES, one relation
 

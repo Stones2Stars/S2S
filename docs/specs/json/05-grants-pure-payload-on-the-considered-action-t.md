@@ -120,9 +120,8 @@
 > ([enabler.md §2](../enabler.md)), where repealing the law brings the building back — while `removes` would be a
 > **one-shot PAYLOAD**: this action, now, takes this away, with nothing to re-evaluate, exactly as `grants` is a
 > payload rather than an availability edge. Building it as an enabler edge would make a momentary effect into a
-> permanent rule. If it lands: curator + regen ride in the same work item
-> ([recurate on every decision](../../../AGENTS.md#git--delivery)), with the scattered
-> `destroy`/`consumes` verbs as migration input.
+> permanent rule. If it lands, the scattered `destroy`/`consumes` authorings move onto it in the JSON in the same
+> work item ([the JSON is the authored source](../../../AGENTS.md#git--delivery)).
 
 > **`grants` is ONLY genuine provisions handed out on the considered action.** A unit's MISSION_CONSTRUCT
 > repertoire — the buildings it can hand over by consuming itself — IS `grants.buildings` (the construct mission

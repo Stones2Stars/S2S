@@ -41,7 +41,7 @@ Human numbers exist at exactly **two boundaries** — nobody in between guesses 
 | Layer | Job | Sees ×100? |
 |---|---|---|
 | **XML** (legacy, frozen) | the inherited data — MIXED scales (some fields `*Changes100`, some normal) | the mess we're leaving |
-| **CURATOR** (`Tools/Migration/`) | resolve the XML per-100-vs-normal ambiguity → emit **uniform human-readable** numbers to JSON | reads ×100 XML, writes human |
+| **CURATOR** (`Tools/Migration/`, no longer live) | resolved the XML per-100-vs-normal ambiguity once, at conversion → emitted **uniform human-readable** numbers to JSON | read ×100 XML, wrote human |
 | **JSON** (`Assets/Data/**`) | human numbers only (`7`, `25`, `1.5`) — **no ×100, no scale markers** | NO |
 | **readJson** (the IN boundary) | the **entire** human→×100 conversion, once at load, keyed on the authored UNIT (amounts convert; percents do not) | converts amounts → ×100 |
 | **CASCADE + getters + consumers** (the engine) | pure integer ×100 math; the realized getters return ×100 and every consumer carries it | ×100 throughout |
@@ -68,11 +68,11 @@ correctly or be discarded. **Blast radius is never a reason to limit the convers
 SIGN or ranks is scale-invariant (no change); one that mixes with a whole count reduces at that use; an aggregate
 stays ×100 and its own reader reduces. The conversion METHOD is §4c-bis below.
 
-**Consequence:** a ×100 value in a JSON file is a **curator bug** — it leaked an integer-math
-representation onto the human surface. Because the curator absorbs all scale mixing once, readJson has
-ZERO per-FIELD scale knowledge — it reads only the authored **UNIT** (`flat`/`percent`/`multiplier`, which the
-data states outright), never which field it belongs to. The per-field registry below is therefore a
-**curator-only, used-once** checklist — it must not leak into readJson or the cascade.
+**Consequence:** a ×100 value in a JSON file is a **data bug** — it leaks an integer-math representation onto the
+human surface, so whoever authors the JSON writes human numbers. Because the conversion absorbed all scale mixing
+once, readJson has ZERO per-FIELD scale knowledge — it reads only the authored **UNIT** (`flat`/`percent`/
+`multiplier`, which the data states outright), never which field it belongs to. The per-field registry below is
+therefore the conversion's **used-once** checklist — it must not leak into readJson or the cascade.
 
 ## 1b. ⛔ WIDTH IS PER UNIT TOO — amounts are 64-bit, percents are 32
 

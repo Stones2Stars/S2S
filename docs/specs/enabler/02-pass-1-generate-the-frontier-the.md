@@ -99,10 +99,9 @@ then does it dorm the observatory.) Dormancy is always the **target's `requires.
 
 **Multi-parent tech.** A child tech carries `requires.build.all:[T1,T2]` (AND) or `.any:[T1,T2]` (OR — a plain `||`
 over its members, [json](../json.md) §3.4; NOT a list-of-groups). `enables` proposes
-the child from one parent, `requires.build` confirms all parents forward from HAVE. The curator must RETAIN
-`AndPreReqs`/`OrPreReqs` as `requires.build.all`/`.any` **because the store's prereq-inversion flattens them
-into other techs' `enables` for generation and does not keep them on the child** — so the curator re-reads them
-off the child. `requires.build` only —
+the child from one parent, `requires.build` confirms all parents forward from HAVE. **The child keeps its AND/OR in
+`requires.build.all`/`.any` as well as being named in each parent's `enables`**, because `enables` alone cannot
+say whether every parent is needed or any one. `requires.build` only —
 techs are monotonic, no `operate`.
 
 > **Reverse-mapping the forward compat views (standing direction: reverse-map everything on load).** The
@@ -153,8 +152,8 @@ via `enables` (the space line), doctrine bans via `disables` + empire modifiers.
 > the elemental-knowledge and requirement markers), plus the `notConstructible` effect markers whose ONLY
 > arrival is another source's empire-wide grant. A per-city copy of such a building carries no information
 > beyond "the empire has it", so the copies are the wrong shape: the building is held by the PLAYER and is
-> never IN any city. The curator derives the tag from that membership rule — it is never hand-authored per
-> entity.
+> never IN any city. The tag follows that membership rule: a building carries it because it is in that class,
+> never as a per-entity choice.
 > - **HAVE is the player's held set** — genuine non-derivable state, serialized on `CvPlayer`
 >   ([save.md §5](../save.md)), announced as `SEVT_EMPIRE_BUILDING_ADDED / _REMOVED` with the in-read half
 >   emitted from `CvPlayer::read` ([the load reseed](../../spine/05-the-load-reseed.md#5-the-load-reseed)), and

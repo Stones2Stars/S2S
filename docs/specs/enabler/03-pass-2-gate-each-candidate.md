@@ -92,8 +92,8 @@ convention to remember.** `build` only ever greys a QUEUE candidate and is check
 dormancy gate reads `operate` alone. A queue-excluded entity is never a queue candidate, so its `build` clause has
 no consumer at all, and anything left there would silently never be
 evaluated again (a cliff dwelling placed in a flat city would come up ACTIVE, its `TERRAIN_PEAK` clause sitting in
-the half nothing reads). The curator therefore folds `build` into `operate` for the whole class
-([recurate on every decision](../../../AGENTS.md#git--delivery)).
+the half nothing reads). So the whole class authors that clause in `operate`, where the conversion folded it
+([the JSON is the authored source](../../../AGENTS.md#git--delivery)).
 ⚑ The folded position is strictly MORE correct than the one it leaves: `operate` is re-checked every recompute, so
 the entity correctly dorms if the ground it needed stops existing (terrain levelled to sea level — the WMD case),
 which a checked-once `build` clause could never do.

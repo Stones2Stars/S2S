@@ -374,13 +374,13 @@ where it is. Read what the option is being ASKED, never match on the option name
   consumer-less serialized state found on the way belongs to it — record it here rather than cutting it alone.
   Recorded so far for that pass: `CvPlayer::m_iCompatCheckCount` and `CvPlayer::m_iMotherPlayer` (both
   round-trip the save and are read by nothing).
-- **Category id ORDER comes from the `_order.json` manifest** (`Assets/Data/<cat>/_order.json`, curator-derived —
-  `Tools/Migration/curate_order.py`): `loadJsonCategory` sorts a category's entities by manifest position before
+- **Category id ORDER comes from the `_order.json` manifest** (`Assets/Data/<cat>/_order.json`): `loadJsonCategory` sorts a category's entities by manifest position before
   the registration assigns ids, so the engine ids reproduce the LEGACY id order (base XML document order, then
   module additions) and every id-ordered UI surface keeps its familiar layout (the level-up promotion popup groups
   each line's tiers adjacently because the XML did). A type absent from the manifest (synthetic `TECH_GAME_START`,
   future additions, a manifest-less category) sorts AFTER every listed one, alphabetically — the legacy
-  new-stuff-appends-last behaviour. Manifests are derived artifacts: regenerate + commit freely, never hand-edit.
+  new-stuff-appends-last behaviour. A manifest is authored JSON like the rest: a new entity is appended to its
+  category's manifest, and a removed one leaves it.
 - **⛔ `TECH_GAME_START` IS AN ORDINARY TECH RECORD — one object, registered and mapped like every other tech,
   never a second object beside the registry's ([superseded-ideas #43](../architecture/superseded-ideas.md)).** It is
   never researchable (`identity.disable`, the tech domain's static exclusion), every civilization grants it, and

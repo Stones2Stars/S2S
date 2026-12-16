@@ -110,8 +110,8 @@ The in-tree tooling this doc deliberately does **not** restate — go to its own
   1.32/1.55 + Python 2.4 stack locked by the closed Firaxis `.exe`), context for the boost.python crash
   signature above.
 - [`../../Tools/Migration/README.md`](../../Tools/Migration/README.md) — **the XML→JSON curators**
-  (`curate_<entity>.py --write`, `store.py`, `engine.py` and its `--write` superseded-emitter footgun). The
-  operational runner reference; the model lives in the cascade specs.
+  (`curate_<entity>.py --write`, `store.py`, `engine.py` and its `--write` superseded-emitter footgun). They are no
+  longer live: a run overwrites every manual edit made to the JSON since ([AGENTS.md](../../AGENTS.md#git--delivery)).
 - [`../specs/curators/fixed-point-and-scales.md`](../specs/curators/fixed-point-and-scales.md) — the ×100 fixed-point
   conversion and how the effective value is diffed against the live engine →
   [the ×100 fixed-point model](../specs/curators/fixed-point-and-scales.md#1-the-model--integer-100-for-amounts-human-only-at-the-in-and-out-boundaries).
