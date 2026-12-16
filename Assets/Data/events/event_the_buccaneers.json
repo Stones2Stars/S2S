@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_BUCCANEERS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

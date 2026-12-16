@@ -1,5 +1,6 @@
 {
  "type": "EVENT_RICE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

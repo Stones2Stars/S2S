@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_TALIBAN",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

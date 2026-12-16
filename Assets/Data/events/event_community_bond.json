@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COMMUNITY_BOND",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_ORAL_TRADITION", "VICINITY", { "type": "BUILDING_COMMUNITY_DISCUSSIONS", "scope": "empire", "min": 1 } ] },

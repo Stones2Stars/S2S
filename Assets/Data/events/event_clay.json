@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CLAY",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/clayevent.dds" } },
  "triggers": [
   {

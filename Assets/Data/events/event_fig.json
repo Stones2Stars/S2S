@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FIG",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

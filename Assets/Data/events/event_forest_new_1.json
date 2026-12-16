@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FOREST_NEW_1",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_FOREST_BURNT" ] } ] },

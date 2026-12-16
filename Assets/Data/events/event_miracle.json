@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MIRACLE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Miracle.dds" } },
  "triggers": [
   {

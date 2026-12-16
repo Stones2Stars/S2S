@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BLIZZARD_RAILROAD",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/BlizzardEvent.dds" } },
  "triggers": [
   {

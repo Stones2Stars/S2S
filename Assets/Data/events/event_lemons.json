@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LEMONS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

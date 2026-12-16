@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PLATINUM",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

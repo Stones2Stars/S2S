@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_CORSAIRS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

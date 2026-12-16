@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BLACKBEARD",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SPORTS_LEAGUE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SportsLeague.dds" } },
  "triggers": [
   {

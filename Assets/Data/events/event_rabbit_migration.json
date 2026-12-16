@@ -1,5 +1,6 @@
 {
  "type": "EVENT_RABBIT_MIGRATION",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

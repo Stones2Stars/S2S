@@ -1,5 +1,6 @@
 {
  "type": "EVENT_REFINERY_EXPLOSION",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

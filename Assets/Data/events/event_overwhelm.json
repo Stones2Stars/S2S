@@ -1,5 +1,6 @@
 {
  "type": "EVENT_OVERWHELM",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Overwhelm.dds" } },
  "triggers": [
   {

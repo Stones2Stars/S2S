@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TOO_CLOSE_TO_CALL",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/TooCloseToCall.dds" } },
  "triggers": [
   {

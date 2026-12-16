@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CITY_RUINS_TREASURE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

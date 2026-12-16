@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HURRICANE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/HurricaneEvent.dds" } },
  "triggers": [
   {

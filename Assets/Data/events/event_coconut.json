@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COCONUT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE", "FEATURE_FOREST" ] } ] },

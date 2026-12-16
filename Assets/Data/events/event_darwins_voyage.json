@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DARWINS_VOYAGE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

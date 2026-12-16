@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MEGA_ATTACK",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/event_images/MegaAttack.dds" } },
  "triggers": [
   {

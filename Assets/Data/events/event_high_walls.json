@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HIGH_WALLS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "type": "BUILDING_HIGH_WALLS", "scope": "empire", "min": 1 } ] },

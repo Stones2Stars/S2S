@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WATERS_OF_LIFE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/WatersOfLife.dds" } },
  "triggers": [
   {

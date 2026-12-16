@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PATRON_OF_KNOWLEDGE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/PatronOfKnowledgeEvent.dds" } },
  "triggers": [
   {

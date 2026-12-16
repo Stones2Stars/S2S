@@ -149,9 +149,9 @@ response.
   drawn at random. That covers both variants and text that changes with the era. The draw decides only what is
   shown, so it never comes off the synchronized stream.
 
-⚖ **AT MOST ONE RANDOMLY OCCURRING EVENT PER PLAYER PER TURN.** Every event that authors a `weight` is a
-candidate; the engine picks ONE by its weight, off the synchronized stream, and the others do not fire
-([how an event is chosen](#an-event--event_namejson)). An event set off by something — a `fires`, a happening — is not random and is not a
+⚖ **AT MOST ONE RANDOMLY OCCURRING EVENT PER PLAYER PER TURN.** The random event is the loop of the `randomEvent`
+category: every event carrying it is a candidate, and the engine picks ONE by its weight, off the synchronized
+stream, and the others do not fire ([how an event is chosen](#an-event--event_namejson)). An event set off by something — a `fires`, a happening — is not random and is not a
 candidate.
 - **Fire, disease, revolution and their kin are not random events at all**: they are conditional triggers on the
   entity's ordinary state ([not every legacy event is an event](#-the-scope-rule--what-the-machine-is-for)), and
@@ -175,7 +175,11 @@ list fires several.
 ([json.md §8](json/09-classification-unit-skillstagsstate-building-a.md)). The data describes the event and the
 engine picks it, as a grant's tag-combination unit is picked ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)):
 of the events carrying it whose condition holds and whose action can land in the firing context, ONE, off the
-synchronized stream. None that can land means nothing happens, and the line says so. A
+synchronized stream, each by its `weight`. None that can land means nothing happens, and the line says so.
+⚖ **EACH CATEGORY IS ITS OWN LOOP, AND EVERY LOOP IS A CATEGORY.** An event is a candidate of the loops of the
+categories it carries, the random event's included (`randomEvent`), and its `weight` is its share of each loop's
+pick, one when it authors none. It may carry several categories, and is then a candidate of each, by the same weight;
+a combination picks among the events it matches. A
 flammability trigger decides THAT a city burns; the category picks WHICH fire plays out. Which party a fired trigger happens to is the engine's, as every context is
 ([the data never targets](#choices-fires-and-quests)): the conditions say what the parties have to be, and a `fires`
 never names one.
@@ -300,9 +304,9 @@ bullet list (a choice not offered greyed), a button that opens the event's city,
 building whose trigger offers choices shows its own `ui.art.image` the same way: the picture is the carrier's art.
 
 ⚖ **AN EVENT AUTHORS `weight`, NEVER `chance`.** `chance` is odds, a percentage rolled on its own; an event's
-number is its SHARE of the one random pick below, relative to the other candidates, so it carries the word for
-that. `weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-vocabulary.md)). An event with no
-`weight` is never a random candidate: it happens only when a `fires` sets it off.
+number is its SHARE of its loops' picks, relative to the other candidates, so it carries the word for that.
+`weight` takes the same `per` scaler ([json.md §3.7](json/03-the-shared-vocabulary.md)). An event that carries no
+category is never picked by a loop: it happens only when a `fires` sets it off.
 
 ⚖ **AN EVENT THAT COMES BACK IS ONE EVENT, READING HOW OFTEN IT HAS HAPPENED.** The player keeps a count of each
 event's occurrences, and the [tally](tally.md) reads it like any other count, so an event's `weight`, its
@@ -328,8 +332,8 @@ player-scoped turn event like the rest of the per-turn work
 1. **Does a random event happen to this player this turn?** One draw off the synchronized stream against the
    era's `eventChance`, never on the game's first turn, for every player but the NPCs, unless the game is set to
    no events. If it misses, no event is chosen.
-2. **Which event?** ONE, picked by its `weight` off the synchronized stream among the events that author one
-   ([at most one per player per turn](#choices-fires-and-quests)); the `per` scaler on it
+2. **Which event?** ONE, picked by its `weight` off the synchronized stream among the events carrying the
+   `randomEvent` category ([at most one per player per turn](#choices-fires-and-quests)); the `per` scaler on it
    ([json.md §5](json/05-grants-pure-payload-on-the-considered-action-t.md)) is what makes an event likelier the
    more of something the player has.
 3. **Where?** The engine searches that event's contexts — the ones its condition needs: the player, its cities

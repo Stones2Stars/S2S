@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LARGE_RECESSION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/LargeRecession.dds" } },
  "triggers": [
   {

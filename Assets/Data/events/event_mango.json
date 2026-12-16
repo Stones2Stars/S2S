@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MANGO",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE" ] } ] },

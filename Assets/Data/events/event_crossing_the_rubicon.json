@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CROSSING_THE_RUBICON",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -177,6 +177,7 @@ const CvInfo::ClassBlockRow CvInfo::s_classBlocks[] =
 	{ "policies",        &CvInfo::mutPolicies,        CLSD_POLICY },
 	{ "canTrade",        &CvInfo::mutCanTrade,        CLSD_CANTRADE },
 	{ "canWorkOn",       &CvInfo::mutCanWorkOn,       CLSD_CANWORKON },
+	{ "categories",      &CvInfo::mutEventCategories,      CLSD_CATEGORY },
 	{ NULL, NULL, NUM_CLS_DOMAINS }
 };
 

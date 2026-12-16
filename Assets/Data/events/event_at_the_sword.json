@@ -1,5 +1,6 @@
 {
  "type": "EVENT_AT_THE_SWORD",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/AtTheSwordEvent.dds" } },
  "triggers": [
   {

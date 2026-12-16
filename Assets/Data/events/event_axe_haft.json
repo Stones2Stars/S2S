@@ -1,5 +1,6 @@
 {
  "type": "EVENT_AXE_HAFT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Axehaft.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MARBLE_STATUES",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/MarbleStatues.dds" } },
  "triggers": [
   {

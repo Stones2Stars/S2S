@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HENRY_MORGAN",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

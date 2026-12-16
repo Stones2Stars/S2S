@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MALACCAN_PIRATES",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PREACHING_RESEARCHER",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/PreachingResearcher.dds" } },
  "triggers": [
   {

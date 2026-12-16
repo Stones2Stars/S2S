@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FORTY_THIEVES",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FortyThieves.dds" } },
  "triggers": [
   {

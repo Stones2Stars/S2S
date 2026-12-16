@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FISHING_BOATS_SUNK",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FishingBoatsSunk.dds" } },
  "triggers": [
   {

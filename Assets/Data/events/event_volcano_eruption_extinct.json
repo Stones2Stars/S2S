@@ -1,5 +1,6 @@
 {
  "type": "EVENT_VOLCANO_ERUPTION_EXTINCT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

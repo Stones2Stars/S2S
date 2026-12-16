@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NATUROPATHY_FOUNDED",
+ "categories": [ "randomEvent" ],
  "disabled": true,
  "triggers": [
   {

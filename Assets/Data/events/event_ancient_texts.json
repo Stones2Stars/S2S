@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ANCIENT_TEXTS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/AncientTexts.dds" } },
  "triggers": [
   {

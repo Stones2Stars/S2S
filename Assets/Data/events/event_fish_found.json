@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FISH_FOUND",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

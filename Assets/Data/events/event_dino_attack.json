@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DINO_ATTACK",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/event_images/DinoAttack.dds" } },
  "triggers": [
   {

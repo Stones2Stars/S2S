@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PESTILENCE_3",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

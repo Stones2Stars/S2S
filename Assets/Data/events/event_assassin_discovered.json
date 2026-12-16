@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ASSASSIN_DISCOVERED",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_SEDENTARY_LIFESTYLE", "IS_FOREIGN", { "noneOf": [ "TECH_FUTURE_TECH" ] } ] },

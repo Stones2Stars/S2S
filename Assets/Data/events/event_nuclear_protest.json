@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NUCLEAR_PROTEST",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/NuclearProtest.dds" } },
  "triggers": [
   {

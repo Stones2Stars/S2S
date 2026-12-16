@@ -512,12 +512,47 @@ static void triggersParsePromotion(CvTriggerAction* pAction, const picojson::val
 	pAction->promotePromotions.push_back(pPromotion);
 }
 
-// ONE `fires` entry: "EVENT_X", or {value: "EVENT_X", delay?, chance?} (triggers.md).
+// ONE `fires` entry: "EVENT_X", or {value: "EVENT_X" | category: <category>, delay?, chance?} (triggers.md).
+// A `fires` category (triggers.md): one name, or `{ "all": [...] }` / `{ "any": [...] }` of names.
+static bool triggersParseFireCategory(const picojson::value& v, CvTriggerFire& kFire)
+{
+	if (v.is<std::string>())
+	{
+		kFire.categoryAll.push_back(v.get<std::string>());
+		return true;
+	}
+	if (!v.is<picojson::object>())
+	{
+		return false;
+	}
+	const picojson::object& o = v.get<picojson::object>();
+	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
+	{
+		std::vector<std::string>* pNames = (it->first == "all") ? &kFire.categoryAll : (it->first == "any") ? &kFire.categoryAny : NULL;
+		if (pNames == NULL || !it->second.is<picojson::array>())
+		{
+			return false;
+		}
+		const picojson::array& names = it->second.get<picojson::array>();
+		for (size_t i = 0; i < names.size(); ++i)
+		{
+			if (!names[i].is<std::string>())
+			{
+				return false;
+			}
+			pNames->push_back(names[i].get<std::string>());
+		}
+	}
+	return !kFire.categoryAll.empty() || !kFire.categoryAny.empty();
+}
+
 static void triggersParseFire(CvTriggerAction* pAction, const picojson::value& v)
 {
 	std::string szEvent;
 	int iDelay = 0;
 	int iChance = 0;
+	CvTriggerFire kFire;
+	bool bCategory = false;
 	if (v.is<std::string>())
 	{
 		szEvent = v.get<std::string>();
@@ -539,6 +574,14 @@ static void triggersParseFire(CvTriggerAction* pAction, const picojson::value& v
 			{
 				iChance = jsonX100(it->second.get<double>());
 			}
+			else if (it->first == "category")
+			{
+				bCategory = triggersParseFireCategory(it->second, kFire);
+				if (!bCategory)
+				{
+					jsonNoteUnconsumed("triggers.action.fires", "category");
+				}
+			}
 			else
 			{
 				jsonNoteUnconsumed("triggers.action.fires", it->first);
@@ -546,12 +589,11 @@ static void triggersParseFire(CvTriggerAction* pAction, const picojson::value& v
 		}
 	}
 	const int iEvent = szEvent.empty() ? -1 : jsonResolveId(szEvent);
-	if (iEvent < 0)
+	if (iEvent < 0 && !bCategory)
 	{
 		jsonNoteUnconsumed("triggers.action.fires", szEvent.empty() ? "eventMissing" : szEvent);
 		return;
 	}
-	CvTriggerFire kFire;
 	kFire.eventId = iEvent;
 	kFire.delay = iDelay;
 	kFire.chance = iChance;

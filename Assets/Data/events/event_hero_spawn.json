@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HERO_SPAWN",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -13,12 +13,12 @@
 // Their InfoRepo singletons are OWNED rows in InfoRepo.cpp.
 class CvSkillClsTag; class CvTagClsTag; class CvAttributeClsTag; class CvCapabilityClsTag; class CvPolicyClsTag;
 class CvCharacteristicClsTag; class CvAmenityClsTag;
-class CvCanTradeClsTag; class CvCanWorkOnClsTag;
+class CvCanTradeClsTag; class CvCanWorkOnClsTag; class CvCategoryClsTag;
 
 namespace
 {
 	const char* CLS_PREFIX[NUM_CLS_DOMAINS] = { "SKILL_", "TAG_", "ATTRIBUTE_", "AMENITY_", "CHARACTERISTIC_", "CAPABILITY_", "POLICY_",
-		"CANTRADE_", "CANWORKON_" };
+		"CANTRADE_", "CANWORKON_", "CATEGORY_" };
 
 	// per-domain minted state -- APPEND-ONLY process-wide (ids never shift across the premenu/postmenu passes)
 	std::vector<std::string> s_keys[NUM_CLS_DOMAINS];              // [id] -> camelCase key
@@ -67,6 +67,7 @@ namespace
 		case CLSD_POLICY:     return InfoRepo<CvPolicyClsTag>::get().editPtr(iId);
 		case CLSD_CANTRADE:   return InfoRepo<CvCanTradeClsTag>::get().editPtr(iId);
 		case CLSD_CANWORKON:  return InfoRepo<CvCanWorkOnClsTag>::get().editPtr(iId);
+		case CLSD_CATEGORY:   return InfoRepo<CvCategoryClsTag>::get().editPtr(iId);
 		}
 		return NULL;
 	}
@@ -85,6 +86,7 @@ namespace
 		case CLSD_POLICY:     return d->getPolicies();
 		case CLSD_CANTRADE:   return d->getCanTrade();
 		case CLSD_CANWORKON:  return d->getCanWorkOn();
+		case CLSD_CATEGORY:   return d->getEventCategories();
 		}
 		return NULL;
 	}

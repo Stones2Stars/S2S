@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LEFT_AT_ALTAR",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/LeftAtTheAltarEvent.dds" } },
  "triggers": [
   {

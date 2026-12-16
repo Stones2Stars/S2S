@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ACADEMIC_FUNDING",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/AcademicFunding.dds" } },
  "triggers": [
   {

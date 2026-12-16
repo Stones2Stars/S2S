@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BARLEY",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH", "TERRAIN_PLAINS" ] } ] },

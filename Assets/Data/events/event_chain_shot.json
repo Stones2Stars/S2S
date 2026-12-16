@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CHAIN_SHOT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

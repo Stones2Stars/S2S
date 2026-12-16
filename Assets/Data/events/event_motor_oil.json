@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MOTOR_OIL",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/MotorOilEvent.dds" } },
  "triggers": [
   {

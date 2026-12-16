@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TSUNAMI",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/TsunamiEvent.dds" } },
  "triggers": [
   {

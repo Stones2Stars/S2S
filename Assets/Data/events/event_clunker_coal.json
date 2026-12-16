@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CLUNKER_COAL",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/ClunkerCoalEvent.dds" } },
  "triggers": [
   {

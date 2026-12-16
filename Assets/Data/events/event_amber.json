@@ -1,5 +1,6 @@
 {
  "type": "EVENT_AMBER",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

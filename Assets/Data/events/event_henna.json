@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HENNA",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", "!HAS_FEATURE" ] },

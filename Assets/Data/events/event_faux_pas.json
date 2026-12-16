@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FAUX_PAS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FauxPasEvent.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FIRING_PINS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FiringPins.dds" } },
  "triggers": [
   {

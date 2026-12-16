@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PESTILENCE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/PestilenceEvent.dds" } },
  "triggers": [
   {

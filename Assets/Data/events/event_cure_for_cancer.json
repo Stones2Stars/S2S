@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CURE_FOR_CANCER",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -103,6 +103,7 @@ public:
 	// key spaces are disjoint registries, so they are never merged with capabilities' ([contexts.md]).
 	virtual const CvClassificationBlock* getCanTrade()     const { return NULL; }
 	virtual const CvClassificationBlock* getCanWorkOn()    const { return NULL; }
+	virtual const CvClassificationBlock* getEventCategories()   const { return NULL; }   // §8 (events)
 
 	//	identity.quote -- the flavour epigraph a splash screen and the pedia render ([json.md] §7 lists `quote`
 	//	among the authored identity TEXTS). RESOLVED text, like every other bare text read.
@@ -132,6 +133,7 @@ public:
 	bool providesPolicy(int iPolicyId) const           { return clsHasId(getPolicies(), iPolicyId); }
 	bool providesCanTrade(int iCanTradeId) const       { return clsHasId(getCanTrade(), iCanTradeId); }
 	bool providesCanWorkOn(int iCanWorkOnId) const     { return clsHasId(getCanWorkOn(), iCanWorkOnId); }
+	bool hasEventCategory(int iCategoryId) const            { return clsHasId(getEventCategories(), iCategoryId); }
 	// The REVOKE plane (skills.md §4 grant/revoke: a promotion authoring `stampede: false` takes the ability away).
 	bool revokesSkill(int iSkillId) const              { return clsHasFalseId(getSkills(), iSkillId); }
 
@@ -365,6 +367,7 @@ protected:
 	virtual CvClassificationBlock* mutPolicies()     { return NULL; }
 	virtual CvClassificationBlock* mutCanTrade()     { return NULL; }
 	virtual CvClassificationBlock* mutCanWorkOn()    { return NULL; }
+	virtual CvClassificationBlock* mutEventCategories()   { return NULL; }
 
 protected:
 	CvString m_szPediaCategory;       // identity.pediaCategory -- empty = the ordinary bucket

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PAPYRUS_FLOOD_PLAINS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_FLOOD_PLAINS" ] } ] },

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NAVAL_PROXIMITY_AAA_FUSES",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

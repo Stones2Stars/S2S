@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GOLD_MINE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_MINING", "VICINITY", "HAS_HILLS", "!HAS_FEATURE" ] },

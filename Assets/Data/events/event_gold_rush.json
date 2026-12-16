@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GOLD_RUSH",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/GoldrushEvent.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CHARIOTRY_FOUNDED",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

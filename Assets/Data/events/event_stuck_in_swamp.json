@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STUCK_IN_SWAMP",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/StuckInSwamp.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COTTON",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_PLAINS" ] } ] },

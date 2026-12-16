@@ -38,6 +38,7 @@
 #include "AI/BetterBTSAI.h"        // gPlayerLogLevel -- the slice-1 observe gate
 #include "Engine/CvVerbs.h"        // the verb appliers every plane calls -- a grant's amounts
 #include "Data/CvReadJson.h"       // rjInfoForTypeConst -- the entity a record or a quest names by its type
+#include "Infos/CvClassificationRegistry.h"   // an event category's name -> its id
 #include <map>
 #include <string>
 #include <vector>
@@ -1413,6 +1414,8 @@ static const TrEventContext* s_pFiredContext = NULL;
 // `fires` sets another event off for the same player, now, through the same fact a hand fire announces, carrying
 // the context it fired in forward (triggers.md). A delayed fire is not applied yet and counts as unapplied; its odds
 // are drawn here, off the synchronized stream.
+static int tr_pickCategoryEvent(int iPlayer, const CvTriggerFire& kFire, const TrEventContext& kContext);
+
 static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, const TrEventContext& kContext,
 	TrEventApplied& kApplied)
 {
@@ -1430,10 +1433,16 @@ static void tr_applyEventFires(const CvTriggerAction& kAction, int iPlayer, cons
 		{
 			continue;
 		}
+		// a category fire sets off the one event its loop picks for this context, or none
+		const int iEvent = (kFire.eventId >= 0) ? kFire.eventId : tr_pickCategoryEvent(iPlayer, kFire, kContext);
+		if (iEvent < 0)
+		{
+			continue;
+		}
 		++kApplied.iFired;
 		const TrEventContext* pOuter = s_pFiredContext;
 		s_pFiredContext = &kContext;
-		emitEventSetOff(iPlayer, kFire.eventId, iCity, iPlot);
+		emitEventSetOff(iPlayer, iEvent, iCity, iPlot);
 		s_pFiredContext = pOuter;
 	}
 }
@@ -2185,6 +2194,141 @@ static bool tr_swappedContext(int iFirstPlayer, const TrEventContext& kCarried, 
 	return true;
 }
 
+// An event's weight as the picks read it (triggers.md): its entries' `weight`s in the evaluation, a range counting as
+// its middle, with no draw of its own; one when none authors a weight.
+static int tr_eventWeight(const CvInfo& kEvent, const CvCascadeEvalCtx& ec)
+{
+	int iWeight = 0;
+	bool bAuthored = false;
+	const std::vector<CvTriggerEntry*>& entries = kEvent.getTriggers()->entries();
+	for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
+	{
+		const std::vector<CvModEntry*>& weight = entries[iEntry]->weight;
+		for (size_t iPart = 0; iPart < weight.size(); ++iPart)
+		{
+			iWeight += CvVerbs::expectedAmount(*weight[iPart], ec);
+			bAuthored = true;
+		}
+	}
+	return bAuthored ? iWeight : 1;
+}
+
+// The id of an event category by its type name, or -1. The id must map back to the same name in the category
+// domain: the specialists' `CATEGORY_` infos share the prefix, and one of theirs is never an event's category.
+static int tr_categoryId(const std::string& szName)
+{
+	const int iCategory = GC.getInfoTypeForString(szName.c_str(), true);
+	if (iCategory < 0
+	|| ClassificationRegistry::typeName(CLSD_CATEGORY, ClassificationRegistry::keyOf(CLSD_CATEGORY, iCategory)) != szName)
+	{
+		return -1;
+	}
+	return iCategory;
+}
+
+// Does an event carry the category a `fires` names (triggers.md)? Every one of its `all` names and, when it names
+// any, one of its `any` names. A name no event carries matches nothing.
+static bool tr_eventMatchesCategory(const CvInfo& kEvent, const CvTriggerFire& kFire)
+{
+	for (size_t i = 0; i < kFire.categoryAll.size(); ++i)
+	{
+		const int iCategory = tr_categoryId(kFire.categoryAll[i]);
+		if (iCategory < 0 || !kEvent.hasEventCategory(iCategory))
+		{
+			return false;
+		}
+	}
+	if (kFire.categoryAny.empty())
+	{
+		return true;
+	}
+	for (size_t i = 0; i < kFire.categoryAny.size(); ++i)
+	{
+		const int iCategory = tr_categoryId(kFire.categoryAny[i]);
+		if (iCategory >= 0 && kEvent.hasEventCategory(iCategory))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+// Can an event happen in the context a `fires` carried, as its set-off searches it (triggers.md): one of its entries
+// holds there and its action can land, or, for an entry that asks who set it off, with the roles swapped.
+static bool tr_eventLandsInCarried(int iPlayer, int iEvent, const CvInfo& kEvent, const TrEventContext& kCarried)
+{
+	const std::vector<CvTriggerEntry*>& entries = kEvent.getTriggers()->entries();
+	for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
+	{
+		const CvTriggerEntry& kEntry = *entries[iEntry];
+		CvCascadeEvalCtx ec;
+		tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), kCarried, ec);
+		if (tr_entryHolds(kEntry, ec) && tr_eventLands(kEntry, tr_eventActionCtx(iPlayer, iEvent, kCarried, ec)))
+		{
+			return true;
+		}
+		TrEventContext kSwapped(NULL, NULL);
+		if ((kEntry.contextNeeds & TRIGGER_NEEDS_SET_OFF_BY) && tr_swappedContext(iPlayer, kCarried, kSwapped))
+		{
+			const int iSwappedPlayer = (int)kCarried.eCounterpart;
+			CvCascadeEvalCtx swappedEc;
+			tr_fillEventCtx(GET_PLAYER((PlayerTypes)iSwappedPlayer), kSwapped, swappedEc);
+			if (tr_entryHolds(kEntry, swappedEc) && tr_eventLands(kEntry, tr_eventActionCtx(iSwappedPlayer, iEvent, kSwapped, swappedEc)))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+// THE CATEGORY'S PICK (triggers.md, each category is its own loop): of the events carrying it that can happen in the
+// context the `fires` carried, ONE by its weight, off the synchronized stream; an event that authors no weight counts
+// as one. -1 when none can.
+static int tr_pickCategoryEvent(int iPlayer, const CvTriggerFire& kFire, const TrEventContext& kContext)
+{
+	const CvPlayer& player = GET_PLAYER((PlayerTypes)iPlayer);
+	TrEventContext kCarried = kContext;
+	kCarried.eSetOffBy = (PlayerTypes)iPlayer;
+	CvCascadeEvalCtx ec;
+	tr_fillEventCtx(player, kCarried, ec);
+	std::vector<std::pair<int, int> > aWeights;   // (event, running total)
+	int iTotal = 0;
+	for (int iEvent = 0; iEvent < GC.getNumEventInfos(); ++iEvent)
+	{
+		const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
+		if (pEvent == NULL || pEvent->getTriggers() == NULL || !tr_eventMatchesCategory(*pEvent, kFire)
+		|| !tr_eventInGame(*pEvent) || !tr_eventLandsInCarried(iPlayer, iEvent, *pEvent, kCarried))
+		{
+			continue;
+		}
+		const int iWeight = tr_eventWeight(*pEvent, ec);
+		if (iWeight <= 0)
+		{
+			continue;
+		}
+		iTotal += iWeight;
+		aWeights.push_back(std::make_pair(iEvent, iTotal));
+	}
+	CvSpineEvent ev(EVENTKIND_DIAGNOSTIC, SD_TRIGGERS, TRE_EVENT_PICK, 1);
+	ev.addI(TF_PLAYER, iPlayer).addI(TF_CANDIDATES, (int)aWeights.size());
+	int iPicked = -1;
+	if (!aWeights.empty())
+	{
+		const int iDraw = (aWeights.size() == 1) ? 0 : GC.getGame().getSorenRandNum(iTotal, "Event category");
+		for (size_t i = 0; i < aWeights.size() && iPicked < 0; ++i)
+		{
+			if (iDraw < aWeights[i].second)
+			{
+				iPicked = aWeights[i].first;
+			}
+		}
+		ev.addI(TF_EVENT, iPicked);
+	}
+	eventSpine().emit(ev);
+	return iPicked;
+}
+
 // THE EVENT FIRES (triggers.md, how an event is chosen, steps 3 and 4): the data never targets, so the engine finds
 // the contexts the event's condition holds in and its action can land in -- the places it involves (tr_eventPlaces)
 // and the other parts it reads (tr_placeContexts) -- and picks ONE off the synchronized stream. Its action applies there; an event offering `choices` leaves a record of where it
@@ -2320,7 +2464,7 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 }
 
 // THE TURN'S RANDOM EVENT (triggers.md, how an event is chosen, steps 1 and 2): one draw against the era's
-// `eventChance`, never on the game's first turn; on a hit, ONE event among those that author a `weight`, picked by
+// `eventChance`, never on the game's first turn; on a hit, ONE event of the `randomEvent` category's loop, picked by
 // its weight in the player's evaluation, which then takes steps 3 and 4 like any event set off. Every draw is off
 // the synchronized stream; a weight is read with no draw of its own (a range counts as its middle).
 static void tr_randomEvent(int iPlayer)
@@ -2348,16 +2492,9 @@ static void tr_randomEvent(int iPlayer)
 	{
 		const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
 		if (pEvent == NULL || pEvent->getTriggers() == NULL || !tr_eventInGame(*pEvent)) continue;
-		int iWeight = 0;
-		const std::vector<CvTriggerEntry*>& entries = pEvent->getTriggers()->entries();
-		for (size_t iEntry = 0; iEntry < entries.size(); ++iEntry)
-		{
-			const std::vector<CvModEntry*>& weight = entries[iEntry]->weight;
-			for (size_t iPart = 0; iPart < weight.size(); ++iPart)
-			{
-				iWeight += CvVerbs::expectedAmount(*weight[iPart], ec);
-			}
-		}
+		// the random event is the `randomEvent` category's loop: its candidates are the events carrying it
+		if (!pEvent->hasEventCategory(CLS_CATEGORY_RANDOM_EVENT)) continue;
+		const int iWeight = tr_eventWeight(*pEvent, ec);
 		if (iWeight > 0)
 		{
 			iTotal += iWeight;

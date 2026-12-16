@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FRIENDLY_LOCALS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FriendlyLocals.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PAPAYA",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

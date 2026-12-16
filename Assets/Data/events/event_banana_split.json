@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BANANA_SPLIT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/BananaSplit.dds" } },
  "triggers": [
   {

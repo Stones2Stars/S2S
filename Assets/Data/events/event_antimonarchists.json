@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ANTIMONARCHISTS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/AntiMonarchists.dds" } },
  "triggers": [
   {

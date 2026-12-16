@@ -1,5 +1,6 @@
 {
  "type": "EVENT_REACTIVE_ARMOR",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/ReactiveArmor.dds" } },
  "triggers": [
   {

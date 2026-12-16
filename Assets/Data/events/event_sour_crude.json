@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SOUR_CRUDE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SourCrudeEvent.dds" } },
  "triggers": [
   {

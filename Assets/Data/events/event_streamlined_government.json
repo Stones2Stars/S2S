@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STREAMLINED_GOVERNMENT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/StreamlinedGovernment.dds" } },
  "triggers": [
   {

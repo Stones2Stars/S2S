@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_VANDALS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/TheVandals.dds" } },
  "triggers": [
   {

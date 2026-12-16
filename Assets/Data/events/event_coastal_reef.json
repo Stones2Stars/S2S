@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COASTAL_REEF",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

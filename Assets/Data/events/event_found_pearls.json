@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FOUND_PEARLS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_FISHING", "VICINITY", "IS_WATER", "!HAS_FEATURE" ] },

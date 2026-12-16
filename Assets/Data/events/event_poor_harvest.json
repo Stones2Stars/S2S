@@ -1,5 +1,6 @@
 {
  "type": "EVENT_POOR_HARVEST",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/bananablight.dds" } },
  "triggers": [
   {

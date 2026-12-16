@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ADD_ONE_POPULATION",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "noneOf": [ "TECH_MEDIEVAL_LIFESTYLE" ] },

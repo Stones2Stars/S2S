@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COMPULSORY_DEM",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/compulsory_dem.dds" } },
  "triggers": [
   {

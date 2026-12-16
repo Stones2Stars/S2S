@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BEST_HUNTERS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CAMEL_MIGRATION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/camelmigration.dds" } },
  "triggers": [
   {

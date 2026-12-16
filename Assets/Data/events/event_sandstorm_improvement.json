@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SANDSTORM_IMPROVEMENT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

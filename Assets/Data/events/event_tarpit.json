@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TARPIT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/tarpit.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TUSK",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/tuskevent.dds" } },
  "triggers": [
   {

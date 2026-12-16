@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ARTIFICIAL_ELEMENT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

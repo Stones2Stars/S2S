@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COPPER",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

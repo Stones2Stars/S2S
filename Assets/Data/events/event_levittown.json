@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LEVITTOWN",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Levittown.dds" } },
  "triggers": [
   {

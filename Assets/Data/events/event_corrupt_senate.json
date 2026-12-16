@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CORRUPT_SENATE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

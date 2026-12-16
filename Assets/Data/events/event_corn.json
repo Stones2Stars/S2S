@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CORN",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

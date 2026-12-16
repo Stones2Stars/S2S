@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BLIZZARD_JUMPLANE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/BlizzardEvent.dds" } },
  "triggers": [
   {

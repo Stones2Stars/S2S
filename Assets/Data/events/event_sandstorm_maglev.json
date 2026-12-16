@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SANDSTORM_MAGLEV",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

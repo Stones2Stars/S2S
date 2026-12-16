@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PALISADE_IN_DISREPAIR",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FortInDisrepair.dds" } },
  "triggers": [
   {

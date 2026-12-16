@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SOCIAL_STAGNATION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SocialStagnation.dds" } },
  "triggers": [
   {

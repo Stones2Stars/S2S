@@ -1,5 +1,6 @@
 {
  "type": "EVENT_REINFORCED_HULL",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/ReinforcedHull.dds" } },
  "triggers": [
   {

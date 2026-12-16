@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TITANIUM",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

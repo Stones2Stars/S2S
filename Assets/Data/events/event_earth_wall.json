@@ -1,5 +1,6 @@
 {
  "type": "EVENT_EARTH_WALL",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

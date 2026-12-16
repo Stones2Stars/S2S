@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HEIR_ASSASSINATED",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/HeirAssassinated.dds" } },
  "triggers": [
   {

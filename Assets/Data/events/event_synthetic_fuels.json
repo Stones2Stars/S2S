@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SYNTHETIC_FUELS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

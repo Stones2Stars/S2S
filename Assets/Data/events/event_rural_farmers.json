@@ -1,5 +1,6 @@
 {
  "type": "EVENT_RURAL_FARMERS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/RuralFarmersEvent.dds" } },
  "triggers": [
   {

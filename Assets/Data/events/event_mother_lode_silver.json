@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MOTHER_LODE_SILVER",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SilverOreEvent.dds" } },
  "triggers": [
   {

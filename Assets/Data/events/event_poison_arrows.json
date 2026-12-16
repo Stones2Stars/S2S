@@ -1,5 +1,6 @@
 {
  "type": "EVENT_POISON_ARROWS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

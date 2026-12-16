@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CHILD_LABOUR_INCIDENT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

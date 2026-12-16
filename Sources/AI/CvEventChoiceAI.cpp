@@ -594,6 +594,12 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 		for (size_t i = 0; i < action.fires.size(); ++i)
 		{
 			const CvTriggerFire& kFire = action.fires[i];
+			// which event a category fire sets off is the engine's pick when it fires, so it has no worth here
+			if (kFire.eventId < 0)
+			{
+				++iUnvalued;
+				continue;
+			}
 			const int iWorth = eca_firedEventWorth(kFire.eventId, context, iDepth, iUnvalued);
 			iValue += (kFire.chance > 0) ? (int)((int64_t)iWorth * kFire.chance / 10000) : iWorth;
 		}

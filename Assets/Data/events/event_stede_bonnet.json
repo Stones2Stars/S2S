@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STEDE_BONNET",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_VEGAS_JACKPOT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/event_images/jackpot.dds" } },
  "triggers": [
   {

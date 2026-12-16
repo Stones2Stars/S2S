@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WISE_COUNCIL",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

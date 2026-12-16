@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BOILERS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Boilers.dds" } },
  "triggers": [
   {

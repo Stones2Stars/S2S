@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PASTURE_BUILT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/PastureBuilt.dds" } },
  "triggers": [
   {

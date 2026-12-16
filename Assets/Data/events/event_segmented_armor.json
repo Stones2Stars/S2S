@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SEGMENTED_ARMOR",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

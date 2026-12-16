@@ -1,5 +1,6 @@
 {
  "type": "EVENT_INDUSTRIAL_ACTION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/DockWorkersStrikeEvent.dds" } },
  "triggers": [
   {

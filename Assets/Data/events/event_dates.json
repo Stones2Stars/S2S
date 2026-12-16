@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DATES",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

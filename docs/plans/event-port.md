@@ -58,11 +58,13 @@ data is what is ported:
   percentage: `NATUROPATHY_FOUNDED`, `ARCHERY_FOUNDED`, `SAILING_FOUNDED`, `TRADE_FOUNDED`, `GLOBALWARMING` and
   `CIVIL_WAR`. Each is authored, and one kept off carries `"disabled": true`
   ([the entity gate](../specs/json/02-anatomy-of-an-entity.md)); the four `_FOUNDED` stay off.
-- Forest fire is two mechanisms on the same thing: the `FOREST_FIRE` and `MASSIVE_FOREST_WILDFIRE` events, which
-  take the one random-event slot, and the Woodland Cycle's per-turn burn (`Contrib/WoodlandCycle.py`), which turns
-  a forest into `FEATURE_FOREST_BURNT` and damages the units on it outside the pick. Port the two events as
-  events, then settle forest fire as one mechanic, with the Woodland Cycle moved off Python onto the trigger plane
-  ([purely-Python effects are triggers](../specs/triggers.md#-purely-python-never-xml-effects-are-out-of-scope-for-this-data-model--but-out-of-scope-is-not-their-destination)).
+- Forest fire is one mechanic, the Woodland Cycle's: the `FOREST_FIRE` and `MASSIVE_FOREST_WILDFIRE` events carry
+  the Woodland Cycle category and no other, so they leave the random event pick and are never part of the city fire
+  loop (`CATEGORY_FLAMMABILITY`). The Woodland Cycle (`Contrib/WoodlandCycle.py`) moves off Python onto the trigger
+  plane as that category's loop
+  ([purely-Python effects are triggers](../specs/triggers.md#-purely-python-never-xml-effects-are-out-of-scope-for-this-data-model--but-out-of-scope-is-not-their-destination)):
+  its growth, ageing and burning are the category's events, and the woodland states on each plot drive it with
+  `onTurn` triggers at the legacy rates.
 - `GLOBALWARMING` is wanted and stays `disabled` until its spec covers what its terrain changes do when they
   rewrite the map's areas ([its parked plan](parked/global-warming-mod.md)).
 - Every `isHuman()` branch in the event Python is authored as it stands, with `IS_HUMAN`

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SEA_TURTLES",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SeaTurtlesEvent.dds" } },
  "triggers": [
   {

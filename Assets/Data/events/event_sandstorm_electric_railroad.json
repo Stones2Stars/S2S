@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SANDSTORM_ELECTRIC_RAILROAD",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CHAMPION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/ChampionEvent.dds" } },
  "triggers": [
   {

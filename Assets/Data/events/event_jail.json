@@ -1,5 +1,6 @@
 {
  "type": "EVENT_JAIL",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Jail.dds" } },
  "triggers": [
   {

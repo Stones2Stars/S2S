@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BONUS_TAX_MODERN",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

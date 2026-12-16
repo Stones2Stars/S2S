@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DISSIDENT_PRIEST",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/DissidentPriest.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ANGEL_OF_MERCY",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/AngelOfMercy.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COAL",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

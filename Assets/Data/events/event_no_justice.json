@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NO_JUSTICE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/NoJustice.dds" } },
  "triggers": [
   {

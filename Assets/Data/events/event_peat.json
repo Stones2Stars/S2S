@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PEAT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/peatevent.dds" } },
  "triggers": [
   {

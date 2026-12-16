@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TEA_1",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

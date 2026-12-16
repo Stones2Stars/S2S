@@ -1,5 +1,6 @@
 {
  "type": "EVENT_VOLCANO_GOES_DORMANT",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "HAS_FEATURE": "FEATURE_VOLCANO_ACTIVE" },

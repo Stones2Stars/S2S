@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ARCHERY_FOUNDED",
+ "categories": [ "randomEvent" ],
  "disabled": true,
  "triggers": [
   {

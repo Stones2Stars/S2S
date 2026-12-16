@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FIAT_MONEY",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FiatMoney.dds" } },
  "triggers": [
   {

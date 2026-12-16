@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STONE_TOOL_MAKER",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_V_GER",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

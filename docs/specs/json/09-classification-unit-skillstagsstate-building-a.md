@@ -158,7 +158,9 @@ unit's `tags`, it is an array of strings, immutable membership carrying no value
 `CATEGORY_` id. It is its own word, not `tags`, because the carrier is a different kind of entity (the rule above).
 ⚖ **A CATEGORY IS AN EVENT LOOP.** The events carrying it are the candidates of one loop, and what drives the loop
 is a trigger that fires the category: `CATEGORY_FLAMMABILITY` is the fire loop, set off by the flammability property's
-trigger in a city by its value there, so the property decides WHEN a fire happens and the loop picks WHICH. A
+trigger in a city by its value there, so the property decides WHEN a fire happens and the loop picks WHICH, each
+event by its `weight`. The random event is a loop like any other, `randomEvent`'s, and an event is a candidate of the
+loops of the categories it carries, of which it may carry several ([triggers.md](../triggers.md#choices-fires-and-quests)). A
 property's loop is named for the property, which is what links a property to its events. A
 `fires` naming a category sets off one event carrying it ([triggers.md](../triggers.md#choices-fires-and-quests)),
 and a list of events filters by it.

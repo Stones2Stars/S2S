@@ -1,5 +1,6 @@
 {
  "type": "EVENT_DONKEY_MIGRATION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/donkeymigration.dds" } },
  "triggers": [
   {

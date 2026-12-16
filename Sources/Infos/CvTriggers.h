@@ -131,14 +131,18 @@ private:
 };
 
 ///<summary>
-/// One trigger an action sets off (`fires`, triggers.md): the EVENT_ it names, after `delay` turns, with `chance`
-/// percent odds.
+/// One trigger an action sets off (`fires`, triggers.md): the EVENT_ it names, or one event of a category the
+/// engine picks, after `delay` turns, with `chance` percent odds.
 ///</summary>
 struct CvTriggerFire
 {
-	int eventId;   // the EVENT_ FK id
+	int eventId;   // the EVENT_ FK id; -1 for a category fire
 	int delay;     // turns (0 = now)
 	int chance;    // percent ×100 (0 = always)
+	// A category fire's match, as authored `CATEGORY_` names: an event carrying every one of `categoryAll` and, when
+	// `categoryAny` is not empty, one of those. Names, because categories mint only once every entity is read.
+	std::vector<std::string> categoryAll;
+	std::vector<std::string> categoryAny;
 };
 
 ///<summary>What one `destroy` entry removes: a building of the city, or the improvement, bonus, feature or route of

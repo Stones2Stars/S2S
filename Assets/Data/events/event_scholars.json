@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SCHOLARS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

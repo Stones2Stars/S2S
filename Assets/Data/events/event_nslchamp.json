@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NSLCHAMP",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/event_images/nslchamp.dds" } },
  "triggers": [
   {

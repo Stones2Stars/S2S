@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LOST_AT_SEA",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/BermudaTriangleEvent.dds" } },
  "triggers": [
   {

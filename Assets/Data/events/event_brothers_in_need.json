@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BROTHERS_IN_NEED",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/BrothersInNeedEvent.dds" } },
  "triggers": [
   {

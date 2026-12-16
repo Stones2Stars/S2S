@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GAME_MIGRATION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/gamemigration.dds" } },
  "triggers": [
   {

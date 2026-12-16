@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CRUSADE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Crusade.dds" } },
  "triggers": [
   {

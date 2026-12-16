@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WAR_TAXES",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_WARFARE", { "IS_AT_WAR": "self" } ] },

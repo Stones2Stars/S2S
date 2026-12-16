@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PAPYRUS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

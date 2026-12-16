@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BARDS_TALE",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/BardsTaleEvent.dds" } },
  "triggers": [
   {

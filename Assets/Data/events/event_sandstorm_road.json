@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SANDSTORM_ROAD",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "terrain": [ "TERRAIN_DESERT", "TERRAIN_DUNES" ] }, { "type": "ROUTE_ROAD", "scope": "plot" } ] },

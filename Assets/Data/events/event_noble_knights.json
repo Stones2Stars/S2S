@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NOBLE_KNIGHTS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/NobleKnights.dds" } },
  "triggers": [
   {

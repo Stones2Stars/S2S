@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MERCHANTFLEET2",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

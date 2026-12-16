@@ -1,5 +1,6 @@
 {
  "type": "EVENT_IMPACT_CRATER",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/ImpactCrater.dds" } },
  "triggers": [
   {

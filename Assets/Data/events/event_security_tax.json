@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SECURITY_TAX",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SecurityTax.dds" } },
  "triggers": [
   {

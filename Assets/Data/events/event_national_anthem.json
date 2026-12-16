@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NATIONAL_ANTHEM",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

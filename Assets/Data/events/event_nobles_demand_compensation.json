@@ -1,5 +1,6 @@
 {
  "type": "EVENT_NOBLES_DEMAND_COMPENSATION",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/NoblesDemandCompensation.dds" } },
  "triggers": [
   {

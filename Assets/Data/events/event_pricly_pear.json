@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PRICLY_PEAR",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

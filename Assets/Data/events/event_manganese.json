@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MANGANESE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

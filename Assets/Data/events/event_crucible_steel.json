@@ -1,5 +1,6 @@
 {
  "type": "EVENT_CRUCIBLE_STEEL",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

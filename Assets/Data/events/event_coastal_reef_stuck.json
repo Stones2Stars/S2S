@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COASTAL_REEF_STUCK",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

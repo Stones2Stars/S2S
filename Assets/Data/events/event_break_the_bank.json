@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BREAK_THE_BANK",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/event_images/jackpot.dds" } },
  "triggers": [
   {

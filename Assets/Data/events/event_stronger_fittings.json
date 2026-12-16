@@ -1,5 +1,6 @@
 {
  "type": "EVENT_STRONGER_FITTINGS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/StrongerFittings.dds" } },
  "triggers": [
   {

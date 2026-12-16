@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SANDSTORM_HIGHWAY",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

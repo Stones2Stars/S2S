@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MASSIVE_FOREST_WILDFIRE",
+ "categories": [ "woodlandCycle" ],
  "ui": { "art": { "image": "Art/Event_Images/ForestFireEvent.dds" } },
  "triggers": [
   {

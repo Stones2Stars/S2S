@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MERCENARIES_MEDIEVAL",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

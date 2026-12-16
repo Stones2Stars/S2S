@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GIRLS_BEST_FRIEND",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/GirlsBestFriend.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_SANDSTORM_RAILROAD",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "terrain": [ "TERRAIN_DESERT", "TERRAIN_DUNES" ] }, { "type": "ROUTE_RAILROAD", "scope": "plot" } ] },

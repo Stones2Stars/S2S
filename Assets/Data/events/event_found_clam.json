@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FOUND_CLAM",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_FISHING", "VICINITY", "IS_WATER", "!HAS_FEATURE" ] },

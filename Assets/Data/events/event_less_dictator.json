@@ -1,5 +1,6 @@
 {
  "type": "EVENT_LESS_DICTATOR",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

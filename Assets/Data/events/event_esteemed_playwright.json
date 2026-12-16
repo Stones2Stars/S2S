@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ESTEEMED_PLAYWRIGHT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/EsteemedPlaywright.dds" } },
  "triggers": [
   {

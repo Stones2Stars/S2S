@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WHALE_FOUND",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

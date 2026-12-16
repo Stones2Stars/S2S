@@ -1,5 +1,6 @@
 {
  "type": "EVENT_COPPER_PLATING",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

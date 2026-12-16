@@ -1,5 +1,6 @@
 {
  "type": "EVENT_ELITE_SWORDS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/EliteSwords.dds" } },
  "triggers": [
   {

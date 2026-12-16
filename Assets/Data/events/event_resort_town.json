@@ -1,5 +1,6 @@
 {
  "type": "EVENT_RESORT_TOWN",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/ResortTown.dds" } },
  "triggers": [
   {

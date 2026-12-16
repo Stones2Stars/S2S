@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PRIME_STUD",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

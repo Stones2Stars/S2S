@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TREASURY_PLUNDERED",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_FAMOUS_DOCTOR",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/FamousDoctor.dds" } },
  "triggers": [
   {

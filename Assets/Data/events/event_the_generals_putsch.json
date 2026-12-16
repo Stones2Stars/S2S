@@ -1,5 +1,6 @@
 {
  "type": "EVENT_THE_GENERALS_PUTSCH",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

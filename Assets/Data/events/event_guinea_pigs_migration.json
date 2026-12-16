@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GUINEA_PIGS_MIGRATION",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

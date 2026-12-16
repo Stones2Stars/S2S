@@ -1,5 +1,6 @@
 {
  "type": "EVENT_POMEGRANATE",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

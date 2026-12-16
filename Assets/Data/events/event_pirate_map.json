@@ -1,5 +1,6 @@
 {
  "type": "EVENT_PIRATE_MAP",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

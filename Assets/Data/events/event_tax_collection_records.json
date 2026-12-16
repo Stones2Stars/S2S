@@ -1,5 +1,6 @@
 {
  "type": "EVENT_TAX_COLLECTION_RECORDS",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/TaxCollectionRecords.dds" } },
  "triggers": [
   {

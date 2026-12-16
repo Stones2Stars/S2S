@@ -1,5 +1,6 @@
 {
  "type": "EVENT_OPIUM",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": {

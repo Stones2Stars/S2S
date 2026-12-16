@@ -292,6 +292,14 @@ enum CanWorkOnClsTypes
 	NUM_CLS_CANWORKON_TYPES = 2
 };
 
+// CLSD_CATEGORY -- the `categories` block (2 authored keys)
+enum CategoryClsTypes
+{
+	CLS_CATEGORY_RANDOM_EVENT = 0,
+	CLS_CATEGORY_WOODLAND_CYCLE = 1,
+	NUM_CLS_CATEGORY_TYPES = 2
+};
+
 // The seed table -- ClassificationRegistry::buildAndResolve mints these first, in order, so the
 // constants above equal the runtime ids. One NULL-terminated list per domain, indexed by ClsDomain.
 static const char* const CLS_SEED_CLSD_SKILL[] =
@@ -555,6 +563,13 @@ static const char* const CLS_SEED_CLSD_CANWORKON[] =
 	NULL
 };
 
+static const char* const CLS_SEED_CLSD_CATEGORY[] =
+{
+	"randomEvent",
+	"woodlandCycle",
+	NULL
+};
+
 static const char* const* const CLS_SEED_KEYS[NUM_CLS_DOMAINS] =
 {
 	CLS_SEED_CLSD_SKILL,
@@ -566,6 +581,7 @@ static const char* const* const CLS_SEED_KEYS[NUM_CLS_DOMAINS] =
 	CLS_SEED_CLSD_POLICY,
 	CLS_SEED_CLSD_CANTRADE,
 	CLS_SEED_CLSD_CANWORKON,
+	CLS_SEED_CLSD_CATEGORY,
 };
 
 #endif // CV_CLASSIFICATION_IDS_H

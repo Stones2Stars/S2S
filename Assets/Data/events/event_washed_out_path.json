@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WASHED_OUT_PATH",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/WashedOutEvent.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_OVERFISHING",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/Overfishing.dds" } },
  "triggers": [
   {

@@ -1,5 +1,6 @@
 {
  "type": "EVENT_GREAT_MEDIATOR",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/GreatMediator.dds" } },
  "triggers": [
   {

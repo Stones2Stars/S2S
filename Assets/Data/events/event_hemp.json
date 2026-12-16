@@ -1,5 +1,6 @@
 {
  "type": "EVENT_HEMP",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_LUSH", "TERRAIN_GRASSLAND", "TERRAIN_PLAINS", "TERRAIN_SCRUB" ] } ] },

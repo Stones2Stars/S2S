@@ -1,5 +1,6 @@
 {
  "type": "EVENT_BREAKTHROUGH",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/SetbackEvent.dds" } },
  "triggers": [
   {

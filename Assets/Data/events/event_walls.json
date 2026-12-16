@@ -1,5 +1,6 @@
 {
  "type": "EVENT_WALLS",
+ "categories": [ "randomEvent" ],
  "triggers": [
   {
    "trigger": { "all": [ "BUILDING_WALLS" ] },

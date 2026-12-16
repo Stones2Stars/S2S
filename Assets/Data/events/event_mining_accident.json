@@ -1,5 +1,6 @@
 {
  "type": "EVENT_MINING_ACCIDENT",
+ "categories": [ "randomEvent" ],
  "ui": { "art": { "image": "Art/Event_Images/MiningAccidentEvent.dds" } },
  "triggers": [
   {
