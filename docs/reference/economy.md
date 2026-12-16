@@ -142,7 +142,7 @@ hand out what their difficulty steps add (`calcFinalUnitUpkeepFrom`, `calculateU
   exhaustive consumer sweep finds no such site. Distinct from the trait-fed "free-city yield" accumulator
   `m_aiFreeCityYield` — [modifier.md §2a](../cascade.md).)*
 - **Decaying timers** (−1/turn): hurry, conscript, defy, happiness, rev-request, rev-success, landmark; the WW city
-  timer −20/turn; event anger −1 per `10·speedPct/100` turns; espionage counters −1/turn.
+  timer −20/turn; espionage counters −1/turn.
 
 ## War-weariness
 

@@ -119,7 +119,10 @@ response.
 - **The pick travels as the choice's INDEX**, never as an identity of its own, and every machine checks it against
   the list before applying it. A choice is not a registry entity. The record waiting on it names the entry by its
   carrier's type and its place in that carrier's plane, so an event's, a building's and a quest's choices travel the
-  same way; only an event's pick counts as an occurrence of it.
+  same way; only an event's pick counts as an occurrence of it. That record (`EventTriggeredData`, in
+  `CvPlayer::m_eventsTriggered`) holds the context the event fired in — turn, player, city, plot, unit, counterpart
+  and its city, religion, corporation, building — and is the saved store for a choice awaiting its pick and for a
+  quest's context.
 - **What a choice offers is read off its action** — whether it can land — plus an optional condition for a true
   precondition, the [entry](json/03-the-shared-vocabulary/09-the-one-entry-shape.md)'s own `enabled` / `disabled`
   pair beside its verbs. A choice whose action `fires` an event by name, with no delay, is offered only where that

@@ -792,7 +792,6 @@ CvString StateEndpoints::cityYield(int iPlayer, int iCity)
 		kTermsOut["angerFromPercents"] = picojson::value((double)kWellbeingTerms.angerFromPercents);
 		kTermsOut["vassalUnhappiness"] = picojson::value((double)kWellbeingTerms.vassalUnhappiness);
 		kTermsOut["espionageHappinessCounter"] = picojson::value((double)kWellbeingTerms.espionageHappinessCounter);
-		kTermsOut["eventAnger"] = picojson::value((double)kWellbeingTerms.eventAnger);
 		kTermsOut["eventGrantedAnger"] = picojson::value((double)kWellbeingTerms.eventGrantedAnger);
 		kTermsOut["landmarkAnger"] = picojson::value((double)kWellbeingTerms.landmarkAnger);
 		kTermsOut["eventGrantedHealth"] = picojson::value((double)kWellbeingTerms.eventGrantedHealth);

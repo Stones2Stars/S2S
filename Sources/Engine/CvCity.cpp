@@ -1064,7 +1064,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iLostProduction = 0;
 	m_iProtectedCultureCount = 0;
 	m_iWarWearinessTimer = 0;
-	m_iEventAnger = 0;
 	m_bNeverLost = true;
 	m_bPropertyControlBuildingQueued = false;
 	m_bVisibilitySetup = false;
@@ -1139,7 +1138,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_hasBuildings.clear();
 	m_paTradeCities.clear();
 	m_orderQueue.clear();
-	m_aEventsOccured.clear();
 	m_aBuildingYieldChange.clear();
 	m_aBuildingCommerceChange.clear();
 	m_aBuildingHappyChange.clear();
@@ -4536,12 +4534,10 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 		kTerms.angerFromPercents = 100 * ((iAngerPercent * (getPopulation() + iExtraPopulation)) / GC.getPERCENT_ANGER_DIVISOR());
 		kTerms.vassalUnhappiness = 100 * std::max(0, getVassalUnhappiness());
 		kTerms.espionageHappinessCounter = 100 * std::max(0, getEspionageHappinessCounter());
-		kTerms.eventAnger = 100 * std::max(0, getEventAnger());
 		kTerms.eventGrantedAnger = 100 * (iBuildingAnger - std::min(0, iEventGranted));
 		wellbeing[WELLBEING_ANGER] += kTerms.angerFromPercents;
 		wellbeing[WELLBEING_ANGER] += kTerms.vassalUnhappiness;
 		wellbeing[WELLBEING_ANGER] += kTerms.espionageHappinessCounter;
-		wellbeing[WELLBEING_ANGER] += kTerms.eventAnger;
 		wellbeing[WELLBEING_ANGER] += kTerms.eventGrantedAnger;
 	}
 	if (GC.getGame().isOption(GAMEOPTION_MAP_PERSONALIZED)
@@ -13175,10 +13171,6 @@ void CvCity::readBody(FDataStreamBase* pStream)
 		// simply moved to where the verdict is now decided.)
 	}
 
-	WRAPPER_READ(wrapper, "CvCity", &m_iEventAnger);
-
-
-
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CIVILIZATIONS, &m_iCiv);
 
 	WRAPPER_READ(wrapper, "CvCity", &m_iLandmarkAngerTimer);
@@ -13252,18 +13244,16 @@ void CvCity::readBody(FDataStreamBase* pStream)
 
 	m_Properties.readWrapper(pStream);
 
+	// DRAIN the retired per-city event list: the player counts an event's occurrences (CvPlayer::getEventOccurrences).
+	// ⛔ It CANNOT be soft-removed via savemigration.txt: its count rides the SHARED `CvCity::iNumElts` tag the
+	// blocks below also use (save.md §3), and as the FIRST of them it is written as an empty count (::write) so
+	// they keep their place in the stream. The loop discards what an older save holds (save.md §4).
 	unsigned int iNumElts = 0;
 	WRAPPER_READ(wrapper, "CvCity", &iNumElts);
-	m_aEventsOccured.clear();
 	for (unsigned int i = 0; i < iNumElts; ++i)
 	{
-		EventTypes eEvent = NO_EVENT;
-		WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, (int*)&eEvent);
-
-		if (eEvent != NO_EVENT)
-		{
-			m_aEventsOccured.push_back(eEvent);
-		}
+		int iDrainedEvent = NO_EVENT;
+		WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, &iDrainedEvent);
 	}
 
 	// ⛔ PRE-ZERO BEFORE EVERY ONE OF THESE READS. Six drain blocks share the single `CvCity::iNumElts` tag, and a
@@ -13706,7 +13696,6 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_pabHasReligion);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_pabHasCorporation);
 
-	WRAPPER_WRITE(wrapper, "CvCity", m_iEventAnger);
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CIVILIZATIONS, m_iCiv);
 
 	WRAPPER_WRITE(wrapper, "CvCity", m_iLandmarkAngerTimer);
@@ -13743,11 +13732,9 @@ void CvCity::write(FDataStreamBase* pStream)
 
 	m_Properties.writeWrapper(pStream);
 
-	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", m_aEventsOccured.size(), "iNumElts");
-	foreach_(const EventTypes eEvent, m_aEventsOccured)
-	{
-		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, eEvent, "eEvent");
-	}
+	// the retired per-city event list's slot: an empty count keeps the shared `iNumElts` blocks below in place (::read)
+	const unsigned int iNoEvents = 0;
+	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", iNoEvents, "iNumElts");
 
 	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", m_aBuildingYieldChange.size(), "iNumElts");
 	foreach_(BuildingYieldChange& pChange, m_aBuildingYieldChange)
@@ -14217,29 +14204,6 @@ NiColorA CvCity::getBarBackgroundColor() const
 bool CvCity::isStarCity() const
 {
 	return isCapital();
-}
-
-
-bool CvCity::isEventOccured(EventTypes eEvent) const
-{
-	return algo::any_of_equal(m_aEventsOccured, eEvent);
-}
-
-void CvCity::setEventOccured(EventTypes eEvent, bool bOccured)
-{
-	std::vector<EventTypes>::iterator itr = find(m_aEventsOccured.begin(), m_aEventsOccured.end(), eEvent);
-
-	if (itr == m_aEventsOccured.end())
-	{
-		if (bOccured)
-		{
-			m_aEventsOccured.push_back(eEvent);
-		}
-	}
-	else if (!bOccured)
-	{
-		m_aEventsOccured.erase(itr);
-	}
 }
 
 // CACHE: cache frequently used values
@@ -15695,37 +15659,6 @@ void CvCity::doWarWeariness()
 	if (getWarWearinessTimer() > 0)
 	{
 		changeWarWearinessTimer(-20);
-	}
-	if (getEventAnger() > 0)
-	{
-		int iTurnCheck = 10;
-		iTurnCheck *= CvGameSpeedScale::speedPercent();
-		iTurnCheck /= 100;
-		if (GC.getGame().getElapsedGameTurns() % iTurnCheck == 0)
-		{
-			changeEventAnger(-1);
-		}
-	}
-}
-
-int CvCity::getEventAnger() const
-{
-	return m_iEventAnger;
-}
-
-void CvCity::changeEventAnger(int iChange)
-{
-	if (iChange != 0)
-	{
-		m_iEventAnger += iChange;
-		FASSERT_NOT_NEGATIVE(getEventAnger());
-
-		AI_setAssignWorkDirty(true);
-
-		if (getTeam() == GC.getGame().getActiveTeam())
-		{
-			setInfoDirty(true);
-		}
 	}
 }
 

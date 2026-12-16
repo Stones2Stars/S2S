@@ -446,7 +446,6 @@ public:
 		int angerFromPercents;
 		int vassalUnhappiness;
 		int espionageHappinessCounter;
-		int eventAnger;
 		int eventGrantedAnger;
 		int landmarkAnger;
 		int eventGrantedHealth;
@@ -1370,9 +1369,6 @@ public:
 	void setWallOverridePoints(const std::vector< std::pair<float, float> >& kPoints); /* points are given in world space ... i.e. PlotXToPointX, etc */
 	DllExport const std::vector< std::pair<float, float> >& getWallOverridePoints() const;
 
-	bool isEventOccured(EventTypes eEvent) const;
-	void setEventOccured(EventTypes eEvent, bool bOccured);
-
 	int getBuildingYieldChange(BuildingTypes eType, YieldTypes eYield) const;
 	void setBuildingYieldChange(BuildingTypes eType, YieldTypes eYield, int iChange);
 	void changeBuildingYieldChange(BuildingTypes eType, YieldTypes eYield, int iChange);
@@ -1472,9 +1468,6 @@ public:
 	int getWarWearinessTimer() const;
 	void changeWarWearinessTimer(int iChange);
 	void doWarWeariness();
-
-	int getEventAnger() const;
-	void changeEventAnger(int iChange);
 
 	int getNonHolyReligionCount() const;
 
@@ -1715,7 +1708,6 @@ protected:
 	int m_iWarWearinessTimer;
 
 	int m_iLostProduction;
-	int m_iEventAnger;
 
 
 
@@ -1832,7 +1824,6 @@ protected:
 	std::vector< std::pair<UnitTypes, int> > m_delayOnUnit;
 	std::vector< std::pair<BonusTypes, int> > m_corpBonusProduction;
 
-	std::vector<EventTypes> m_aEventsOccured;
 	std::vector<BuildingYieldChange> m_aBuildingYieldChange;
 	std::vector<BuildingCommerceChange> m_aBuildingCommerceChange;
 

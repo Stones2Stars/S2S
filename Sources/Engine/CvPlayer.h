@@ -50,7 +50,6 @@ class CvPlayerAI;
 #define	UNIT_BIRTHMARK_TEMP_UNIT	20000
 
 #define MAX_RESEARCH_RATE_VALUE 1999999999
-#define MAX_COMMERCE_RATE_MODIFIER_VALUE 1999999999
 #define MAX_GOLD_VALUE 9999999999999999
 #define MAX_GOLD_PER_TURN_VALUE 1999999999
 
@@ -1027,11 +1026,6 @@ public:
 
 	void changeCommerceRate(CommerceTypes eIndex, int iChange);
 
-
-	void changeCommerceRateModifierfromEvents(CommerceTypes eIndex, int iChange);
-
-
-
 	int getStateReligionBuildingCommerce(CommerceTypes eIndex) const;
 
 
@@ -1821,7 +1815,6 @@ protected:
 	int* m_aiYieldRateModifier;
 	int* m_aiExtraYieldThreshold;
 	int* m_aiCommercePercent;
-	int* m_aiCommerceRateModifierfromEvents;
 	int* m_aiGoldPerTurnByPlayer;
 	int* m_aiEspionageSpendingWeightAgainstTeam;
 

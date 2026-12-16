@@ -322,6 +322,8 @@ public:
 	int getExtraBuildingHealth(int /*BuildingTypes*/ iIndex) const;
 
 	int getUnitCount(int /*UnitTypes*/ eIndex) const;
+	///<summary>How many times the event has happened to the player (CvPlayer::getEventOccurrences).</summary>
+	int getEventOccurrences(int /*EventTypes*/ eEvent) const;
 	bool isUnitMaxedOut(int /*UnitTypes*/ eIndex, int iExtra) const;
 	int getUnitMaking(int /*UnitTypes*/ eIndex) const;
 	int getUnitCountPlusMaking(int /*UnitTypes*/ eIndex) const;

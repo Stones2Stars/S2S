@@ -2476,3 +2476,9 @@ CvCity::m_iHappinessTimer                (int)
 | A city's unrest moved onto its status store (unrest); an existing save's unrest is not carried across
 | (docs/specs/state.md).
 CvCity::m_iOccupationTimer               (int)
+| An event's anger is a timed status, the anger family's duration (docs/specs/json, section 8); the legacy
+| counter had no writer left. An existing save's event anger is not carried across.
+CvCity::m_iEventAnger                    (int)
+| An event's commerce is a value left on its object (docs/specs/triggers.md); this player modifier had no
+| writer and no reader left.
+CvPlayer::m_aiCommerceRateModifierfromEvents   (int array, per commerce)

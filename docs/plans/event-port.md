@@ -67,12 +67,6 @@ data is what is ported:
 - Delete the legacy event XML (`Assets/XML/Events/CIV4EventInfos.xml`, `CIV4EventTriggerInfos.xml` and the
   `Assets/Modules/zWIP/ExtraDiplomacy/` event files) once the carrier triggers are authored from it. Nothing loads
   it; until it goes, `verify-python-callbacks.py` reports its callbacks, which name the deleted event Python.
-- Cut every variable and function that reads the XML event fields. Nothing writes these any more:
-  `CvCity::m_aEventsOccured` (saved, and summed into `CvGame`'s sync checksum), `CvCity::m_iEventAnger` (it only
-  decays) and `CvPlayer::m_aiCommerceRateModifierfromEvents`. A fired event's record (`EventTriggeredData`,
-  in `CvPlayer::m_eventsTriggered`) holds the context it fired in — turn, player, city, plot, unit, counterpart and
-  its city, religion, corporation, building — and is the saved store for a choice awaiting its pick and for a
-  quest's context, keyed by its `EVENT_` id.
 
 ## What the trigger engine must apply
 An event's values are the existing channels and families, and its verbs are the one verb vocabulary shared with

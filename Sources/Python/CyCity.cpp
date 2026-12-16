@@ -1014,12 +1014,6 @@ int CyCity::getArea() const
 	return m_pCity->getArea();
 }
 
-void CyCity::changeEventAnger(int iChange)
-{
-	m_pCity->changeEventAnger(iChange);
-}
-
-
 bool CyCity::isAutomatedCanBuild(int /*BuildTypes*/ eIndex) const
 {
 	return m_pCity->isAutomatedCanBuild((BuildTypes)eIndex);
@@ -1054,11 +1048,6 @@ bool CyCity::getUnitListFilterActive(int eFilter)
 int CyCity::getUnitListType(int iGroup, int iPos)
 {
 	return m_pCity->getUnitListType(iGroup, iPos);
-}
-
-bool CyCity::isEventOccured(int eEvent) const
-{
-	return m_pCity->isEventOccured((EventTypes)eEvent);
 }
 
 //	==== THE CITY READ SURFACE (CyCity.h) ====
@@ -2288,7 +2277,6 @@ void CyCity::pythonPublish()
 		.def("getSpecialistPopulation", &CyCity::getSpecialistPopulation)
 		.def("getWorkingPopulation", &CyCity::getWorkingPopulation)
 		.def("countNumImprovedPlots", &CyCity::countNumImprovedPlots)
-		.def("isEventOccured", &CyCity::isEventOccured)
 		.def("addProductionExperience", &CyCity::addProductionExperience)
 		.def("getPreviousOwner", &CyCity::getPreviousOwner)
 		.def("getMaxAirlift", &CyCity::getMaxAirlift)
@@ -2459,7 +2447,6 @@ void CyCity::pythonPublish()
 		.def("addStatus",             &CyCity::addStatus, "void (CityStatus eStatus, int iSize, int iTurns)")
 		.def("getStatusSize",         &CyCity::getStatusSize, "int (CityStatus eStatus, bool bDebuffs)")
 		.def("tickStatus",            &CyCity::tickStatus, "void (CityStatus eStatus)")
-		.def("changeEventAnger",      &CyCity::changeEventAnger)
 		.def("setBuildingCommerceChange", &CyCity::setBuildingCommerceChange)
 		.def("isCitizensAutomated",   &CyCity::isCitizensAutomated)
 		.def("AI_isEmphasize",        &CyCity::AI_isEmphasize)

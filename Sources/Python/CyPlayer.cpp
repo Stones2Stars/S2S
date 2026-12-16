@@ -1214,6 +1214,11 @@ int CyPlayer::getUnitCount(int /*UnitTypes*/ eIndex) const
 	return eIndex >= 0 ? m_pPlayer->getUnitCount((UnitTypes) eIndex) : 0;
 }
 
+int CyPlayer::getEventOccurrences(int /*EventTypes*/ eEvent) const
+{
+	return eEvent >= 0 ? m_pPlayer->getEventOccurrences((EventTypes)eEvent) : 0;
+}
+
 bool CyPlayer::isUnitMaxedOut(int /*UnitTypes*/ eIndex, int iExtra) const
 {
 	return eIndex >= 0 ? m_pPlayer->isUnitMaxedOut((UnitTypes) eIndex, iExtra) : true;

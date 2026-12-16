@@ -363,6 +363,7 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface3(boost::python::class_<CyPlay
 		.def("getExtraBuildingHealth", &CyPlayer::getExtraBuildingHealth, "int (int /*BuildingTypes*/ eIndex)")
 
 		.def("getUnitCount", &CyPlayer::getUnitCount, "int (int (UnitTypes) eIndex)")
+		.def("getEventOccurrences", &CyPlayer::getEventOccurrences, "int (int (EventTypes) eEvent)")
 		.def("isUnitMaxedOut", &CyPlayer::isUnitMaxedOut, "bool (int (UnitTypes) eIndex, int iExtra)")
 		.def("getUnitMaking", &CyPlayer::getUnitMaking, "int (int (UnitTypes) eIndex)")
 		.def("getUnitCountPlusMaking", &CyPlayer::getUnitCountPlusMaking, "int (int (UnitTypes) eIndex)")

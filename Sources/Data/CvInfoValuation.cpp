@@ -1706,7 +1706,7 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_FRACTION_DROPPED, kTerms.angerFromPercents - iShares);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_VASSAL_UNREST, kTerms.vassalUnhappiness);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_ESPIONAGE, kTerms.espionageHappinessCounter);
-		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_EVENTS, kTerms.eventAnger + kTerms.eventGrantedAnger);
+		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_EVENTS, kTerms.eventGrantedAnger);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_LANDMARKS, kTerms.landmarkAnger);
 		break;
 	}

@@ -361,11 +361,9 @@ public:
 
 	int getCommerceRateModifier(int /*CommerceTypes*/ eIndex) const;
 
-
 	int getArea() const;
 
 
-	void changeEventAnger(int iChange);
 
 
 
@@ -446,8 +444,6 @@ public:
 
 	bool getUnitListFilterActive(int /*UnitFilterTypes*/ eFilter);
 	int /*UnitTypes*/ getUnitListType(int iGroup, int iPos);
-
-	bool isEventOccured(int /*EventTypes*/ eEvent) const;
 
 	std::string getScriptData() const;
 

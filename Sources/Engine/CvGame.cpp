@@ -8231,12 +8231,9 @@ int CvGame::calculateSyncChecksum()
 					}
 				}
 
-				foreach_(const CvCity* pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
+				for (int iJ = 0; iJ < GC.getNumEventInfos(); iJ++)
 				{
-					for (int iJ = 0; iJ < GC.getNumEventInfos(); iJ++)
-					{
-						iMultiplier += (iJ + 1) * pLoopCity->isEventOccured((EventTypes)iJ);
-					}
+					iMultiplier += (iJ + 1) * GET_PLAYER((PlayerTypes)iI).getEventOccurrences((EventTypes)iJ);
 				}
 
 				foreach_(const CvCity* pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())

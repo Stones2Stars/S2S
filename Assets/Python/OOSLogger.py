@@ -70,19 +70,12 @@ def writeLog():
 			for iCommerce in xrange(CommerceTypes.NUM_COMMERCE_TYPES):
 				pFile.write("Player %d %s Total Commerce: %d\n" % (iPlayer, TextUtil.convertToStr(INFO.getDescription("COMMERCE_", iCommerce)), pPlayer.getCommerceRate(CommerceTypes(iCommerce))))
 
-			pFile.write("\n\nCity event history:\n-----------\n")
+			pFile.write("\n\nEvent history:\n--------------\n")
 
-			if pPlayer.getNumCities():
-				pCity, i = pPlayer.firstCity(False)
-				while pCity:
-					bFirst = True
-					for iEvent in xrange(GC.getNumEventInfos()):
-						if pCity.isEventOccured(iEvent):
-							if bFirst:
-								pFile.write("City: %s\n" % TextUtil.convertToStr(pCity.getName()))
-								bFirst = False
-							pFile.write("\t" + TextUtil.convertToStr(INFO.getDescription("EVENT_", iEvent)) + "\n")
-					pCity, i = pPlayer.nextCity(i, False)
+			for iEvent in xrange(GC.getNumEventInfos()):
+				iOccurrences = pPlayer.getEventOccurrences(iEvent)
+				if iOccurrences > 0:
+					pFile.write("\t%s: %d\n" % (TextUtil.convertToStr(INFO.getDescription("EVENT_", iEvent)), iOccurrences))
 
 			pFile.write("\n\nCity Info:\n----------\n")
 
