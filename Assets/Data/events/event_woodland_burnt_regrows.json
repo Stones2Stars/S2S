@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_WOODLAND_BURNT_REGROWS",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_FOREST_BURNT"
+    ]
+   },
+   "weight": 18,
+   "action": {
+    "places": "FEATURE_FOREST_YOUNG"
+   }
+  }
+ ]
+}

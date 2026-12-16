@@ -588,8 +588,13 @@ player's turn, so consuming the player boundary and walking that player's cities
 ⚖ **THE MAP'S OWN TRIGGERS RUN ON THE GLOBAL TURN.** A terrain's and a feature's `onTurn` entries are asked once per
 game turn, on the game-scoped turn fact, for every plot: every player has exactly one turn in a game turn, so the
 map changes once per game turn whatever the order of play. The plot's owner is the subject, or the barbarian player
-where no one owns it, so the wilderness changes too. A property pulse on a terrain or a feature is the property
-system's, never applied here.
+where no one owns it, so the wilderness changes too, and a plot in the vicinity of its owner's city is asked with that
+city. A property pulse on a terrain or a feature is the property system's, never applied here.
+⚖ **THE WOODLAND CYCLE IS A CATEGORY LOOP, AND FOREST FIRE IS ITS ALONE.** Each woodland state on a plot — bare land
+that can grow woods, bamboo, young, grown, ancient and burnt forest — carries an `onTurn` trigger firing
+`CATEGORY_WOODLAND_CYCLE`, its odds an `ERA` band per era. The loop's events are the cycle's changes: growing, ageing,
+clearing and burning, the plain woodland fire, `FOREST_FIRE` and `MASSIVE_FOREST_WILDFIRE` among them. A forest fire is
+never a random event and never part of the city fire loop (`CATEGORY_FLAMMABILITY`).
 
 **Perf constraint:** it must NOT re-create a per-city list of pending provisions (that list is the ledger being
 deleted). It gates on the enabler's already-maintained **operating-building set**

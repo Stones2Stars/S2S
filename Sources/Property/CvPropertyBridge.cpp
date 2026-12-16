@@ -235,7 +235,7 @@ void CascadePropertyBridge::bridgePulses(const CvTriggers* pTriggers, CvProperty
 		// plain per-turn pulses only -- a chance-rolled, interval>1, or non-turn entry is not a constant
 		// source (none authored on features/improvements); fail closed.
 		if (pEntry->happening != "onTurn" || pEntry->happeningInterval != 1) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->action.propertyId, "pulseNotPerTurnConstant")); continue; }
-		if (pEntry->chanceValue != 0 || pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty()) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->action.propertyId, "pulseChanceRolled")); continue; }
+		if (pEntry->chanceValue != 0 || pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty() || !pEntry->chanceEntries.empty()) { jsonNoteUnconsumed(szSource, pb_skipSection(pEntry->action.propertyId, "pulseChanceRolled")); continue; }
 		const BoolExpr* pActive = NULL;
 		if (pEntry->condition != NULL)
 		{

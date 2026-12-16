@@ -5,7 +5,7 @@
  "triggers": [
   {
    "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_FOREST" ] } ] },
-   "weight": 8,
+   "weight": 15,
    "text": "TXT_KEY_EVENT_TRIGGER_FOREST_FIRE_1",
    "announcement": "TXT_KEY_EVENTTRIGGER_FOREST_FIRE",
    "action": {

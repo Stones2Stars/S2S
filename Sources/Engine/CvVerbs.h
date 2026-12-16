@@ -121,7 +121,8 @@ public:
 	static bool canPlaceBonus(const CvPlot& plot, int eBonus, int eAsTerrain = -1, int eAsFeature = -1,
 		bool bAsNoBonus = false);
 	///<summary>The feature's rule, optionally asked of the plot as the action leaves it before placing: with
-	/// eAsTerrain as its terrain (-1 = its own), and its bonus or improvement destroyed.</summary>
+	/// eAsTerrain as its terrain (-1 = its own), and its bonus or improvement destroyed. A feature already on the plot
+	/// does not stand in the way: placing replaces it.</summary>
 	static bool canPlaceFeature(const CvPlot& plot, int eFeature, int eAsTerrain = -1, bool bAsNoBonus = false,
 		bool bAsNoImprovement = false);
 	static bool canPlaceImprovement(const CvPlot& plot, int eImprovement);

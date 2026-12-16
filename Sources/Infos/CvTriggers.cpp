@@ -193,6 +193,10 @@ CvTriggerEntry::~CvTriggerEntry()
 	{
 		delete weight[i];
 	}
+	for (size_t i = 0; i < chanceEntries.size(); ++i)
+	{
+		delete chanceEntries[i];
+	}
 	triggersDeleteTexts(text);
 	triggersDeleteTexts(announcement);
 	for (size_t i = 0; i < choices.size(); ++i)
@@ -2034,7 +2038,14 @@ static CvTriggerEntry* triggersParseEntry(const picojson::value& v)
 		}
 		else if (it->first == "chance")
 		{
-			triggersParseChance(pEntry, it->second);
+			if (it->second.is<picojson::array>())
+			{
+				jsonParseEntryLeaf(it->second, CASC_UNIT_FLAT, CASC_SCOPE_EMPIRE, pEntry->chanceEntries);
+			}
+			else
+			{
+				triggersParseChance(pEntry, it->second);
+			}
 		}
 		else if (it->first == "weight")
 		{

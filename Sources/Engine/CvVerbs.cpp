@@ -137,7 +137,9 @@ bool CvVerbs::canPlaceBonus(const CvPlot& plot, int eBonus, int eAsTerrain, int 
 
 bool CvVerbs::canPlaceFeature(const CvPlot& plot, int eFeature, int eAsTerrain, bool bAsNoBonus, bool bAsNoImprovement)
 {
-	return plot.canHaveFeature((FeatureTypes)eFeature, false, (TerrainTypes)eAsTerrain, bAsNoBonus, bAsNoImprovement);
+	// over the plot's own feature: a placed feature replaces it in one step, keeping an improvement the new feature
+	// leaves valid, so what the plot becomes is the engine's and the data only names it
+	return plot.canHaveFeature((FeatureTypes)eFeature, true, (TerrainTypes)eAsTerrain, bAsNoBonus, bAsNoImprovement);
 }
 
 bool CvVerbs::canPlaceImprovement(const CvPlot& plot, int eImprovement)

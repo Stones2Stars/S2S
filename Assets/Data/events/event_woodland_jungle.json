@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_WOODLAND_JUNGLE",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_FOREST_ANCIENT"
+    ]
+   },
+   "weight": 70,
+   "action": {
+    "places": "FEATURE_JUNGLE"
+   }
+  }
+ ]
+}

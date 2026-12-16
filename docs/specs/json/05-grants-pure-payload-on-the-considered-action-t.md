@@ -48,8 +48,10 @@
 >   "action": { "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } } }`.
 > - **`chance`** — the odds, always here on the trigger, never inside a payload; scalable by the §3.7 `per`. A
 >   `chance` carrying ONLY a `per` (no `value`) means the scaled count IS the odds — the roll is
->   per-count-derived (the property-spawn shape the data authors). An event authors **`weight`** in its place, its
->   share of the one random pick ([triggers.md](../triggers.md#an-event--event_namejson)).
+>   per-count-derived (the property-spawn shape the data authors). Odds that change with the game's state are a list
+>   of §3.9 entries, summed where their conditions hold: an `ERA` band per era (§6) is
+>   `"chance": [ { "value": 8.33, "enabled": { "type": "ERA", "max": 1 } }, … ]`. An event authors **`weight`** in
+>   its place, its share of its categories' picks ([triggers.md](../triggers.md#an-event--event_namejson)).
 > - **`action`** — an OPEN verb registry: **`destroy`** · **`grant`** (the §5 payload vocabulary nested whole) ·
 >   `promote` / `heal` / property deltas / **`attitude`** (`"attitude": { "value": -1, "duration": 50, "reason":
 >   <text key> }` changes the attitude between the carrier and its counterpart

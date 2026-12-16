@@ -589,6 +589,7 @@ static void tr_applyBuildingFirstBuild(const CvInfo* j, int iBuilding, int iPlay
 }
 
 static int tr_triggerChance10000(const CvCity* pCity, const CvTriggerEntry* pEntry);
+static int tr_entryOdds10000(const CvTriggerEntry& kEntry, const CvCity* pCity, const CvCascadeEvalCtx& ec);
 
 // The building's own `onConstructed` entries (json.md §5): asked in the city it arrived in, each through its own
 // condition and odds, and applied through the one verb applier.
@@ -621,13 +622,10 @@ static void tr_applyConstructed(const CvInfo* j, int iPlayer, int iCity)
 		{
 			continue;
 		}
-		if (pEntry->chanceValue > 0 || pEntry->chancePerTypeId >= 0)
+		const int iOdds = tr_entryOdds10000(*pEntry, pCity, ec);
+		if (iOdds >= 0 && (iOdds == 0 || GC.getGame().getSorenRandNum(10000, "Trigger Constructed Check") >= iOdds))
 		{
-			const int iChance = tr_triggerChance10000(pCity, pEntry);
-			if (iChance <= 0 || GC.getGame().getSorenRandNum(10000, "Trigger Constructed Check") >= iChance)
-			{
-				continue;
-			}
+			continue;
 		}
 		CvActionContext context;
 		context.player = &player;
@@ -936,6 +934,27 @@ static int tr_triggerChance10000(const CvCity* pCity, const CvTriggerEntry* pEnt
 	return std::max(0, iValue) / 2;
 }
 
+// THE ENTRY'S ODDS as a per-10000 figure (json.md §5), or -1 when it authors none: its §3.9 entries summed in the
+// evaluation where it authors a list (the odds that change with the era, json §6), else the forms above, a city
+// property's scaling read in pCity.
+static int tr_entryOdds10000(const CvTriggerEntry& kEntry, const CvCity* pCity, const CvCascadeEvalCtx& ec)
+{
+	if (!kEntry.chanceEntries.empty())
+	{
+		int iOdds = 0;
+		for (size_t i = 0; i < kEntry.chanceEntries.size(); ++i)
+		{
+			iOdds += CvVerbs::entryAmount(*kEntry.chanceEntries[i], ec);
+		}
+		return std::max(0, iOdds);
+	}
+	if (kEntry.chanceValue <= 0 && kEntry.chancePerTypeId < 0)
+	{
+		return -1;
+	}
+	return (pCity != NULL) ? tr_triggerChance10000(pCity, &kEntry) : std::max(0, kEntry.chanceValue);
+}
+
 // WHO RECEIVES the units an entry spawns: a negative-weight property (crime, disease) the entry's odds read is
 // hostile, so its units are the BARBARIAN player's; a positive one -- and an entry with no property -- spawns for
 // the city owner. The receiver is the owner (triggers.md, one step creates a unit).
@@ -1134,11 +1153,8 @@ static void tr_applyCityPerTurn(CvCity* pCity)
 			if (pEntry->action.healUnitCombatId >= 0) continue;   // the heal RATE -- the modifier plane's, not an action
 			// THE TRIGGER'S ODDS (json.md §5): rolled once per entry, only when the entry authors any -- an entry with
 			// no `chance` fires whenever its condition holds
-			if (pEntry->chanceValue > 0 || pEntry->chancePerTypeId >= 0)
-			{
-				const int iChance = tr_triggerChance10000(pCity, pEntry);
-				if (iChance <= 0 || GC.getGame().getSorenRandNum(10000, "Trigger Spawn Check") >= iChance) continue;
-			}
+			const int iOdds = tr_entryOdds10000(*pEntry, pCity, ec);
+			if (iOdds >= 0 && (iOdds == 0 || GC.getGame().getSorenRandNum(10000, "Trigger Spawn Check") >= iOdds)) continue;
 			// the context it fires in: the city, or one of those it holds in, picked off the synchronized stream
 			TrEventContext kContext(pCity, pCity->plot());
 			if (!aHolding.empty())
@@ -2469,8 +2485,9 @@ static void tr_setOffEvent(int iPlayer, int iEvent, int iCarriedCity, int iCarri
 // THE GLOBAL TURN'S PLOT TRIGGERS (triggers.md): once per game turn, every plot's terrain and feature `onTurn`
 // entries, each with its interval, its condition and its odds off the synchronized stream, applied through the action
 // applier events use, so a `fires` sets off its event or its category's loop there. The plot's owner is its subject,
-// or the barbarian player where no one owns it. A property pulse is the property bridge's, never applied here; odds
-// scaled by a `per` have no city to scale by and are skipped, counted on the line.
+// or the barbarian player where no one owns it, and its owner's city when it lies in that city's vicinity. A property
+// pulse is the property bridge's, never applied here; odds scaled by a `per` have no city property to scale by and
+// are skipped, counted on the line.
 static void tr_applyPlotTurn()
 {
 	if (s_bSuppressed) return;
@@ -2501,13 +2518,19 @@ static void tr_applyPlotTurn()
 				{
 					continue;
 				}
-				if (pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty())
+				if (pEntry->chanceEntries.empty() && (pEntry->chancePerTypeId >= 0 || !pEntry->chancePerToken.empty()))
 				{
 					++iSkipped;
 					continue;
 				}
 				const int iPlayer = (pPlot->getOwner() != NO_PLAYER) ? (int)pPlot->getOwner() : (int)BARBARIAN_PLAYER;
-				const TrEventContext kContext(NULL, pPlot);
+				// a plot in the vicinity of its owner's city is asked with that city, as an event's place is
+				CvCity* pWorkingCity = pPlot->getWorkingCity();
+				if (pWorkingCity != NULL && (int)pWorkingCity->getOwner() != iPlayer)
+				{
+					pWorkingCity = NULL;
+				}
+				const TrEventContext kContext(pWorkingCity, pPlot);
 				CvCascadeEvalCtx ec;
 				tr_fillEventCtx(GET_PLAYER((PlayerTypes)iPlayer), kContext, ec);
 				++iAsked;
@@ -2515,7 +2538,8 @@ static void tr_applyPlotTurn()
 				{
 					continue;
 				}
-				if (pEntry->chanceValue > 0 && GC.getGame().getSorenRandNum(10000, "Plot Trigger Check") >= pEntry->chanceValue)
+				const int iOdds = tr_entryOdds10000(*pEntry, NULL, ec);
+				if (iOdds >= 0 && (iOdds == 0 || GC.getGame().getSorenRandNum(10000, "Plot Trigger Check") >= iOdds))
 				{
 					continue;
 				}

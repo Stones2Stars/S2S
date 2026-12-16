@@ -399,8 +399,11 @@ public:
 	int chancePerEach;             // the per quantum (default 1)
 	int chancePerScope;            // the AUTHORED per scope (a CvCascScope value; -1 = the entry's own scope)
 	std::vector<int> chancePerAnyOf;   // per.anyOf summed-count FK ids (json §3.7)
-	// --- weight: an event's share of the one random pick (triggers.md § An event); empty = never a random
-	// candidate. §3.9 entries, so a share can scale by `per` and an entry can be gated. Owned. ---
+	// The odds as §3.9 entries, for odds that change with the game's state -- an `ERA` band per era (json §6). The
+	// entries whose condition holds are summed, percent ×100. Owned; empty when the odds are the plain forms above.
+	std::vector<CvModEntry*> chanceEntries;
+	// --- weight: an event's share of its categories' loops' picks (triggers.md § An event); empty counts one.
+	// §3.9 entries, so a share can scale by `per` and an entry can be gated. Owned. ---
 	std::vector<CvModEntry*> weight;
 	// --- the entry's own `enabled` / `disabled` (the one entry shape, json §3.9): whether it is in play at all ---
 	CvCondition* enabled;    // owned; NULL = always

@@ -43,6 +43,26 @@
    "action": {
     "destroy": "self"
    }
+  },
+  {
+   "trigger": "onTurn",
+   "chance": [
+    {"value": 8.33, "enabled": {"type": "ERA", "max": 1}},
+    {"value": 4.17, "enabled": {"type": "ERA", "min": 2, "max": 2}},
+    {"value": 2.78, "enabled": {"type": "ERA", "min": 3, "max": 3}},
+    {"value": 2.08, "enabled": {"type": "ERA", "min": 4, "max": 4}},
+    {"value": 1.67, "enabled": {"type": "ERA", "min": 5, "max": 5}},
+    {"value": 1.39, "enabled": {"type": "ERA", "min": 6, "max": 6}},
+    {"value": 1.19, "enabled": {"type": "ERA", "min": 7, "max": 7}},
+    {"value": 1.04, "enabled": {"type": "ERA", "min": 8, "max": 8}},
+    {"value": 0.93, "enabled": {"type": "ERA", "min": 9, "max": 9}},
+    {"value": 0.83, "enabled": {"type": "ERA", "min": 10, "max": 10}},
+    {"value": 0.76, "enabled": {"type": "ERA", "min": 11, "max": 11}},
+    {"value": 0.69, "enabled": {"type": "ERA", "min": 12, "max": 12}},
+    {"value": 0.64, "enabled": {"type": "ERA", "min": 13, "max": 13}},
+    {"value": 0.6, "enabled": {"type": "ERA", "min": 14}}
+   ],
+   "action": {"fires": {"category": "CATEGORY_WOODLAND_CYCLE"}}
   }
  ],
  "world": {

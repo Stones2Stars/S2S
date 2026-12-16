@@ -8205,9 +8205,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FOREST_FIRE_CITY_VICINITY</Tag>
-		<English>There's been a forest fire close to %s1.</English>
-		<French>Un incendie de forêt s'est déclaré près de %s1.</French>
-		<Russian>Рядом с городом %s1 произошел лесной пожар.</Russian>
+		<English>There's been a forest fire close to %s2.</English>
+		<French>Un incendie de forêt s'est déclaré près de %s2.</French>
+		<Russian>Рядом с городом %s2 произошел лесной пожар.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FOREST_FIRE_REMOTE</Tag>

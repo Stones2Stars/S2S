@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_WOODLAND_FOREST_GROWS",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_FOREST_YOUNG"
+    ]
+   },
+   "weight": 1,
+   "action": {
+    "places": "FEATURE_FOREST"
+   }
+  }
+ ]
+}

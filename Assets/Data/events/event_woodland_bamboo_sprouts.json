@@ -1,0 +1,15 @@
+{
+ "type": "EVENT_WOODLAND_BAMBOO_SPROUTS",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": "!HAS_FEATURE",
+   "weight": 1,
+   "action": {
+    "places": "FEATURE_BAMBOO"
+   }
+  }
+ ]
+}
