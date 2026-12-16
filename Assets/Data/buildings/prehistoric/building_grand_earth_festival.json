@@ -57,6 +57,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ],
    "noneOf": [
@@ -67,11 +72,6 @@
   },
   "operate": {
    "all": [
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
-    },
     {
      "any": [
       {

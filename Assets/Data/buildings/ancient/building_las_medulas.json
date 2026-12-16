@@ -17,17 +17,17 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
-    "HAS_FRESHWATER",
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
+   ]
+  },
+  "operate": {
+   "all": [
+    "HAS_FRESHWATER"
    ]
   }
  },

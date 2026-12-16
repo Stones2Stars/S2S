@@ -9,13 +9,17 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     "TECH_INDUSTRIALISM",
     "TECH_CORPORATION",
     {

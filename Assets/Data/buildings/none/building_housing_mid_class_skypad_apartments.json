@@ -6,6 +6,15 @@
   ]
  },
  "requires": {
+  "build": {
+   "all": [
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 13
+    }
+   ]
+  },
   "operate": {
    "all": [
     {
@@ -15,11 +24,6 @@
     },
     "HAS_FRESHWATER",
     "HAS_POWER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 13
-    },
     "BUILDING_PUSHBUTTON_AUTOMAT",
     "BUILDING_SEWER_SYSTEM",
     "BUILDING_WATER_PIPES",

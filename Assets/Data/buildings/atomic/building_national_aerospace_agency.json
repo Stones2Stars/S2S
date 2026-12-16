@@ -13,6 +13,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -22,11 +27,6 @@
      "type": "BONUS_ROCKET_FUEL",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
     }
    ]
   }

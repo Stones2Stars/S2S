@@ -8,6 +8,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 13
     }
    ]
   },
@@ -18,12 +23,7 @@
      "scope": "city",
      "connection": "trade"
     },
-    "HAS_POWER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 13
-    }
+    "HAS_POWER"
    ]
   }
  },

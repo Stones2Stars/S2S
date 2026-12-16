@@ -12,15 +12,19 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
-    "HAS_FRESHWATER",
-    "HAS_POWER",
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
+    "HAS_FRESHWATER",
+    "HAS_POWER",
     "BUILDING_WATER_PIPES",
     "BUILDING_SEWER_SYSTEM",
     "BUILDING_SKYSCRAPER",

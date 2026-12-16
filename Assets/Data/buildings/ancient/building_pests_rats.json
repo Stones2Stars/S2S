@@ -9,13 +9,17 @@
   "becomes": "BUILDING_RAT_CATCHER"
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 4
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     {
      "any": [
       {

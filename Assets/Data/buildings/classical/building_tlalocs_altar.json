@@ -8,16 +8,16 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ]
   },
   "operate": {
    "all": [
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
-    },
     "CIVIC_DIVINE_CULT",
     "RELIGION_NAGHUALISM"
    ]

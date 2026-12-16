@@ -20,17 +20,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
-   ],
+   ]
+  },
+  "operate": {
    "dormant": [
     "BUILDING_ORDINANCE_ALCOHOL_PROHIBITION"
    ]

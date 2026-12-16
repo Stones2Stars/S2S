@@ -19,17 +19,17 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
-    "HAS_POWER",
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
     }
+   ]
+  },
+  "operate": {
+   "all": [
+    "HAS_POWER"
    ]
   }
  },

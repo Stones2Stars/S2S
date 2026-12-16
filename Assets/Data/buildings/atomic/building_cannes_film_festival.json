@@ -13,19 +13,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ],
-   "noneOf": [
-    "BUILDING_HOLLYWOOD"
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
     }
+   ],
+   "noneOf": [
+    "BUILDING_HOLLYWOOD"
    ]
   }
  },

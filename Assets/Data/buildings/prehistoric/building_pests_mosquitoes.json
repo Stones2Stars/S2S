@@ -11,13 +11,17 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     "TECH_TRAP_FISHING",
     {
      "any": [

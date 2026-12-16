@@ -19,19 +19,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ],
-   "noneOf": [
-    "BUILDING_TROYES_TRADE_FAIR"
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
+   ],
+   "noneOf": [
+    "BUILDING_TROYES_TRADE_FAIR"
    ]
   }
  },

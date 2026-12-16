@@ -127,6 +127,8 @@ The means a target needs. Two timings:
 - **`build`** — needed to construct it; **greyed** if missing. Checked once, at build.
 - **`operate`** — needed to construct **and** keep running; if lost later the built thing goes **dormant**
   (inactive, not destroyed) and wakes when it returns.
+- ⚖ **A city's population is a `build` requirement, never an `operate` one**: a building needs its city's size to
+  be built, and keeps running if the city later shrinks below it.
 - **`spread`** *(CORPORATIONS only)* — needed to **spread** into a city, evaluated by the spread system at
   spread time against the target city's owner — never the enabler. Same condition vocabulary; the grounded
   legacy case is the per-building empire-count need (`{type: BUILDING_X, scope: empire, min: N}`, from the

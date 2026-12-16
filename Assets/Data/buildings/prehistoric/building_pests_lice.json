@@ -6,13 +6,17 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 4
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     "TECH_CANINE_DOMESTICATION",
     {
      "type": "MAPCATEGORY_EARTH",

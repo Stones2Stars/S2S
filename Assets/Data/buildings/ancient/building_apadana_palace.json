@@ -17,17 +17,17 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ],
    "disabled": "IS_GOVERNMENT_CENTER"
   },
   "operate": {
    "all": [
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
-    },
     "RELIGION_ZOROASTRIANISM"
    ]
   }

@@ -6,13 +6,17 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 2
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     "BUILDING_PESTS_FLEAS",
     "TECH_SEDENTARY_LIFESTYLE",
     {

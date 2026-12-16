@@ -22,18 +22,14 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ],
-   "disabled": "IS_HOLY_CITY"
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
-   ]
+   ],
+   "disabled": "IS_HOLY_CITY"
   }
  },
  "allowed": {

@@ -36,18 +36,14 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ],
-   "disabled": "IS_GOVERNMENT_CENTER"
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
-   ]
+   ],
+   "disabled": "IS_GOVERNMENT_CENTER"
   }
  },
  "allowed": {

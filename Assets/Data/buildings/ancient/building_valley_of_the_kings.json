@@ -6,15 +6,19 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
-    "BUILDING_THE_GREAT_PYRAMID",
-    "BUILDING_THE_GREAT_SPHINX",
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
+    "BUILDING_THE_GREAT_PYRAMID",
+    "BUILDING_THE_GREAT_SPHINX",
     "TECH_SCULPTURE",
     {
      "type": "MAPCATEGORY_EARTH",

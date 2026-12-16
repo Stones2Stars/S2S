@@ -6,17 +6,21 @@
   ]
  },
  "requires": {
+  "build": {
+   "all": [
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 4
+    }
+   ]
+  },
   "operate": {
    "all": [
     {
      "type": "BONUS_GRAINS",
      "scope": "city",
      "connection": "onSite"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 4
     },
     "TECH_AGRICULTURE",
     {
