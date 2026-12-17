@@ -1302,6 +1302,9 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 		iLastMatchedRequestId = bThisPlotOnly ? m_advertisingUnits[0].iMatchedToRequestSeqThisPlot : m_advertisingUnits[0].iMatchedToRequestSeqAnyPlot;
 	}
 
+	// Matching moves no unit and changes no city, so a unit's property worth is asked for once in the whole pass.
+	std::map<std::pair<int, int>, int> propertyValues;
+
 	// Satisfy the highest priority requests first (sort order of m_workRequests)
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
@@ -1340,7 +1343,7 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 			{
 				aiLoopTrace.pass();
 				bFound = false;
-				advertisingUnit* suitableUnit = findBestUnit(m_workRequests[iI], bThisPlotOnly, iFirstAdvertiser);
+				advertisingUnit* suitableUnit = findBestUnit(m_workRequests[iI], bThisPlotOnly, iFirstAdvertiser, propertyValues);
 
 				if (NULL != suitableUnit)
 				{
@@ -1543,7 +1546,7 @@ namespace
 	};
 }
 
-advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool bThisPlotOnly, int iFirstAdvertiser)
+advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool bThisPlotOnly, int iFirstAdvertiser, std::map<std::pair<int, int>, int>& propertyValues)
 {
 	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
@@ -1654,11 +1657,11 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 			continue;
 		}
 
-		if (unitInfo.iMinPriority > request.iPriority || !unitX->meetsUnitSelectionCriteria(&request.criteria))
+		if (unitInfo.iMinPriority > request.iPriority || !unitX->meetsUnitSelectionCriteria(&request.criteria, &propertyValues))
 		{
 			if (gPlayerLogLevel >= 4)
 			{
-				const bool bFailsCriteria = !unitX->meetsUnitSelectionCriteria(&request.criteria);
+				const bool bFailsCriteria = !unitX->meetsUnitSelectionCriteria(&request.criteria, &propertyValues);
 				log(4, "[CTB/assess] unit=%d rejected for workRequest=%d (%s)",
 					unitInfo.iUnitId, request.iWorkRequestId,
 					bFailsCriteria ? "fails selection criteria" : "unit minPriority above request priority");
