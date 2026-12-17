@@ -12820,7 +12820,7 @@ bool CvUnitAI::AI_guardBonus(int iMinValue)
 	std::multimap<int, int> sortedIndex;
 
 	//	A valuable optimization is possible to avoid generating the paths for all candidate resource plots (which is the expensive part).
-	//	If a plot couldn't beat the best one already evaluated even with a path distance of 1 there is no need to evaluate its path.
+	//	If a plot couldn't beat the best one already evaluated even when reached this turn there is no need to evaluate its path.
 	//	In practise this happens a LOT because the AI sends units to guard resources, then re-evaluates every turn so they are mostly
 	//	already in the right place.  To ensure an evaluation order that makes this optimization likely we sort on simple plot distance
 	for (std::map<int, BonusTypes>::const_iterator itr = guardableResourcePlots.begin(); itr != guardableResourcePlots.end(); ++itr)
@@ -12869,38 +12869,13 @@ bool CvUnitAI::AI_guardBonus(int iMinValue)
 						//	Can this possibly beat the best we already have?
 						iValue *= 1000;
 
-						//	Path length from a plot to itself (empirically) returns 1, hence the '3' rather than '2'
-						if (iValue / 3 > iBestValue)
+						//	The value is divided by (path turns + 1), so the path is searched only as far as it can still win.
+						const int iMaxPathTurns = iValue / (iBestValue + 1) - 1;
+						if (iMaxPathTurns >= 0 && generatePath(pLoopPlot, 0, true, &iPathTurns, iMaxPathTurns))
 						{
-							PROFILE("AI_guardBonus.TestPath");
-
-							if (generatePath(pLoopPlot, 0, true, &iPathTurns))
-							{
-								OutputDebugString(CvString::format("Evaluate guard path from (%d,%d) to (%d,%d), turns=%d, value=%d\n",
-									getX(), getY(),
-									pLoopPlot->getX(),
-									pLoopPlot->getY(),
-									iPathTurns,
-									iValue).c_str());
-
-								iValue /= (iPathTurns + 1);
-
-								if (iValue > iBestValue)
-								{
-									iBestValue = iValue;
-									pBestPlot = getPathEndTurnPlot();
-									pBestGuardPlot = pLoopPlot;
-								}
-							}
-						}
-						else
-						{
-							OutputDebugString(CvString::format("Resource at (%d,%d) with value %d cannot beat best value so far of %d\n",
-								pLoopPlot->getX(),
-								pLoopPlot->getY(),
-								iValue,
-								iBestValue).c_str());
-
+							iBestValue = iValue / (iPathTurns + 1);
+							pBestPlot = getPathEndTurnPlot();
+							pBestGuardPlot = pLoopPlot;
 						}
 					}
 				}
