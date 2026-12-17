@@ -71,6 +71,7 @@ namespace
 
 		// [CTB/tender/cand]  (numeric-only variant -- city=%d, no city name string)
 		CTB_TENDER_CAND_PRIORITY,      // [CTB/tender/cand] action=lowPriority workRequest= tenderIdx= city= cityMinPriority= reqPriority=
+		CTB_TENDER_CAND_OUTBID,        // [CTB/tender/cand] action=outbid workRequest= city= unitType= stepDistance= iValue= bestValue=
 
 		// [CTB/tender/alloc]  (numeric-only variants)
 		CTB_TENDER_ALLOC_ALREADY,      // [CTB/tender/alloc] action=alreadyBuilding workRequest= allocKey= allocCount=
@@ -143,6 +144,7 @@ namespace
 		case CTB_INTRANSIT_PARTIAL:     return "[CTB/work/intransit] action=partial";
 		case CTB_OUTSTANDING:           return "[CTB/outstanding]";
 		case CTB_TENDER_CAND_PRIORITY:  return "[CTB/tender/cand] action=lowPriority";
+		case CTB_TENDER_CAND_OUTBID:    return "[CTB/tender/cand] action=outbid";
 		case CTB_TENDER_ALLOC_ALREADY:  return "[CTB/tender/alloc] action=alreadyBuilding";
 		case CTB_TENDER_ALLOC_WON:      return "[CTB/tender/alloc] action=tenderWon";
 		case CTB_FINALIZE:              return "[CTB/finalize]";
@@ -897,11 +899,19 @@ void CvContractBroker::finalizeTenderContracts()
 				// FLAG: runtime CvString (%s unitAIType and %s szCriteriaDescription) -- left on legacy only
 			}
 
+			// A city advertises several tender slots and no slot is ever used up, so its slots all make the same bid.
+			// It bids once per request.
+			std::set<int> biddingCities;
+
 			for (unsigned int iJ = 0; iJ < m_advertisingTenders.size(); iJ++)
 			{
 				aiLoopTrace.pass();
 				if (m_advertisingTenders[iJ].iMinPriority <= m_workRequests[iI].iPriority)
 				{
+					if (!biddingCities.insert(m_advertisingTenders[iJ].iCityId).second)
+					{
+						continue;
+					}
 					CvCity* pCity = GET_PLAYER(m_eOwner).getCity(m_advertisingTenders[iJ].iCityId);
 
 					if (pCity != NULL && pDestPlot != NULL
@@ -1035,16 +1045,40 @@ void CvContractBroker::finalizeTenderContracts()
 									continue;
 								}
 
-								//	Generate the path to the destination; a longer haul depreciates the bid, and no
-								//	path at all means this city cannot supply the unit.
+								//	⚑ The tie-break is the CITY's step distance, deliberately not the path's
+								//	turn count: it asks which city is nearer, a question no unit's speed can
+								//	answer differently, so proximity settles equal bids without smuggling
+								//	travel speed back in.
+								const int iStepDistance =
+									stepDistance(pCity->getX(), pCity->getY(), pDestPlot->getX(), pDestPlot->getY());
+
+								//	A bid that does not beat the best one so far cannot win wherever its path leads, so
+								//	it gets no path search.
+								//	⚠ The tie-break is gated on an incumbent existing: `iBestValue` seeds at 0, so
+								//	without that test a worthless bid would tie with "no bid yet" and win the
+								//	request outright.
+								if (iValue <= iBestValue
+								&& (pBestCity == NULL || iValue < iBestValue || iStepDistance >= iBestStepDistance))
+								{
+									eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_CONTRACT, CTB_TENDER_CAND_OUTBID, 3)
+										.addI(CTBF_workRequest, m_workRequests[iI].iWorkRequestId)
+										.addI(CTBF_city, pCity->getID())
+										.addI(CTBF_unitType, (int)eUnit)
+										.addI(CTBF_stepDistance, iStepDistance)
+										.addI(CTBF_iValue, iValue)
+										.addI(CTBF_bestValue, iBestValue));
+									continue;
+								}
+
+								//	Generate the path to the destination; no path at all means this city cannot
+								//	supply the unit.
 								//	⚖ The budget is PRODUCTION + TRAVEL, so what a bid may spend on travel is what
 								//	its build time leaves over: a city three turns from finishing has two turns of
 								//	haul, not a fresh five. Floored at one so a city AT the destination can always
 								//	bid, however slowly it builds. A city that cannot arrive inside the remainder
 								//	simply fails the probe and is skipped as unable to supply -- no separate
 								//	rejection path is minted for it.
-								//	⛔ Never unbounded: this probe runs per (bidding city x candidate unit) and is
-								//	the heavier of the broker's two spin sites.
+								//	⛔ Never unbounded: this probe runs for every bid that takes the lead.
 								const int iTravelBudget = std::max(1, GC.getAI_CONTRACT_MAX_TRAVEL_TURNS() - iTurns);
 								const int iMaxBidPathTurns = std::min(iTravelBudget, m_workRequests[iI].iMaxPath);
 								if (CvSelectionGroup::getPathGenerator()->generatePathForHypotheticalUnit(pCity->plot(), pDestPlot, m_eOwner, eUnit, MOVE_NO_ENEMY_TERRITORY, iMaxBidPathTurns))
@@ -1055,13 +1089,6 @@ void CvContractBroker::finalizeTenderContracts()
 									//	CANDIDATE UNIT that made a faster unit bid higher purely for being faster,
 									//	on top of the production term already rewarding it for being cheap. Cheap
 									//	and fast won twice, which is how the broker came to bias what gets built.
-									//	⚑ The tie-break is the CITY's step distance, deliberately not the path's
-									//	turn count: it asks which city is nearer, a question no unit's speed can
-									//	answer differently, so proximity settles equal bids without smuggling
-									//	travel speed back in.
-									const int iStepDistance =
-										stepDistance(pCity->getX(), pCity->getY(), pDestPlot->getX(), pDestPlot->getY());
-
 									log(3,
 										"[CTB/tender/bid] workRequest=%d city=%S (%d) unit=%S aiType=%d baseValue=%d turns=%d stepDistance=%d bidValue=%d (prevBest=%d)",
 										m_workRequests[iI].iWorkRequestId,
@@ -1077,24 +1104,17 @@ void CvContractBroker::finalizeTenderContracts()
 									);
 									// FLAG: pre-composed wide-string (%S city name, %S unit description) -- left on legacy only
 
-									//	⚠ The tie-break is gated on an incumbent existing: `iBestValue` seeds at 0, so
-									//	without that test a worthless bid would tie with "no bid yet" and win the
-									//	request outright.
-									if (iValue > iBestValue
-									|| (pBestCity != NULL && iValue == iBestValue && iStepDistance < iBestStepDistance))
-									{
-										iBestValue = iValue;
-										iBestStepDistance = iStepDistance;
-										iBestCityTenderKey = iTenderAllocationKey;
-										eBestUnit = eUnit;
-										eBestAIType = eAIType;
-										pBestCity = pCity;
+									iBestValue = iValue;
+									iBestStepDistance = iStepDistance;
+									iBestCityTenderKey = iTenderAllocationKey;
+									eBestUnit = eUnit;
+									eBestAIType = eAIType;
+									pBestCity = pCity;
 
-										log(3, "[CTB/tender/bid] workRequest=%d city=%S (%d) is new best bid value=%d unit=%S",
-											m_workRequests[iI].iWorkRequestId, pCity->getName().GetCString(), pCity->getID(),
-											iValue, GC.getUnitInfo(eUnit).getDescription());
-										// FLAG: pre-composed wide-string (%S city name, %S unit description) -- left on legacy only
-									}
+									log(3, "[CTB/tender/bid] workRequest=%d city=%S (%d) is new best bid value=%d unit=%S",
+										m_workRequests[iI].iWorkRequestId, pCity->getName().GetCString(), pCity->getID(),
+										iValue, GC.getUnitInfo(eUnit).getDescription());
+									// FLAG: pre-composed wide-string (%S city name, %S unit description) -- left on legacy only
 								}
 								else
 								{
