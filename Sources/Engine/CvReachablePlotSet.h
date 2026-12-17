@@ -15,6 +15,7 @@ typedef struct CvReachablePlotInfo
 {
 	int	iStepDistance;
 	int iOutsideOwnedDistance;
+	bool bCanMoveOn;	// false for a plot that can only be a destination
 	int	iOpaqueInfo[NUM_ACTIVITY_IDS];
 } CvReachablePlotInfo;
 
@@ -61,6 +62,7 @@ public:
 
 		int stepDistance() const;
 		int outsideBorderDistance() const;
+		bool canMoveOn() const;
 		int getOpaqueInfo(int iActivityId) const;
 		void setOpaqueInfo(int iActivityId, int iValue);
 

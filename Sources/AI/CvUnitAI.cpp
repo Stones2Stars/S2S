@@ -22766,70 +22766,76 @@ bool CvUnitAI::AI_retreatToCity(bool bPrimary, bool bAirlift, int iMaxPath)
 	}
 	const int iSearchRange = AI_searchRange(iMaxPath);
 
+	// Closest first, so the first path found keeps the ones after it short.
+	std::vector<std::pair<int, int> > citiesByDistance;
+
+	foreach_(const CvCity* cityX, GET_PLAYER(getOwner()).cities())
+	{
+		aiLoopTrace.pass();
+		if (!atPlot(cityX->plot())
+		&& (!bPrimary || GET_PLAYER(getOwner()).AI_isPrimaryArea(cityX->area()))
+		&& (!bAirlift || cityX->getMaxAirlift() > 0)
+		&& (bAirlift || getDomainType() != DOMAIN_LAND || cityX->area() == area() || getGroup()->canMoveAllTerrain())
+		&& !cityX->plot()->isVisibleEnemyUnit(this))
+		{
+			citiesByDistance.push_back(std::make_pair(stepDistance(getX(), getY(), cityX->getX(), cityX->getY()), cityX->getID()));
+		}
+	}
+	std::sort(citiesByDistance.begin(), citiesByDistance.end());
+
 	int iPass = 0;
 	for (; iPass < 4; iPass++)
 	{
 		aiLoopTrace.pass();
 		CvReachablePlotSet plotSet(getGroup(), iPass > 1 ? MOVE_IGNORE_DANGER : 0, iSearchRange);
 
-		foreach_(const CvCity * cityX, GET_PLAYER(getOwner()).cities())
+		for (size_t iI = 0; iI < citiesByDistance.size() && iBestValue > 0; iI++)
 		{
 			aiLoopTrace.pass();
-			if (plotSet.find(cityX->plot()) == plotSet.end()
-			|| bPrimary && !GET_PLAYER(getOwner()).AI_isPrimaryArea(cityX->area())
-			|| bAirlift && cityX->getMaxAirlift() < 1
-			|| cityX->plot()->isVisibleEnemyUnit(this)
-			|| !bAirlift && getDomainType() == DOMAIN_LAND && cityX->area() != area() && !getGroup()->canMoveAllTerrain()
-			|| atPlot(cityX->plot()))
+			const CvCity* cityX = GET_PLAYER(getOwner()).getCity(citiesByDistance[iI].second);
+
+			if (plotSet.find(cityX->plot()) == plotSet.end())
 			{
 				continue;
 			}
+			// Water units can't defend a city.
+			// Any unthreatened city acceptable on 0th pass, solves problem where sea units would
+			// oscillate in and out of threatened city because they had iCurrentDanger = 0 on turns outside city
+			if (iPass == 0 && !getGroup()->canDefend())
+			{
+				const int iLoopDanger = GET_PLAYER(getOwner()).AI_getPlotDanger(cityX->plot());
+
+				if (iLoopDanger != 0
+				&& (iLoopDanger >= iCurrentDanger
+					//Fuyu: try to avoid doomed cities
+					|| iLoopDanger >= 2 * cityX->plot()->getNumDefenders(getOwner())))
+				{
+					continue;
+				}
+			}
+			int iTurnWeight = 1;
+
+			if (AI_getUnitAIType() == UNITAI_SETTLER_SEA)
+			{
+				iTurnWeight += std::max(0, GET_PLAYER(getOwner()).AI_totalAreaUnitAIs(cityX->area(), UNITAI_SETTLE) - GET_PLAYER(getOwner()).AI_totalAreaUnitAIs(cityX->area(), UNITAI_SETTLER_SEA));
+			}
+			// The path is searched only as far as it would still beat the best city found.
+			const int iMaxTurns = std::min(iPass == 2 ? 1 : iMaxPath, (iBestValue - 1) / iTurnWeight);
 			int iPathTurns;
 
-			if (generatePath(cityX->plot(), ((iPass > 1) ? MOVE_IGNORE_DANGER : 0), true, &iPathTurns)
-			&& iPathTurns <= (iPass == 2 ? 1 : iMaxPath))
+			if (generatePath(cityX->plot(), iPass > 1 ? MOVE_IGNORE_DANGER : 0, true, &iPathTurns, iMaxTurns))
 			{
-				// Water units can't defend a city.
-				// Any unthreatened city acceptable on 0th pass, solves problem where sea units would
-				// oscillate in and out of threatened city because they had iCurrentDanger = 0 on turns outside city
+				endTurnPlot = getPathEndTurnPlot();
 
-				bool bCheck = iPass > 0 || getGroup()->canDefend();
-				if (!bCheck)
+				if (endTurnPlot == cityX->plot() || !exposedToDanger(endTurnPlot, 60))
 				{
-					const int iLoopDanger = GET_PLAYER(getOwner()).AI_getPlotDanger(cityX->plot());
-					bCheck = (
-						iLoopDanger == 0
-						|| (
-							iLoopDanger < iCurrentDanger
-							&& //Fuyu: try to avoid doomed cities
-							iLoopDanger < 2 * (cityX->plot()->getNumDefenders(getOwner()))
-							)
-					);
-				}
-				if (bCheck)
-				{
-					int iValue = iPathTurns;
+					iBestValue = iPathTurns * iTurnWeight;
+					pBestPlot = endTurnPlot;
 
-					if (AI_getUnitAIType() == UNITAI_SETTLER_SEA)
+					if (atPlot(pBestPlot))
 					{
-						iValue *= 1 + std::max(0, GET_PLAYER(getOwner()).AI_totalAreaUnitAIs(cityX->area(), UNITAI_SETTLE) - GET_PLAYER(getOwner()).AI_totalAreaUnitAIs(cityX->area(), UNITAI_SETTLER_SEA));
-					}
-
-					if (iValue < iBestValue)
-					{
-						endTurnPlot = getPathEndTurnPlot();
-
-						if (endTurnPlot == cityX->plot() || !exposedToDanger(endTurnPlot, 60))
-						{
-							iBestValue = iValue;
-							pBestPlot = endTurnPlot;
-
-							if (atPlot(pBestPlot))
-							{
-								pBestPlot = getGroup()->getPathFirstPlot();
-								FAssert(!atPlot(pBestPlot));
-							}
-						}
+						pBestPlot = getGroup()->getPathFirstPlot();
+						FAssert(!atPlot(pBestPlot));
 					}
 				}
 			}
