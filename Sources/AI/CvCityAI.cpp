@@ -375,6 +375,7 @@ void CvCityAI::AI_reset()
 	m_bChooseProductionDirty = false;
 
 	m_routeToCity.reset();
+	m_routeToCityUpdated = false;
 
 	m_bestBuildValuesStale = true;
 
@@ -4527,8 +4528,8 @@ UnitTypes CvCityAI::AI_bestUnitAI(UnitAITypes eUnitAI, int& iBestValue, bool bAs
 	}
 
 	//	Check the cache
-	int cacheKey = tempCriteria.getHash();
-	std::map<int, UnitValueInfo>::const_iterator itr = m_bestUnits.find(cacheKey);
+	const int64_t cacheKey = tempCriteria.getKey();
+	std::map<int64_t, UnitValueInfo>::const_iterator itr = m_bestUnits.find(cacheKey);
 
 	if (itr != m_bestUnits.end())
 	{

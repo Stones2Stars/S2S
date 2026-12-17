@@ -2989,6 +2989,8 @@ CvUnit* CvPlayer::getTempUnit(UnitTypes eUnit, int iX, int iY)
 		((CvPlayerAI*)this)->AI_changeNumAIUnits(m_pTempUnit->AI_getUnitAIType(), -1); // This one doesn't count
 		((CvPlayerAI*)this)->AI_changeEffNumAIUnitsTimes100(m_pTempUnit->AI_getUnitAIType(), -m_pTempUnit->SMeffectiveCount());
 		removeGroupCycle(m_pTempUnit->getGroup()->getID());
+		// Its creation is not announced, so nothing else resolves its values.
+		m_pTempUnit->markResolvedValuesDirty();
 	}
 	// Set an arbitrary automation type - just need it to be flagged as automated
 	m_pTempUnit->getGroup()->setAutomateType(AUTOMATE_BUILD);

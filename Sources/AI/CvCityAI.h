@@ -972,7 +972,7 @@ private:
 	int m_iCityThreat;
 	int m_iCityThreatModifier;
 
-	std::map<int, UnitValueInfo> m_bestUnits;
+	std::map<int64_t, UnitValueInfo> m_bestUnits;
 
 	std::map<int, int> m_buildValueCache;
 };

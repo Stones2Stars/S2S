@@ -468,6 +468,8 @@ void CvUnit::ensureGraphicalPlacement()
 void CvUnit::changeIdentity(UnitTypes eUnit)
 {
 	reset(getID(), eUnit, getOwner(), false, true);
+	// No fact announces a new type, so the values resolved from it are resolved again here.
+	markResolvedValuesDirty();
 	//	Same id is now a differnt unit - make sure no old cached path info
 	//	gets used for it
 	CvPlot::NextCachePathEpoch();
