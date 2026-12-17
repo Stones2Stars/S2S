@@ -18456,6 +18456,32 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 
 	const int iSearchRange = bFollow ? 1 : AI_searchRange(iRange);
 
+	// Looking at the plots costs far less than working out which of them can be reached, and the reach never
+	// leaves this square. So without a plot in it that this unit could attack, or a fort to claim, there is nothing
+	// to do. The tests are those of the loop below.
+	bool bAnythingInRange = false;
+
+	foreach_(const CvPlot* plotX, plot()->rect(iSearchRange, iSearchRange))
+	{
+		aiLoopTrace.pass();
+
+		if ((plotX->isVisibleEnemyUnit(this) || plotX->isCity(true) && AI_potentialEnemy(plotX->getTeam()))
+		&& (bAllowCities || !plotX->isCity(true))
+		&& getGroup()->canEnterOrAttackPlot(plotX, true)
+		&& plotX->getNumVisibleEnemyTargetUnits(this) >= iMinStack
+
+		|| getDomainType() == DOMAIN_LAND && plotX->getImprovementType() != NO_IMPROVEMENT
+		&& GC.getImprovementInfo(plotX->getImprovementType()).getFlatCommerce(COMMERCE_CULTURE, CASC_SCOPE_PLOT) > 0)
+		{
+			bAnythingInRange = true;
+			break;
+		}
+	}
+	if (!bAnythingInRange)
+	{
+		return false;
+	}
+
 	CvReachablePlotSet plotSet(getGroup(), MOVE_THROUGH_ENEMY, iSearchRange);
 
 	if (getDomainType() == DOMAIN_LAND && AI_claimForts(&plotSet, 0, iRange + 1))
