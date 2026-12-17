@@ -492,7 +492,8 @@ public:
 	int AI_neededFloatingDefenders();
 	void AI_updateNeededFloatingDefenders();
 
-	int getGarrisonStrength(bool bAllowAnyDefenders = true) const;
+	///<summary>The strength of this city's garrison standing within iRange tiles of the city; 2 is the whole garrison.</summary>
+	int getGarrisonStrength(bool bAllowAnyDefenders = true, int iRange = 2) const;
 	int AI_neededDefenseStrength();
 	int AI_minDefenseStrength() const;
 

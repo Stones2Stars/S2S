@@ -7108,7 +7108,11 @@ bool CvCityAI::AI_isDefended(int iExtra, bool bAllowAnyDefenders, int iNeedModif
 {
 	PROFILE_FUNC();
 
-	return getGarrisonStrength(bAllowAnyDefenders) + iExtra >= AI_neededDefenseStrength() * iNeedModifierPercent / 100;
+	const int iNeeded = AI_neededDefenseStrength() * iNeedModifierPercent / 100;
+
+	// The units in the city are often enough, and then the tiles around it need no count.
+	return getGarrisonStrength(bAllowAnyDefenders, 0) + iExtra >= iNeeded
+		|| getGarrisonStrength(bAllowAnyDefenders) + iExtra >= iNeeded;
 }
 
 bool CvCityAI::AI_isAdequateHappinessMilitary(int iExtra) const
@@ -7355,13 +7359,13 @@ int CvCityAI::AI_minDefenders() const
 	return (3 + (GET_PLAYER(getOwner()).getCurrentEra() + 2)) / 2;
 }
 
-int CvCityAI::getGarrisonStrength(bool bAllowAnyDefenders) const
+int CvCityAI::getGarrisonStrength(bool bAllowAnyDefenders, int iRange) const
 {
 	PROFILE_FUNC();
 
 	//	Note - the range check is slightly flawed since its possible for units 2 away to not actually
 	//	be able to get to the city (e.g. - over water) so this probably needs tweaking slightly
-	return plot()->plotStrength(UNITVALUE_FLAGS_DEFENSIVE, PUF_canDefend, -1, -1, getOwner(), NO_TEAM, PUF_isCityGarrison, getID(), (int)bAllowAnyDefenders, 2);
+	return plot()->plotStrength(UNITVALUE_FLAGS_DEFENSIVE, PUF_canDefend, -1, -1, getOwner(), NO_TEAM, PUF_isCityGarrison, getID(), (int)bAllowAnyDefenders, iRange);
 }
 
 int CvCityAI::AI_neededDefenseStrength()

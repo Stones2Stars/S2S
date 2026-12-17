@@ -12392,7 +12392,8 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 	{
 		return false;
 	}
-	CvReachablePlotSet plotSet(getGroup(), 0, 2);
+	// Built only when there is a city close by that we are not already standing in.
+	std::auto_ptr<CvReachablePlotSet> plotSet;
 
 	//	If we're already close to a city we may be considered part of it's defensive posture - check for those cases first
 	for (int iPlotIndex = 0; iPlotIndex < NUM_CITY_PLOTS_2; iPlotIndex++)
@@ -12404,7 +12405,11 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 		{
 			CvCity* pCity = pPlot->getPlotCity();
 
-			if (pCity != NULL && plotSet.find(pPlot) != plotSet.end())
+			if (pCity != NULL && !atPlot(pPlot) && plotSet.get() == NULL)
+			{
+				plotSet.reset(new CvReachablePlotSet(getGroup(), 0, 2));
+			}
+			if (pCity != NULL && (atPlot(pPlot) || plotSet->find(pPlot) != plotSet->end()))
 			{
 				// NB: removed the property-control ejection/flip that used to re-type a garrisoned
 				// unit to UNITAI_PROPERTY_CONTROL here. It used a broad capability test
@@ -12511,6 +12516,8 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 						//	plotCity() indexing, not a radius - rect(21,21) scanned a 43x43 box and
 						//	sent "vicinity" guards marching to defensive tiles up to 21 tiles away
 						//	while they stayed members of this city's garrison (#384).
+						std::vector<CvPlot*> guardPlots;
+						std::vector<std::pair<int, int> > plotsByValue;	// (-value, index in guardPlots), best first
 						foreach_(CvPlot * pLoopPlot, pPlot->rect(2, 2))
 						{
 							aiLoopTrace.pass();
@@ -12545,28 +12552,36 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 										}
 									}
 
-									if (iValue * 1000 / 3 > iBestValue)
+									if (iValue > 0)
 									{
-										int iPathTurns;
-										if (generatePath(pLoopPlot, 0, true, &iPathTurns))
-										{
-											iValue *= 1000;
-
-											iValue /= (iPathTurns + 2);
-
-											if (iValue > iBestValue)
-											{
-												if (!exposedToDanger(pLoopPlot, 60, true) && !exposedToDanger(getPathEndTurnPlot(), 60, true))
-												{
-													iBestValue = iValue;
-													pBestPlot = getPathEndTurnPlot();
-													pBestGuardPlot = pLoopPlot;
-													FAssert(atPlot(pBestGuardPlot) || !atPlot(pBestPlot));
-												}
-											}
-										}
+										plotsByValue.push_back(std::make_pair(-iValue, (int)guardPlots.size()));
+										guardPlots.push_back(pLoopPlot);
 									}
 								}
+							}
+						}
+						std::sort(plotsByValue.begin(), plotsByValue.end());
+
+						// A spot's final value is its value * 1000 / (path turns + 2), so a path is searched only as far as
+						// the spot could still win, and nothing after the first spot that cannot win at all can win either.
+						for (size_t iI = 0; iI < plotsByValue.size(); iI++)
+						{
+							aiLoopTrace.pass();
+							const int iValue = -plotsByValue[iI].first * 1000;
+							const int iMaxPathTurns = iValue / (iBestValue + 1) - 2;
+							if (iMaxPathTurns < 0)
+							{
+								break;
+							}
+							CvPlot* pLoopPlot = guardPlots[plotsByValue[iI].second];
+							int iPathTurns;
+							if (generatePath(pLoopPlot, 0, true, &iPathTurns, iMaxPathTurns)
+							&& !exposedToDanger(pLoopPlot, 60, true) && !exposedToDanger(getPathEndTurnPlot(), 60, true))
+							{
+								iBestValue = iValue / (iPathTurns + 2);
+								pBestPlot = getPathEndTurnPlot();
+								pBestGuardPlot = pLoopPlot;
+								FAssert(atPlot(pBestGuardPlot) || !atPlot(pBestPlot));
 							}
 						}
 					}
@@ -12657,7 +12672,6 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 
 	if (bSearch)
 	{
-		int iBestValue = MAX_INT;
 		const CvPlot* pBestPlot = NULL;
 		const CvPlot* pBestGuardPlot = NULL;
 
@@ -12671,30 +12685,18 @@ bool CvUnitAI::AI_guardCity(bool bLeave, bool bSearch, int iMaxPath)
 				{
 					continue;
 				}
-				if (!(pLoopCity->AI_isDefended((!AI_isCityAIType()) ? pLoopCity->plot()->plotStrength(UNITVALUE_FLAGS_DEFENSIVE, PUF_canDefendGroupHead, -1, -1, getOwner(), NO_TEAM, PUF_isNotCityAIType) : 0)) ||
-					(isMilitaryHappiness() && !(pLoopCity->AI_isAdequateHappinessMilitary())))
+				// The garrison count is the costly question, so the cheap ones are asked first.
+				if (!atPlot(pLoopCity->plot())
+				&& !pLoopCity->plot()->isVisibleEnemyUnit(this)
+				&& (GC.getGame().getGameTurn() - pLoopCity->getGameTurnAcquired() < 10
+					|| GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(pLoopCity->plot(), MISSIONAI_GUARD_CITY, getGroup()) < 2)
+				&& (isMilitaryHappiness() && !pLoopCity->AI_isAdequateHappinessMilitary()
+					|| !pLoopCity->AI_isDefended(!AI_isCityAIType() ? pLoopCity->plot()->plotStrength(UNITVALUE_FLAGS_DEFENSIVE, PUF_canDefendGroupHead, -1, -1, getOwner(), NO_TEAM, PUF_isNotCityAIType) : 0))
+				&& generatePath(pLoopCity->plot(), 0, true, NULL, iMaxPath))
 				{
-					if (!pLoopCity->plot()->isVisibleEnemyUnit(this))
-					{
-						if ((GC.getGame().getGameTurn() - pLoopCity->getGameTurnAcquired() < 10) || GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(pLoopCity->plot(), MISSIONAI_GUARD_CITY, getGroup()) < 2)
-						{
-							int iPathTurns;
-							if (!atPlot(pLoopCity->plot()) && generatePath(pLoopCity->plot(), 0, true, &iPathTurns))
-							{
-								if (iPathTurns <= iMaxPath && iPathTurns < iBestValue)
-								{
-									iBestValue = iPathTurns;
-									pBestPlot = getPathEndTurnPlot();
-									pBestGuardPlot = pLoopCity->plot();
-									FAssert(!atPlot(pBestPlot));
-								}
-							}
-						}
-					}
-				}
-
-				if (pBestPlot != NULL)
-				{
+					pBestPlot = getPathEndTurnPlot();
+					pBestGuardPlot = pLoopCity->plot();
+					FAssert(!atPlot(pBestPlot));
 					break;
 				}
 			}
