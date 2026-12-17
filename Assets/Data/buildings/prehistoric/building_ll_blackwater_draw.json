@@ -64,6 +64,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_LEGENDARY_LANDSCAPES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_LL_BLACKWATER_DRAW",
   "civilopedia": "TXT_KEY_BUILDING_LL_BLACKWATER_DRAW_PEDIA",
@@ -71,7 +74,6 @@
   "centerInCity": true,
   "worth": 10,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_GROUP_LEGENDARY_LANDSCAPES",
   "advisor": "ADVISOR_CULTURE",
   "visibilityPriority": 1,
   "mapCategories": [

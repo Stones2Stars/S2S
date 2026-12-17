@@ -1,0 +1,20 @@
+{
+ "type": "EVENT_BEAVER_MIGRATION",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SCAVENGING",
+     "VICINITY",
+     { "terrain": [ "TERRAIN_LUSH", "TERRAIN_MARSH", "TERRAIN_ROCKY", "TERRAIN_JAGGED", "TERRAIN_TUNDRA", "TERRAIN_ICE", "TERRAIN_TAIGA" ] },
+     { "noneOf": [ "TECH_INDUSTRIAL_LIFESTYLE" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_GAME_MIGRATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GAME_MIGRATION",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_GAME_MIGRATION_1", "places": "BONUS_BEAVER" } ] }
+  }
+ ]
+}

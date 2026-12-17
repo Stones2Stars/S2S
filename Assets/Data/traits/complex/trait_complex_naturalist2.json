@@ -197,8 +197,8 @@
        "promotion": "PROMOTION_NATURALIST2",
        "enabled": {
         "any": [
-         "IS_HUMAN",
-         "IS_NEANDERTHAL"
+         "IS_SPECIES_HUMAN",
+         "IS_SPECIES_NEANDERTHAL"
         ]
        }
       }

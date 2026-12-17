@@ -7,6 +7,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvFoldTargetInfo.h"   // complete type for the foldtargets category load
+#include "CvPredicateInfo.h"    // complete type for the predicates category load
 #include "UI/CvArtFileMgr.h"
 #include "CvBuildingInfo.h"
 #include "UI/CvGameTextMgr.h"
@@ -794,6 +795,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	LoadGlobalClassInfoJson(GC.m_paTerrainInfo, "terrains");
 	// the generalized-plot-predicate fold sets -- AFTER terrains, whose ids their FK lists resolve to
 	LoadGlobalClassInfoJson(GC.m_paFoldTargetInfo, "foldtargets");
+	LoadGlobalClassInfoJson(GC.m_paPredicateInfo, "predicates");
 	LoadGlobalClassInfo(GC.m_paYieldInfo, "CIV4YieldInfos", "Terrain", L"/Civ4YieldInfos/YieldInfos/YieldInfo", false);
 	LoadGlobalClassInfo(GC.m_paCommerceInfo, "CIV4CommerceInfo", "GameInfo", L"/Civ4CommerceInfo/CommerceInfos/CommerceInfo", false);
 	LoadGlobalClassInfoJson(GC.m_aEraInfo, "eras");   // #430: JSON-fed (was CIV4EraInfos.xml)
@@ -843,7 +845,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 		GC.setInfoTypeFromString(aCorporationInfos.at(i)->getType(), i);
 	}
 
-	LoadGlobalClassInfoJson(GC.m_paSpecialBuildingInfo, "specialbuildings");   // #430: JSON-fed (was CIV4SpecialBuildingInfos.xml)
+	LoadGlobalClassInfoJson(GC.m_paBuildingGroupInfo, "buildinggroups");
 	LoadGlobalClassInfoJson(GC.m_paBuildingInfo, "buildings");
 	LoadGlobalClassInfoJson(GC.m_paCivicInfo, "civics");
 	LoadGlobalClassInfo(GC.m_paPlayerColorInfo, "CIV4PlayerColorInfos", "Interface", L"/Civ4PlayerColorInfos/PlayerColorInfos/PlayerColorInfo", false);
@@ -896,8 +898,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	LoadGlobalClassInfo(GC.m_paMPOptionInfos, "CIV4MPOptionInfos", "GameInfo", L"/Civ4MPOptionInfos/MPOptionInfos/MPOptionInfo", false);
 	LoadGlobalClassInfo(GC.m_paForceControlInfos, "CIV4ForceControlInfos", "GameInfo", L"/Civ4ForceControlInfos/ForceControlInfos/ForceControlInfo", false);
 
-	LoadGlobalClassInfo(GC.m_paEventInfo, "CIV4EventInfos", "Events", L"/Civ4EventInfos/EventInfos/EventInfo", false);
-	LoadGlobalClassInfo(GC.m_paEventTriggerInfo, "CIV4EventTriggerInfos", "Events", L"/Civ4EventTriggerInfos/EventTriggerInfos/EventTriggerInfo", false);
+	LoadGlobalClassInfoJson(GC.m_paEventInfo, "events");
 	OutputDebugString("Base load complete\n");
 
 	// Parse-then-link: uniform pass that resolves every info's deferred FK columns now that the whole
@@ -909,16 +910,6 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	GC.resolveDelayedResolution();
 	OutputDebugString("Delayed resolution resolved\n");
 
-	// PASS 3 is XML three-pass machinery, so it runs for the ONE type still authored in XML. Every other type
-	// here is JSON-fed and inherits the base, which asserts "Override this" -- a legacy load pass reaching a
-	// replaced info (AGENTS.md §Build And Test (no XML-into-game for replaced infos)), and it aborted the premenu load outright rather than degrading.
-	// EVENTs are a permanent carve-out and stay XML (naming.md), so this loop is the whole of what pass 3 means
-	// now; the JSON types resolve their cross-references in readJson's own FK/reverse pass instead.
-	for (int i=0; i < GC.getNumEventInfos(); ++i)
-	{
-		GC.getEventInfo((EventTypes)i).readPass3();
-	}
-	OutputDebugString("Pass3 processing complete\n");
 
 	// add types to global var system
 	for (int i = 0; i < GC.getNumCursorInfos(); ++i)

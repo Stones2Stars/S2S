@@ -1,0 +1,49 @@
+{
+ "type": "EVENT_PRIME_STUD",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EQUINE_DOMESTICATION",
+     "VICINITY",
+     {
+      "type": "BUILDING_FARM_ANIMAL_HORSE",
+      "scope": "empire",
+      "min": 1
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PRIME_STUD",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 8,
+    "per": {
+     "type": "BUILDING_FARM_ANIMAL_HORSE",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_PRIME_STUD1_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PRIME_STUD_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_PRIME_STUD_2",
+      "announcement": "TXT_KEY_PRIME_STUD",
+      "grant": { "gold": { "empire": { "flat": -25 } } },
+      "production": { "empire": { "buildings": { "BUILDING_FARM_ANIMAL_HORSE": { "flat": 1 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

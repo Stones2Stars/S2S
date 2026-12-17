@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_THE_BUCCANEERS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ARTILLERY" ] },
+     { "type": "TECH_GUNPOWDER", "scope": "world", "min": 1 },
+     { "type": "TECH_ASTRONOMY", "scope": "world", "min": 1 },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "!IS_WATER",
+     "!IS_IMPASSABLE"
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_THE_BUCCANEERS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_THE_BUCCANEERS_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_THE_BUCCANEERS_1",
+      "spawns": { "world": { "empires": { "unit": "UNIT_FRENCH_MUSKETEER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     },
+     { "text": "TXT_KEY_EVENT_THE_BUCCANEERS_2", "grant": { "gold": { "empire": { "flat": -1500 } } }, "fires": "EVENT_THE_BUCCANEERS_2" }
+    ]
+   }
+  }
+ ]
+}

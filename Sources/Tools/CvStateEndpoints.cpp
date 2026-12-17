@@ -777,7 +777,6 @@ CvString StateEndpoints::cityYield(int iPlayer, int iCity)
 		kTermsOut["vassalHappiness"] = picojson::value((double)kWellbeingTerms.vassalHappiness);
 		kTermsOut["militaryHappiness"] = picojson::value((double)kWellbeingTerms.militaryHappiness);
 		kTermsOut["celebrityHappiness"] = picojson::value((double)kWellbeingTerms.celebrityHappiness);
-		kTermsOut["happinessTimer"] = picojson::value((double)kWellbeingTerms.happinessTimer);
 		kTermsOut["eventGrantedHappiness"] = picojson::value((double)kWellbeingTerms.eventGrantedHappiness);
 		kTermsOut["noUnhappiness"] = picojson::value(kWellbeingTerms.noUnhappiness);
 		kTermsOut["overcrowdingPercentAnger"] = picojson::value((double)kWellbeingTerms.overcrowdingPercentAnger);
@@ -793,7 +792,6 @@ CvString StateEndpoints::cityYield(int iPlayer, int iCity)
 		kTermsOut["angerFromPercents"] = picojson::value((double)kWellbeingTerms.angerFromPercents);
 		kTermsOut["vassalUnhappiness"] = picojson::value((double)kWellbeingTerms.vassalUnhappiness);
 		kTermsOut["espionageHappinessCounter"] = picojson::value((double)kWellbeingTerms.espionageHappinessCounter);
-		kTermsOut["eventAnger"] = picojson::value((double)kWellbeingTerms.eventAnger);
 		kTermsOut["eventGrantedAnger"] = picojson::value((double)kWellbeingTerms.eventGrantedAnger);
 		kTermsOut["landmarkAnger"] = picojson::value((double)kWellbeingTerms.landmarkAnger);
 		kTermsOut["eventGrantedHealth"] = picojson::value((double)kWellbeingTerms.eventGrantedHealth);

@@ -1,0 +1,59 @@
+{
+ "type": "EVENT_POISON_ARROWS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ARCHERY",
+     "VICINITY",
+     {
+      "HAS_BONUS": "BONUS_POISON"
+     },
+     {
+      "noneOf": [
+       "TECH_ALCHEMY"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_POISON_ARROWS",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_TRIGGER_POISON_ARROWS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_POISON_ARROWS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_POISON_ARROWS_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": {
+          "promote": {
+           "promotions": [
+            {
+             "promotion": "PROMOTION_POISON_TIPS",
+             "enabled": "IS_ARCHERY"
+            }
+           ],
+           "units": "present"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

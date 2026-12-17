@@ -74,6 +74,9 @@
  "sound": {
   "construct": "AS2D_BUILD_CHRISTIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PATTAKY_OF_OLODUMARE",
   "civilopedia": "TXT_KEY_BUILDING_PATTAKY_OF_OLODUMARE_PEDIA",

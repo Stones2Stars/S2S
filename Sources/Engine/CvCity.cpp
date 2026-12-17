@@ -459,8 +459,8 @@ void CvCity::getCountdowns(int (&countdowns)[NUM_CITY_COUNTDOWN_KINDS]) const
 	countdowns[COUNTDOWN_CONSCRIPT_ANGER_PERIOD]        = flatConscriptAngerLength();
 	countdowns[COUNTDOWN_DEFY_RESOLUTION_ANGER]         = getDefyResolutionAngerTimer();
 	countdowns[COUNTDOWN_DEFY_RESOLUTION_ANGER_PERIOD]  = flatDefyResolutionAngerLength();
-	countdowns[COUNTDOWN_HAPPINESS]                     = getHappinessTimer();
-	countdowns[COUNTDOWN_OCCUPATION]                    = getOccupationTimer();
+	countdowns[COUNTDOWN_HAPPINESS]                     = getStatus(CITYSTATUS_HAPPINESS);
+	countdowns[COUNTDOWN_OCCUPATION]                    = getStatus(CITYSTATUS_UNREST);
 	countdowns[COUNTDOWN_ESPIONAGE_HAPPINESS]           = getEspionageHappinessCounter();
 	countdowns[COUNTDOWN_ESPIONAGE_HEALTH]              = getEspionageHealthCounter();
 	countdowns[COUNTDOWN_REV_REQUEST_ANGER]             = getRevRequestAngerTimer();
@@ -573,7 +573,7 @@ void CvCity::getCityFlags(int (&flags)[NUM_CITY_FLAGS]) const
 	flags[CITY_FLAG_CAPITAL]               = isCapital() ? 1 : 0;
 	flags[CITY_FLAG_GOVERNMENT_CENTER]     = isGovernmentCenter() ? 1 : 0;
 	flags[CITY_FLAG_POWER]                 = isPowered() ? 1 : 0;
-	flags[CITY_FLAG_OCCUPATION]            = isOccupation() ? 1 : 0;
+	flags[CITY_FLAG_OCCUPATION]            = hasStatus(CITYSTATUS_UNREST) ? 1 : 0;
 	flags[CITY_FLAG_PLUNDERED]             = isPlundered() ? 1 : 0;
 	flags[CITY_FLAG_QUARANTINED]           = 0;   // the quarantine feeder is data-dead (curator: bQuarantine unauthored); column kept for schema stability
 	flags[CITY_FLAG_CONNECTED_TO_CAPITAL]  = isConnectedToCapital() ? 1 : 0;
@@ -1045,7 +1045,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iRevSuccessTimer = 0;
 	m_iConscriptAngerTimer = 0;
 	m_iDefyResolutionAngerTimer = 0;
-	m_iHappinessTimer = 0;
 	m_iMilitaryHappinessUnits = 0;
 	m_iExtraHappiness = 0;
 	m_iExtraHealth = 0;
@@ -1058,7 +1057,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iAirUnitCapacity = 0;
 	m_iDefenseDamage = 0;
 	m_iLastDefenseDamage = 0;
-	m_iOccupationTimer = 0;
 	m_iCultureUpdateTimer = 0;
 	m_icachedPropertyNeedsTurn = 0;
 	m_iCiv = NO_CIVILIZATION;
@@ -1066,17 +1064,13 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_iLostProduction = 0;
 	m_iProtectedCultureCount = 0;
 	m_iWarWearinessTimer = 0;
-	m_iEventAnger = 0;
 	m_bNeverLost = true;
 	m_bPropertyControlBuildingQueued = false;
 	m_bVisibilitySetup = false;
 	m_bBombarded = false;
 	m_bDrafted = false;
 	m_bAirliftTargeted = false;
-	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = 0;
-	}
+	m_statuses.clear();
 	m_bCitizensAutomated = true;
 	m_bProductionAutomated = false;
 	m_bWallOverride = false;
@@ -1144,7 +1138,6 @@ void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructo
 	m_hasBuildings.clear();
 	m_paTradeCities.clear();
 	m_orderQueue.clear();
-	m_aEventsOccured.clear();
 	m_aBuildingYieldChange.clear();
 	m_aBuildingCommerceChange.clear();
 	m_aBuildingHappyChange.clear();
@@ -1650,9 +1643,6 @@ void CvCity::doTurn()
 	PROFILE("CvCity::doTurn()");
 	PERF_SCOPE("city.doTurn", getOwner());
 
-	// Statuses tick FIRST, so a status re-applied later this turn by its own condition survives.
-	doStatusTurn();
-
 	// [CIT/proplevel] -- per-city property snapshot at the start of each turn (crime/disease/
 	// education/...), so property TRENDS are trackable from the log over turns -- hard to eyeball
 	// in-game. One line per active property: val = current level, change = per-turn drift.
@@ -1755,11 +1745,6 @@ void CvCity::doTurn()
 		changeCultureUpdateTimer(-1);
 	}
 
-	if (getOccupationTimer() > 0)
-	{
-		changeOccupationTimer(-1);
-	}
-
 	if (getHurryAngerTimer() > 0)
 	{
 		changeHurryAngerTimer(-1);
@@ -1785,11 +1770,6 @@ void CvCity::doTurn()
 		changeDefyResolutionAngerTimer(-1);
 	}
 
-	if (getHappinessTimer() > 0)
-	{
-		changeHappinessTimer(-1);
-	}
-
 	if (getLandmarkAngerTimer() > 0)
 	{
 		changeLandmarkAngerTimer(-1);
@@ -1805,7 +1785,7 @@ void CvCity::doTurn()
 		changeEspionageHappinessCounter(-1);
 	}
 
-	if (isOccupation() || (angryPopulation() > 0) || (healthRate() < 0))
+	if (hasStatus(CITYSTATUS_UNREST) || (angryPopulation() > 0) || (healthRate() < 0))
 	{
 		setWeLoveTheKingDay(false);
 	}
@@ -4068,11 +4048,6 @@ void CvCity::processBuilding(const BuildingTypes eBuilding, const int iChange, c
 	{
 		GC.getGame().processBuilding(eBuilding, iChange);
 
-		const SpecialBuildingTypes eSpecialBuilding = (SpecialBuildingTypes)kBuilding.getSpecialBuildingType();
-		if (eSpecialBuilding != NO_SPECIALBUILDING)
-		{
-			owner.changeBuildingGroupCount(eSpecialBuilding, iChange);
-		}
 		owner.changeWondersScore(getWonderScore(eBuilding) * iChange);
 	}
 
@@ -4202,7 +4177,7 @@ bool CvCity::isCoastal(int iMinWaterSize) const
 
 bool CvCity::isDisorder() const
 {
-	return (isOccupation() || GET_PLAYER(getOwner()).isAnarchy());
+	return hasStatus(CITYSTATUS_UNREST) || hasStatus(CITYSTATUS_ANARCHY);
 }
 
 bool CvCity::isHolyCity(ReligionTypes eIndex) const
@@ -4517,19 +4492,18 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 	// (docs/cascade.md §2b (unit-carried modifiers apply on top, live)) -- which is exactly why unit movement dirties no wellbeing cache.
 	kTerms.militaryHappiness = 100 * std::max(0, getMilitaryHappiness());
 	kTerms.celebrityHappiness = 100 * std::max(0, getCelebrityHappiness());
-	if (getHappinessTimer() > 0)
-	{
-		kTerms.happinessTimer = 100 * GC.getTEMP_HAPPY();
-	}
+	// (A happiness STATUS is a deposit in the city's package -- docs/specs/state.md -- so it is not a term here.)
 	// The event-granted accumulators are one signed quantity that splits across the pair by SIGN (§2b: a
 	// sanctioned read of genuine one-shot event state, not a ride-in).
 	const int iEventGranted = getExtraHappiness() + owner.getExtraHappiness();
-	kTerms.eventGrantedHappiness = 100 * std::max(0, iEventGranted);
+	int iBuildingHappy = 0;
+	int iBuildingAnger = 0;
+	eventBuildingWellbeing(m_aBuildingHappyChange, iBuildingHappy, iBuildingAnger);
+	kTerms.eventGrantedHappiness = 100 * (std::max(0, iEventGranted) + iBuildingHappy);
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.revSuccessHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.vassalHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.militaryHappiness;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.celebrityHappiness;
-	wellbeing[WELLBEING_HAPPINESS] += kTerms.happinessTimer;
 	wellbeing[WELLBEING_HAPPINESS] += kTerms.eventGrantedHappiness;
 
 	// (3) The ANGER side. The abolish gates zero it WHOLESALE -- they are hard off-switches, not modifiers
@@ -4560,12 +4534,10 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 		kTerms.angerFromPercents = 100 * ((iAngerPercent * (getPopulation() + iExtraPopulation)) / GC.getPERCENT_ANGER_DIVISOR());
 		kTerms.vassalUnhappiness = 100 * std::max(0, getVassalUnhappiness());
 		kTerms.espionageHappinessCounter = 100 * std::max(0, getEspionageHappinessCounter());
-		kTerms.eventAnger = 100 * std::max(0, getEventAnger());
-		kTerms.eventGrantedAnger = -100 * std::min(0, iEventGranted);
+		kTerms.eventGrantedAnger = 100 * (iBuildingAnger - std::min(0, iEventGranted));
 		wellbeing[WELLBEING_ANGER] += kTerms.angerFromPercents;
 		wellbeing[WELLBEING_ANGER] += kTerms.vassalUnhappiness;
 		wellbeing[WELLBEING_ANGER] += kTerms.espionageHappinessCounter;
-		wellbeing[WELLBEING_ANGER] += kTerms.eventAnger;
 		wellbeing[WELLBEING_ANGER] += kTerms.eventGrantedAnger;
 	}
 	if (GC.getGame().isOption(GAMEOPTION_MAP_PERSONALIZED)
@@ -4580,8 +4552,15 @@ void CvCity::realizedWellbeing(int iExtraPopulation, int (&wellbeing)[NUM_WELLBE
 	// espionage counter, and the POPULATION term, which §2b states as max(0, pop − angryPop). That term is why
 	// this pair is folded second: it reads the happiness pair's completed verdict.
 	const int iEventGrantedHealth = getExtraHealth() + GET_PLAYER(getOwner()).getExtraHealth();
-	kTerms.eventGrantedHealth = 100 * std::max(0, iEventGrantedHealth);
-	kTerms.eventGrantedUnhealth = -100 * std::min(0, iEventGrantedHealth);
+	int iBuildingHealth = 0;
+	int iBuildingUnhealth = 0;
+	eventBuildingWellbeing(m_aBuildingHealthChange, iBuildingHealth, iBuildingUnhealth);
+	if (isBuildingOnlyHealthy())
+	{
+		iBuildingUnhealth = 0;
+	}
+	kTerms.eventGrantedHealth = 100 * (std::max(0, iEventGrantedHealth) + iBuildingHealth);
+	kTerms.eventGrantedUnhealth = 100 * (iBuildingUnhealth - std::min(0, iEventGrantedHealth));
 	kTerms.espionageHealthCounter = 100 * std::max(0, getEspionageHealthCounter());
 	wellbeing[WELLBEING_HEALTH] += kTerms.eventGrantedHealth;
 	wellbeing[WELLBEING_UNHEALTH] += kTerms.eventGrantedUnhealth;
@@ -6165,7 +6144,7 @@ int CvCity::getTotalGreatPeopleRateModifier(CvCityBreakdown* pBreakdown) const
 		}
 	}
 
-	if (owner.isGoldenAge())
+	if (hasStatus(CITYSTATUS_GOLDEN_AGE))
 	{
 		iModifier += GC.getGOLDEN_AGE_GREAT_PEOPLE_MODIFIER();
 		if (pBreakdown != NULL)
@@ -7465,23 +7444,6 @@ int CvCity::flatDefyResolutionAngerLength() const
 }
 
 
-int CvCity::getHappinessTimer() const
-{
-	return m_iHappinessTimer;
-}
-
-
-void CvCity::changeHappinessTimer(int iChange)
-{
-	if (iChange != 0)
-	{
-		m_iHappinessTimer += iChange;
-		FASSERT_NOT_NEGATIVE(getHappinessTimer());
-
-		AI_setAssignWorkDirty(true);
-	}
-}
-
 
 bool CvCity::isNoUnhappiness() const CITY_HAS_AMENITY(getCityContext(), "abolishedAnger")
 
@@ -7893,7 +7855,7 @@ int CvCity::getTotalDefense(bool bIgnoreBuilding) const
 
 int CvCity::getDefenseModifier(bool bIgnoreBuilding) const
 {
-	if (isOccupation())
+	if (hasStatus(CITYSTATUS_UNREST))
 	{
 		return 0;
 	}
@@ -7908,48 +7870,6 @@ int CvCity::getDefenseStandingPercent() const
 		return 100;
 	}
 	return 100 * (iMaxDamage - getDefenseDamage()) / iMaxDamage;
-}
-
-
-int CvCity::getOccupationTimer() const
-{
-	return m_iOccupationTimer;
-}
-
-
-bool CvCity::isOccupation() const
-{
-	return m_iOccupationTimer > 0;
-}
-
-
-void CvCity::setOccupationTimer(int iNewValue)
-{
-	FASSERT_NOT_NEGATIVE(iNewValue);
-
-	if (m_iOccupationTimer != iNewValue)
-	{
-		const bool wasOccupation = m_iOccupationTimer > 0;
-
-		m_iOccupationTimer = iNewValue;
-
-		if (wasOccupation != isOccupation())
-		{
-			updateCorporation();
-			updateTradeRoutes();
-
-			updateCultureLevel(true);
-
-			AI_setAssignWorkDirty(true);
-		}
-		setInfoDirty(true);
-	}
-}
-
-
-void CvCity::changeOccupationTimer(int iChange)
-{
-	setOccupationTimer(m_iOccupationTimer + iChange);
 }
 
 
@@ -8042,7 +7962,7 @@ void CvCity::setPlundered(bool bNewValue)
 int CvCity::getStatus(CityStatus eStatus) const
 {
 	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
-	return m_aiStatusTurns[eStatus];
+	return m_statuses.turns(eStatus);
 }
 
 bool CvCity::hasStatus(CityStatus eStatus) const
@@ -8050,27 +7970,46 @@ bool CvCity::hasStatus(CityStatus eStatus) const
 	return getStatus(eStatus) > 0;
 }
 
-// The ONE write path for every city status, so the HOLDS-crossing announces from exactly one place -- the tick
-// below and every applier alike come through here.
+// Every status crossing announces from here -- the one place, whichever write moved the store. Only a 0-CROSSING is
+// a fact: a status ticking 5 -> 4 moves nothing a consumer gates on.
+static void cityAnnounceStatuses(CvCity& city, const std::vector<CvStatusCrossing>& crossings)
+{
+	for (size_t i = 0; i < crossings.size(); ++i)
+	{
+		const CvStatusCrossing& kCrossing = crossings[i];
+		// unrest starting or ending moves what a city in disorder still does: its corporations, its trade routes,
+		// its culture level and which citizens work
+		if (kCrossing.iStatus == CITYSTATUS_UNREST)
+		{
+			city.updateCorporation();
+			city.updateTradeRoutes();
+			city.updateCultureLevel(true);
+			city.AI_setAssignWorkDirty(true);
+		}
+		if (kCrossing.bAdded)
+		{
+			emitCityStatusAdded(city.getID(), city.getOwner(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns);
+		}
+		else
+		{
+			emitCityStatusRemoved(city.getID(), city.getOwner(), kCrossing.iStatus, kCrossing.iSize, 0);
+		}
+		// a sized status moves the city's wellbeing, so its citizens are re-assigned
+		if (kCrossing.iSize != 0)
+		{
+			city.AI_setAssignWorkDirty(true);
+		}
+	}
+}
+
 void CvCity::setStatus(CityStatus eStatus, int iTurns)
 {
 	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
-	const bool bWasHeld = m_aiStatusTurns[eStatus] > 0;
-	m_aiStatusTurns[eStatus] = std::max(0, iTurns);
-	// Only the 0-CROSSING is a fact: a status ticking 5 -> 4 moves nothing a consumer gates on, and the gate IS
-	// `count > 0`. The general rule for every timer-backed fact.
-	if (bWasHeld == (m_aiStatusTurns[eStatus] > 0))
-	{
-		return;
-	}
-	if (m_aiStatusTurns[eStatus] > 0)
-	{
-		emitCityStatusAdded(getID(), getOwner(), (int)eStatus, m_aiStatusTurns[eStatus]);
-	}
-	else
-	{
-		emitCityStatusRemoved(getID(), getOwner(), (int)eStatus, 0);
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.set(eStatus, iTurns, crossings);
+	// the city bar shows a status's turns, so every change repaints it
+	setInfoDirty(true);
+	cityAnnounceStatuses(*this, crossings);
 }
 
 void CvCity::changeStatus(CityStatus eStatus, int iChange)
@@ -8078,16 +8017,40 @@ void CvCity::changeStatus(CityStatus eStatus, int iChange)
 	setStatus(eStatus, getStatus(eStatus) + iChange);
 }
 
-void CvCity::doStatusTurn()
+void CvCity::addStatus(CityStatus eStatus, int iSize, int iTurns)
 {
+	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.add(eStatus, iSize, iTurns, crossings);
+	cityAnnounceStatuses(*this, crossings);
+}
+
+int CvCity::getStatusSize(CityStatus eStatus, bool bDebuffs) const
+{
+	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
+	return m_statuses.heldSize(eStatus, bDebuffs);
+}
+
+void CvCity::tickStatus(CityStatus eStatus)
+{
+	FASSERT_BOUNDS(0, NUM_CITY_STATUSES, eStatus);
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.tick(eStatus, crossings);
+	cityAnnounceStatuses(*this, crossings);
+}
+
+void CvCity::doStatusTurn(CityStatusTick eStep)
+{
+	std::vector<CvStatusCrossing> crossings;
 	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
 	{
-		if (m_aiStatusTurns[iStatus] > 0)
+		if (CITY_STATUS_TICKS[iStatus] == eStep && m_statuses.holds(iStatus))
 		{
-			// Through setStatus, so the turn a status runs out announces its expiry like any other crossing.
-			setStatus((CityStatus)iStatus, m_aiStatusTurns[iStatus] - 1);
+			m_statuses.tick(iStatus, crossings);
+			setInfoDirty(true);
 		}
 	}
+	cityAnnounceStatuses(*this, crossings);
 }
 
 bool CvCity::isWeLoveTheKingDay() const
@@ -8384,7 +8347,7 @@ void CvCity::updateCultureLevel(bool bUpdatePlotGroups)
 	}
 	CvGameAI& GAME = GC.getGame();
 
-	if (!isOccupation())
+	if (!hasStatus(CITYSTATUS_UNREST))
 	{
 		const GameSpeedTypes eSpeed = GAME.getGameSpeedType();
 		const int64_t iCulture = getCultureTimes100(getOwner()) / 100;
@@ -11585,12 +11548,6 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 
 				owner.changeBuildingMaking(buildingType, 1);
 
-				const SpecialBuildingTypes eSpecialBuilding = static_cast<SpecialBuildingTypes>(GC.getBuildingInfo(buildingType).getSpecialBuildingType());
-				if (eSpecialBuilding != NO_SPECIALBUILDING)
-				{
-					owner.changeBuildingGroupMaking(eSpecialBuilding, 1);
-				}
-
 				CvEventReporter::getInstance().cityBuildingBuilding(this, buildingType);
 				setBuildingListInvalid();
 				bValid = true;
@@ -11964,12 +11921,6 @@ void CvCity::popOrder(int orderIndex, bool bFinish, bool bChoose, bool bResolveL
 			eConstructBuilding = order.getBuildingType();
 
 			owner.changeBuildingMaking(eConstructBuilding, -1);
-
-			const SpecialBuildingTypes eSpecialBuilding = static_cast<SpecialBuildingTypes>(GC.getBuildingInfo(eConstructBuilding).getSpecialBuildingType());
-			if (eSpecialBuilding != NO_SPECIALBUILDING)
-			{
-				owner.changeBuildingGroupMaking(eSpecialBuilding, -1);
-			}
 
 			if (bFinish)
 			{
@@ -13034,7 +12985,6 @@ void CvCity::readBody(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvCity", &m_iRevSuccessTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iConscriptAngerTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iDefyResolutionAngerTimer);
-	WRAPPER_READ(wrapper, "CvCity", &m_iHappinessTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iMilitaryHappinessUnits);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraHappiness);
 	WRAPPER_READ(wrapper, "CvCity", &m_iExtraHealth);
@@ -13048,7 +12998,6 @@ void CvCity::readBody(FDataStreamBase* pStream)
 
 	WRAPPER_READ(wrapper, "CvCity", &m_iDefenseDamage);
 	WRAPPER_READ(wrapper, "CvCity", &m_iLastDefenseDamage);
-	WRAPPER_READ(wrapper, "CvCity", &m_iOccupationTimer);
 	WRAPPER_READ(wrapper, "CvCity", &m_iCultureUpdateTimer);
 
 	WRAPPER_READ(wrapper, "CvCity", &m_bNeverLost);
@@ -13058,7 +13007,7 @@ void CvCity::readBody(FDataStreamBase* pStream)
 	// The statuses deserialize WHOLESALE here and LAND through setStatus below, once m_eOwner is off the stream
 	// -- a status fact names the owner like every other city fact. Written straight into the array they would
 	// announce nothing, and every consumer gating on one would read a city that is not held.
-	WRAPPER_READ_ARRAY(wrapper, "CvCity", NUM_CITY_STATUSES, m_aiStatusTurns);
+	STATUS_STORE_READ(wrapper, "CvCity", m_statuses);
 	EVENT_GRANTS_READ(wrapper, "CvCity", m_eventGrants);
 	WRAPPER_READ(wrapper, "CvCity", &m_bCitizensAutomated);
 	WRAPPER_READ(wrapper, "CvCity", &m_bProductionAutomated);
@@ -13194,15 +13143,26 @@ void CvCity::readBody(FDataStreamBase* pStream)
 		}
 		// Culture level carries the city's radius/vicinity footprint with it.
 		setCultureLevelInternal((CultureLevelTypes)iLoadedCultureLevel);
-		// The held STATUSES, landed the same way as the wholesale arrays above: take the deserialized turns,
-		// zero the slot, hand it back to setStatus so the HOLDS-crossing announces from its one write path.
-		for (iI = 0; iI < NUM_CITY_STATUSES; ++iI)
+		// The held STATUSES, landed the same way as the wholesale arrays above: take the deserialized instances out
+		// of the store and hand each back through its write path, so its crossing announces from the one place.
 		{
-			if (m_aiStatusTurns[iI] > 0)
+			std::vector<CvStatusInstance> loadedStatuses;
+			m_statuses.takeInstances(loadedStatuses);
+			for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
 			{
-				const int iLoadedStatusTurns = m_aiStatusTurns[iI];
-				m_aiStatusTurns[iI] = 0;
-				setStatus((CityStatus)iI, iLoadedStatusTurns);
+				const CvStatusInstance& kStatus = loadedStatuses[iStatus];
+				if (kStatus.iStatus < 0 || kStatus.iStatus >= NUM_CITY_STATUSES || CITY_STATUS_MIRRORS[kStatus.iStatus] >= 0)
+				{
+					continue;
+				}
+				if (kStatus.iSize == 0)
+				{
+					setStatus((CityStatus)kStatus.iStatus, kStatus.iTurns);
+				}
+				else
+				{
+					addStatus((CityStatus)kStatus.iStatus, kStatus.iSize, kStatus.iTurns);
+				}
 			}
 		}
 		// (No in-read GOVERNMENT-CENTRE emit: the verdict is no longer a deserialized counter but the city's amenity
@@ -13210,10 +13170,6 @@ void CvCity::readBody(FDataStreamBase* pStream)
 		// verdict across that fold and announces the same crossing, so the fact still fires exactly once -- it has
 		// simply moved to where the verdict is now decided.)
 	}
-
-	WRAPPER_READ(wrapper, "CvCity", &m_iEventAnger);
-
-
 
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CIVILIZATIONS, &m_iCiv);
 
@@ -13288,18 +13244,17 @@ void CvCity::readBody(FDataStreamBase* pStream)
 
 	m_Properties.readWrapper(pStream);
 
+	// DRAIN the retired per-city event list: the player counts an event's occurrences (CvPlayer::getEventOccurrences).
+	// ⛔ It CANNOT be soft-removed via savemigration.txt: its count rides the SHARED `CvCity::iNumElts` tag the
+	// blocks below also use (save.md §3), and as the FIRST of them it is written as an empty count (::write) so
+	// they keep their place in the stream. The loop discards what an older save holds (save.md §4).
 	unsigned int iNumElts = 0;
 	WRAPPER_READ(wrapper, "CvCity", &iNumElts);
-	m_aEventsOccured.clear();
 	for (unsigned int i = 0; i < iNumElts; ++i)
 	{
-		EventTypes eEvent = NO_EVENT;
-		WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, (int*)&eEvent);
-
-		if (eEvent != NO_EVENT)
-		{
-			m_aEventsOccured.push_back(eEvent);
-		}
+		// the tag is the one the list was written under, `eEvent`, whatever this local is called
+		int iDrainedEvent = NO_EVENT;
+		WRAPPER_READ_CLASS_ENUM_DECORATED_ALLOW_MISSING(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, &iDrainedEvent, "eEvent");
 	}
 
 	// ⛔ PRE-ZERO BEFORE EVERY ONE OF THESE READS. Six drain blocks share the single `CvCity::iNumElts` tag, and a
@@ -13670,7 +13625,6 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvCity", m_iRevSuccessTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iConscriptAngerTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iDefyResolutionAngerTimer);
-	WRAPPER_WRITE(wrapper, "CvCity", m_iHappinessTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iMilitaryHappinessUnits);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraHappiness);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iExtraHealth);
@@ -13683,14 +13637,24 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvCity", m_iAirUnitCapacity);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iDefenseDamage);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iLastDefenseDamage);
-	WRAPPER_WRITE(wrapper, "CvCity", m_iOccupationTimer);
 	WRAPPER_WRITE(wrapper, "CvCity", m_iCultureUpdateTimer);
 
 	WRAPPER_WRITE(wrapper, "CvCity", m_bNeverLost);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bBombarded);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bDrafted);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bAirliftTargeted);
-	WRAPPER_WRITE_ARRAY(wrapper, "CvCity", NUM_CITY_STATUSES, m_aiStatusTurns);
+	{
+		// the statuses the city mirrors from its owner are the owner's to save, and land again on load
+		CvStatusStore savedStatuses = m_statuses;
+		for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
+		{
+			if (CITY_STATUS_MIRRORS[iStatus] >= 0)
+			{
+				savedStatuses.dropUnannounced(iStatus);
+			}
+		}
+		STATUS_STORE_WRITE(wrapper, "CvCity", savedStatuses);
+	}
 	EVENT_GRANTS_WRITE(wrapper, "CvCity", m_eventGrants);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bCitizensAutomated);
 	WRAPPER_WRITE(wrapper, "CvCity", m_bProductionAutomated);
@@ -13733,7 +13697,6 @@ void CvCity::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_pabHasReligion);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_pabHasCorporation);
 
-	WRAPPER_WRITE(wrapper, "CvCity", m_iEventAnger);
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "CvCity", REMAPPED_CLASS_TYPE_CIVILIZATIONS, m_iCiv);
 
 	WRAPPER_WRITE(wrapper, "CvCity", m_iLandmarkAngerTimer);
@@ -13770,11 +13733,9 @@ void CvCity::write(FDataStreamBase* pStream)
 
 	m_Properties.writeWrapper(pStream);
 
-	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", m_aEventsOccured.size(), "iNumElts");
-	foreach_(const EventTypes eEvent, m_aEventsOccured)
-	{
-		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvCity", REMAPPED_CLASS_TYPE_EVENTS, eEvent, "eEvent");
-	}
+	// the retired per-city event list's slot: an empty count keeps the shared `iNumElts` blocks below in place (::read)
+	const unsigned int iNoEvents = 0;
+	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", iNoEvents, "iNumElts");
 
 	WRAPPER_WRITE_DECORATED(wrapper, "CvCity", m_aBuildingYieldChange.size(), "iNumElts");
 	foreach_(BuildingYieldChange& pChange, m_aBuildingYieldChange)
@@ -14246,486 +14207,6 @@ bool CvCity::isStarCity() const
 	return isCapital();
 }
 
-
-bool CvCity::isEventTriggerPossible(EventTriggerTypes eTrigger) const
-{
-	PROFILE_EXTRA_FUNC();
-	FASSERT_BOUNDS(0, GC.getNumEventTriggerInfos(), eTrigger);
-
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-
-	if (!CvString(kTrigger.getPythonCanDoCity()).empty())
-	{
-		if (!Cy::call<bool>(PYRandomEventModule, kTrigger.getPythonCanDoCity(), Cy::Args()
-			<< eTrigger
-			<< getOwner()
-			<< getID()
-			))
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getNumBuildings() > 0 && kTrigger.getNumBuildingsRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumBuildingsRequired(); ++i)
-		{
-			if (kTrigger.getBuildingRequired(i) != NO_BUILDING && isActiveBuilding((BuildingTypes)kTrigger.getBuildingRequired(i)))
-			{
-				bFoundValid = true;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-
-	if (getReligionCount() < kTrigger.getNumReligions())
-	{
-		return false;
-	}
-
-	if (kTrigger.getNumReligions() > 0 && kTrigger.getNumReligionsRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumReligionsRequired(); ++i)
-		{
-			if (!kTrigger.isStateReligion() || kTrigger.getReligionRequired(i) == GET_PLAYER(getOwner()).getStateReligion())
-			{
-				if (isHasReligion((ReligionTypes)kTrigger.getReligionRequired(i)))
-				{
-					if (!kTrigger.isHolyCity() || isHolyCity((ReligionTypes)kTrigger.getReligionRequired(i)))
-					{
-						bFoundValid = true;
-					}
-				}
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (getCorporationCount() < kTrigger.getNumCorporations())
-	{
-		return false;
-	}
-
-	if (kTrigger.getNumCorporations() > 0 && kTrigger.getNumCorporationsRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumCorporationsRequired(); ++i)
-		{
-			if (isHasCorporation((CorporationTypes)kTrigger.getCorporationRequired(i)))
-			{
-				if (!kTrigger.isHeadquarters() || isHeadquarters((CorporationTypes)kTrigger.getCorporationRequired(i)))
-				{
-					bFoundValid = true;
-				}
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getMinPopulation() > 0)
-	{
-		if (getPopulation() < kTrigger.getMinPopulation())
-		{
-			return false;
-		}
-	}
-
-
-	if (kTrigger.getMaxPopulation() > 0)
-	{
-		if (getPopulation() > kTrigger.getMaxPopulation())
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getAngry() > 0)
-	{
-		// The threshold is a whole-citizen count, which is what the net already answers in.
-		if (-netHappiness() < kTrigger.getAngry())
-		{
-			return false;
-		}
-	}
-	else if (kTrigger.getAngry() < 0)
-	{
-		if (netHappiness() < -kTrigger.getAngry())
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getUnhealthy() > 0)
-	{
-		// The threshold is a whole health-point count.
-		if (-netHealth() < kTrigger.getUnhealthy())
-		{
-			return false;
-		}
-	}
-	else if (kTrigger.getUnhealthy() < 0)
-	{
-		if (netHealth() < -kTrigger.getUnhealthy())
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.isPrereqEventCity() && kTrigger.getNumPrereqEvents() > 0)
-	{
-		bool bFoundValid = true;
-
-		for (int iI = 0; iI < kTrigger.getNumPrereqEvents(); ++iI)
-		{
-			if (!isEventOccured((EventTypes)kTrigger.getPrereqEvent(iI)))
-			{
-				bFoundValid = false;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (!((*getPropertiesConst()) >= *kTrigger.getPrereqMinProperties()))
-		return false;
-
-	if (!((*getPropertiesConst()) <= *kTrigger.getPrereqMaxProperties()))
-		return false;
-
-	if (0 == getFood() && kTrigger.getCityFoodWeight() > 0)
-	{
-		return false;
-	}
-	return true;
-}
-
-int CvCity::getTriggerValue(EventTriggerTypes eTrigger) const
-{
-	FASSERT_BOUNDS(0, GC.getNumEventTriggerInfos(), eTrigger);
-
-	if (!isEventTriggerPossible(eTrigger))
-	{
-		return MIN_INT;
-	}
-
-	return getFood() * GC.getEventTriggerInfo(eTrigger).getCityFoodWeight();
-}
-
-bool CvCity::canApplyEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const
-{
-	PROFILE_EXTRA_FUNC();
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (!kEvent.isCityEffect() && !kEvent.isOtherPlayerCityEffect())
-	{
-		return true;
-	}
-
-	if (-1 == kTriggeredData.m_iCityId && kEvent.isCityEffect())
-	{
-		return false;
-	}
-
-	if (-1 == kTriggeredData.m_iOtherPlayerCityId && kEvent.isOtherPlayerCityEffect())
-	{
-		return false;
-	}
-
-	if (kEvent.getFood() + ((100 + kEvent.getFoodPercent()) * getFood()) / 100 < 0)
-	{
-		return false;
-	}
-
-	if (kEvent.getPopulationChange() + getPopulation() <= 0)
-	{
-		return false;
-	}
-
-	if (100 * kEvent.getCulture() + getCultureTimes100(getOwner()) < 0)
-	{
-		return false;
-	}
-
-	if (kEvent.getBuilding() != NO_BUILDING && kEvent.getBuildingChange() != 0)
-	{
-		if (kEvent.getBuildingChange() > 0)
-		{
-			if (hasBuilding((BuildingTypes)kEvent.getBuilding()))
-			{
-				return false;
-			}
-		}
-		else if (!hasBuilding((BuildingTypes)kEvent.getBuilding()))
-		{
-			return false;
-		}
-	}
-
-	if (-1 != kEvent.getMaxNumReligions() && getReligionCount() > kEvent.getMaxNumReligions())
-	{
-		return false;
-	}
-
-	if (kEvent.getMinPillage() > 0)
-	{
-		int iNumImprovements = 0;
-
-		foreach_(const CvPlot* pPlot, plots(true))
-		{
-			if (pPlot->getOwner() == getOwner() && pPlot->isImprovementDestructible())
-			{
-				++iNumImprovements;
-			}
-		}
-		if (iNumImprovements < kEvent.getMinPillage())
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-void CvCity::applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredData)
-{
-	PROFILE_EXTRA_FUNC();
-	//	NULL pTriggeredData implies a replay after a reset of modifiers and only modifier effects
-	//	should be applied
-	bool	adjustModifiersOnly = (pTriggeredData == NULL);
-	const EventTriggeredData& kTriggeredData = *pTriggeredData;
-
-	if (!adjustModifiersOnly)
-	{
-		if (!canApplyEvent(eEvent, kTriggeredData))
-		{
-			return;
-		}
-
-		setEventOccured(eEvent, true);
-	}
-
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-	{
-		if (kEvent.getHappy() != 0)
-		{
-			changeExtraHappiness(kEvent.getHappy());
-		}
-
-		if (kEvent.getHealth() != 0)
-		{
-			changeExtraHealth(kEvent.getHealth());
-		}
-
-		if (kEvent.getHurryAnger() != 0 && !adjustModifiersOnly)
-		{
-			changeHurryAngerTimer(kEvent.getHurryAnger() * flatHurryAngerLength());
-		}
-
-		if (kEvent.getHappyTurns() != 0 && !adjustModifiersOnly)
-		{
-			changeHappinessTimer(kEvent.getHappyTurns());
-		}
-
-		if (kEvent.getFood() != 0 || kEvent.getFoodPercent() != 0)
-		{
-			changeFood(kEvent.getFood() + (kEvent.getFoodPercent() * getFood()) / 100);
-		}
-
-		if (kEvent.getPopulationChange() != 0 && !adjustModifiersOnly)
-		{
-			changePopulation(kEvent.getPopulationChange());
-		}
-
-		if (kEvent.getRevoltTurns() > 0 && !adjustModifiersOnly)
-		{
-			changeCultureUpdateTimer(kEvent.getRevoltTurns());
-			changeOccupationTimer(kEvent.getRevoltTurns());
-		}
-
-		if (kEvent.getMaxPillage() > 0 && !adjustModifiersOnly)
-		{
-			FAssert(kEvent.getMaxPillage() >= kEvent.getMinPillage());
-			int iNumPillage = kEvent.getMinPillage() + GC.getGame().getSorenRandNum(kEvent.getMaxPillage() - kEvent.getMinPillage(), "Pick number of event pillaged plots");
-
-			int iNumPillaged = 0;
-			for (int i = 0; i < iNumPillage; ++i)
-			{
-				int iRandOffset = GC.getGame().getSorenRandNum(NUM_CITY_PLOTS, "Pick event pillage plot");
-				for (int j = 0; j < NUM_CITY_PLOTS; ++j)
-				{
-					int iPlot = (j + iRandOffset) % NUM_CITY_PLOTS;
-					if (CITY_HOME_PLOT != iPlot)
-					{
-						CvPlot* pPlot = getCityIndexPlot(iPlot);
-
-						if (NULL != pPlot && pPlot->getOwner() == getOwner() && pPlot->isImprovementDestructible())
-						{
-							AddDLLMessage(
-								getOwner(), false, GC.getEVENT_MESSAGE_TIME(),
-								gDLL->getText("TXT_KEY_EVENT_CITY_IMPROVEMENT_DESTROYED", GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide()),
-								"AS2D_PILLAGED", MESSAGE_TYPE_INFO, GC.getImprovementInfo(pPlot->getImprovementType()).getButton(), GC.getCOLOR_RED(), pPlot->getX(), pPlot->getY(), true, true
-							);
-							pPlot->setImprovementType(NO_IMPROVEMENT);
-							++iNumPillaged;
-							break;
-						}
-					}
-				}
-			}
-
-			PlayerTypes eOtherPlayer = kTriggeredData.m_eOtherPlayer;
-			if (!kEvent.isCityEffect() && kEvent.isOtherPlayerCityEffect())
-			{
-				eOtherPlayer = kTriggeredData.m_ePlayer;
-			}
-
-			if (NO_PLAYER != eOtherPlayer)
-			{
-
-				CvWString szBuffer = gDLL->getText("TXT_KEY_EVENT_NUM_CITY_IMPROVEMENTS_DESTROYED", iNumPillaged, GET_PLAYER(getOwner()).getCivilizationAdjectiveKey());
-				AddDLLMessage(eOtherPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_PILLAGED", MESSAGE_TYPE_INFO);
-			}
-		}
-
-		for (int i = 0; i < NUM_COMMERCE_TYPES; ++i)
-		{
-			if (kEvent.getCommerceModifier(i) != 0)
-			{
-				recordCommerceRateModifierGrant(eEvent, (CommerceTypes)i, kEvent.getCommerceModifier(i));
-			}
-		}
-
-		for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-		{
-			if (kEvent.getYieldModifier(i) != 0)
-			{
-				changeYieldRateModifier((YieldTypes)i, kEvent.getYieldModifier(i));
-			}
-		}
-
-		for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
-		{
-			if (kEvent.getFreeSpecialistCount(i) > 0)
-			{
-				changeFreeSpecialistCount((SpecialistTypes)i, kEvent.getFreeSpecialistCount(i));
-			}
-		}
-
-		if (kEvent.getCulture() != 0 && !adjustModifiersOnly)
-		{
-			changeCulture(getOwner(), kEvent.getCulture(), true, true);
-		}
-
-		if (kEvent.getRevolutionIndexChange() > 0 && !adjustModifiersOnly)
-		{
-			changeLocalRevIndex(kEvent.getRevolutionIndexChange());
-		}
-		else if (kEvent.getRevolutionIndexChange() < 0 && !adjustModifiersOnly)
-		{
-			changeLocalRevIndex(std::max(-getLocalRevIndex(), kEvent.getRevolutionIndexChange()));
-		}
-	}
-
-
-	if (kEvent.getFreeUnit() != NO_UNIT && !adjustModifiersOnly)
-	{
-		UnitTypes eUnit = (UnitTypes) kEvent.getFreeUnit();
-		for (int i = 0; i < kEvent.getNumUnits(); ++i)
-		{
-			GET_PLAYER(getOwner()).createUnit(eUnit, getX(), getY());
-		}
-	}
-
-	const BuildingTypes eventBuilding = static_cast<BuildingTypes>(kEvent.getBuilding());
-	if (eventBuilding != NO_BUILDING && !adjustModifiersOnly)
-	{
-		if (0 != kEvent.getBuildingChange())
-		{
-			changeHasBuilding(eventBuilding, kEvent.getBuildingChange() > 0);
-		}
-	}
-
-	if (kEvent.getNumBuildingYieldChanges() > 0)
-	{
-		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
-		{
-			for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
-			{
-				setBuildingYieldChange((BuildingTypes)iBuilding, (YieldTypes)iYield, getBuildingYieldChange((BuildingTypes)iBuilding, (YieldTypes)iYield) + kEvent.getBuildingYieldChange(iBuilding, iYield));
-			}
-		}
-	}
-
-	foreach_(const BuildingCommerceChange& cc, kEvent.getBuildingCommerceChanges())
-	{
-		recordBuildingCommerceGrant(eEvent, cc.eBuilding, cc.eCommerce, cc.iChange);
-	}
-
-	if (kEvent.getNumBuildingHappyChanges() > 0)
-	{
-		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
-		{
-			setBuildingHappyChange((BuildingTypes)iBuilding, kEvent.getBuildingHappyChange(iBuilding));
-		}
-	}
-
-	if (kEvent.getNumBuildingHealthChanges() > 0)
-	{
-		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
-		{
-			setBuildingHealthChange((BuildingTypes)iBuilding, kEvent.getBuildingHealthChange(iBuilding));
-		}
-	}
-
-	getProperties()->addProperties(kEvent.getProperties());
-	//GET_PLAYER(getOwner()).getProperties()->addProperties(kEvent.getProperties());
-}
-
-bool CvCity::isEventOccured(EventTypes eEvent) const
-{
-	return algo::any_of_equal(m_aEventsOccured, eEvent);
-}
-
-void CvCity::setEventOccured(EventTypes eEvent, bool bOccured)
-{
-	std::vector<EventTypes>::iterator itr = find(m_aEventsOccured.begin(), m_aEventsOccured.end(), eEvent);
-
-	if (itr == m_aEventsOccured.end())
-	{
-		if (bOccured)
-		{
-			m_aEventsOccured.push_back(eEvent);
-		}
-	}
-	else if (!bOccured)
-	{
-		m_aEventsOccured.erase(itr);
-	}
-}
-
 // CACHE: cache frequently used values
 ///////////////////////////////////////
 bool CvCity::hasShrine(ReligionTypes eReligion) const
@@ -14859,8 +14340,6 @@ void CvCity::changeBuildingYieldChange(BuildingTypes eBuilding, YieldTypes eYiel
 int CvCity::getBuildingCommerceChange(BuildingTypes eBuilding, CommerceTypes eCommerce) const
 {
 	PROFILE_EXTRA_FUNC();
-	// The derivable half, plus what EVENTS granted -- the two are stored apart because only the first can be
-	// recomputed from live sources; a rebuild would wipe the second if they shared a home.
 	int iChange = m_eventGrants.sum(EVENTGRANT_BUILDING_COMMERCE, eCommerce, eBuilding);
 	foreach_(const BuildingCommerceChange& it, m_aBuildingCommerceChange)
 	{
@@ -14929,6 +14408,73 @@ void CvCity::recordBuildingCommerceGrant(EventTypes eEvent, BuildingTypes eBuild
 	}
 }
 
+
+int64_t CvCity::eventBuildingFlat(int iChannel) const
+{
+	int64_t iFlat = 0;
+	foreach_(const BuildingYieldChange& kChange, m_aBuildingYieldChange)
+	{
+		if (hasFullyActiveBuilding(kChange.eBuilding)
+		&& CascadeChannelRegistry::channelLookup(infoYieldFamily(kChange.eYield), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iFlat += kChange.iChange;
+		}
+	}
+	foreach_(const BuildingCommerceChange& kChange, m_aBuildingCommerceChange)
+	{
+		if (hasFullyActiveBuilding(kChange.eBuilding)
+		&& CascadeChannelRegistry::channelLookup(infoCommerceFamily(kChange.eCommerce), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iFlat += kChange.iChange;
+		}
+	}
+	for (int iGrant = 0; iGrant < m_eventGrants.size(); ++iGrant)
+	{
+		const CvEventGrant& kGrant = m_eventGrants.record(iGrant);
+		if (kGrant.eDomain == EVENTGRANT_BUILDING_COMMERCE
+		&& hasFullyActiveBuilding((BuildingTypes)kGrant.eTarget)
+		&& CascadeChannelRegistry::channelLookup(infoCommerceFamily(kGrant.eKind), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iFlat += kGrant.iValue;
+		}
+	}
+	return iFlat * 100;
+}
+
+int CvCity::eventPercent(int iChannel) const
+{
+	int iPercent = 0;
+	for (int iGrant = 0; iGrant < m_eventGrants.size(); ++iGrant)
+	{
+		const CvEventGrant& kGrant = m_eventGrants.record(iGrant);
+		if (kGrant.eDomain == EVENTGRANT_COMMERCE_RATE_MODIFIER
+		&& CascadeChannelRegistry::channelLookup(infoCommerceFamily(kGrant.eKind), (int)CHANNEL_AMOUNT, -1) == iChannel)
+		{
+			iPercent += kGrant.iValue;
+		}
+	}
+	return iPercent;
+}
+
+void CvCity::eventBuildingWellbeing(const BuildingChangeArray& changes, int& iGood, int& iBad) const
+{
+	iGood = 0;
+	iBad = 0;
+	for (BuildingChangeArray::const_iterator it = changes.begin(); it != changes.end(); ++it)
+	{
+		if (hasFullyActiveBuilding(it->first))
+		{
+			if (it->second > 0)
+			{
+				iGood += it->second;
+			}
+			else
+			{
+				iBad -= it->second;
+			}
+		}
+	}
+}
 
 void CvCity::setBuildingHappyChange(BuildingTypes eBuilding, int iChange)
 {
@@ -16114,37 +15660,6 @@ void CvCity::doWarWeariness()
 	if (getWarWearinessTimer() > 0)
 	{
 		changeWarWearinessTimer(-20);
-	}
-	if (getEventAnger() > 0)
-	{
-		int iTurnCheck = 10;
-		iTurnCheck *= CvGameSpeedScale::speedPercent();
-		iTurnCheck /= 100;
-		if (GC.getGame().getElapsedGameTurns() % iTurnCheck == 0)
-		{
-			changeEventAnger(-1);
-		}
-	}
-}
-
-int CvCity::getEventAnger() const
-{
-	return m_iEventAnger;
-}
-
-void CvCity::changeEventAnger(int iChange)
-{
-	if (iChange != 0)
-	{
-		m_iEventAnger += iChange;
-		FASSERT_NOT_NEGATIVE(getEventAnger());
-
-		AI_setAssignWorkDirty(true);
-
-		if (getTeam() == GC.getGame().getActiveTeam())
-		{
-			setInfoDirty(true);
-		}
 	}
 }
 

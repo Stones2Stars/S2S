@@ -1,0 +1,109 @@
+{
+ "type": "EVENT_HORSESHOE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HorseshoeEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_PASTURE"
+      ]
+     },
+     {
+      "HAS_BONUS": "BONUS_HORSE"
+     },
+     {
+      "any": [
+       {
+        "type": "ROUTE_TRAIL",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_PATH",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_ROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_PAVED_ROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_HIGHWAY",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_RAILROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_ELECTRIC_RAILROAD",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_MAGLEV",
+        "scope": "plot"
+       },
+       {
+        "type": "ROUTE_JUMPLANE",
+        "scope": "plot"
+       }
+      ]
+     },
+     {
+      "type": "UNIT_HORSEMAN",
+      "scope": "empire",
+      "min": 3
+     },
+     {
+      "noneOf": [
+       "TECH_ARTILLERY"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_HORSESHOE",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_HORSESHOE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HORSESHOE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HORSESHOE_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": {
+          "promote": {
+           "promotions": [
+            {
+             "promotion": "PROMOTION_FLANKING1",
+             "enabled": "IS_MOUNTED"
+            }
+           ],
+           "units": "present"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

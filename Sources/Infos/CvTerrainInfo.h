@@ -28,6 +28,7 @@ public:
 
 	// ======================= 1. SECTIONS -- whole typed objects =======================
 	virtual const CvEdges*     getEdges()     const { return &m_edges; }
+	virtual const CvTriggers*  getTriggers()  const { return &m_triggers; }
 	virtual const CvModifiers* getModifiers() const { return &m_modifiers; }
 
 	// ======================= 2. MODIFIER GROUPS -- point reads over the compiled sums ========================
@@ -85,11 +86,13 @@ public:
 
 protected:
 	virtual CvEdges*     mutEdges()     { return &m_edges; }
+	virtual CvTriggers*  mutTriggers()  { return &m_triggers; }
 	virtual CvModifiers* mutModifiers() { return &m_modifiers; }
 
 private:
 	// --- the composed section units ---
 	CvEdges     m_edges;
+	CvTriggers  m_triggers;
 	CvModifiers m_modifiers;
 
 	// --- the intrinsic identity members (materialized once at mapFrom; getters are bare reads) ---

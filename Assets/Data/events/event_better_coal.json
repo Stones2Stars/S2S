@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_BETTER_COAL",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BetterCoal.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_MODERN_MINE" ] },
+     { "HAS_BONUS": "BONUS_COAL" },
+     { "noneOf": [ { "type": "EVENT_BETTER_COAL", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_BETTER_COAL",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BETTER_COAL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BETTER_COAL_1", "production": { "empire": { "buildings": { "BUILDING_COAL_PLANT": { "flat": 5 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_BETTER_COAL_2",
+      "production": { "empire": { "buildings": { "BUILDING_DRYDOCK": { "flat": 3 } } } },
+      "health": { "empire": { "buildings": { "BUILDING_DRYDOCK": { "flat": 2 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

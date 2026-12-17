@@ -10,6 +10,7 @@
   }
  },
  "enabled": "GAMEOPTION_ADVANCED_NUKES",
+ "disabled": "GAMEOPTION_NO_NUKES",
  "allowed": {
   "empire": 5
  },

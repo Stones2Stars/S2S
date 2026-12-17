@@ -92,25 +92,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_DOLPHIN",
-     "toCity": true
-    },
-    "food": {
-     "base": 50,
-     "random": 200
-    },
-    "production": {
-     "base": 5,
-     "random": 20
-    },
-    "commerce": {
-     "base": 8,
-     "random": 6
+    "spawns": { "unit": "UNIT_TALESOF_DOLPHIN", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 50, "max": 249 } } },
+     "production": { "city": { "flat": { "min": 5, "max": 24 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 13 } } }
     }
    },
    {
@@ -123,21 +111,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 50,
-     "random": 200
-    },
-    "production": {
-     "base": 5,
-     "random": 20
-    },
-    "commerce": {
-     "base": 8,
-     "random": 6
+    "grant": {
+     "food": { "city": { "flat": { "min": 50, "max": 249 } } },
+     "production": { "city": { "flat": { "min": 5, "max": 24 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 13 } } }
     }
    }
   ]

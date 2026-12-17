@@ -2,7 +2,8 @@
  "type": "WORLDSIZE_GIGANTIC",
  "identity": {
   "description": "TXT_KEY_WORLD_GIGANTIC",
-  "defaultPlayers": 16,
+  "defaultPlayerCount": 16,
+  "worldSizeMultiplier": 2,
   "targetNumCities": 18,
   "buildingPrereqModifier": 160,
   "maxConscriptModifier": 100,

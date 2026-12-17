@@ -64,7 +64,6 @@ public:
 	bool isAdjacentRevealed(int /*TeamTypes*/ eTeam) const;
 	bool isAdjacentNonrevealed(int /*TeamTypes*/ eTeam) const;
 	bool isCity() const;
-	bool isOccupation() const;
 	int getNumDefenders(int /*PlayerTypes*/ ePlayer) const;
 	bool isVisibleEnemyUnit(int /*PlayerTypes*/ ePlayer) const;
 

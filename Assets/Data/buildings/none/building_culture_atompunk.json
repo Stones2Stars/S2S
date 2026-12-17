@@ -46,13 +46,15 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CULTURE_ATOMPUNK",
   "civilopedia": "TXT_KEY_BUILDING_CULTURE_ATOMPUNK_PEDIA",
   "pediaCategory": "greatWonder",
   "noInstanceLimit": true,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_CULTURE",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

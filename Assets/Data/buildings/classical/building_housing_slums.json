@@ -11,6 +11,15 @@
   ]
  },
  "requires": {
+  "build": {
+   "all": [
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
+    }
+   ]
+  },
   "operate": {
    "all": [
     {
@@ -19,11 +28,6 @@
      "connection": "trade"
     },
     "HAS_FRESHWATER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
-    },
     {
      "type": "BONUS_BRICKS",
      "scope": "city",

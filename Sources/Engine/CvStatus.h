@@ -2,13 +2,16 @@
 #ifndef CV_STATUS_H
 #define CV_STATUS_H
 
+#include "CvInfoKinds.h"   // ModifierFamily -- the family a sized status deposits into
+
 //
 //	STATUS -- an APPLIED COUNTER THAT TICKS DOWN, one enum per SCOPE that carries them.
 //
-//	⚖ THE MODEL (owner): something applies a status, it decrements EVERY TURN, and it is OVER at zero. The scope
-//	owner holds an id -> TURNS-REMAINING dictionary and the gate is simply `count > 0` -- so expiry needs no
-//	second fact, and no per-status named accessor exists (`hasStatus(STATUS_X)` IS the read; a named twin per
-//	status is the per-channel getter shape this rebuild deletes).
+//	⚖ THE MODEL (docs/specs/state.md): a status is a buff or a debuff -- something applies it, it decrements EVERY
+//	TURN, and it is OVER at zero. The scope owner holds its INSTANCES (CvStatusStore below): which status, its size,
+//	and its turns left; the gate is simply "held", so expiry needs no second fact, and no per-status named accessor
+//	exists (`hasStatus(STATUS_X)` IS the read; a named twin per status is the per-channel getter shape this rebuild
+//	deletes).
 //
 //	⚖ IT IS NOT A UNIT CONCEPT -- IT IS A SCOPE ONE (owner). A unit is paralyzed, a PLAYER is in a golden age, a
 //	CITY is celebrating. All three are the same mechanic: applied, ticking, over. So each scope that carries
@@ -51,24 +54,39 @@ enum UnitStatus
 	NUM_UNIT_STATUSES
 };
 
-// ⛔ THE PLAYER SCOPE IS DELIBERATELY NOT WIRED, AND THIS ENUM IS FORWARD INTENT ONLY (owner). `CvPlayer`
-// carries NO status store: GOLDEN AGE and ANARCHY are still the hand-named m_iGoldenAgeTurns / m_iAnarchyTurns,
-// and the EXISTING ENGINE handles their empire-wide effect today. That is a HELD DECISION, not an unfinished
-// conversion -- do not read the enum entry as a wired thing.
-// ⚑ THE DESIGN IS SETTLED, so this is sequencing and not an open question (owner): the two are EMPIRE-WIDE ON
-// ALL CITIES, and they resolve by LANDING A STATUS ON EACH CITY off the empire-scope happening --
-// SEVT_EMPIRE_GOLDEN_AGE_ADDED / _REMOVED and SEVT_EMPIRE_ANARCHY_ADDED / _REMOVED, which already exist. The
-// player holds the SOURCE (am I in one, for how long); each city holds the EFFECT as an ordinary city status.
-// ⚑ So the object-local rule above is not broken by them after all -- it is restored by the fan: once the
-// status is city-held, hasStatus() at the point of use is the whole wiring again, exactly as everywhere else.
-// ⛔ AND IT IS BUILT AT THE END, WHEN THE STRUCTURE IS SET -- NOT AS PART OF INITIAL SETUP, "because that is how
-// rollerskating happens" (owner). Do not wire the consumer now, and do not re-home the two members onto a
-// player store to "prepare" for it. Both are the shape that looks like progress and pre-commits the structure.
+///<summary>Each UnitStatus's authored name (the state.md glossary), index-parallel to the enum: a status added is
+/// named here, beside its member.</summary>
+static const char* const UNIT_STATUS_NAMES[NUM_UNIT_STATUSES] = { "paralyze" };
+
 enum PlayerStatus
 {
-	PLAYERSTATUS_GOLDEN_AGE = 0,   // the empire-wide boost period; mutually exclusive with anarchy
+	PLAYERSTATUS_GOLDEN_AGE = 0,           // the empire-wide boost period; starting one ends anarchy
+	PLAYERSTATUS_ANARCHY,                  // city disorder, empire-wide; never lands during a golden age
+	PLAYERSTATUS_REVOLUTION_COOLDOWN,      // the turns until civics may change again
+	PLAYERSTATUS_CONVERSION_COOLDOWN,      // the turns until the state religion may change again
 	NUM_PLAYER_STATUSES
 };
+
+///<summary>Each PlayerStatus's authored name (the state.md glossary), index-parallel to the enum.</summary>
+static const char* const PLAYER_STATUS_NAMES[NUM_PLAYER_STATUSES] =
+	{ "goldenAge", "anarchy", "revolutionCooldown", "conversionCooldown" };
+
+///<summary>The step of the player's own turn a player status ticks on (state.md): before the cities' deposits, or
+/// once they are done.</summary>
+enum PlayerStatusTick
+{
+	PLAYERSTATUS_TICK_CITIES_STARTED = 0,
+	PLAYERSTATUS_TICK_CITIES_ENDED
+};
+
+///<summary>Each PlayerStatus's tick step, index-parallel to the enum.</summary>
+static const PlayerStatusTick PLAYER_STATUS_TICKS[NUM_PLAYER_STATUSES] =
+	{ PLAYERSTATUS_TICK_CITIES_ENDED, PLAYERSTATUS_TICK_CITIES_ENDED,
+	  PLAYERSTATUS_TICK_CITIES_STARTED, PLAYERSTATUS_TICK_CITIES_STARTED };
+
+///<summary>Whether a PlayerStatus reduces only if it was held when the player's own step began (state.md: a
+/// golden age begun during that step covers as many city passes as its length), index-parallel to the enum.</summary>
+static const bool PLAYER_STATUS_ONLY_IF_HELD_AT_STEP_START[NUM_PLAYER_STATUSES] = { true, false, false, false };
 
 enum CityStatus
 {
@@ -88,7 +106,151 @@ enum CityStatus
 	// simply lost, because migrating a transient counter is not worth it for a short-term changeover (owner).
 	// The status STORE itself serializes like every other, so a blackout applied from here on survives a save.
 	CITYSTATUS_POWER_DISABLED,
+	// A happiness buff or debuff of its own size for N turns -- the `happiness` family's timed effect (json §8).
+	CITYSTATUS_HAPPINESS,
+	// The city's unrest from any source but its owner's anarchy -- a conquest's occupation, a culture revolt, an
+	// espionage revolt, an event's `occupationTime`. A city in unrest is in disorder.
+	CITYSTATUS_UNREST,
+	// The owner's golden age and anarchy, landed on each of its cities (state.md, the fan): held while the owner
+	// holds them, never ticked or saved by the city.
+	CITYSTATUS_GOLDEN_AGE,
+	CITYSTATUS_ANARCHY,
 	NUM_CITY_STATUSES
 };
+
+///<summary>Each CityStatus's authored name (the state.md glossary), index-parallel to the enum.</summary>
+static const char* const CITY_STATUS_NAMES[NUM_CITY_STATUSES] =
+	{ "weLoveTheKingDay", "powerDisabled", "happiness", "unrest", "goldenAge", "anarchy" };
+
+///<summary>The family a sized CityStatus deposits its size into, index-parallel to the enum; MODFAM_NONE for a
+/// status that acts only through what it gates (state.md).</summary>
+static const ModifierFamily CITY_STATUS_FAMILIES[NUM_CITY_STATUSES] =
+	{ MODFAM_NONE, MODFAM_NONE, MODFAM_HAPPINESS, MODFAM_NONE, MODFAM_NONE, MODFAM_NONE };
+
+///<summary>The step of the player's turn a city status ticks on (state.md): as the city pass starts, before anything
+/// in a city's turn re-applies it; as the pass ends, once the cities' deposits are done; or never, for a status the
+/// city mirrors from its owner, which ends when the owner's does.</summary>
+enum CityStatusTick
+{
+	CITYSTATUS_TICK_CITIES_STARTED = 0,
+	CITYSTATUS_TICK_CITIES_ENDED,
+	CITYSTATUS_TICK_NEVER
+};
+
+///<summary>Each CityStatus's tick step, index-parallel to the enum.</summary>
+static const CityStatusTick CITY_STATUS_TICKS[NUM_CITY_STATUSES] =
+	{ CITYSTATUS_TICK_CITIES_STARTED, CITYSTATUS_TICK_CITIES_STARTED, CITYSTATUS_TICK_CITIES_STARTED,
+	  CITYSTATUS_TICK_CITIES_ENDED, CITYSTATUS_TICK_NEVER, CITYSTATUS_TICK_NEVER };
+
+///<summary>The PlayerStatus a CityStatus mirrors from the city's owner (state.md, the fan), or -1 for a status the
+/// city holds in its own right. A mirrored status is landed from the owner, and is never ticked, saved or granted
+/// to the city directly. Index-parallel to the enum.</summary>
+static const int CITY_STATUS_MIRRORS[NUM_CITY_STATUSES] =
+	{ -1, -1, -1, -1, PLAYERSTATUS_GOLDEN_AGE, PLAYERSTATUS_ANARCHY };
+
+///<summary>One held status (state.md): which status, its size (0 for one that acts only through what it gates), and
+/// the turns it has left.</summary>
+struct CvStatusInstance
+{
+	int iStatus;
+	int iSize;
+	int iTurns;
+};
+
+///<summary>An instance beginning or ending -- the 0-crossing its owner announces as its scope's status fact.</summary>
+struct CvStatusCrossing
+{
+	int iStatus;
+	int iSize;
+	int iTurns;
+	bool bAdded;
+};
+
+///<summary>
+/// The status store every scope holds -- ONE implementation for the unit, the city and the player (state.md).
+/// It keeps the instances and reports each crossing to its owner, which announces it; it never announces itself,
+/// so no owner gains a virtual base. A status of size 0 holds one instance whose turns are set and changed; a sized
+/// status is a new instance per application, so two stay two and each ends on its own.
+///</summary>
+class CvStatusStore
+{
+public:
+	///<summary>The turns left on a status's longest-running instance; 0 when it is not held.</summary>
+	int turns(int iStatus) const;
+	bool holds(int iStatus) const;
+	///<summary>The summed size of a status's held buffs (bDebuffs false) or the summed magnitude of its debuffs.</summary>
+	int heldSize(int iStatus, bool bDebuffs) const;
+	///<summary>Sets the turns of a status's size-0 instance, starting or ending it at the 0-crossing.</summary>
+	void set(int iStatus, int iTurns, std::vector<CvStatusCrossing>& crossings);
+	///<summary>Adds a new instance of a status with a size, for iTurns turns.</summary>
+	void add(int iStatus, int iSize, int iTurns, std::vector<CvStatusCrossing>& crossings);
+	///<summary>Reduces every instance of one status by a turn, ending those that reach zero.</summary>
+	void tick(int iStatus, std::vector<CvStatusCrossing>& crossings);
+	///<summary>Reduces every instance by a turn, ending those that reach zero.</summary>
+	void tickAll(std::vector<CvStatusCrossing>& crossings);
+	///<summary>Moves every instance out, leaving the store empty -- how a loaded store lands back through its owner.</summary>
+	void takeInstances(std::vector<CvStatusInstance>& out);
+	///<summary>Removes a status's instances and announces nothing -- for a copy of the store being saved without
+	/// the statuses that are not saved.</summary>
+	void dropUnannounced(int iStatus);
+	void clear();
+
+	//	Serialization support (the CvEventGrantStore shape: the owner's class name must be a literal at the call site).
+	int count() const;
+	const CvStatusInstance& instance(int iIndex) const;
+	void resize(int iCount);
+	CvStatusInstance& mutableInstance(int iIndex);
+
+private:
+	std::vector<CvStatusInstance> m_instances;
+};
+
+#define STATUS_STORE_READ(wrapper, className, store)                                                      \
+	{                                                                                                     \
+		int iStatusCount = 0;                                                                             \
+		WRAPPER_READ_DECORATED(wrapper, className, &iStatusCount, "StatusCount");                         \
+		(store).resize(iStatusCount);                                                                     \
+		for (int iStatusIndex = 0; iStatusIndex < iStatusCount; iStatusIndex++)                           \
+		{                                                                                                 \
+			CvStatusInstance& kStatus = (store).mutableInstance(iStatusIndex);                            \
+			WRAPPER_READ_DECORATED(wrapper, className, &kStatus.iStatus, "StatusType");                   \
+			WRAPPER_READ_DECORATED(wrapper, className, &kStatus.iSize,   "StatusSize");                   \
+			WRAPPER_READ_DECORATED(wrapper, className, &kStatus.iTurns,  "StatusTurns");                  \
+		}                                                                                                 \
+	}
+
+#define STATUS_STORE_WRITE(wrapper, className, store)                                                     \
+	{                                                                                                     \
+		const int iStatusCount = (store).count();                                                         \
+		WRAPPER_WRITE_DECORATED(wrapper, className, iStatusCount, "StatusCount");                         \
+		for (int iStatusIndex = 0; iStatusIndex < iStatusCount; iStatusIndex++)                           \
+		{                                                                                                 \
+			const CvStatusInstance& kStatus = (store).instance(iStatusIndex);                             \
+			WRAPPER_WRITE_DECORATED(wrapper, className, kStatus.iStatus, "StatusType");                   \
+			WRAPPER_WRITE_DECORATED(wrapper, className, kStatus.iSize,   "StatusSize");                   \
+			WRAPPER_WRITE_DECORATED(wrapper, className, kStatus.iTurns,  "StatusTurns");                  \
+		}                                                                                                 \
+	}
+
+///<summary>The status an authored name names, at one scope (state.md): the engine reads a `status` grant's name
+/// here when it applies it. -1 for a name that scope does not hold.</summary>
+inline int unitStatusOfName(const char* szName)
+{
+	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
+	{
+		if (strcmp(UNIT_STATUS_NAMES[iStatus], szName) == 0) return iStatus;
+	}
+	return -1;
+}
+
+inline int cityStatusOfName(const char* szName)
+{
+	for (int iStatus = 0; iStatus < NUM_CITY_STATUSES; ++iStatus)
+	{
+		// a status the city mirrors from its owner is the owner's to hold, never granted to the city
+		if (CITY_STATUS_MIRRORS[iStatus] < 0 && strcmp(CITY_STATUS_NAMES[iStatus], szName) == 0) return iStatus;
+	}
+	return -1;
+}
 
 #endif // CV_STATUS_H

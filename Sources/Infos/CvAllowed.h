@@ -6,7 +6,7 @@
 //	CvAllowed -- the `allowed` caps as ONE composable unit (json.md §4.4): scope self-caps (world/team/empire =
 //	"at most N of me at that scope") + the wonder-category per-city caps (worldWonders/teamWonders/nationalWonders,
 //	on CultureLevel). Composed BY VALUE on the derived infos that author it (buildings, culturelevels, projects,
-//	specialbuildings, techs, units). WRITE-ONCE AT LOAD. The enabler's cap gate compares count(me, scope) < cap.
+//	buildinggroups, techs, units). WRITE-ONCE AT LOAD. The enabler's cap gate compares count(me, scope) < cap.
 //
 //	The key axis is the CLOSED §4.4 vocabulary, interned to EnAllowedCap at PARSE
 //	(docs/architecture/patterns.md §Materialize at mapFrom): the authored strings exist on the parse surface only; storage is a fixed
@@ -40,12 +40,15 @@ public:
 
 	// The cap at eKind, or -1 = uncapped/absent. A bare array load -- no per-call string or map walk.
 	int cap(EnAllowedCap eKind) const { return m_aiCaps[eKind]; }
+	///<summary>The authored `rebuildable` of the caps: -1 = not authored (the default depends on the scope), 0 = false, 1 = true.</summary>
+	int rebuildableAuthored() const { return m_iRebuildable; }
 	int authoredCount() const;   // how many cap kinds are authored (the load census read)
 	bool isEmpty() const { return authoredCount() == 0; }
 	void clearParsed();   // the clear-first half of the full-registry section re-map
 
 private:
 	int m_aiCaps[NUM_ALLOWEDCAP];             // -1 = uncapped/absent
+	int m_iRebuildable;                       // -1 = not authored, 0 = false, 1 = true
 	CvAllowed(const CvAllowed&);              // noncopyable (held by-value on the noncopyable info)
 	CvAllowed& operator=(const CvAllowed&);
 };

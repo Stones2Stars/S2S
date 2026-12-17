@@ -169,17 +169,16 @@ void CvHandicapInfo::mapFrom(const picojson::value& entity)
 	}
 
 	// --- grants views: one-shot GAME-START provisioning, read off the COMPOSED unit. The base keys are §5
-	//     numeric PULSES (stored ×100 by the section parse); the AI override rides `grants.ai.<key>`, which
-	//     the same parse captures as a SCOPED pulse under channel "ai". ONE representation, so the grants
-	//     machine reads the same parsed data these views serve. ---
+	//     AMOUNTS; the AI override is the §3.9 `ai` sibling (`startingDefenseUnits.empire.ai.flat`), read as the
+	//     AI audience. ONE representation, so the grants machine reads the same parsed data these views serve. ---
 	const CvGrants* pGrants = m_triggers.consideredGrant();
-	m_iStartingGold         = (pGrants != NULL) ? pGrants->pulse("startingGold") / 100 : 0;
-	m_iStartingDefenseUnits = (pGrants != NULL) ? pGrants->pulse("startingDefenseUnits") / 100 : 0;
-	m_iStartingWorkerUnits  = (pGrants != NULL) ? pGrants->pulse("startingWorkerUnits") / 100 : 0;
-	m_iStartingExploreUnits = (pGrants != NULL) ? pGrants->pulse("startingExploreUnits") / 100 : 0;
-	m_iAIStartingDefenseUnits = (pGrants != NULL) ? pGrants->scopedPulse("ai", "startingDefenseUnits") / 100 : 0;
-	m_iAIStartingWorkerUnits  = (pGrants != NULL) ? pGrants->scopedPulse("ai", "startingWorkerUnits")  / 100 : 0;
-	m_iAIStartingExploreUnits = (pGrants != NULL) ? pGrants->scopedPulse("ai", "startingExploreUnits") / 100 : 0;
+	m_iStartingGold         = (pGrants != NULL) ? pGrants->amount("startingGold") / 100 : 0;
+	m_iStartingDefenseUnits = (pGrants != NULL) ? pGrants->amount("startingDefenseUnits") / 100 : 0;
+	m_iStartingWorkerUnits  = (pGrants != NULL) ? pGrants->amount("startingWorkerUnits") / 100 : 0;
+	m_iStartingExploreUnits = (pGrants != NULL) ? pGrants->amount("startingExploreUnits") / 100 : 0;
+	m_iAIStartingDefenseUnits = (pGrants != NULL) ? pGrants->amount("startingDefenseUnits", CASC_SCOPE_EMPIRE, MOD_AUDIENCE_AI_ONLY) / 100 : 0;
+	m_iAIStartingWorkerUnits  = (pGrants != NULL) ? pGrants->amount("startingWorkerUnits", CASC_SCOPE_EMPIRE, MOD_AUDIENCE_AI_ONLY) / 100 : 0;
+	m_iAIStartingExploreUnits = (pGrants != NULL) ? pGrants->amount("startingExploreUnits", CASC_SCOPE_EMPIRE, MOD_AUDIENCE_AI_ONLY) / 100 : 0;
 
 	// --- identity: the advanced-start POINTS BUDGET config + the goody-hut roster (GOODY_* FKs -> ids) ---
 	if (const picojson::object* pIdentity = jsonChildObj(entityObj, "identity"))

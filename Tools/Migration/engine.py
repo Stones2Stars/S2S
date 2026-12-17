@@ -60,6 +60,10 @@ def strip_ns(root):
     for el in root.iter():
         if isinstance(el.tag, str) and "}" in el.tag:
             el.tag = el.tag.split("}", 1)[1]
+        # the legacy XML spells the building-group registry SPECIALBUILDING_*; every id is translated here, once,
+        # so each table key, FK, filename and emitted id follows the BUILDINGGROUP_ prefix
+        if el.text and el.text.strip().startswith("SPECIALBUILDING_"):
+            el.text = el.text.replace("SPECIALBUILDING_", "BUILDINGGROUP_", 1)
     return root
 
 

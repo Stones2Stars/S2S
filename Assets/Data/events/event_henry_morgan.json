@@ -1,0 +1,37 @@
+{
+ "type": "EVENT_HENRY_MORGAN",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ARTILLERY", { "type": "EVENT_HENRY_MORGAN", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_ASTRONOMY", "scope": "world", "min": 1 },
+     { "type": "TECH_MILITARY_SCIENCE", "scope": "world", "min": 1 },
+     { "type": "TAG_NAVAL", "scope": "empire", "max": { "value": 6, "per": "WORLD_SIZE_MULTIPLIER" } },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "IS_WATER",
+     "!IS_IMPASSABLE",
+     { "noneOf": [ { "HAS_TERRAIN": "TERRAIN_LAKE" }, { "HAS_TERRAIN": "TERRAIN_LAKE_SHORE" } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_HENRY_MORGAN",
+   "announcement": "TXT_KEY_EVENT_WORLD_HENRY_MORGAN",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HENRY_MORGAN_1",
+      "spawns": [
+       { "world": { "empires": { "unit": "UNIT_SHIP_OF_THE_LINE", "unitAI": "UNITAI_PIRATE_SEA", "promotions": [ "PROMOTION_COMBAT4" ], "enabled": "CIVILIZATION_NPC_BARBARIAN" } } },
+       { "world": { "empires": { "unit": "UNIT_FRIGATE", "count": { "value": 2, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } },
+       { "world": { "empires": { "unit": "UNIT_PRIVATEER", "count": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+      ]
+     },
+     { "text": "TXT_KEY_EVENT_HENRY_MORGAN_2", "grant": { "gold": { "empire": { "flat": -2500 } } } }
+    ]
+   }
+  }
+ ]
+}

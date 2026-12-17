@@ -3,8 +3,9 @@
 > How the engine's unit **action → outcome** subsystem behaves, and how the **DATA** was migrated to JSON (#430).
 >
 > **⛔ Owner ruling — the outcome DATA is migrated to clean JSON; the CvOutcome ENGINE stays, fed from
-> JSON.** The `CvOutcome`/`CvOutcomeMission`/`CvOutcomeList`/`CvOutcomeInfo` classes and their `execute()`/dispatch are
-> **unchanged** — only the READ path flips from XML to JSON (`mapFrom`, like every other migrated info). The migration
+> JSON.** The `CvOutcome`/`CvOutcomeMission`/`CvOutcomeList`/`CvOutcomeInfo` classes and their dispatch stay, fed from
+> JSON (`mapFrom`, like every other migrated info); what an outcome hands over once is its `grant`, the one grant
+> payload, parsed and applied as every grant is ([json.md §1](../specs/json/01-the-big-picture.md)). The migration
 > is DATA-side, exactly as [data migration is never deferred](../specs/validation.md#the-observation-surface) requires — the *mission
 > concept* redesign is still a future ground-up rework, but the reward data is curated JSON NOW, not left in XML.
 >
@@ -19,8 +20,12 @@
 > - **`Adapt*` is pure engine, NOT data** — the gamespeed-scaling wrapper is unwrapped by the curator; the
 >   engine scales the plain value at grant time. **Conditions → cascade `requires` vocabulary**, evaluated by the ONE
 >   `cascadeEvalCondition` ([the DRY single-implementation law](../architecture/patterns/03-dry-one-implementation-per.md#dry--one-implementation-per-calculation--evaluation-the-single-source-law)) — **no
->   BoolExpr round-trip** (`m_pPlotCondition`/`m_pUnitCondition`/`toCity` are `CvCondition*`). Numerics build the
->   existing `IntExpr` (`int`→`Constant`, `{base,random}`→`Plus(Constant,Random)`). A named
+>   BoolExpr round-trip** (`m_pPlotCondition`/`m_pUnitCondition`/`toCity` are `CvCondition*`). What an outcome
+>   DOES is its action (`m_action`), the one action object every plane holds (`CvTriggerAction`): every key but the
+>   roll's own (`requires`, `chance`, `chancePerPop`, `python`) is a verb read by the shared verb parser
+>   (`triggersParseActionKey`), and a key no verb owns reaches the load census. The amounts it hands over are its
+>   `grant`, each a §6 address, a random amount the §3.9 range `{ "min", "max" }`; `chance` still builds an
+>   `IntExpr`. A named
 >   `python.callback` into `CvOutcomeInterface` is gameplay in Python, and ports into the engine
 >   ([data fetching and choice, never gameplay](../architecture/patterns/06-the-python-read-boundary-one.md#the-four-words)).
 > - **⛔ JSON CARRIES NO UNIQUE LOGIC — so inline Python in data (`python.code`) does not exist.** A code string
@@ -41,11 +46,12 @@
   **ONLY a gate + identity + replace-tier tag — NO effect payload.** Fields: `prereqTech`/`obsoleteTech`/`prereqCivic`,
   territory bools (coastal/friendly/neutral/hostile/barbarian), `city`/`notCity`, `bCapture`, prereq-buildings, a
   per-promotion extra-chance odds table, a `ReplaceOutcomes` self-FK list (tier supersession), a message string.
-- **`CvOutcome`** (`Engine/CvOutcome`, read from each carrier's `<Outcome>` block) — **where the effect lives**:
-  `unitType`, `promotionType`, `bonusType`, `yields[]`, `commerce[]`, `GPP`, `Properties`, `happinessTimer`,
-  `populationBoost`, `reduceAnarchyLength`, `eventTrigger`, `bKill`, `iChance`. **`execute()` is DATA-DRIVEN** — it
-  applies whatever fields the instance declares, unconditionally; it **never switches on the `OUTCOME_*` Type name**
-  (those are semantic labels + the replace-tier handle only).
+- **`CvOutcome`** (`Engine/CvOutcome`, read from each carrier's outcome entry) — **where the effect lives**: the roll
+  (`iChance`, `chancePerPop`, the plot/unit gates, the Python callback) and the action (`m_action`) whose verbs are
+  the effect. **`execute()` is DATA-DRIVEN** — it applies the action through `CvVerbs::apply` in the outcome's
+  context (the acting unit, its plot, the nearest own city, the defeated unit's team), builds the message from what
+  landed, runs the callback, and spends the unit last when the action `consumes`; it **never switches on the
+  `OUTCOME_*` Type name** (those are semantic labels + the replace-tier handle only).
 - **`CvOutcomeMission`** (`Engine/CvOutcomeMission`) — binds a `MISSION_*` to an outcome list. JSON-fed via `mapFrom`
   from an `outcomes.actions[]` entry: `mission`, `outcomeList`, `consumes` (`bKill`, **defaults TRUE**). The action's
   plot/unit conditions collapse onto the OUTCOME's `requires` (`CvOutcome`'s `CvCondition`), so the legacy
@@ -90,15 +96,18 @@ rolls, so `CvUnit::updateCombat` reads its resistance first and hands it to `CvO
   `OUTCOME_SUBDUE` is `capture` and NOT `captureContest`, so subdue odds do not read the capture magnitudes.
 - **A read with no defeated unit in hand** (`isPossible`, the AI valuation) sees resistance 0.
 
-## Effect KINDS an outcome can produce (`CvOutcome::execute`, 991-1334)
+## Effect KINDS an outcome can produce (`CvOutcome::execute`)
 
-Promotion · spawn-unit (at plot, or `bUnitToCity`→nearest/coastal city; subdued animals auto-join a hunter group) ·
-city yields (production/food) · culture · GPP · **`CvProperties` deltas** (crime/disease/…) · temp-happiness timer ·
-population boost · reduce anarchy/occupation timer · gold/research/espionage · **place a bonus on the plot** ·
-**terraform** the plot · **found a city** on it (`CvPlayer::found` — the space settlers) · spawn in the **capital** or
-on a random plot where a condition holds (`spawns.toCapital` / `spawns.anywhere` — the space rewards and the Moon
-launch) · fire an **EventTrigger** · a **named** Python callback · kill the acting unit. **All magnitudes are `IntExpr`
-trees** (Constant/Random/Plus/Mult/AdaptUnitYield/Property/Python), conditions are `CvCondition` trees — **not scalars**.
+Promotion · spawn-unit (at plot, or `toCity`→nearest/coastal city, forced there for a subdued animal or an idea
+under the teleport-awards option; subdued animals auto-join a hunter group) · the **`grant`** amounts, handed over by
+`CvVerbs::handOver` (food/production/commerce/culture/population on the nearest city, gold/research on the player,
+espionage against the defeated unit's team) · **`CvProperties` deltas** (crime/disease/…) · temp-happiness timer ·
+reduce anarchy/occupation timer · **place a bonus on the plot** · **terraform** the plot · **found a city** on it
+(`CvPlayer::found` — the space settlers) · spawn in the **capital** or on a random plot where a condition holds
+(`spawns.toCapital` / `spawns.anywhere` — the space rewards and the Moon launch) · a **named** Python callback · kill
+the acting unit. Every verb lands through `CvVerbs::apply`, the dispatch events use too. The granted amounts are
+compiled §3.9 entries (gated, `per`-scaled, a range drawn when handed over); `chance` is an `IntExpr` tree;
+conditions are `CvCondition` trees.
 
 ## The PARALLEL hardcoded mission-abilities (a separate, non-data-driven system)
 
@@ -140,7 +149,7 @@ discover/hurry/trade/greatWork/hurryFood, `goldenAge`→golden age (and `greatPe
 - **Curator: `curate_unit.py` + `curate_unitcombat.py` (shared `emit_outcomes`) + `curate_outcome.py`.** The
   `<KillOutcomes>`/`<Actions>` blocks convert to the clean verb-per-payload `outcomes` JSON (zero `{expr}`: `Adapt*`
   unwrapped, plot/unit `BoolExpr` → cascade `requires` vocab incl. `IS_OWNED`/`IS_ANARCHY`, `iHappinessTimer` →
-  `happiness:{duration}`; an inline `<Python>` body is refused into `_unmapped` for hand conversion). The
+  `happiness:{city:{duration}}`; an inline `<Python>` body is refused into `_unmapped` for hand conversion). The
   `OUTCOME_*` infos convert via the new
   `curate_outcome.py` → `Assets/Data/outcomes/`. The engine reads it all through `mapFrom`.
 

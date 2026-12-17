@@ -119,7 +119,7 @@
     "percent": [
      {
       "value": 5,
-      "enabled": "IS_FOREIGN"
+      "enabled": { "IS_FOREIGN": "team" }
      }
     ]
    }
@@ -149,9 +149,7 @@
    }
   }
  },
- "grants": {
-  "revolution": -5
- },
+ "grants": { "revolution": { "empire": { "flat": -5 } } },
  "ai": {
   "flavours": [
    {

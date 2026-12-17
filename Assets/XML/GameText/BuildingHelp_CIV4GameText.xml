@@ -1717,6 +1717,10 @@
 		<English>on land</English>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_CONDITION_IS_IMPASSABLE</Tag>
+		<English>on impassable ground</English>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_CONDITION_IS_FLATLANDS</Tag>
 		<English>on flat ground</English>
 	</TEXT>
@@ -1883,6 +1887,10 @@
 	<TEXT>
 		<Tag>TXT_KEY_CONDITION_IS_FOREIGN</Tag>
 		<English>on trade routes to foreign cities</English>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CONDITION_COUNTERPART</Tag>
+		<English>the other player: %s1</English>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CONDITION_SHARES_CIVIC</Tag>

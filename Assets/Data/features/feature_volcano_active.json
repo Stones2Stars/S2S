@@ -64,7 +64,6 @@
   "description": "TXT_KEY_FEATURE_VOLCANO_ACTIVE",
   "civilopedia": "TXT_KEY_FEATURE_VOLCANO_PEDIA",
   "appearance": 300,
-  "requiresFlatlands": true,
   "validTerrains": [
    "TERRAIN_BARREN",
    "TERRAIN_ROCKY",

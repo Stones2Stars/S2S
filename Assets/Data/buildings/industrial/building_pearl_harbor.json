@@ -23,19 +23,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ],
-   "noneOf": [
-    "BUILDING_SCAPA_FLOW"
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
+   ],
+   "noneOf": [
+    "BUILDING_SCAPA_FLOW"
    ]
   }
  },

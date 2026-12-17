@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_FOREST_NEW_1",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_FOREST_BURNT" ] } ] },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_FOREST_NEW_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FOREST_NEW_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GENERIC_CHOICE_GOOD_NEWS", "places": "FEATURE_FOREST_YOUNG" }
+    ]
+   }
+  }
+ ]
+}

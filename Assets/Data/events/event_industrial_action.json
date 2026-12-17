@@ -1,0 +1,79 @@
+{
+ "type": "EVENT_INDUSTRIAL_ACTION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/DockWorkersStrikeEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_COMMUNISM",
+     "BUILDING_FACTORY",
+     {
+      "type": "NET_HAPPINESS",
+      "scope": "city",
+      "max": -1
+     },
+     "!IS_GOVERNMENT_CENTER",
+     {
+      "noneOf": [
+       {
+        "type": "BUILDING_WORLDVIEW_SLAVERY_ACTIVE",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_INDUSTRIAL_ACTION",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 60,
+    "per": {
+     "type": "BUILDING_FACTORY",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_INDUSTRIAL_ACTION",
+   "announcement": "TXT_KEY_EVENT_TRIGGER_WORLD_INDUSTRIAL_ACTION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INDUSTRIAL_ACTION_1",
+      "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_1",
+      "grant": {
+       "status": {
+        "paralyze": 3
+       }
+      },
+      "fires": {
+       "value": "EVENT_INDUSTRIAL_ACTION_4",
+       "chance": 50
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_INDUSTRIAL_ACTION_2",
+      "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_2",
+      "disabled": "CIVIC_PLANNED",
+      "grant": { "gold": { "empire": { "flat": -3750 } } },
+      "fires": { "value": "EVENT_INDUSTRIAL_ACTION_5", "chance": 60 }
+     },
+     {
+      "text": "TXT_KEY_EVENT_INDUSTRIAL_ACTION_3",
+      "announcement": "TXT_KEY_EVENT_WORLD_INDUSTRIAL_ACTION_3",
+      "production": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": 4 } } } },
+      "gold": { "city": { "buildings": { "BUILDING_FACTORY": { "flat": -8 } } } },
+      "happiness": { "city": { "duration": 10, "flat": 1 } }
+     }
+    ]
+   }
+  }
+ ]
+}

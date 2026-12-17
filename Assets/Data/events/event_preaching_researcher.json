@@ -1,0 +1,53 @@
+{
+ "type": "EVENT_PREACHING_RESEARCHER",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/PreachingResearcher.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_CHRISTIAN_MONASTERY",
+     "BUILDING_UNIVERSITY",
+     "RELIGION_CHRISTIANITY",
+     {
+      "noneOf": [
+       "TECH_MODERN_PHYSICS"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PREACHING_RESEARCHER",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 60,
+    "per": {
+     "type": "BUILDING_CHRISTIAN_MONASTERY",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_PREACHING_RESEARCHER",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PREACHING_RESEARCHER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PREACHING_RESEARCHER_1",
+      "culture": { "city": { "buildings": { "BUILDING_CHRISTIAN_MONASTERY": { "flat": 3 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PREACHING_RESEARCHER_2",
+      "grant": { "gold": { "empire": { "flat": -600 } } },
+      "research": { "city": { "buildings": { "BUILDING_CHRISTIAN_MONASTERY": { "flat": 4 } } } },
+      "culture": { "city": { "buildings": { "BUILDING_CHRISTIAN_MONASTERY": { "flat": 2 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

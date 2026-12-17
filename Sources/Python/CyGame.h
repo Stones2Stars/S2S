@@ -103,7 +103,6 @@ public:
 
 	int getTradeRoutes() const;
 	void changeTradeRoutes(int iChange);
-	void changeNoNukesCount(int iChange);
 	int getSecretaryGeneralTimer(int iVoteSource) const;
 	int getVoteTimer(int iVoteSource) const;
 	int getNukesExploded() const;

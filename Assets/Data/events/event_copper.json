@@ -1,0 +1,37 @@
+{
+ "type": "EVENT_COPPER",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MINING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "improvement": [ "IMPROVEMENT_MINE", "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_QUARRY", "IMPROVEMENT_MODERN_MINE" ] },
+     {
+      "any": [
+       { "type": "ROUTE_TRAIL", "scope": "plot" },
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_COPPER_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COPPER",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COPPER_1", "places": "BONUS_COPPER_ORE" }
+    ]
+   }
+  }
+ ]
+}

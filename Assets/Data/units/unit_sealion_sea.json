@@ -77,25 +77,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_SEALION_SEA",
-     "toCity": true
-    },
-    "food": {
-     "base": 20,
-     "random": 80
-    },
-    "production": {
-     "base": 5,
-     "random": 20
-    },
-    "commerce": {
-     "base": 8,
-     "random": 10
+    "spawns": { "unit": "UNIT_TALESOF_SEALION_SEA", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 20, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 5, "max": 24 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 17 } } }
     }
    },
    {
@@ -108,21 +96,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 20,
-     "random": 80
-    },
-    "production": {
-     "base": 5,
-     "random": 20
-    },
-    "commerce": {
-     "base": 8,
-     "random": 10
+    "grant": {
+     "food": { "city": { "flat": { "min": 20, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 5, "max": 24 } } },
+     "commerce": { "city": { "flat": { "min": 8, "max": 17 } } }
     }
    }
   ]

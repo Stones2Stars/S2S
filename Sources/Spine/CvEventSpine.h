@@ -81,7 +81,12 @@ enum SpineFieldType
 	// would trade a given item, so it IS the reason an existing deal stops being acceptable -- rendered by name
 	// because "denial=7" is unreadable and the whole point of the fact is the reason.
 	// ⚠ NO_DENIAL is -1, i.e. "it did not refuse", which renders as "none" rather than as an out-of-range "?".
-	SFT_DENIAL
+	SFT_DENIAL,
+	// An EVENT_ entity (EventTypes -> GC.getEventInfo).
+	SFT_EVENT,
+	// A status of each scope (Engine/CvStatus.h), rendered by its authored name: the status store keeps no info
+	// table, so each scope's enum resolves through its own name table.
+	SFT_PLAYER_STATUS, SFT_CITY_STATUS, SFT_UNIT_STATUS
 };
 
 //	Field identities are DOMAIN-LOCAL (owner 2026-06-18): each migrated domain defines its OWN field-tag enum + a
@@ -275,13 +280,6 @@ enum SpineDomainEvent
 	SEVT_GAME_GLOBAL_DEFINE_REMOVED = 10,
 
 	// ===== WORLD =====
-	// The world's NUKE BAN was imposed / lifted -- the AP/UN no-nukes vote or option, which flips EVERY player at
-	// once. ⛔ DISTINCT from the per-player availability pair below, and deliberately a SEPARATE FACT rather than a
-	// tri-state on one id: "the world banned nukes" and "this empire can build one" are two happenings reaching one
-	// choke point, and a consumer branching on a state int to tell them apart is the calculation in a `switch`.
-	// The cascade's NO_NUKES predicate reads only this world half. iC = -1 (world scope). DOMAIN.
-	SEVT_WORLD_NUKES_BANNED_ADDED   = 11,
-	SEVT_WORLD_NUKES_BANNED_REMOVED = 12,
 	// The world's cumulative created-count of a unit type advanced (CvGame::incrementUnitCreatedCount) -- read live
 	// by the UnitEnabler's world-instance cap. ⛔ MONOTONIC, so there is no REMOVED half and that is not an omission:
 	// the counter only ever grows, so every increment IS a distinct state change with no verdict to cross. DISTINCT
@@ -328,14 +326,6 @@ enum SpineDomainEvent
 	// iType = Religion, iC = player. DOMAIN.
 	SEVT_EMPIRE_STATE_RELIGION_ADDED   = 38,
 	SEVT_EMPIRE_STATE_RELIGION_REMOVED = 39,
-	// The player ENTERED / LEFT a golden age (CvPlayer::changeGoldenAgeTurns, at its 0-crossing). iC = player. DOMAIN.
-	SEVT_EMPIRE_GOLDEN_AGE_ADDED    = 40,
-	SEVT_EMPIRE_GOLDEN_AGE_REMOVED  = 41,
-	// The player ENTERED / LEFT anarchy (CvPlayer::changeAnarchyTurns, at its 0-crossing). Anarchy zeroes the
-	// empire's commerce and suspends civic/corporation effects, so IS_ANARCHY is a live cascade input.
-	// iC = player. DOMAIN.
-	SEVT_EMPIRE_ANARCHY_ADDED       = 42,
-	SEVT_EMPIRE_ANARCHY_REMOVED     = 43,
 	// The player's ERA advanced (CvPlayer::setCurrentEra) -- a BROAD player-scope cascade input: heritage era-stacked
 	// commerce, every ERA-counter-threshold deposit, and ERA requires atoms. A SLOT REPLACEMENT: the outgoing era is
 	// REMOVED, the incoming ADDED. iType = the era, iC = player. DOMAIN.
@@ -349,7 +339,7 @@ enum SpineDomainEvent
 	SEVT_EMPIRE_HANDICAP_ADDED      = 46,
 	SEVT_EMPIRE_HANDICAP_REMOVED    = 47,
 	// The empire's NUKE AVAILABILITY -- it built a nuke-enabling building (`m_bNukesValid`, `makeNukesValid` at
-	// CvCity processBuilding) or lost it. PER-PLAYER; the world BAN is its own fact above. iC = player. DOMAIN.
+	// CvCity processBuilding) or lost it. PER-PLAYER; the no-nukes ban is a policy, SEVT_EMPIRE_POLICY_*. iC = player. DOMAIN.
 	SEVT_EMPIRE_NUKES_ENABLED_ADDED   = 48,
 	SEVT_EMPIRE_NUKES_ENABLED_REMOVED = 49,
 	// A commerce SLIDER moved (CvPlayer::setCommercePercent) -- the empire's split of its cities' COMMERCE yield
@@ -497,6 +487,30 @@ enum SpineDomainEvent
 	/// iSrcLoc = cityId. DOMAIN.</summary>
 	SEVT_CITY_AREA_SIZE_ADDED         = 219,
 	SEVT_CITY_AREA_SIZE_REMOVED       = 220,
+	/// <summary>The plot's event-granted yield grew / shrank (CvPlot::setExtraYield, and the load reseed from the
+	/// stored value). A plot owns its own output, so the consumer applies it into the plot's own package. A PLOT
+	/// fact; it sits here because the plot block's numbers are used up. iType = Yield, iA = HOW MUCH, iC = owner,
+	/// iSrcLoc = plotId. DOMAIN.</summary>
+	SEVT_PLOT_EVENT_YIELD_ADDED       = 221,
+	SEVT_PLOT_EVENT_YIELD_REMOVED     = 222,
+	/// <summary>A policy was set on / cleared from the player directly -- not through a civic or a trait: a UN
+	/// resolution or an event setting it on every empire (json §9), and the load reseed from the saved set
+	/// (CvPlayer::setPolicy). iType = the POLICY_ classification id, iC = player. DOMAIN.</summary>
+	SEVT_EMPIRE_POLICY_ADDED          = 223,
+	SEVT_EMPIRE_POLICY_REMOVED        = 224,
+	// The STEPS of a player's turn (docs/spine § every important timing in a turn is a fact): its own step
+	// (CvPlayer::doTurn), each pass over its cities, each pass over its units -- one fact per step, never per
+	// object. iType = the game turn, iC = player. DOMAIN.
+	SEVT_EMPIRE_TURN_STARTED          = 225,
+	SEVT_EMPIRE_TURN_ENDED            = 226,
+	SEVT_CITIES_TURN_STARTED          = 227,
+	SEVT_CITIES_TURN_ENDED            = 228,
+	SEVT_UNITS_TURN_STARTED           = 229,
+	SEVT_UNITS_TURN_ENDED             = 230,
+	// A player STATUS (Engine/CvStatus.h) began / ended -- its 0-crossing, from CvPlayer::setStatus, the store's one
+	// write path. iType = the PlayerStatus, iB = the turns it holds, iC = player. DOMAIN.
+	SEVT_EMPIRE_STATUS_ADDED          = 231,
+	SEVT_EMPIRE_STATUS_REMOVED        = 232,
 	// A city's PROPERTY value crossed one of the band BOUNDARIES the authored `requires.operate` clauses declare
 	// -- the value ROSE across one (_ADDED) or FELL across one (_REMOVED). iType = the PROPERTY_, iC = owner,
 	// iSrcLoc = cityId. DOMAIN.
@@ -805,6 +819,14 @@ enum SpineDomainEvent
 	SEVT_CIVIC_ADOPTED              = 182,  // iType = Civic, iC = adopting player (the revolution pulse)
 	SEVT_PLAYER_INIT                = 183,  // iType = iC = player -- game start
 	SEVT_NAME_CHANGE                = 184,  // iType = NameChangeKind, iA = owner, iB = entity id
+	// An EVENT was SET OFF for a player -- by hand (the debug page, WorldBuilder) or by another trigger's `fires`
+	// (docs/specs/triggers.md). A `fires` carries the context it fired in forward, so the event happens there; set
+	// off by hand it names no place, and the trigger engine finds where. iType = Event, iA = the city id, iB = the
+	// plot index (both -1 when set off by hand), iC = player.
+	SEVT_EVENT_SET_OFF              = 185,
+	// A player PICKED one of a fired event's choices. The pick is the choice's INDEX in the event's list, and the
+	// record names the event and the context it fired in. iType = Event, iA = the record, iB = the choice, iC = player.
+	SEVT_EVENT_CHOICE_MADE          = 186,
 
 	// ⛔ ONE TRADED ITEM TAKING EFFECT BETWEEN TWO EMPIRES -- iType = TradeableItems, iA = the item's data (a
 	// BONUS for TRADE_RESOURCES, a tech/city/unit id otherwise), iB = from-player, iC = to-player. The deal id
@@ -957,10 +979,10 @@ void emitCityPowerAdded(int iCity, int iOwner);
 void emitCityPowerRemoved(int iCity, int iOwner);
 // A STATUS crossing. Call at the derived CROSSING only -- a status ticks down every turn, and a per-decrement emit
 // would announce a fact that did not change.
-void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iTurns);
-void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iTurns);
-void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot);
-void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot);
+void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iSize, int iTurns);
+void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iSize, int iTurns);
+void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot);
+void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot);
 // The city's amenity fold crossing 0 <-> non-zero on ONE key (SEVT_CITY_AMENITY_ADDED / _REMOVED above).
 // Government centre and fresh water ride this; POWER does not -- it announces the GATED verdict instead.
 void emitCityAmenityAdded(int iCity, int iOwner, int iAmenity, int iCount);
@@ -997,6 +1019,8 @@ void emitPlotTypeAdded(int iPlot, int iOwner, int iPlotType);
 void emitPlotTypeRemoved(int iPlot, int iOwner, int iPlotType);
 void emitPlotLandmarkAdded(int iPlot, int iOwner, int iLandmark);
 void emitPlotLandmarkRemoved(int iPlot, int iOwner, int iLandmark);
+void emitPlotEventYieldAdded(int iPlot, int iOwner, int iYield, int iAmount);
+void emitPlotEventYieldRemoved(int iPlot, int iOwner, int iYield, int iAmount);
 void emitPlotRiverAdded(int iPlot, int iOwner, int iCrossingCount);
 void emitPlotRiverRemoved(int iPlot, int iOwner, int iCrossingCount);
 void emitPlotIrrigationAdded(int iPlot, int iOwner);
@@ -1033,6 +1057,8 @@ void emitEmpireTechAdded(int iPlayer, int iTech);
 void emitEmpireTechRemoved(int iPlayer, int iTech);
 void emitEmpireTraitAdded(int iPlayer, int iTrait);
 void emitEmpireTraitRemoved(int iPlayer, int iTrait);
+void emitEmpirePolicyAdded(int iPlayer, int iPolicy);
+void emitEmpirePolicyRemoved(int iPlayer, int iPolicy);
 void emitEmpireProjectAdded(int iPlayer, int iProject, int iCount);
 void emitEmpireProjectRemoved(int iPlayer, int iProject, int iCount);
 void emitEmpireHeritageAdded(int iPlayer, int iHeritage);
@@ -1040,10 +1066,9 @@ void emitEmpireHeritageRemoved(int iPlayer, int iHeritage);
 // A state-religion SWAP calls REMOVED(outgoing) then ADDED(incoming).
 void emitEmpireStateReligionAdded(int iPlayer, int iReligion);
 void emitEmpireStateReligionRemoved(int iPlayer, int iReligion);
-void emitEmpireGoldenAgeAdded(int iPlayer);
-void emitEmpireGoldenAgeRemoved(int iPlayer);
-void emitEmpireAnarchyAdded(int iPlayer);
-void emitEmpireAnarchyRemoved(int iPlayer);
+///<summary>A player status's 0-crossing (Engine/CvStatus.h), from CvPlayer::setStatus.</summary>
+void emitEmpireStatusAdded(int iPlayer, int iStatus, int iSize, int iTurns);
+void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iSize, int iTurns);
 void emitEmpireRebelAdded(int iPlayer);
 void emitEmpireRebelRemoved(int iPlayer);
 void emitEmpireModderOptionAdded(int iPlayer, int iOption, int iValue);
@@ -1054,7 +1079,7 @@ void emitEmpireEraRemoved(int iPlayer, int iEra);
 // The player's own SAVED handicap moved (flexible difficulty). A slot replacement.
 void emitEmpireHandicapAdded(int iPlayer, int iHandicap);
 void emitEmpireHandicapRemoved(int iPlayer, int iHandicap);
-// The empire's nuke AVAILABILITY (it built / lost a nuke-enabling building). The world BAN is its own pair below.
+// The empire's nuke AVAILABILITY (it built / lost a nuke-enabling building). The no-nukes ban is a policy.
 void emitEmpireNukesEnabledAdded(int iPlayer);
 void emitEmpireNukesEnabledRemoved(int iPlayer);
 // A commerce slider moved. Call AFTER the percent field is updated, at EVERY choke point that moves it -- including
@@ -1132,8 +1157,6 @@ void emitUnitPromotionRemoved(int iUnitId, int iOwner, int iPromotion);
 void emitUnitCombatAdded(int iUnitId, int iOwner, int iUnitCombat);
 void emitUnitCombatRemoved(int iUnitId, int iOwner, int iUnitCombat);
 // ===== WORLD / GAME =====
-void emitWorldNukesBannedAdded();
-void emitWorldNukesBannedRemoved();
 // MONOTONIC -- the world's cumulative created-count only ever grows, so there is no REMOVED half.
 void emitWorldUnitCreatedCountAdded(int iUnitType, int iCount);
 // Every area identity was reassigned (CvMap::recalculateAreas). Carries no payload: the fact IS "all of them", so
@@ -1169,6 +1192,8 @@ void emitCityPropertyBandRemoved(int iCityId, int iOwner, int iProperty);
 // ONCE, and the file + /events stream consumers carry it for free.
 void emitTurnStarted(int iTurn, int iPlayer);
 void emitTurnEnded(int iTurn, int iPlayer);
+///<summary>A step of a player's turn starting or ending (SEVT_EMPIRE / CITIES / UNITS_TURN_STARTED / _ENDED).</summary>
+void emitTurnStep(SpineDomainEvent eStep, int iTurn, int iPlayer);
 // A city was FOUNDED. Call from CvPlayer::found once the city exists, BEFORE the settle-time provisions run.
 // The founding unit is passed so its `grants.buildings` (json §5) can resolve against the new city.
 void emitCityFounded(int iOwner, int iCity, int iFounderType, int iFounderId);
@@ -1180,6 +1205,10 @@ void emitReligionFounded(int iPlayer, int iReligion, int iSlotReligion, int iCit
 // A civic was adopted (the revolution pulse). iOldCivic = the one it displaced (-1 = an empty slot).
 void emitCivicAdopted(int iPlayer, int iCivic, int iOldCivic);
 void emitPlayerInit(int iPlayer);
+///<summary>An event set off for a player. A `fires` passes the city and plot it fired in (the map's plot index),
+/// so the event happens there; set off by hand it has none (-1), and the engine finds where.</summary>
+void emitEventSetOff(int iPlayer, int iEvent, int iCity = -1, int iPlot = -1);
+void emitEventChoiceMade(int iPlayer, int iEvent, int iRecord, int iChoice);
 
 // The load-lifecycle bracket (event-spine.md the load-RESEED): emit STARTED before the save read begins, FINISHED
 // after it completes. Result-producers (grants) suppress between them; the cache-build consumer stays load-active.

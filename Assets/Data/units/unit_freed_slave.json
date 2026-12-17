@@ -43,11 +43,9 @@
   "actions": [
    {
     "mission": "MISSION_JOIN_CITY_FREED_SLAVE",
-    "requires": {
-     "outcome": "OUTCOME_JOIN_CITY_FREED_SLAVE"
-    },
+    "requires": { "outcome": "OUTCOME_JOIN_CITY_FREED_SLAVE" },
     "chance": 100,
-    "food": 100
+    "grant": { "food": { "city": { "flat": 100 } } }
    }
   ]
  },

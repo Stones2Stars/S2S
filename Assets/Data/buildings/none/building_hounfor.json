@@ -99,12 +99,14 @@
  "sound": {
   "construct": "AS2D_BUILD_VOODOO"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HOUNFOR",
   "civilopedia": "TXT_KEY_BUILDING_HOUNFOR_PEDIA",
   "pediaCategory": "religious",
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY",
   "religion": "RELIGION_VOODOO",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

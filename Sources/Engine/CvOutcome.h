@@ -11,6 +11,9 @@
 #ifndef CV_OUTCOME_H
 #define CV_OUTCOME_H
 
+#include "CvTriggers.h"   // CvTriggerAction -- the ONE action object every plane holds (json §1)
+#include "CvGrants.h"     // the action's grant payload
+
 class CvPlayerAI;
 class CvPlot;
 class CvProperties;
@@ -26,21 +29,14 @@ class CvOutcome
 public:
 	CvOutcome();
 	virtual ~CvOutcome();
-	int getYield(YieldTypes eYield, const CvUnit& kUnit) const;
-	int getCommerce(CommerceTypes eCommerce, const CvUnit& kUnit) const;
 	int getChance(const CvUnit& kUnit, int iDefeatedCaptureResistance = 0) const;
 	OutcomeTypes getType() const;
 	UnitTypes getUnitType() const;
 	bool getUnitToCity(const CvUnit& kUnit) const;
 	PromotionTypes getPromotionType() const;
-	int getGPP() const;
-	UnitTypes getGPUnitType() const;
 	BonusTypes getBonusType() const;
 	const CvProperties* getProperties() const;
-	int getHappinessTimer() const;
-	int getPopulationBoost() const;
 	int getReduceAnarchyLength(const CvUnit& kUnit) const;
-	EventTriggerTypes getEventTrigger() const;
 	int getChancePerPop() const;
 	bool isKill() const;
 
@@ -54,40 +50,31 @@ public:
 
 	void buildDisplayString(CvWStringBuffer& szBuffer, const CvUnit& kUnit) const;
 
-	// The JSON intake -- ONE outcomes.kill[] / outcomes.actions[] entry (mission-outcome-system.md). The
-	// CvOutcome ENGINE is unchanged; only the read path is JSON. Idempotent: fully redefines every member.
+	// The JSON intake -- ONE outcomes.kill[] / outcomes.actions[] entry (mission-outcome-system.md). Idempotent:
+	// fully redefines every member.
 	void mapFrom(const picojson::value& v);
 
-	void copyNonDefaults(CvOutcome* pOutcome);
 	void getCheckSum(uint32_t& iSum) const;
 
 protected:
+	// The outcome's own spawn, read off its action (an outcome authors one).
+	const CvTriggerSpawn* spawn() const { return m_action.spawns.empty() ? NULL : m_action.spawns[0]; }
+	const CvCondition* spawnToCity() const { return spawn() != NULL ? spawn()->toCity : NULL; }
+	bool spawnToCapital() const { return spawn() != NULL && spawn()->toCapital; }
+	TerrainTypes terraformTerrain() const { return m_action.terraforms.empty() ? NO_TERRAIN : (TerrainTypes)m_action.terraforms[0]->id; }
+	int grantAmountCount() const { return m_action.grant != NULL ? m_action.grant->amountCount() : 0; }
+
+	// The TRIGGER half -- which outcome, its odds, its gates. Typed CONDITION trees evaluated by the ONE evaluator
+	// (cascadeEvalCondition), never a BoolExpr round-trip (mission-outcome-system.md).
 	OutcomeTypes m_eType;
 	const IntExpr* m_iChance;
 	int m_iChancePerPop;
-	const IntExpr* m_aiYield[NUM_YIELD_TYPES];
-	const IntExpr* m_aiCommerce[NUM_COMMERCE_TYPES];
-	UnitTypes m_eUnitType;
-	// The gates are typed CONDITION trees evaluated by the ONE evaluator (cascadeEvalCondition) -- never a
-	// BoolExpr round-trip (docs/architecture/patterns.md §DRY (single implementation), mission-outcome-system.md).
-	const CvCondition* m_bUnitToCity;
-	PromotionTypes m_ePromotionType;
-	BonusTypes m_eBonusType;
-	int m_iGPP;
-	UnitTypes m_eGPUnitType;
-	CvProperties m_Properties;
-	int m_iHappinessTimer;
-	int m_iPopulationBoost;
-	const IntExpr* m_iReduceAnarchyLength;
-	EventTriggerTypes m_eEventTrigger;
 	const CvCondition* m_pPlotCondition;
 	const CvCondition* m_pUnitCondition;
+	CvProperties m_Properties;
 	CvString m_szPythonCallback;
-	bool m_bKill;
-	const CvCondition* m_pSpawnAnywhere;
-	TerrainTypes m_eTerraformTerrain;
-	bool m_bUnitToCapital;
-	bool m_bFound;
+	// The ACTION half -- the one action object every plane holds, parsed by the one verb parser (json §1).
+	CvTriggerAction m_action;
 };
 
 #endif

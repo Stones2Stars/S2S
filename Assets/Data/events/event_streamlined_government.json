@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_STREAMLINED_GOVERNMENT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/StreamlinedGovernment.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ECONOMICS",
+     "CIVIC_BUREAUCRACY",
+     { "noneOf": [ { "type": "EVENT_STREAMLINED_GOVERNMENT", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_TRIGGER_STREAMLINED_GOVERNMENT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_STREAMLINED_GOVERNMENT_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_1", "inflation": { "empire": { "percent": -3 } } },
+     {
+      "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_2",
+      "inflation": { "empire": { "percent": -3 } },
+      "fires": [
+       { "value": "EVENT_STREAMLINED_GOVERNMENT_3", "chance": 50 },
+       { "value": "EVENT_STREAMLINED_GOVERNMENT_4", "chance": 50 }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

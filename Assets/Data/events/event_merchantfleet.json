@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_MERCHANTFLEET",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "any": [ "BUILDING_LIGHTHOUSE", "BUILDING_HARBOR", "BUILDING_PORT", "BUILDING_DRYDOCK", "BUILDING_CUSTOMS_OFFICE" ]
+     },
+     "VICINITY",
+     { "noneOf": [ { "type": "EVENT_MERCHANTFLEET", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": {
+    "value": 40,
+    "per": {
+     "anyOf": [ "BUILDING_LIGHTHOUSE", "BUILDING_HARBOR", "BUILDING_PORT", "BUILDING_DRYDOCK", "BUILDING_CUSTOMS_OFFICE" ],
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENTTRIGGER_MERCHANTFLEET2",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MERCHANTFLEET",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_MERCHANTFLEET", "grant": { "units": [ { "unit": "UNIT_MERCHANTFLEET", "count": 1 } ] } },
+     {
+      "text": "TXT_KEY_EVENT_MERCHANTFLEET1",
+      "grant": { "units": [ { "unit": "UNIT_MERCHANTFLEET", "count": 3 } ], "gold": { "empire": { "flat": -150 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

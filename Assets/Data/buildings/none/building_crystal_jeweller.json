@@ -51,10 +51,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_CRYSTAL"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CRYSTAL_JEWELLER",
   "civilopedia": "TXT_KEY_BUILDING_CRYSTAL_JEWELLER_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_CRYSTAL",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": 1,
   "mapCategories": [

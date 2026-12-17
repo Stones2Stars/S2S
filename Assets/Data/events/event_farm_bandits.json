@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_FARM_BANDITS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FarmBanditsEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "improvement": [ "IMPROVEMENT_FARM" ] }, { "type": "ROUTE_ROAD", "scope": "plot" } ] },
+   "weight": [
+    25,
+    { "value": 35, "enabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } }
+   ],
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_FARM_BANDITS_1", "disabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FARM_BANDITS_2", "disabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FARM_BANDITS_3", "disabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FARM_BANDITS_AGAIN_1", "enabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FARM_BANDITS_AGAIN_2", "enabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } }
+   ],
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_FARM_BANDITS", "disabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENTTRIGGER_FARM_BANDITS_AGAIN", "enabled": { "type": "EVENT_FARM_BANDITS", "scope": "empire", "min": 1 } }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FARM_BANDITS_1", "grant": { "gold": { "empire": { "flat": -100 } } } },
+     { "text": "TXT_KEY_EVENT_FARM_BANDITS_2", "grant": { "status": { "paralyze": 2 }, "food": { "city": { "flat": -50 } } } },
+     { "text": "TXT_KEY_EVENT_FARM_BANDITS_3", "grant": { "food": { "city": { "flat": -100 } } } }
+    ]
+   }
+  }
+ ]
+}

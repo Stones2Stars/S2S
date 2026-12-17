@@ -303,7 +303,20 @@ public:
 	int getConscriptAngerTimer() const;
 	void changeConscriptAngerTimer(int iChange);
 	void changeDefyResolutionAngerTimer(int iChange);
-	void changeHappinessTimer(int iChange);
+	///<summary>The turns a city status (CityStatus) has left; 0 when it is not held.</summary>
+	int getStatus(int /*CityStatus*/ eStatus) const;
+	///<summary>Whether a city status (CityStatus) is held.</summary>
+	bool hasStatus(int /*CityStatus*/ eStatus) const;
+	///<summary>Sets a city status's turns; 0 ends it.</summary>
+	void setStatus(int /*CityStatus*/ eStatus, int iTurns);
+	///<summary>Changes a city status's turns by iChange.</summary>
+	void changeStatus(int /*CityStatus*/ eStatus, int iChange);
+	///<summary>Adds a sized city status (CityStatus) of iSize for iTurns turns.</summary>
+	void addStatus(int /*CityStatus*/ eStatus, int iSize, int iTurns);
+	///<summary>The summed size of a city status's buffs, or with bDebuffs the summed magnitude of its debuffs.</summary>
+	int getStatusSize(int /*CityStatus*/ eStatus, bool bDebuffs) const;
+	///<summary>Takes a turn off every instance of a city status, ending those that reach zero.</summary>
+	void tickStatus(int /*CityStatus*/ eStatus);
 
 	int getFood() const;
 	int getMaxProductionOverflow() const;
@@ -320,8 +333,6 @@ public:
 	int getTotalDefense(bool bIgnoreBuilding) const;
 	int getDefenseModifier(bool bIgnoreBuilding) const;
 
-	bool isOccupation() const;
-	void changeOccupation(int iChange);
 	bool isNeverLost() const;
 	void setNeverLost(bool bNewValue);
 
@@ -350,11 +361,9 @@ public:
 
 	int getCommerceRateModifier(int /*CommerceTypes*/ eIndex) const;
 
-
 	int getArea() const;
 
 
-	void changeEventAnger(int iChange);
 
 
 
@@ -436,8 +445,6 @@ public:
 	bool getUnitListFilterActive(int /*UnitFilterTypes*/ eFilter);
 	int /*UnitTypes*/ getUnitListType(int iGroup, int iPos);
 
-	bool isEventOccured(int /*EventTypes*/ eEvent) const;
-
 	std::string getScriptData() const;
 
 
@@ -513,7 +520,6 @@ public:
 	// describing a world that no longer exists ([roadmap] 1b: WB adding or removing anything EMITS, with no WB
 	// special case anywhere).
 	bool setName(std::wstring szName, bool bFound);
-	bool setOccupation(int iTurns);
 	///<summary>Re-stamps who FOUNDED the city. Used when a barbarian city becomes a real civ's, so the
 	/// emergent player reads as the founder rather than as a conqueror.</summary>
 	///<returns>false when the city handle does not resolve, or the new owner is out of range.</returns>

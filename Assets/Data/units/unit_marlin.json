@@ -72,83 +72,42 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_FISH",
-    "food": {
-     "base": 45,
-     "random": 180
-    },
-    "production": {
-     "base": 1,
-     "random": 1
-    },
-    "commerce": {
-     "base": 1,
-     "random": 1
+    "grant": {
+     "food": { "city": { "flat": { "min": 45, "max": 224 } } },
+     "production": { "city": { "flat": 1 } },
+     "commerce": { "city": { "flat": 1 } }
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 8,
-    "spawns": {
-     "unit": "UNIT_TALESOF_MARLIN",
-     "toCity": true
-    },
-    "food": {
-     "base": 45,
-     "random": 180
-    },
-    "production": {
-     "base": 1,
-     "random": 1
-    },
-    "commerce": {
-     "base": 1,
-     "random": 1
+    "spawns": { "unit": "UNIT_TALESOF_MARLIN", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 45, "max": 224 } } },
+     "production": { "city": { "flat": 1 } },
+     "commerce": { "city": { "flat": 1 } }
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_SUBDUE_SEA_LARGE"
-    },
+    "requires": { "outcome": "OUTCOME_SUBDUE_SEA_LARGE" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_SUBDUED_MARLIN"
-    },
-    "food": {
-     "base": 45,
-     "random": 180
-    },
-    "production": {
-     "base": 1,
-     "random": 1
-    },
-    "commerce": {
-     "base": 1,
-     "random": 1
+    "spawns": { "unit": "UNIT_SUBDUED_MARLIN" },
+    "grant": {
+     "food": { "city": { "flat": { "min": 45, "max": 224 } } },
+     "production": { "city": { "flat": 1 } },
+     "commerce": { "city": { "flat": 1 } }
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 85,
-    "food": {
-     "base": 45,
-     "random": 180
-    },
-    "production": {
-     "base": 1,
-     "random": 1
-    },
-    "commerce": {
-     "base": 1,
-     "random": 1
+    "grant": {
+     "food": { "city": { "flat": { "min": 45, "max": 224 } } },
+     "production": { "city": { "flat": 1 } },
+     "commerce": { "city": { "flat": 1 } }
     }
    }
   ]

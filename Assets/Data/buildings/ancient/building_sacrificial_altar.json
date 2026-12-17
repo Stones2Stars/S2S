@@ -97,11 +97,13 @@
  "sound": {
   "construct": "AS2D_BUILD_CEREMONIAL_ALTAR"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SACRIFICIAL_ALTAR",
   "civilopedia": "TXT_KEY_BUILDING_SACRIFICIAL_ALTAR_PEDIA",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,
   "mapCategories": [

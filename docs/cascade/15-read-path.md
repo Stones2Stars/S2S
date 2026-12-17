@@ -108,8 +108,8 @@ built beside them. `expectedPlotYields` scales each plots-target deposit by `cit
     essentially never and is read from its sources, not cached behind a staleness protocol. A project granting
     something to every player is NOT world-scope state: it authors the plural TARGET `world.empires`
     ([json.md §3.3](../specs/json.md)) and lands in each PLAYER's package. The handful of `health.world` /
-    `happiness.world` / `tradeRoutes.world` project authorings are mis-scoped data, a curator fix
-    ([recurate on every decision](../../AGENTS.md#git--delivery)).
+    `happiness.world` / `tradeRoutes.world` project authorings are mis-scoped data, fixed in the JSON itself
+    ([the JSON is the authored source](../../AGENTS.md#git--delivery)).
   - **UNIT is RESOLVED VALUES, not a package** — "when the number is put on the unit, no more percentages or
     whatever is involved, the data just IS". The exact set of numbers a unit carries is known, so they are summed
     and stored individually, and they move on a different trigger from everything else: ONLY when a promotion or

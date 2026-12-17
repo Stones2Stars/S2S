@@ -66,22 +66,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_MAMMOTH",
-    "food": {
-     "base": 1000,
-     "random": 1000
-    },
-    "production": {
-     "base": 500,
-     "random": 200
-    },
-    "commerce": {
-     "base": 118,
-     "random": 24
+    "grant": {
+     "food": { "city": { "flat": { "min": 1000, "max": 1999 } } },
+     "production": { "city": { "flat": { "min": 500, "max": 699 } } },
+     "commerce": { "city": { "flat": { "min": 118, "max": 141 } } }
     }
    },
    {
@@ -95,21 +86,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 1000,
-     "random": 1000
-    },
-    "production": {
-     "base": 500,
-     "random": 200
-    },
-    "commerce": {
-     "base": 118,
-     "random": 24
+    "grant": {
+     "food": { "city": { "flat": { "min": 1000, "max": 1999 } } },
+     "production": { "city": { "flat": { "min": 500, "max": 699 } } },
+     "commerce": { "city": { "flat": { "min": 118, "max": 141 } } }
     }
    }
   ]

@@ -9,17 +9,17 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
-    "HAS_POWER",
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
     }
+   ]
+  },
+  "operate": {
+   "all": [
+    "HAS_POWER"
    ]
   }
  },
@@ -91,12 +91,14 @@
  "sound": {
   "construct": "AS2D_BUILD_DEEP_SPACE_RESEARCH"
  },
+ "groups": [
+  "BUILDINGGROUP_DEEP_SPACE_RESEARCH_INSTITUTE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_DEEP_SPACE_RESEARCH_INSTITUTE",
   "civilopedia": "TXT_KEY_BUILDING_DEEP_SPACE_RESEARCH_INSTITUTE_PEDIA",
   "pediaCategory": "nationalWonder",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_DEEP_SPACE_RESEARCH_INSTITUTE",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": 1,
   "mapCategories": [

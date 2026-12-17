@@ -35,6 +35,13 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "trigger": "onConstructed",
+   "enabled": { "type": "BUILDING_ACHIEVEMENT_COMMERCIAL", "scope": "world", "max": 1 },
+   "action": { "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } }
+  }
+ ],
  "ui": {
   "art": {
    "movie": {
@@ -48,13 +55,15 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_ACHIEVEMENT"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ACHIEVEMENT_COMMERCIAL",
   "civilopedia": "TXT_KEY_BUILDING_ACHIEVEMENT_PEDIA",
   "pediaCategory": "nationalWonder",
   "notConstructible": true,
   "worth": 10,
-  "specialBuildingType": "SPECIALBUILDING_ACHIEVEMENT",
   "advisor": "ADVISOR_ECONOMY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

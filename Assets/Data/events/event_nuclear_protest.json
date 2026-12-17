@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_NUCLEAR_PROTEST",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/NuclearProtest.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_EGALITARIAN", { "type": "TAG_DOOM", "scope": "empire", "min": 10 } ] },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NUCLEAR_PROTEST",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_1",
+      "happiness": { "empire": { "cities": { "flat": 5 } } },
+      "destroy": { "empire": { "units": { "enabled": "IS_DOOM" } } }
+     },
+     { "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_2", "happiness": { "city": { "flat": -3 } } },
+     { "text": "TXT_KEY_EVENT_NUCLEAR_PROTEST_3", "grant": { "gold": { "empire": { "flat": -1000 } } } }
+    ]
+   }
+  }
+ ]
+}

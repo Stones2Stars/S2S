@@ -37,8 +37,10 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `HERITAGE_` | a heritage | ✅ `heritages/` |
 | `HURRY_` | a production-rush (hurry) type | ✅ `hurries/` |
 | `IMPROVEMENT_` | a tile improvement | ✅ `improvements/` |
+| `EVENT_` | an event — an entity whose payload is its `triggers` ([triggers.md](triggers.md#an-event--event_namejson)) | ✅ `events/` |
 | `LEADER_` | a leader (leaderhead) | ✅ `leaderheads/` |
 | `OUTCOME_` | a mission / combat-kill outcome (the `CvOutcome` gate + identity + replace-tier tag — [mission-outcome-system.md](../reference/mission-outcome-system.md)) | ✅ `outcomes/` |
+| `PREDICATE_` | a defined predicate — a named condition any condition can use by name ([json.md §3.5](json/03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md#35-predicates--a-systems-runtime-state-query)) | ✅ `predicates/` |
 | `PROCESS_` | a process | ✅ `processes/` |
 | `PROJECT_` | a project | ✅ `projects/` |
 | `PROMOTION_` | a unit promotion | ✅ `promotions/` |
@@ -46,7 +48,7 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `PROPERTY_` | a city property (`PROPERTY_CRIME`, …) | ✅ `properties/` |
 | `RELIGION_` | a religion | ✅ `religions/` |
 | `ROUTE_` | a route | ✅ `routes/` |
-| `SPECIALBUILDING_` | a special-building group (shared cap) | ✅ `specialbuildings/` |
+| `BUILDINGGROUP_` | a building group (an optional set a building belongs to; may carry a cap and tags) | ✅ `buildinggroups/` |
 | `SPECIALIST_` | a specialist | ✅ `specialists/` |
 | `SPECIALUNIT_` | a special-unit group | ✅ `specialunits/` |
 | `TECH_` | a technology | ✅ `techs/` |
@@ -65,9 +67,9 @@ not yet ported (still authored in `Assets/XML`, referenced from JSON by id). Ver
 | `CHARACTERISTIC_` | a plot-substrate characteristic (`CHARACTERISTIC_ACTS_AS_CITY`) | ⚙ runtime-GENERATED (from `characteristics` block keys; carriers: terrain/feature/improvement/route) |
 | `CAPABILITY_` | an empire capability (`CAPABILITY_SET_SCIENCE_RATE`) | ⚙ runtime-GENERATED (from `capabilities` block keys) |
 | `POLICY_` | an empire policy (`POLICY_NO_FOREIGN_TRADE`) | ⚙ runtime-GENERATED (from `policies` block keys) |
+| `CATEGORY_` | an event category (`CATEGORY_DISASTER`) | ⚙ runtime-GENERATED (from an event's `categories` block keys) |
 | `EFFECT_` | a map graphics effect (`EFFECT_BIRDSCATTER`) | ☐ XML only — referenced from a feature's `world.art.effect`. *(NOT `BUILDING_EFFECT_*`, the property pseudo-buildings — those are the `BUILDING_` infotype.)* |
 | `MAPCATEGORY_` | a map category (`MAPCATEGORY_EARTH`) | ☐ XML only — referenced from a building's `requires.build` |
-| `EVENT_` | an event (and its trigger) | ☐ XML only — until the event port (#425) moves events into the engine on the trigger plane |
 | `ART_` | an art define (`ART_DEF_*`, `ART_PEDIA`, …) | ☐ XML only — referenced from `ui` / `world` art blocks |
 
 Paths are relative to `Assets/Data/` (ported) or `Assets/XML/` (not). The legacy XML holds the **complete** id

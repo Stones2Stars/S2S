@@ -46,7 +46,6 @@ void CvPythonPlotLoader::CyPlotPythonInterface1(boost::python::class_<CyPlot>& i
 
 
 		.def("isCity", &CyPlot::isCity, "bool ()")
-		.def("isOccupation", &CyPlot::isOccupation, "bool ()")
 
 		.def("getNumDefenders", &CyPlot::getNumDefenders, "int (int /*PlayerTypes*/ ePlayer)")
 		.def("isVisibleEnemyUnit", &CyPlot::isVisibleEnemyUnit, "bool (int /*PlayerTypes*/ ePlayer)")

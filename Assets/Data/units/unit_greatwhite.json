@@ -67,64 +67,32 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_GREATWHITE",
-     "toCity": true
-    },
-    "food": {
-     "base": 80,
-     "random": 20
-    },
-    "production": {
-     "base": 58,
-     "random": 42
-    },
-    "commerce": {
-     "base": 20,
-     "random": 20
+    "spawns": { "unit": "UNIT_TALESOF_GREATWHITE", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 58, "max": 99 } } },
+     "commerce": { "city": { "flat": { "min": 20, "max": 39 } } }
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_SUBDUE_SEA_LARGE"
-    },
+    "requires": { "outcome": "OUTCOME_SUBDUE_SEA_LARGE" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_SUBDUED_GREATWHITE"
-    },
-    "food": {
-     "base": 80,
-     "random": 20
-    },
-    "production": {
-     "base": 58,
-     "random": 42
-    },
-    "commerce": {
-     "base": 20,
-     "random": 20
+    "spawns": { "unit": "UNIT_SUBDUED_GREATWHITE" },
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 58, "max": 99 } } },
+     "commerce": { "city": { "flat": { "min": 20, "max": 39 } } }
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 80,
-     "random": 20
-    },
-    "production": {
-     "base": 58,
-     "random": 42
-    },
-    "commerce": {
-     "base": 20,
-     "random": 20
+    "grant": {
+     "food": { "city": { "flat": { "min": 80, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 58, "max": 99 } } },
+     "commerce": { "city": { "flat": { "min": 20, "max": 39 } } }
     }
    }
   ]

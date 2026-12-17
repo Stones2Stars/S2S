@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_PASTURE_BUILT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/PastureBuilt.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ANIMAL_HUSBANDRY",
+     { "noneOf": [ "TECH_FEUDALISM" ] },
+     "VICINITY",
+     {
+      "any": [
+       { "HAS_BONUS": "BONUS_COW" },
+       { "HAS_BONUS": "BONUS_PIG" },
+       { "HAS_BONUS": "BONUS_HORSE" },
+       { "HAS_BONUS": "BONUS_SHEEP" },
+       { "HAS_BONUS": "BONUS_LLAMA" },
+       { "HAS_BONUS": "BONUS_CAMEL" },
+       { "HAS_BONUS": "BONUS_DONKEY" }
+      ]
+     }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_PASTURE_BUILT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PASTURE_BUILT",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_PASTURE_BUILT_1", "places": "IMPROVEMENT_PASTURE" } ] }
+  }
+ ]
+}

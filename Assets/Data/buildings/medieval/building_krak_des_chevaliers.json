@@ -24,6 +24,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -33,11 +38,6 @@
      "type": "BONUS_STONE",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
     }
    ]
   }

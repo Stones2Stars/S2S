@@ -1358,9 +1358,6 @@ public:
 	bool canRangeStrikeAt(const CvPlot* pPlot, int iX, int iY) const;
 	bool rangeStrike(int iX, int iY);
 
-	int getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const;
-	bool canApplyEvent(EventTypes eEvent) const;
-	void applyEvent(EventTypes eEvent);
 
 
 	// --- UNIT STATUS (json.md §8; the enum + the model: Engine/CvStatus.h) ---
@@ -1609,10 +1606,8 @@ protected:
 	int m_iKamikazePercent;
 	int m_iBaseCombat100;
 	DirectionTypes m_eFacingDirection;
-	// UnitStatus -> TURNS REMAINING. Dense over the hand-maintained enum, which IS the dictionary while
-	// the key set is fixed and small -- and it serializes under ONE named array tag rather than repeated
-	// per-entry tags. It becomes a real id-keyed map if/when statuses become load-minted STATUS_* infos.
-	int m_aiStatusTurns[NUM_UNIT_STATUSES];
+	// The unit's held statuses (Engine/CvStatus.h), keyed by UnitStatus.
+	CvStatusStore m_statuses;
 
 	bool m_bCanRespawn;
 	bool m_bSurvivor;
@@ -2215,7 +2210,6 @@ public:
 		DECLARE_MAP_FUNCTOR_CONST_2(CvUnit, bool, canUpgrade, UnitTypes, bool);
 
 		DECLARE_MAP_FUNCTOR_CONST_3(CvUnit, bool, canEnterArea, TeamTypes, const CvArea*, bool);
-		DECLARE_MAP_FUNCTOR_CONST_3(CvUnit, int, getTriggerValue, EventTriggerTypes /*eTrigger*/, const CvPlot* /*pPlot*/, bool /*bCheckPlot*/);
 	};
 };
 

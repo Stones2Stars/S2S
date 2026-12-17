@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_COMPULSORY_DEM",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/compulsory_dem.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_PRINTING_PRESS",
+     "!IS_ANARCHY",
+     { "any": [ "CIVIC_FEDERALISM", "CIVIC_DEMOCRACY", "CIVIC_REPUBLIC" ] },
+     { "noneOf": [ { "type": "EVENT_COMPULSORY_DEM", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_COMPULSORY_DEM",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COMPULSORY_DEM",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_1" },
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_2", "grant": { "civics": [ "CIVIC_FEDERALISM" ] } },
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_2", "grant": { "civics": [ "CIVIC_DEMOCRACY" ] } },
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_2", "grant": { "civics": [ "CIVIC_REPUBLIC" ] } },
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_3", "grant": { "civics": [ "CIVIC_TOTALITARIANISM" ] } },
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_3", "grant": { "civics": [ "CIVIC_MONARCHY" ] } },
+     { "text": "TXT_KEY_EVENT_COMPULSORY_DEM_3", "grant": { "civics": [ "CIVIC_DESPOTISM" ] } }
+    ]
+   }
+  }
+ ]
+}

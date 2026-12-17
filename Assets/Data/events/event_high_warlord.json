@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_HIGH_WARLORD",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HighWarlord.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_CASTLE",
+     { "noneOf": [ "TECH_SATELLITES", "TECH_ECOLOGY", "CIVIC_EGALITARIAN", { "type": "EVENT_HIGH_WARLORD", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_CASTLE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_HIGH_WARLORD_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HIGH_WARLORD",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_1", "grant": { "gold": { "empire": { "flat": 500 } } } },
+     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_2", "grant": { "units": [ { "unit": "UNIT_PIKEMAN", "count": 5 } ] } },
+     { "text": "TXT_KEY_EVENT_HIGH_WARLORD_3", "grant": { "specialists": [ "SPECIALIST_GREAT_MILITARY_INSTRUCTOR" ], "gold": { "empire": { "flat": -500 } } } }
+    ]
+   }
+  }
+ ]
+}

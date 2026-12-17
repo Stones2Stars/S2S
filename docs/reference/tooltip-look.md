@@ -478,7 +478,7 @@ finished.
 
 - Obsoletes %s2_TechName  <!-- TXT_KEY_TECHHELP_OBSOLETES -->
 
-## `buildObsoleteSpecialString`
+## `buildObsoleteBuildingGroupString`
 
 - Obsoletes %s1_Name  <!-- TXT_KEY_TECHHELP_OBSOLETES_NO_LINK -->
 
@@ -517,7 +517,7 @@ finished.
 - → `setListHelp`
 - *Leads to  <!-- TXT_KEY_MISC_LEADS_TO -->
 
-## `buildSpecialBuildingString`
+## `buildBuildingGroupString`
 
 - *Can Construct %s1_BldgName  <!-- TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING -->
 - *Any player can Construct %s2_BldgName  <!-- TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING_ANYONE -->
@@ -2520,6 +2520,32 @@ The hideAndSeek rows are the unit's resolved fold.
 - *In addition %s1_txt_key_event_delay_below:  <!-- TXT_KEY_EVENT_DELAY -->
 - *Requires %s2  <!-- TXT_KEY_REQUIRES_LINK -->
 
+## `setEventChoiceHelp`
+
+The hover on a fired event's choice (`WIDGET_CHOOSE_EVENT`); the popup button carries only the choice's own line.
+Everything reads in the context the event fired in.
+
+- → `appendGrantLines` (the grant's lists, under their headings)
+- one entry line per grant amount (`+50<gold>`); a percent of research or food reads as the amount it comes to
+  there (`+120<beaker>`, [json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md))
+- *Start a Golden Age  <!-- TXT_KEY_EVENT_GOLDEN_AGE -->
+- *A source of %s1_bonus is discovered  <!-- TXT_KEY_EVENT_BONUS_GROWTH; _FEATURE_GROWTH and _IMPROVEMENT_GROWTH for the other kinds; an `any` list reads `A / B` -->
+- *Receive %d1 %s2_units  <!-- TXT_KEY_EVENT_BONUS_UNIT -->
+- *%D1<happy> in %s3_city for %d2 [NUM2:turn:turns]  <!-- TXT_KEY_EVENT_TEMP_HAPPY_CITY; _TEMP_HAPPY in all cities -->
+- *%d1 [NUM1:turn:turns] of anger at hurried production in %s2_city  <!-- TXT_KEY_EVENT_HURRY_ANGER_TURNS_CITY; _HURRY_ANGER_TURNS in all cities -->
+- *%d1 [NUM1:turn:turns] of disorder in %s2_city  <!-- TXT_KEY_EVENT_REVOLT_TURNS; _REVOLT_TURNS_ALL in all cities -->
+- *%d1 [NUM1:turn:turns] of anarchy  <!-- TXT_KEY_EVENT_ANARCHY_TURNS -->
+- one entry line per value it leaves (`+2<culture> on Chicken Coop`), and a property's change
+- *Lose the %s1_building  <!-- TXT_KEY_EVENT_REMOVE_BUILDING; _REMOVE_BUILDINGS for a random one -->
+- *%d1 terrain [NUM1:improvement:improvements] destroyed  <!-- TXT_KEY_EVENT_PILLAGE / _PILLAGE_RANGE, around the plot -->
+- *The %s1_feature is cleared  <!-- TXT_KEY_EVENT_FEATURE_REMOVE; _IMPROVEMENT_ / _BONUS_ / _ROUTE_REMOVE; a `random` one names what the plot holds -->
+- *The terrain becomes %s1_terrain  <!-- TXT_KEY_EVENT_TERRAFORM -->
+- *Units nearby take up to %d1%% damage  <!-- TXT_KEY_EVENT_COLLATERAL -->
+- *%d1 fewer [NUM1:turn:turns] of disorder in %s2_city  <!-- TXT_KEY_EVENT_REVOLT_REDUCED -->
+- *%s1 spreads to %s2_city  <!-- TXT_KEY_EVENT_SPREAD_CITY; _SPREAD_CITIES for up to N -->
+- *Gain a %D1 relations boost with %s2_player  <!-- TXT_KEY_EVENT_ATTITUDE_GOOD / _BAD; every empire met: TXT_KEY_EVENT_EVERY_EMPIRE_MET -->
+- an event it fires: *In addition, %d1%% chance for:  <!-- TXT_KEY_EVENT_ADDITIONAL_CHANCE, or TXT_KEY_EVENT_DELAY --> then that event's own lines
+
 ## `setFeatureHelp`
 
 - <name of the thing>
@@ -2693,10 +2719,9 @@ a citizen rather than wasted.
 - Worked by %s1  <!-- TXT_KEY_PLOTHELP_WORKED_BY -->
 - In range of %s1 [ICON_BULLET] not currently worked  <!-- TXT_KEY_PLOTHELP_IN_RANGE_OF -->
 
-⚑ **The yield breakdown's three segments decompose the PACKAGE, so a persisted store needs its own term.** An
-event-granted plot yield is not a deposit and appears in none of nature / improvement / route-other, but it IS
-in the total — so without a line of its own the breakdown reads as an unexplained residual. It shows only on a
-tile that carries one.
+⚑ **The yield breakdown's three segments decompose the PACKAGE, and an event-granted plot yield is inside
+route/other.** The plot's event store applies into that segment, so the second line names how much of it a past
+event left. It shows only on a tile that carries one.
 
 - %s1: %s2 (nature %s3 [ICON_BULLET] improvement %s4 [ICON_BULLET] route/other %s5)  <!-- TXT_KEY_PLOTHELP_YIELD -->
 - [ICON_BULLET] of which %s1 from a past event  <!-- TXT_KEY_PLOTHELP_YIELD_EVENT -->
@@ -2879,7 +2904,7 @@ shared line.
 - → `buildTechTreeString`
 - → `buildObsoleteString`
 - → `buildObsoleteBonusString`
-- → `buildObsoleteSpecialString`
+- → `buildObsoleteBuildingGroupString`
 - → `buildMoveString`
 - → `buildFreeUnitString`
 - → `buildFeatureProductionString`
@@ -2927,7 +2952,7 @@ shared line.
 - → `buildAdjustString`
 - → `buildTerrainTradeString`
 - → `buildRiverTradeString`
-- → `buildSpecialBuildingString`
+- → `buildBuildingGroupString`
 - → `buildBuildingTechSpecialistChangeString`
 - → `buildBuildingTechHappinessChangesString`
 - → `buildBuildingTechHealthChangesString`
@@ -4076,7 +4101,7 @@ so its help is asked without the city.
 - → `parseTradeRouteCityHelp`
 - → `parseEspionageCostHelp`
 - → `parseObsoleteHelp`
-- → `parseObsoleteSpecialHelp`
+- → `parseObsoleteBuildingGroupHelp`
 - → `parseMoveHelp`
 - → `parseFreeUnitHelp`
 - → `parseFeatureProductionHelp`
@@ -4103,7 +4128,7 @@ so its help is asked without the city.
 - → `parseDomainExtraMovesHelp`
 - → `parseAdjustHelp`
 - → `parseTerrainTradeHelp`
-- → `parseSpecialBuildingHelp`
+- → `parseBuildingGroupHelp`
 - → `parseYieldChangeHelp`
 - → `parseBonusRevealHelp`
 - → `parseCivicRevealHelp`
@@ -4232,9 +4257,9 @@ so its help is asked without the city.
 
 - → `buildObsoleteString`
 
-## `parseObsoleteSpecialHelp`
+## `parseObsoleteBuildingGroupHelp`
 
-- → `buildObsoleteSpecialString`
+- → `buildObsoleteBuildingGroupString`
 
 ## `parseOpenBordersHelp`
 
@@ -4298,9 +4323,9 @@ so its help is asked without the city.
 
 - Set %s1_CmrcType Rate to %d2_Value%%  <!-- TXT_KEY_MISC_SET_RATE -->
 
-## `parseSpecialBuildingHelp`
+## `parseBuildingGroupHelp`
 
-- → `buildSpecialBuildingString`
+- → `buildBuildingGroupString`
 
 ## `parseTechEntryHelp`
 

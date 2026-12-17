@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_FUTBOL_WAR_OTHER_3",
+ "triggers": [ { "trigger": "IS_SET_OFF_BY_COUNTERPART", "text": "TXT_KEY_EVENTOTHER_FUTBOL_WAR_3" } ]
+}

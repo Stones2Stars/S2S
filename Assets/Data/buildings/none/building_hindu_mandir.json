@@ -119,12 +119,15 @@
  "sound": {
   "construct": "AS2D_BUILD_HINDU"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HINDU_MANDIR",
   "civilopedia": "TXT_KEY_BUILDING_HINDU_MANDIR_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_HINDUISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

@@ -22,11 +22,7 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
@@ -159,6 +155,9 @@
    "define": "ART_DEF_BUILDING_EU_OXFORD_UNIVERSITY"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_GROUP_ELITE_UNIVERSITIES"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_EU_OXFORD_UNIVERSITY",
   "civilopedia": "TXT_KEY_BUILDING_EU_OXFORD_UNIVERSITY_PEDIA",
@@ -166,7 +165,6 @@
   "worth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_MERCHANT",
-  "specialBuildingType": "SPECIALBUILDING_GROUP_ELITE_UNIVERSITIES",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": 1,
   "mapCategories": [

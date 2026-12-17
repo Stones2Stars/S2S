@@ -35,16 +35,16 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ]
   },
   "operate": {
    "all": [
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
-    },
     {
      "any": [
       {
@@ -115,9 +115,7 @@
    "flat": 2
   }
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "cost": {
   "production": 1038,
   "sizeModifier": 2,

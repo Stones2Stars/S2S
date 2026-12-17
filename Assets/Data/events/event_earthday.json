@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_EARTHDAY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/EarthDayEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_RADIO",
+     "CIVIC_GREEN",
+     { "noneOf": [ { "type": "EVENT_EARTHDAY", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_EARTHDAY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_EARTHDAY",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_EARTHDAY_1",
+      "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } },
+      "health": { "empire": { "cities": { "flat": 1 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

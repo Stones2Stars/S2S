@@ -257,7 +257,7 @@ KEYED = {
     "DomainFreeExperiences":              ("experience",     "empire", "domains",        "flat",    None),
     "DomainProductionModifiers":          ("buildRate",      "empire", "domains",        "percent", None),
     "BuildingProductionModifierTypes":    ("buildRate",      "empire", "buildings",      "percent", None),
-    "SpecialBuildingProductionModifierTypes": ("buildRate", "empire", "specialBuildings","percent", None),
+    "SpecialBuildingProductionModifierTypes": ("buildRate", "empire", "buildingGroups","percent", None),
     "BuildingHappinessModifierTypes":     ("happiness",      "empire", "buildings",      "flat",    None),
     "UnitProductionModifierTypes":        ("buildRate",      "empire", "units",          "percent", None),
     "SpecialUnitProductionModifierTypes": ("buildRate",      "empire", "specialUnits",   "percent", None),

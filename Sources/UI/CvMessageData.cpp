@@ -8,6 +8,7 @@
 #include "AI/CvGameAI.h"
 #include "Defines/CvGlobals.h"
 #include "CvMessageData.h"
+#include "Spine/CvEventSpine.h"     // emitEventSetOff -- a hand-fired event announces itself, the trigger engine applies it
 #include "AI/CvPlayerAI.h"
 #include "Infrastructure/CvPython.h"
 #include "Engine/CvSelectionGroup.h"
@@ -52,7 +53,9 @@ CvMessageData* CvMessageData::createMessage(GameMessageTypes eType)
 	case GAMEMESSAGE_LAUNCH_SPACESHIP:
 		return new CvNetLaunchSpaceship();
 	case GAMEMESSAGE_EVENT_TRIGGERED:
-		return new CvNetEventTriggered();
+		return new CvNetSetOffEvent();
+	case GAMEMESSAGE_EVENT_CHOICE:
+		return new CvNetEventChoice();
 	case GAMEMESSAGE_JOIN_GROUP:
 		return new CvNetJoinGroup();
 	case GAMEMESSAGE_PUSH_MISSION:
@@ -767,39 +770,77 @@ void CvNetLaunchSpaceship::SetFromBuffer(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_eVictory);
 }
 
-CvNetEventTriggered::CvNetEventTriggered(PlayerTypes ePlayer, EventTypes eEvent, int iEventTriggeredId) : CvMessageData(GAMEMESSAGE_EVENT_TRIGGERED),
+CvNetSetOffEvent::CvNetSetOffEvent(PlayerTypes ePlayer, EventTypes eEvent) : CvMessageData(GAMEMESSAGE_EVENT_TRIGGERED),
 	m_ePlayer(ePlayer),
-	m_eEvent(eEvent),
-	m_iEventTriggeredId(iEventTriggeredId)
+	m_eEvent(eEvent)
 {
 }
 
-void CvNetEventTriggered::Debug(char* szAddendum)
+void CvNetSetOffEvent::Debug(char* szAddendum)
 {
-	sprintf(szAddendum, "Non-simultaneous event trigger notification");
+	sprintf(szAddendum, "Event set off by hand");
 }
 
-void CvNetEventTriggered::Execute()
+void CvNetSetOffEvent::Execute()
 {
 	CvSyncedScope syncedScope;
-	if (m_ePlayer != NO_PLAYER)
+	if (m_ePlayer > NO_PLAYER && m_ePlayer < MAX_PLAYERS && GET_PLAYER(m_ePlayer).isAlive()
+	&&  m_eEvent > NO_EVENT && m_eEvent < GC.getNumEventInfos())
 	{
-		GET_PLAYER(m_ePlayer).applyEvent(m_eEvent, m_iEventTriggeredId);
+		emitEventSetOff((int)m_ePlayer, (int)m_eEvent);
 	}
 }
 
-void CvNetEventTriggered::PutInBuffer(FDataStreamBase* pStream)
+void CvNetSetOffEvent::PutInBuffer(FDataStreamBase* pStream)
 {
 	pStream->Write(m_ePlayer);
 	pStream->Write(m_eEvent);
-	pStream->Write(m_iEventTriggeredId);
 }
 
-void CvNetEventTriggered::SetFromBuffer(FDataStreamBase* pStream)
+void CvNetSetOffEvent::SetFromBuffer(FDataStreamBase* pStream)
 {
 	pStream->Read((int*)&m_ePlayer);
 	pStream->Read((int*)&m_eEvent);
-	pStream->Read((int*)&m_iEventTriggeredId);
+}
+
+CvNetEventChoice::CvNetEventChoice(PlayerTypes ePlayer, int iRecord, int iChoice) : CvMessageData(GAMEMESSAGE_EVENT_CHOICE),
+	m_ePlayer(ePlayer),
+	m_iRecord(iRecord),
+	m_iChoice(iChoice)
+{
+}
+
+void CvNetEventChoice::Debug(char* szAddendum)
+{
+	sprintf(szAddendum, "Event choice picked");
+}
+
+void CvNetEventChoice::Execute()
+{
+	CvSyncedScope syncedScope;
+	if (m_ePlayer <= NO_PLAYER || m_ePlayer >= MAX_PLAYERS)
+	{
+		return;
+	}
+	const EventTriggeredData* pRecord = GET_PLAYER(m_ePlayer).getEventTriggered(m_iRecord);
+	if (pRecord != NULL)
+	{
+		emitEventChoiceMade((int)m_ePlayer, (int)pRecord->m_eEvent, m_iRecord, m_iChoice);
+	}
+}
+
+void CvNetEventChoice::PutInBuffer(FDataStreamBase* pStream)
+{
+	pStream->Write(m_ePlayer);
+	pStream->Write(m_iRecord);
+	pStream->Write(m_iChoice);
+}
+
+void CvNetEventChoice::SetFromBuffer(FDataStreamBase* pStream)
+{
+	pStream->Read((int*)&m_ePlayer);
+	pStream->Read(&m_iRecord);
+	pStream->Read(&m_iChoice);
 }
 
 CvNetJoinGroup::CvNetJoinGroup() : CvMessageData(GAMEMESSAGE_JOIN_GROUP), m_ePlayer(NO_PLAYER), m_iUnitID(-1), m_iHeadID(-1)

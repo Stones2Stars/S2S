@@ -17,7 +17,7 @@ leaving a broken handler broken. ⛔ Equally it is not licence to call the curre
 disorder: the point of groundwork is that the later pass stays MECHANICAL, and every unnamed read added meanwhile
 is what stops it being mechanical.
 ⚠ This is a SEQUENCING ruling with a named end state, so ["deferred" is banned](../../../AGENTS.md#design) does
-not reach it — same standing as the golden-age / anarchy carve-out ([state.md](../../specs/state.md)).
+not reach it.
 
 **This is a REBUILD, not an invention.** Python has always fetched through a binding layer and that MECHANISM
 (boost::python) stays. What is wrong is the SHAPE — scattered per-type interfaces, one getter per legacy field, no

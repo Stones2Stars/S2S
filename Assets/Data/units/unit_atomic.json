@@ -1,5 +1,6 @@
 {
  "type": "UNIT_ATOMIC",
+ "disabled": "GAMEOPTION_NO_NUKES",
  "requires": {
   "build": {
    "all": [

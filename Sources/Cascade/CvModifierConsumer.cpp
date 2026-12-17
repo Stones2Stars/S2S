@@ -403,11 +403,11 @@ namespace
 		case SEVT_PLOT_OWNER_ADDED:
 		case SEVT_EMPIRE_CAPITAL_ADDED:
 		case SEVT_EMPIRE_ERA_ADDED:
-		case SEVT_WORLD_NUKES_BANNED_ADDED:
+		case SEVT_EMPIRE_POLICY_ADDED:
 		case SEVT_EMPIRE_TECH_ADDED:
 		case SEVT_EMPIRE_TRAIT_ADDED:
 		case SEVT_EMPIRE_HERITAGE_ADDED:
-		case SEVT_EMPIRE_GOLDEN_AGE_ADDED:
+		case SEVT_EMPIRE_STATUS_ADDED:
 		case SEVT_EMPIRE_HANDICAP_ADDED:
 		case SEVT_EMPIRE_STATE_RELIGION_ADDED: return 1;
 
@@ -429,11 +429,11 @@ namespace
 		case SEVT_PLOT_OWNER_REMOVED:
 		case SEVT_EMPIRE_CAPITAL_REMOVED:
 		case SEVT_EMPIRE_ERA_REMOVED:
-		case SEVT_WORLD_NUKES_BANNED_REMOVED:
+		case SEVT_EMPIRE_POLICY_REMOVED:
 		case SEVT_EMPIRE_TECH_REMOVED:
 		case SEVT_EMPIRE_TRAIT_REMOVED:
 		case SEVT_EMPIRE_HERITAGE_REMOVED:
-		case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:
+		case SEVT_EMPIRE_STATUS_REMOVED:
 		case SEVT_EMPIRE_HANDICAP_REMOVED:
 		case SEVT_EMPIRE_STATE_RELIGION_REMOVED: return -1;
 
@@ -815,7 +815,7 @@ namespace
 					iSpeedPercent, iEraPercent, kPlayer.getGrowthThreshold(pCity->getPopulation()),
 					pCity->foodConsumption(), pCity->getFoodConsumedPerPopulation(), pCity->foodDifference(),
 					GC.getDefineINT("BASE_CITY_GROWTH_THRESHOLD"), GC.getDefineINT("CITY_GROWTH_MULTIPLIER"),
-					kPlayer.isNormalAI() ? 1 : 0, kPlayer.isGoldenAge() ? 1 : 0);
+					kPlayer.isNormalAI() ? 1 : 0, kPlayer.hasStatus(PLAYERSTATUS_GOLDEN_AGE) ? 1 : 0);
 				// ⚑ The RATE beside the threshold, decomposed. The two numbers a city grows on are what it NEEDS
 				// and what it MAKES; the census carried only the first, so a food deficit could be attributed to
 				// the threshold and never to a term of the rate.
@@ -2335,6 +2335,33 @@ namespace
 				}
 				break;
 			}
+			// A SIZED city status is a deposit (docs/specs/state.md): its size folds into the city's flat package in
+			// its family while it holds -- applied as it starts, withdrawn as it ends. A wellbeing size below zero
+			// routes to the opposing channel, as every wellbeing deposit does at fill.
+			case SEVT_CITY_STATUS_ADDED:
+			case SEVT_CITY_STATUS_REMOVED:
+			{
+				const CvCity* pCity = mc_city(pPlayer, kEvent.iSrcLoc);
+				if (pCity == NULL || kEvent.iA == 0 || kEvent.iType < 0 || kEvent.iType >= NUM_CITY_STATUSES
+				|| CITY_STATUS_FAMILIES[kEvent.iType] == MODFAM_NONE)
+				{
+					break;
+				}
+				int iChannel = CascadeChannelRegistry::channelLookup(CITY_STATUS_FAMILIES[kEvent.iType], (int)CHANNEL_AMOUNT, -1);
+				int64_t iValue = 100 * (int64_t)kEvent.iA;
+				const int iTwin = CascadeChannelRegistry::wellbeingTwin(iChannel);
+				if (iValue < 0 && iTwin >= 0)
+				{
+					iChannel = iTwin;
+					iValue = -iValue;
+				}
+				if (iChannel >= 0)
+				{
+					pCity->getBuildingYields().applyFlat(iChannel,
+						kEvent.iEventId == SEVT_CITY_STATUS_ADDED ? iValue : -iValue);
+				}
+				break;
+			}
 			// The PRESENCE happenings -- re-resolve everything CONDITIONED on holding this building. Both
 			// directions do the same work here and that is not the fact being non-specific: a condition atom
 			// naming the building is re-resolved against CURRENT state either way, so the direction is genuinely
@@ -2551,6 +2578,21 @@ namespace
 			case SEVT_PLOT_CITY_REMOVED:
 			{
 				mc_refreshCityPlotYields(mc_plot(kEvent.iSrcLoc));
+				break;
+			}
+			// A plot owns its own output: the yield an event left on it is a part of its own package, so the
+			// worked-plot base of whichever city works it carries it like any other plot output (cascade §03).
+			case SEVT_PLOT_EVENT_YIELD_ADDED:
+			case SEVT_PLOT_EVENT_YIELD_REMOVED:
+			{
+				const CvPlot* pPlot = mc_plot(kEvent.iSrcLoc);
+				const int iChannel = CascadeChannelRegistry::channelLookup(infoYieldFamily(kEvent.iType), (int)CHANNEL_AMOUNT, -1);
+				if (pPlot != NULL && iChannel >= 0)
+				{
+					const int64_t iAmount = 100 * (int64_t)kEvent.iA;
+					foldPlotSegment(*pPlot, CvCascadePackage<CvPlot>::PLOTSEG_REST, iChannel,
+						kEvent.iEventId == SEVT_PLOT_EVENT_YIELD_ADDED ? iAmount : -iAmount);
+				}
 				break;
 			}
 			case SEVT_PLOT_IMPROVEMENT_ADDED:
@@ -2969,9 +3011,13 @@ namespace
 			// PlotContext consumes that city fact for exactly this reason (pc_cityAxisFor) and announces the
 			// crossing, and the predicate route above then binds the plot AND the city standing on it, which is
 			// the same reach this case had. Applying it here as well would double the crossing.
-			case SEVT_EMPIRE_GOLDEN_AGE_ADDED:
-			case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:
+			case SEVT_EMPIRE_STATUS_ADDED:
+			case SEVT_EMPIRE_STATUS_REMOVED:
 			{
+				if (kEvent.iType != PLAYERSTATUS_GOLDEN_AGE)
+				{
+					break;
+				}
 				mc_applyGated(DepositIndex::gatedByPredicate(CASC_PRED_IS_GOLDEN_AGE), mc_sourceDirection(kEvent), MMKernel::PER_SCALE_APPLIED,
 					pPlayer, NULL, NULL);
 				// the golden-age member-mirror (the ledgered engine carve-out) applies at the receiver
@@ -3100,10 +3146,9 @@ namespace
 				}
 				break;
 			}
-			// ⚠ The WORLD ban, not the empire's own nuke capability: CASC_PRED_NO_NUKES is the world verdict
-			// ([json.md] §3.5), so the ban ARRIVING is the predicate becoming true.
-			case SEVT_WORLD_NUKES_BANNED_ADDED:
-			case SEVT_WORLD_NUKES_BANNED_REMOVED:
+			// NO_NUKES is the empire's noNukes policy (json §3.5); a policy set on the player moves it
+			case SEVT_EMPIRE_POLICY_ADDED:
+			case SEVT_EMPIRE_POLICY_REMOVED:
 			{
 				mc_applyGated(DepositIndex::gatedByPredicate(CASC_PRED_NO_NUKES), mc_sourceDirection(kEvent), MMKernel::PER_SCALE_APPLIED,
 					pPlayer, NULL, NULL);

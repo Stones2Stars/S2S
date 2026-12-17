@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_BLIZZARD_PAVED_ROAD",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BlizzardEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "terrain": [ "TERRAIN_TAIGA", "TERRAIN_TUNDRA", "TERRAIN_ICE" ] },
+     { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+     { "noneOf": [ "TECH_WEATHER_CONTROL" ] }
+    ]
+   },
+   "weight": 30,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_BLIZZARD_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_BLIZZARD_2" }
+   ],
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_BLIZZARD_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_BLIZZARD_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BLIZZARD_1", "destroy": { "route": "ROUTE_PAVED_ROAD" } },
+     { "text": "TXT_KEY_EVENT_BLIZZARD_2", "grant": { "gold": { "empire": { "flat": -30 } } } }
+    ]
+   }
+  }
+ ]
+}

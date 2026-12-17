@@ -445,7 +445,6 @@ class CityHappiness(AbstractCityTestAlert):
 
 	def init(self):
 		AbstractCityAlert.init(self)
-		self.kiTempHappy = GC.getDefineINT("TEMP_HAPPY")
 
 	def _passesTest(self, cityId):
 		# angryPopulation is a FINAL-STATE calculation over the channels, not a channel of its own
@@ -478,7 +477,7 @@ class CityHappiness(AbstractCityTestAlert):
 		if iUnhappy > 0 and aCountdowns[CityCountdownKind.COUNTDOWN_ESPIONAGE_HAPPINESS] > 0:
 			iUnhappy -= 1
 		if iHappy > 0 and aCountdowns[CityCountdownKind.COUNTDOWN_HAPPINESS] == 1:
-			iHappy -= self.kiTempHappy
+			iHappy -= GC.getPlayer(cityId[0]).getCity(cityId[1]).getStatusSize(CityStatus.CITYSTATUS_HAPPINESS, False)
 		if iHappy < 0:
 			iHappy = 0
 		if iUnhappy < 0:
@@ -559,10 +558,10 @@ class CityOccupation(AbstractCityTestAlert):
 		AbstractCityTestAlert.__init__(self, eventManager)
 
 	def _passesTest(self, cityId):
-		return GC.getPlayer(cityId[0]).getCity(cityId[1]).isOccupation()
+		return GC.getPlayer(cityId[0]).getCity(cityId[1]).hasStatus(CityStatus.CITYSTATUS_UNREST)
 
 	def _willPassTest(self, cityId):
-		if not GC.getPlayer(cityId[0]).getCity(cityId[1]).isOccupation():
+		if not GC.getPlayer(cityId[0]).getCity(cityId[1]).hasStatus(CityStatus.CITYSTATUS_UNREST):
 			return False
 		return GC.getPlayer(cityId[0]).getCity(cityId[1]).getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION] > 1
 

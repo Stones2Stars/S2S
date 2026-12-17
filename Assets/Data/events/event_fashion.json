@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_FASHION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Fashion.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_FACTORY_CLOTHING",
+     { "type": "BUILDING_FACTORY_CLOTHING", "scope": "world", "min": 1 },
+     "TECH_RADIO",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_SILK_FARM" ] },
+     { "HAS_BONUS": "BONUS_SILK" },
+     {
+      "any": [
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_FASHION", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_FACTORY_CLOTHING", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FASHION_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FASHION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TRIGGER_FASHION_1", "grant": { "gold": { "empire": { "flat": { "min": 900, "max": 5400 } } } } }
+    ]
+   }
+  }
+ ]
+}

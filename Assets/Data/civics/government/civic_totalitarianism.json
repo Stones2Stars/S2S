@@ -219,9 +219,7 @@
    }
   }
  },
- "grants": {
-  "revolution": -200
- },
+ "grants": { "revolution": { "empire": { "flat": -200 } } },
  "ai": {
   "flavours": [
    {

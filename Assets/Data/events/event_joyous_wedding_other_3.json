@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_JOYOUS_WEDDING_OTHER_3",
+ "triggers": [
+  {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
+   "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_OTHER_3"
+  }
+ ]
+}

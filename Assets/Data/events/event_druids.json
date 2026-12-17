@@ -1,0 +1,38 @@
+{
+ "type": "EVENT_DRUIDS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_STONEHENGE",
+     "PREDICATE_MET_AT_PEACE",
+     { "noneOf": [ { "type": "EVENT_DRUIDS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_DRUIDS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DRUIDS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_DRUIDS_1",
+      "culture": { "city": { "buildings": { "BUILDING_STONEHENGE": { "flat": 5 } } } },
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_DRUIDS_ATTITUDE_1" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_DRUIDS_2",
+      "grant": { "specialists": [ "SPECIALIST_PRIEST" ] },
+      "attitude": { "value": -2, "duration": 50, "reason": "TXT_KEY_EVENT_DRUIDS_ATTITUDE_2" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_DRUIDS_3",
+      "grant": { "gold": { "empire": { "flat": 1500 } } },
+      "attitude": { "value": -4, "duration": 50, "reason": "TXT_KEY_EVENT_DRUIDS_ATTITUDE_3" }
+     },
+     { "text": "TXT_KEY_EVENT_DRUIDS_4", "gold": { "city": { "buildings": { "BUILDING_STONEHENGE": { "flat": 3 } } } } }
+    ]
+   }
+  }
+ ]
+}

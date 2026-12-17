@@ -37,13 +37,15 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_NANO"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CULTURE_NANOPUNK",
   "civilopedia": "TXT_KEY_BUILDING_CULTURE_NANOPUNK_PEDIA",
   "pediaCategory": "greatWonder",
   "noInstanceLimit": true,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_NANO",
   "advisor": "ADVISOR_CULTURE",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

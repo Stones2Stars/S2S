@@ -91,6 +91,9 @@
  "sound": {
   "construct": "AS2D_BUILD_MORMON"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_MORMAN_SHRINE",
   "civilopedia": "TXT_KEY_BUILDING_MORMAN_SHRINE_PEDIA",

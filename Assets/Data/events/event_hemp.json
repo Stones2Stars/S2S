@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_HEMP",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "terrain": [ "TERRAIN_LUSH", "TERRAIN_GRASSLAND", "TERRAIN_PLAINS", "TERRAIN_SCRUB" ] } ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_HEMP_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HEMP",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HEMP_1", "places": "BONUS_HEMP" }
+    ]
+   }
+  }
+ ]
+}

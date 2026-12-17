@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_TARPIT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/tarpit.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_TAR_PIT" ] } ] },
+   "weight": 200,
+   "text": "TXT_KEY_EVENT_TARPIT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TARPIT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TARPIT_1", "destroy": "self" },
+     { "text": "TXT_KEY_EVENT_TARPIT_2", "enabled": "TECH_EXPLORATION", "grant": { "status": { "paralyze": 1 } } }
+    ]
+   }
+  }
+ ]
+}

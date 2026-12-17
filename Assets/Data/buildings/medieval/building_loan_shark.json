@@ -48,11 +48,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_CUTTHROAT"
-     ]
-    }
+    "spawns": { "unit": "UNIT_CUTTHROAT", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

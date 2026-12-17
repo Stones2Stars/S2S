@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_FOREST_BURNED",
+ "triggers": [ { "text": "TXT_KEY_EVENT_WILDFIRE_3", "action": { "destroy": { "improvement": "random" }, "places": "FEATURE_FOREST_BURNT" } } ]
+}

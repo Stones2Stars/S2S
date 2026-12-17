@@ -33,6 +33,13 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "trigger": "onConstructed",
+   "enabled": { "type": "BUILDING_ACHIEVEMENT_CULTURAL", "scope": "world", "max": 1 },
+   "action": { "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } }
+  }
+ ],
  "ui": {
   "art": {
    "movie": {
@@ -46,12 +53,14 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_ACHIEVEMENT"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ACHIEVEMENT_CULTURAL",
   "civilopedia": "TXT_KEY_BUILDING_ACHIEVEMENT_PEDIA",
   "pediaCategory": "nationalWonder",
   "notConstructible": true,
-  "specialBuildingType": "SPECIALBUILDING_ACHIEVEMENT",
   "advisor": "ADVISOR_CULTURE",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

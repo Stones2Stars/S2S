@@ -1,0 +1,63 @@
+{
+ "type": "EVENT_GUNS_BUTTER",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/GunsButter.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_FLINTLOCK",
+     { "noneOf": [ "GAMEOPTION_COMBAT_SIZE_MATTERS", "TECH_RAILROAD", { "type": "EVENT_GUNS_BUTTER", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_GUNS_BUTTER_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_GUNS_BUTTER_1",
+      "quest": {
+       "success": {
+        "trigger": { "type": "UNIT_MUSKETMAN", "scope": "empire", "min": { "value": 9, "per": "WORLD_SIZE_MULTIPLIER" } },
+        "text": "TXT_KEY_EVENT_TRIGGER_GUNS_BUTTER_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_GUNS_BUTTER_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_GUNS_BUTTER_DONE_1",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": {
+               "promote": {
+                "promotions": [ { "promotion": "PROMOTION_PINCH", "enabled": "UNIT_MUSKETMAN" } ],
+                "units": "present"
+               }
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_GUNS_BUTTER_DONE_2",
+           "enabled": "CIVIC_VASSALAGE",
+           "grant": { "gold": { "empire": { "flat": 2000 } } },
+           "hurryAnger": { "city": { "duration": 50 } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_GUNS_BUTTER_DONE_3",
+           "enabled": { "type": "BUILDING_TAJ_MAHAL", "scope": "empire", "min": 1 },
+           "grant": { "goldenAge": true }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_RAILROAD", "text": "TXT_KEY_EVENT_FAIL_GUNS_BUTTER" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

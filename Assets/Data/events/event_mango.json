@@ -1,0 +1,13 @@
+{
+ "type": "EVENT_MANGO",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE" ] } ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_MANGO_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MANGO",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_MANGO_1", "places": "BONUS_MANGO" } ] }
+  }
+ ]
+}

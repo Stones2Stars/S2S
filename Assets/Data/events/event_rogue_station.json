@@ -1,0 +1,49 @@
+{
+ "type": "EVENT_ROGUE_STATION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/RogueStation.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_PLANNED",
+     "BUILDING_BROADCAST_TOWER",
+     "TECH_ASSEMBLY_LINE",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_ROGUE_STATION",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 5,
+    "per": {
+     "type": "BUILDING_BROADCAST_TOWER",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_ROGUE_STATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ROGUE_STATION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_ROGUE_STATION_1",
+      "grant": { "espionage": { "empire": { "flat": -400 } } },
+      "destroy": { "building": "BUILDING_BROADCAST_TOWER" }
+     },
+     { "text": "TXT_KEY_EVENT_ROGUE_STATION_2", "hurryAnger": { "city": { "duration": 80 } } },
+     {
+      "text": "TXT_KEY_EVENT_ROGUE_STATION_3",
+      "production": { "empire": { "buildings": { "BUILDING_FACTORY": { "flat": 2 } } } },
+      "hurryAnger": { "empire": { "cities": { "duration": 150 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

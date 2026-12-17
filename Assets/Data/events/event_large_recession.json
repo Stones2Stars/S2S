@@ -1,0 +1,42 @@
+{
+ "type": "EVENT_LARGE_RECESSION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/LargeRecession.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_FREE_MARKET",
+     "TECH_CORPORATION",
+     {
+      "type": "TREASURY",
+      "scope": "empire",
+      "min": 100
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_LARGE_RECESSION",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_LARGE_RECESSION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LARGE_RECESSION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LARGE_RECESSION_1", "inflation": { "empire": { "percent": 15 } } },
+     {
+      "text": "TXT_KEY_EVENT_LARGE_RECESSION_2",
+      "grant": { "gold": { "empire": { "flat": -12500 } } },
+      "inflation": { "empire": { "percent": 1 } }
+     }
+    ]
+   }
+  }
+ ]
+}

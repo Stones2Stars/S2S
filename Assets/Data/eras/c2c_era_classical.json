@@ -51,11 +51,11 @@
   }
  },
  "grants": {
-  "startingUnitMultiplier": 1,
-  "startingDefenseUnits": 1,
-  "startingWorkerUnits": 1,
-  "startingExploreUnits": 1,
-  "startingGold": 100
+  "startingUnitMultiplier": { "empire": { "flat": 1 } },
+  "startingDefenseUnits": { "empire": { "flat": 1 } },
+  "startingWorkerUnits": { "empire": { "flat": 1 } },
+  "startingExploreUnits": { "empire": { "flat": 1 } },
+  "startingGold": { "empire": { "flat": 100 } }
  },
  "ui": {
   "art": {

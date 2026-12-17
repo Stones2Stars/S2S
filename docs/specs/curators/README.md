@@ -9,13 +9,12 @@
 > data IS); this area is **how the data got there** (transient). It is **dropped when the migration completes** — do
 > NOT fold it into the durable JSON spec.
 >
-> ⛔ **THE CURATOR IS BEING GOT RID OF, BECAUSE THE XML DOES NOT STAY.** The legacy XML is curator INPUT and
-> nothing else; when it goes, the curator has no input and stops existing. ⇒ **`Assets/Data/**` then becomes the
-> AUTHORED SOURCE rather than a derived artifact**, and the `_additions/` overlay dissolves into it — an addition
-> is only an overlay because something downstream regenerates over it. ⛔ So do not build NEW dependence on the
-> curator, and do not treat "the curator does it" as an answer to where data should live. ⚠ Until the XML is
-> actually gone the current rules bind exactly as written: `Assets/Data/**` is DERIVED and never hand-edited, and
-> gameplay data authors in `_additions/`.
+> ⛔ **THE CURATOR IS NO LONGER LIVE ([AGENTS.md](../../../AGENTS.md#git--delivery)).** `Assets/Data/**` is the
+> AUTHORED SOURCE and is edited directly. The curator still runs, but a run rewrites the JSON from the legacy XML and
+> so OVERWRITES every manual edit made to it since — and the JSON has been edited by hand. Nothing relies on it, and
+> "the curator does it" is never an answer to where data lives. This area records how the data was converted.
+> ⚠ The `_additions/` overlay is merged in only by a curator run, so an edit made there alone never reaches the
+> game; a data change lands in `Assets/Data/<type>/`.
 >
 > ⚖ **ONE FILE IN THIS FOLDER IS THE EXCEPTION: `fixed-point-and-scales.md` does NOT drop.** It is the permanent
 > home of the ×100 fixed-point model and the curator-owns-descale rule — the ×100 scale MODEL and its per-field
@@ -40,16 +39,16 @@ curator's docstring + body. To read the map for an entity, **read its curator.**
 
 ## Post-curation additions (`curate_additions.py`) — the hand-authored layer
 
-> **Entity curation is complete, so new GAMEPLAY data no longer goes in the legacy XML
-> (curator input) — it is a POST-CURATION ADDITION.** Additions author in `Assets/Data/_additions/<type>.json`
-> (an entity id → a partial object) and `curate_additions.py` DEEP-MERGES them into the curated
-> `Assets/Data/<type>/**` JSON as the **final offline step** (dicts recurse; leaves/lists override). It matches the
+> **This is how a curator run applies the additions; new gameplay data is edited into `Assets/Data/<type>/`
+> directly (above).** An addition is `Assets/Data/_additions/<type>.json` (an entity id → a partial object), and
+> `curate_additions.py` DEEP-MERGES it into the curated `Assets/Data/<type>/**` JSON as the **final offline step**
+> of a run (dicts recurse; leaves/lists override). It matches the
 > curators' exact `indent=1` serialization, so an addition is a minimal additive diff, never a reformat.
 >
 > **The GAME never knows curation OR additions exist** (the c++ should not know or care that the json is
 > now different from xml; the game does not, and should not know that there is such a thing as curation) — the
 > whole Python pipeline (curators + additions re-apply) is a **separate offline entity** that merely PRODUCES the
-> `Assets/Data` JSON the engine loads. The `_additions` files are the reviewable/revertible source layer.
+> `Assets/Data` JSON the engine loads.
 >
 > **⚖ THE RE-APPLY IS PART OF THE WRITE — there is no step to remember (it probably should be part of
 > core loop).** A per-entity `--write` CLEARS its folder before rewriting, so running one curator alone used to

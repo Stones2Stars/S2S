@@ -109,12 +109,14 @@
    "define": "ART_DEF_BUILDING_JAIN_TEMPLE"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_JAIN_TEMPLE",
   "civilopedia": "TXT_KEY_BUILDING_JAIN_TEMPLE_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "religion": "RELIGION_JAINISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

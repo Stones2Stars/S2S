@@ -1,0 +1,38 @@
+{
+ "type": "EVENT_MOTHER_LODE_SILVER",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SilverOreEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_HYDRAULIC_MINING",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_MINE", "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_MODERN_MINE" ] },
+     { "HAS_BONUS": "BONUS_SILVER_ORE" },
+     {
+      "any": [
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     }
+    ]
+   },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_MOTHER_LODE_SILVER_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MOTHER_LODE_SILVER",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_MOTHER_LODE_1", "grant": { "gold": { "empire": { "flat": { "min": 200, "max": 600 } } } } },
+     { "text": "TXT_KEY_EVENT_MOTHER_LODE_2", "grant": { "gold": { "empire": { "flat": -100 } } }, "fires": { "value": "EVENT_MOTHER_LODE_3", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

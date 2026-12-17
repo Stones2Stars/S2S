@@ -118,12 +118,15 @@
    "define": "ART_DEF_BUILDING_SIKH_CATHEDRAL"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SIKH_CATHEDRAL",
   "civilopedia": "TXT_KEY_BUILDING_SIKH_CATHEDRAL_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_SIKHISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

@@ -644,19 +644,24 @@ void CyPlayer::changeEspionageSpendingWeightAgainstTeam(int /*TeamTypes*/ eIndex
 	m_pPlayer->changeEspionageSpendingWeightAgainstTeam((TeamTypes) eIndex, iChange);
 }
 
-int CyPlayer::getGoldenAgeTurns() const
+int CyPlayer::getStatus(int /*PlayerStatus*/ eStatus) const
 {
-	return m_pPlayer->getGoldenAgeTurns();
+	return m_pPlayer->getStatus((PlayerStatus)eStatus);
+}
+
+bool CyPlayer::hasStatus(int /*PlayerStatus*/ eStatus) const
+{
+	return m_pPlayer->hasStatus((PlayerStatus)eStatus);
+}
+
+void CyPlayer::changeStatus(int /*PlayerStatus*/ eStatus, int iChange)
+{
+	m_pPlayer->changeStatus((PlayerStatus)eStatus, iChange);
 }
 
 int CyPlayer::getGoldenAgeLength() const
 {
 	return m_pPlayer->getGoldenAgeLength();
-}
-
-bool CyPlayer::isGoldenAge() const
-{
-	return m_pPlayer->isGoldenAge();
 }
 
 void CyPlayer::changeGoldenAgeTurns(int iChange)
@@ -667,16 +672,6 @@ void CyPlayer::changeGoldenAgeTurns(int iChange)
 void CyPlayer::changeNumUnitGoldenAges(int iChange)
 {
 	m_pPlayer->changeNumUnitGoldenAges(iChange);
-}
-
-int CyPlayer::getAnarchyTurns() const
-{
-	return m_pPlayer->getAnarchyTurns();
-}
-
-bool CyPlayer::isAnarchy() const
-{
-	return m_pPlayer->isAnarchy();
 }
 
 void CyPlayer::changeAnarchyTurns(int iChange)
@@ -773,16 +768,6 @@ int CyPlayer::getWarWearinessPercentAnger() const
 int CyPlayer::getTradeRoutes() const
 {
 	return m_pPlayer->getTradeRoutes();
-}
-
-int CyPlayer::getRevolutionTimer() const
-{
-	return m_pPlayer->getRevolutionTimer();
-}
-
-void CyPlayer::changeRevolutionTimer(int addTime)
-{
-	m_pPlayer->changeRevolutionTimer(addTime);
 }
 
 bool CyPlayer::isStateReligion() const
@@ -1229,6 +1214,11 @@ int CyPlayer::getUnitCount(int /*UnitTypes*/ eIndex) const
 	return eIndex >= 0 ? m_pPlayer->getUnitCount((UnitTypes) eIndex) : 0;
 }
 
+int CyPlayer::getEventOccurrences(int /*EventTypes*/ eEvent) const
+{
+	return eEvent >= 0 ? m_pPlayer->getEventOccurrences((EventTypes)eEvent) : 0;
+}
+
 bool CyPlayer::isUnitMaxedOut(int /*UnitTypes*/ eIndex, int iExtra) const
 {
 	return eIndex >= 0 ? m_pPlayer->isUnitMaxedOut((UnitTypes) eIndex, iExtra) : true;
@@ -1652,31 +1642,6 @@ python::list CyPlayer::groups() const
 int CyPlayer::getNumSelectionGroups() const
 {
 	return m_pPlayer->getNumSelectionGroups();
-}
-
-void CyPlayer::trigger(/*EventTriggerTypes*/int eEventTrigger)
-{
-	m_pPlayer->trigger((EventTriggerTypes)eEventTrigger);
-}
-
-const EventTriggeredData* CyPlayer::getEventOccured(int /*EventTypes*/ eEvent) const
-{
-	return m_pPlayer->getEventOccured((EventTypes)eEvent);
-}
-
-void CyPlayer::resetEventOccured(int /*EventTypes*/ eEvent)
-{
-	m_pPlayer->resetEventOccured((EventTypes)eEvent);
-}
-
-EventTriggeredData* CyPlayer::getEventTriggered(int iID) const
-{
-	return m_pPlayer->getEventTriggered(iID);
-}
-
-EventTriggeredData* CyPlayer::initTriggeredData(int /*EventTriggerTypes*/ eEventTrigger, bool bFire, int iCityId, int iPlotX, int iPlotY, int /*PlayerTypes*/ eOtherPlayer, int iOtherPlayerCityId, int /*ReligionTypes*/ eReligion, int /*CorporationTypes*/ eCorporation, int iUnitId, int /*BuildingTypes*/ eBuilding)
-{
-	return m_pPlayer->initTriggeredData((EventTriggerTypes)eEventTrigger, bFire, iCityId, iPlotX, iPlotY, (PlayerTypes)eOtherPlayer, iOtherPlayerCityId, (ReligionTypes)eReligion, (CorporationTypes)eCorporation, iUnitId, (BuildingTypes)eBuilding);
 }
 
 void CyPlayer::AI_updateFoundValues(bool bStartingLoc)

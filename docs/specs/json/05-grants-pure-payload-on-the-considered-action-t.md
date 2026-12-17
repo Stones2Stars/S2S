@@ -29,7 +29,7 @@
 >     "action": { "destroy": { "building": "random" } } },              // WHAT IT DOES if successful
 >   { "trigger": "onTurn",
 >     "chance": { "value": 5, "per": { "type": "PROPERTY_CRIME", "scope": "city" } },
->     "action": { "grant": { "units": ["UNIT_PROPERTY_CRIMINAL"] } } }
+>     "action": { "spawns": { "unit": "UNIT_PROPERTY_CRIMINAL", "unitAI": "UNITAI_BARB_CRIMINAL" } } }
 > ]
 > ```
 >
@@ -40,16 +40,66 @@
 >   `on*` happening may be ANOTHER entity's moment in scope (a building acting `onCreation` of a unit in its
 >   city; a trait acting `onFound` of each new city) — that is exactly what distinguishes a trigger from a
 >   grant (the source's OWN considered action, implicit, never written).
+>   ⚖ **`onConstructed` is a building's OWN arrival, for an effect beyond what a grant hands over.** On a building it
+>   fires when that building arrives in a city — built, granted or placed, which are one arrival — and never for
+>   another building, with the entry's `enabled` and `chance` asked like any trigger's. It is withheld wherever the
+>   first-build's provisions are (a conquest, a load, WorldBuilder). The worked case is an achievement:
+>   `{ "trigger": "onConstructed", "enabled": { "type": "BUILDING_ACHIEVEMENT_X", "scope": "world", "max": 1 },
+>   "action": { "happiness": { "empire": { "cities": { "duration": 10, "flat": 1 } } } } }`.
 > - **`chance`** — the odds, always here on the trigger, never inside a payload; scalable by the §3.7 `per`. A
 >   `chance` carrying ONLY a `per` (no `value`) means the scaled count IS the odds — the roll is
->   per-count-derived (the property-spawn shape the data authors).
+>   per-count-derived (the property-spawn shape the data authors). Odds that change with the game's state are a list
+>   of §3.9 entries, summed where their conditions hold: an `ERA` band per era (§6) is
+>   `"chance": [ { "value": 8.33, "enabled": { "type": "ERA", "max": 1 } }, … ]`. An event authors **`weight`** in
+>   its place, its share of its categories' picks ([triggers.md](../triggers.md#an-event--event_namejson)).
 > - **`action`** — an OPEN verb registry: **`destroy`** · **`grant`** (the §5 payload vocabulary nested whole) ·
->   `spawn` / `place` / `promote` / property deltas / anything else the data needs — one verb vocabulary shared
->   with the §8 outcome plane (the outcome verb `triggers` renames to **`fires`** to clear this section's name).
+>   `promote` / `heal` / property deltas / **`attitude`** (`"attitude": { "value": -1, "duration": 50, "reason":
+>   <text key> }` changes the attitude between the carrier and its counterpart
+>   ([§3.5](03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)), both ways, for `duration` turns, each
+>   change a record its holder keeps -- the amount, the turns left and the reason -- never folded into the AI's
+>   memory counts;
+>   `"mutual": false` changes only the counterpart's attitude toward the carrier; the reason is the text the
+>   diplomacy list shows; addressed to the plural target `{ "world": { "empires": { … } } }`, it changes the
+>   attitude with each empire its `enabled` holds for, asked of that empire (the target is the empire in context
+>   and the carrier its counterpart, [§3.5](03-the-shared-vocabulary/05-predicates-a-systems-runtime-state.md)) ([§6.1](07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on))) / **`war`** (`"war": true` — the carrier declares war on its counterpart; it can land only
+>   where that declaration is allowed) / **`forcePeace`** (`"forcePeace": true` — the carrier and its counterpart
+>   make peace, the vote effect's own name; it can land only where that peace is allowed) /
+>   **`spread`** (`"spread": { "religion": 100 }` — the unit's [§9 `spread`](10-auxiliary-bespoke-sections.md) block
+>   as an action: the religion or corporation in context spreads into the city with that strength, as a missionary
+>   spreads it; a keyed `{ "RELIGION_X": 100 }` names one, and a plural target spreads it into several cities,
+>   `{ "empire": { "cities": { "value": 100, "max": 3 } } }`) / **`purge`** (`"purge": "religion"` or
+>   `"purge": "corporation"` — the inquisition as an action, the opposite of `spread`: the city loses every religion
+>   but the owner's state religion, or every corporation, with the buildings that require them, at the
+>   inquisition's odds; a holy city lowers them for a religion as a headquarters does for a corporation, because
+>   religions and corporations leave a city the same way -- a removed holy city moves to the player with most of
+>   that religion, while a headquarters keeps its own corporation, having nowhere to move to; a keyed `"RELIGION_X"` or `"CORPORATION_X"` names one) /
+>   **`fires`** (sets off another trigger) /
+>   **`discover`** (`{ "base": N, "multiplier": M }`, a great person's discovery as an action: `base` research
+>   plus `multiplier` per citizen of the team, into the tech the engine picks for the player) /
+>   **`policies`** (`"policies": { "noNukes": true }` — the [§9 `policies`](10-auxiliary-bespoke-sections.md) block as
+>   an action: each policy is set on every empire) /
+>   **`quest`** (places a quest — the one object holding triggers open across turns) — one verb vocabulary shared with the §8 outcome plane, so a verb that plane already reads (`spawns`,
+>   `places`, `terraform`, `found`, `consumes`) is used as spelled there and never re-coined. Two outcome keys are
+>   replaced: `promotes` by `promote: { "promotions": [ … ] }`, which came first, and `triggers` by `fires`, which
+>   clears this section's name. An entry may instead carry **`choices`**, a list of actions the player picks one
+>   of. What `fires`, `quest` and `choices` do at runtime is [triggers.md](../triggers.md#choices-fires-and-quests).
+>   ⚖ **HOW MANY AN ACTION REACHES IS `count`, `min` AND `max`.** On whatever an action selects — the plots its
+>   address reaches, the objects of a plural target, the things a verb destroys or places — `count: N` is exactly
+>   N, `max: N` is up to N and `min: N` is at least N; `min` and `max` together are a range the engine picks a
+>   number within (`{ "building": "random", "min": 1, "max": 2 }` destroys one or two buildings). A legacy random
+>   range is authored as that range, never as a fixed number standing in for it.
+>   ⚖ **WHAT A `destroy` TAKES.** A named thing must be there, or the action does not land there. `random` on a
+>   plot takes whatever of its kind the plot holds, and on a plot holding none it takes nothing. A `random` building
+>   is one the city holds that is neither a wonder nor placed by the engine, and the city must hold as many as its
+>   `min`. An action's `destroy` and `terraform` apply before its `places`, and its `places` apply in order, so
+>   whether a placed thing can stand is asked of the plot as they and the places before it leave it (a forest, then
+>   the apple that grows only under one).
 >   ⚖ **The action's SUBJECT defaults to the entity the trigger is authored on — `"destroy": "self"`.**
 >   A verb needs no way to name its own carrier, exactly as a `grants` happening never names the source whose
 >   considered action it is. ⛔ So do NOT extend the `SELF` count-token (§3.1) into a target vocabulary; the
 >   off-spine `self` scope (§3.2) is the word, and the carrier is implicit everywhere else.
+> - **`text`** and **`announcement`** — optional, on an entry and on a choice: the text key the player reads, and
+>   the one every other player reads ([triggers.md](../triggers.md#choices-fires-and-quests)).
 >
 > ⚖ **A trigger may read an event from UP the containment spine — the plot hears its city.** The spine
 > (§3.2) puts `plot` directly under `city`, so a city's happening reaching the plot beneath it is an ordinary
@@ -70,9 +120,8 @@
 > ([enabler.md §2](../enabler.md)), where repealing the law brings the building back — while `removes` would be a
 > **one-shot PAYLOAD**: this action, now, takes this away, with nothing to re-evaluate, exactly as `grants` is a
 > payload rather than an availability edge. Building it as an enabler edge would make a momentary effect into a
-> permanent rule. If it lands: curator + regen ride in the same work item
-> ([recurate on every decision](../../../AGENTS.md#git--delivery)), with the scattered
-> `destroy`/`consumes` verbs as migration input.
+> permanent rule. If it lands, the scattered `destroy`/`consumes` authorings move onto it in the JSON in the same
+> work item ([the JSON is the authored source](../../../AGENTS.md#git--delivery)).
 
 > **`grants` is ONLY genuine provisions handed out on the considered action.** A unit's MISSION_CONSTRUCT
 > repertoire — the buildings it can hand over by consuming itself — IS `grants.buildings` (the construct mission
@@ -88,7 +137,7 @@
 > instead): `greatPersonAction` / `goldenAge` → **`missions`** (§8 — the rest of
 > the mission-CONCEPT unification is a PERMANENT carve-out: missions/CvOutcome ground-up rework);
 > `builds` → the **`builds`** block (§8); promotion `unitCombats`/`removesUnitCombats` → **`skills`**; project
-> `grantsSpecialBuilding` → **`enables.specialBuildings`** (flips SpecialBuildingValid — unlocks, hands out nothing);
+> `grantsSpecialBuilding` → **`enables.buildingGroups`** (flips BuildingGroupValid — unlocks, hands out nothing);
 > corp `bonusProduced` → **`provides.bonuses`** (continuous supply, §5a); building `holyCity` → **`requires.build`**
 > (a read-only "only in RELIGION_X's holy city" gate — `canConstruct`, `CvCity.cpp:2728`; the holy city is set by
 > religion FOUNDING, never a building); building `traits` → **`enables.traits`** (held-trait, §8).
@@ -100,12 +149,17 @@
 ```jsonc
 "grants": {
   "techs": ["TECH_POTTERY"], "units": ["UNIT_WARRIOR"],   // entity lists
-  "population": 1, "revolution": -100,                     // numeric pulses: grants.<channel>: value
+  "population": { "city": { "flat": 1 } },                 // amounts: each channel a §6 address
   "buildings": [ { "building": "BUILDING_PALACE" } ]       // on a SETTLER: the considered action IS founding
 }
 ```
 
 - **lists** — `buildings · units · techs · civics · promotions · traits · bonuses · specialists`.
+  A `units` entry names a `UNIT_` id, or a tag combination ([tags.md](../tags.md)) the engine picks from:
+  `{ "unit": { "all": ["IS_MILITARY", "IS_LAND_UNIT"] }, "count": 3 }` grants the best unit the empire can train
+  that carries those tags. A `buildings` entry takes the same form, and the engine grants the building carrying
+  those tags whose requirements hold where it lands: `{ "building": "IS_SHRINE" }` in a holy city is that religion's
+  shrine. The data describes the thing; which one is the engine's choice.
   ⛔ **`specialists` is a NARROW carve-out, and the test is the LIFETIME — never the payload.** Free specialists
   are ordinarily the `freeSpecialists` MODIFIER family ([modifier.md §6](../../cascade.md)): alive-with-source, dying
   with the building or civic that pays for them, on the two-part amount/placement seam. Authoring THOSE as a
@@ -116,7 +170,22 @@
   city's **UNATTRIBUTED** typed-free ledger, so losing the trait does not take it back. ⛔ So the question to
   ask is never "is this a specialist?" but "does removing the source remove it?" — if it does, it is the
   modifier family and belongs nowhere near `grants`.
-- **numeric pulses** — `grants.<channel>: value` (`grants.revolution: -100`, `grants.goldenAge`).
+- **amounts** — every amount a grant hands over is its channel's full §6 address (§6), never a bare number:
+  `"gold": { "empire": { "flat": 40 } }`, `"population": { "city": { "flat": 1 } }`; a random amount is the §3.9
+  range, `"food": { "city": { "flat": { "min": 10, "max": 19 } } }`. The same holds on every plane that hands
+  something over -- an entity's `grants`, an action's `grant`, an outcome's `grant`. Flags stay booleans
+  (`"goldenAge": true`).
+- **⚖ An action's `grant` lands on the action's SUBJECT and is handed over ONCE** — gold into the treasury,
+  espionage points with another player, a specialist, a promotion. Gold paid out (a negative amount) lands only
+  from a treasury holding it, so a choice that costs more than the empire has is not offered.
+- **⚖ AN ACTION MAY ADD A MODIFIER, AND THAT DOES NOT MAKE IT A GRANT.** A per-turn change an event leaves
+  behind — a yield on a plot, on one building or on each building of a group, extra happiness or health in a city —
+  is a regular modifier: a
+  deposit in its family's §6 address, combined like any other ([cascade](../../cascade.md)). ⛔ The test is the
+  grant/modifier line of [triggers.md](../triggers.md#the-classification-that-decides-ownership): what is handed
+  over once is a grant; what changes a magnitude every turn is a modifier, whatever set it off. It is left in the
+  persisted store of the object it lands on, which that object's read adds
+  ([the persisted event/vote store](../../cascade/03-no-staleness-no-selfheal.md)).
 - **Founder buildings are PLAIN `grants.buildings` on the settler** — the settler's considered action IS
   founding, so no bespoke section exists; an entry may carry `enabled` (`{ "building": BUILDING_X, "enabled"?:
   <condition> }`). **A settler granting buildings at settle time is a NEW mechanic coined for this rework
@@ -154,6 +223,9 @@
   > source arms different unit classes differently from a SINGLE entry (a Riding School's `mounted` promotion
   > beside an unconditional one). The gate is the legacy `<FreePromotionCondition>`, mapped onto the `IS_<TAG>`
   > predicate (§3.5), and it reads the UNIT being promoted.
+  > ⚖ **WHETHER THE UNIT CAN TAKE IT IS THE PROMOTION SYSTEM'S, ON EVERY PLANE.** One applier, `CvVerbs::promote`,
+  > skips a promotion the unit already holds and asks `canAcquirePromotion(Promote | ForFree)`, whether the
+  > promotion comes from this relation, an outcome or an event.
   > ⛔ **A reader that takes only the bare string does not degrade to "ungated" — it drops the conditioned entry
   > WHOLE, so the promotion reaches NOBODY.** That is the silent shape to watch for on every §3.9 list: the
   > unconditional authorings keep working, so the feature looks alive while every targeted one is missing.

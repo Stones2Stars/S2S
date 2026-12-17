@@ -1,5 +1,10 @@
 {
  "type": "BUILDING_DISEASE_COMMON_COLD",
+ "ui": {
+  "art": {
+   "image": "Art/Event_Images/InfluenzaEvent.dds"
+  }
+ },
  "obsoletedBy": {
   "techs": [
    "TECH_SMART_DRUGS"
@@ -48,6 +53,96 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "trigger": { "all": [ { "type": "POPULATION", "scope": "city", "min": 4, "max": 5 }, { "noneOf": [ "TECH_MEDICINE" ] } ] },
+   "chance": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_INFLUENZA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INFLUENZA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_INFLUENZA_1", "enabled": "TECH_BIOLOGY", "grant": { "gold": { "empire": { "flat": -50 } } } },
+     {
+      "text": "TXT_KEY_EVENT_INFLUENZA_2",
+      "grant": {
+       "population": {
+        "empire": {
+         "cities": {
+          "flat": { "value": -1, "enabled": { "type": "POPULATION", "scope": "city", "min": 3 } },
+          "min": 2,
+          "max": 4,
+          "orderedBy": "DISTANCE"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "trigger": { "all": [ { "type": "POPULATION", "scope": "city", "min": 6, "max": 7 }, { "noneOf": [ "TECH_MEDICINE" ] } ] },
+   "chance": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_INFLUENZA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INFLUENZA",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INFLUENZA_1",
+      "enabled": "TECH_BIOLOGY",
+      "grant": { "gold": { "empire": { "flat": -100 } }, "population": { "city": { "flat": -2 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_INFLUENZA_2",
+      "grant": {
+       "population": {
+        "city": { "flat": -2 },
+        "empire": {
+         "cities": {
+          "flat": { "value": -1, "enabled": { "type": "POPULATION", "scope": "city", "min": 3 } },
+          "min": 2,
+          "max": 4,
+          "orderedBy": "DISTANCE"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "trigger": { "all": [ { "type": "POPULATION", "scope": "city", "min": 8 }, { "noneOf": [ "TECH_MEDICINE" ] } ] },
+   "chance": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_INFLUENZA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INFLUENZA",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INFLUENZA_1",
+      "enabled": "TECH_BIOLOGY",
+      "grant": { "gold": { "empire": { "flat": -150 } }, "population": { "city": { "flat": -3 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_INFLUENZA_2",
+      "grant": {
+       "population": {
+        "city": { "flat": -3 },
+        "empire": {
+         "cities": {
+          "flat": { "value": -1, "enabled": { "type": "POPULATION", "scope": "city", "min": 3 } },
+          "min": 2,
+          "max": 4,
+          "orderedBy": "DISTANCE"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
  "world": {
   "art": {
    "define": "ART_DEF_BUILDING_PROPERTYDISEASE",

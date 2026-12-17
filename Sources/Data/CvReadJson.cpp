@@ -33,7 +33,7 @@
 #include "CvSpecialistInfo.h"      // /state/info typed-member dispatch (rjInfoForType)
 #include "CvUnitCombatInfo.h"      // /state/info typed-member dispatch (rjInfoForType)
 // the JSON-fed uniformity set -- complete types for the RJ_REPO_TYPES dispatch (re-map + DepositIndex + /state/info)
-#include "CvSpecialBuildingInfo.h"
+#include "CvBuildingGroupInfo.h"
 #include "CvSpecialUnitInfo.h"
 #include "CvEraInfo.h"
 #include "CvHandicapInfo.h"
@@ -44,6 +44,8 @@
 #include "CvHurryInfo.h"
 #include "CvBonusClassInfo.h"
 #include "CvFoldTargetInfo.h"
+#include "CvPredicateInfo.h"
+#include "CvEventInfo.h"
 #include "CvInfos.h"               // the umbrella -- the remaining RJ_REPO_TYPES complete types with no own header
 #include "Data/CvReversePass.h"        // reversePassRun/reversePassCounts -- the ONE general reverse pass (docs/cascade.md §1 (reverse lookups are populated once, at load))
 #include "Enabler/CvEnablerKernel.h"   // EnablerKernel::clearCompiledIndexes -- the operate index compiles from the infos this re-map frees
@@ -86,7 +88,7 @@ enum RjFld
 	RJF_PERSCALED, RJF_AIONLY, RJF_BAREVALUES, RJF_EDGES, RJF_BUCKETENTRIES, RJF_BUCKETKINDS, RJF_ALLOWEDCLAUSES, RJF_CAPKINDS,
 	RJF_LISTENTRIES, RJF_LISTKINDS, RJF_PULSES, RJF_PULSECHANNELS, RJF_FLAGS, RJF_ENTRYARRAYS, RJF_OBJECTS,
 	RJF_KEY, RJF_COUNT, RJF_CLASS, RJF_DEPOSITS, RJF_REQBUILD, RJF_REQOPERATE, RJF_ALLOWED, RJF_GRANTLISTS,
-	RJF_GRANTPULSES, RJF_GRANTING, RJF_CAPGRANTS, RJF_DISTINCTNAMES, RJF_NAME, RJF_WITHDATA,
+	RJF_GRANTAMOUNTS, RJF_GRANTING, RJF_CAPGRANTS, RJF_DISTINCTNAMES, RJF_NAME, RJF_WITHDATA,
 	RJF_MS, RJF_REMAPPED, RJF_RELATED, RJF_REQUIREDBY, RJF_OWNOUTPUT,
 	RJF_RENDERED   // the ruling-29 per-entry detail line (UI/CvEntryText) -- the renderer's observability proof
 };
@@ -177,7 +179,7 @@ static const char* rj_field(int tag, SpineFieldType* peType)
 	case RJF_REQOPERATE:    return "reqOperate";
 	case RJF_ALLOWED:       return "allowed";
 	case RJF_GRANTLISTS:    return "grantLists";
-	case RJF_GRANTPULSES:   return "grantPulses";
+	case RJF_GRANTAMOUNTS:   return "grantAmounts";
 	case RJF_GRANTING:      return "grantingEntities";
 	case RJF_CAPGRANTS:     return "capGrants";
 	case RJF_DISTINCTNAMES: return "distinctNames";
@@ -247,7 +249,7 @@ static void rj_find(const std::string& dir, std::vector<std::string>& out)
 	X("CIVIC_",         CvCivicInfo)          \
 	X("CIVILIZATION_",  CvCivilizationInfo)   \
 	X("TRAIT_",         CvTraitInfo)          \
-	X("SPECIALBUILDING_", CvSpecialBuildingInfo) \
+	X("BUILDINGGROUP_", CvBuildingGroupInfo) \
 	X("SPECIALUNIT_",   CvSpecialUnitInfo)    \
 	X("SPECIALIST_",    CvSpecialistInfo)     \
 	X("C2C_ERA_",       CvEraInfo)            \
@@ -274,7 +276,9 @@ static void rj_find(const std::string& dir, std::vector<std::string>& out)
 	X("BUILD_",         CvBuildInfo)          \
 	X("WORLDSIZE_",     CvWorldInfo)          \
 	X("FOLDTARGET_",    CvFoldTargetInfo)    \
-	X("PROPERTY_",      CvPropertyInfo)
+	X("PREDICATE_",     CvPredicateInfo)     \
+	X("PROPERTY_",      CvPropertyInfo)      \
+	X("EVENT_",         CvEventInfo)
 
 // get-or-create the entity's CvInfo (the reader calls mapFrom on it); NULL for types with no repo home.
 static CvInfo* rj_jsonEdit(const std::string& t, int id)
@@ -445,12 +449,53 @@ static void loadJsonEnsureStore()
 		(unsigned)(GetTickCount() - scanT0)).c_str(), true, false);
 }
 
+// type -> its parsed JSON, built on the first lookup and gone with the store.
+static std::map<std::string, const picojson::value*>* s_jsonByType = NULL;
+
 // Free the store COMPLETELY (the postmenu pass end -- patterns.md: every JSON-shaped object is freed before
 // load ends).
 static void loadJsonFreeStore()
 {
+	delete s_jsonByType;
+	s_jsonByType = NULL;
 	delete s_jsonStore;
 	s_jsonStore = NULL;
+}
+
+static const std::map<std::string, const picojson::value*>& rj_typeIndex()
+{
+	loadJsonEnsureStore();
+	if (s_jsonByType == NULL)
+	{
+		s_jsonByType = new std::map<std::string, const picojson::value*>();
+		for (size_t iRecord = 0; iRecord < s_jsonStore->size(); ++iRecord)
+		{
+			const JsonFileRecord& record = (*s_jsonStore)[iRecord];
+			if (!record.type.empty())
+			{
+				(*s_jsonByType)[record.type] = &record.value;
+			}
+		}
+	}
+	return *s_jsonByType;
+}
+
+const picojson::value* rjEntityJson(const std::string& szType)
+{
+	const std::map<std::string, const picojson::value*>& typeIndex = rj_typeIndex();
+	const std::map<std::string, const picojson::value*>::const_iterator found = typeIndex.find(szType);
+	return found == typeIndex.end() ? NULL : found->second;
+}
+
+void rjEntityJsonsWithPrefix(const std::string& szPrefix,
+	std::vector<std::pair<std::string, const picojson::value*> >& aOutEntities)
+{
+	const std::map<std::string, const picojson::value*>& typeIndex = rj_typeIndex();
+	for (std::map<std::string, const picojson::value*>::const_iterator entity = typeIndex.lower_bound(szPrefix);
+		entity != typeIndex.end() && entity->first.compare(0, szPrefix.size(), szPrefix) == 0; ++entity)
+	{
+		aOutEntities.push_back(*entity);
+	}
 }
 
 // Does the record's directory sit under the category folder (equal, or a subdirectory of it)?
@@ -654,7 +699,7 @@ void loadJson(JsonLoadPhase eLoadPhase)
 	// AUTHORED-BUT-UNCONSUMED sections (the same Orwell bar, the other half): a section the type composes NO unit
 	// for is recorded by jsonNoteUnconsumed -- "never silently dropped" (CvInfo.h) only holds if someone READS the
 	// census, and nothing did, so the misses sat dark. They are REAL data losses: the authored value never reaches
-	// any getter (the SpecialBuilding group cap -- `allowed` authored, no CvAllowed composed -- was invisible
+	// any getter (the building group cap -- `allowed` authored, no CvAllowed composed -- was invisible
 	// this way, leaving every group member offered at once). Surfaced beside the FK misses so the next one is loud.
 	const std::set<std::string>& unc = jsonUnconsumedSections();
 	for (std::set<std::string>::const_iterator it = unc.begin(); it != unc.end(); ++it)
@@ -722,7 +767,7 @@ void loadJson(JsonLoadPhase eLoadPhase)
 				.addI(RJF_EDGES, cd->getEdges() ? cd->getEdges()->count() : 0)
 				.addI(RJF_ALLOWED, cd->getAllowed() ? cd->getAllowed()->authoredCount() : 0)
 				.addI(RJF_GRANTLISTS, cd->consideredGrants() ? (int)cd->consideredGrants()->lists().size() : 0)
-				.addI(RJF_GRANTPULSES, cd->consideredGrants() ? cd->consideredGrants()->pulseCount() : 0));
+				.addI(RJF_GRANTAMOUNTS, cd->consideredGrants() ? cd->consideredGrants()->amountCount() : 0));
 			++iMapSample;
 		}
 	}

@@ -1,0 +1,48 @@
+{
+ "type": "EVENT_HORTICULTURE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HorticultureEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CALENDAR",
+     "VICINITY",
+     {
+      "feature": [
+       "FEATURE_FOREST",
+       "FEATURE_JUNGLE"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_HORTICULTURE",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": [
+    "TXT_KEY_EVENT_TRIGGER_HORTICULTURE_1",
+    "TXT_KEY_EVENT_TRIGGER_HORTICULTURE_2",
+    "TXT_KEY_EVENT_TRIGGER_HORTICULTURE_3"
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_HORTICULTURE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HORTICULTURE_1", "commerce": { "plot": { "flat": 2 } } },
+     {
+      "text": "TXT_KEY_EVENT_HORTICULTURE_2",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "commerce": { "plot": { "flat": 3 } },
+      "fires": { "value": "EVENT_HORTICULTURE_3", "chance": 67 }
+     }
+    ]
+   }
+  }
+ ]
+}

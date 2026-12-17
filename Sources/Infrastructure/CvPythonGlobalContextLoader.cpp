@@ -200,7 +200,6 @@ void CvPythonGlobalContextLoader::CyGlobalContextPythonInterface4(boost::python:
 
 
 
-		.def("getNumEventTriggerInfos", &CyGlobalContext::getNumEventTriggerInfos, "int () - Returns number of EventTriggerInfos")
 
 		.def("getNumEventInfos", &CyGlobalContext::getNumEventInfos, "int () - Returns number of EventInfos")
 

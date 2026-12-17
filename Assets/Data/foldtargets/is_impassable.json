@@ -1,0 +1,14 @@
+{
+ "type": "FOLDTARGET_IS_IMPASSABLE",
+ "identity": {
+  "description": "TXT_KEY_FOLDTARGET_IS_IMPASSABLE"
+ },
+ "predicate": "IS_IMPASSABLE",
+ "terrains": [
+  "TERRAIN_ORBIT",
+  "TERRAIN_SUN"
+ ],
+ "features": [
+  "FEATURE_ICE"
+ ]
+}

@@ -63,22 +63,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_DONKEY",
-    "food": {
-     "base": 45,
-     "random": 195
-    },
-    "production": {
-     "base": 4,
-     "random": 24
-    },
-    "commerce": {
-     "base": 10,
-     "random": 2
+    "grant": {
+     "food": { "city": { "flat": { "min": 45, "max": 239 } } },
+     "production": { "city": { "flat": { "min": 4, "max": 27 } } },
+     "commerce": { "city": { "flat": { "min": 10, "max": 11 } } }
     }
    },
    {
@@ -92,21 +83,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 45,
-     "random": 195
-    },
-    "production": {
-     "base": 4,
-     "random": 24
-    },
-    "commerce": {
-     "base": 10,
-     "random": 2
+    "grant": {
+     "food": { "city": { "flat": { "min": 45, "max": 239 } } },
+     "production": { "city": { "flat": { "min": 4, "max": 27 } } },
+     "commerce": { "city": { "flat": { "min": 10, "max": 11 } } }
     }
    }
   ]

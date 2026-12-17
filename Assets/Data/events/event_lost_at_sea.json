@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_LOST_AT_SEA",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BermudaTriangleEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "IS_SEA_UNIT",
+     { "terrain": [ "TERRAIN_OCEAN", "TERRAIN_OCEAN_POLAR", "TERRAIN_OCEAN_TROPICAL", "TERRAIN_TRENCH", "TERRAIN_TRENCH_POLAR", "TERRAIN_TRENCH_TROPICAL" ] }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENTTRIGGER_LOST_AT_SEA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LOST_AT_SEA", "destroy": "self" }
+    ]
+   }
+  }
+ ]
+}

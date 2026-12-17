@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_NEW_DYNASTY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/NewDynasty.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_MONARCHY",
+     "BUILDING_PALACE",
+     "HAS_STATE_RELIGION",
+     { "any": [ "TECH_MACHINERY", "TECH_MUSICAL_NOTATION", "TECH_PHILOSOPHY" ] },
+     { "noneOf": [ { "type": "EVENT_NEW_DYNASTY", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 15, "per": { "type": "BUILDING_PALACE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_NEW_DYNASTY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NEW_DYNASTY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_NEW_DYNASTY_1", "grant": { "specialists": [ "SPECIALIST_GREAT_MILITARY_INSTRUCTOR" ] } },
+     { "text": "TXT_KEY_EVENT_NEW_DYNASTY_2", "grant": { "specialists": [ "SPECIALIST_GREAT_MERCHANT" ] } },
+     { "text": "TXT_KEY_EVENT_NEW_DYNASTY_3", "grant": { "specialists": [ "SPECIALIST_GREAT_PROPHET" ] } }
+    ]
+   }
+  }
+ ]
+}

@@ -308,8 +308,8 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &w
 		parseObsoleteBonusString(widgetDataStruct, szBuffer);
 		break;
 
-	case WIDGET_HELP_OBSOLETE_SPECIAL:
-		parseObsoleteSpecialHelp(widgetDataStruct, szBuffer);
+	case WIDGET_HELP_OBSOLETE_BUILDING_GROUP:
+		parseObsoleteBuildingGroupHelp(widgetDataStruct, szBuffer);
 		break;
 
 	case WIDGET_HELP_MOVE_BONUS:
@@ -412,8 +412,8 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &w
 		parseTerrainTradeHelp(widgetDataStruct, szBuffer);
 		break;
 
-	case WIDGET_HELP_SPECIAL_BUILDING:
-		parseSpecialBuildingHelp(widgetDataStruct, szBuffer);
+	case WIDGET_HELP_BUILDING_GROUP:
+		parseBuildingGroupHelp(widgetDataStruct, szBuffer);
 		break;
 
 	case WIDGET_HELP_YIELD_CHANGE:
@@ -479,6 +479,11 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &w
 	case WIDGET_HELP_FINANCE_GOLD_RESERVE:
 		break;
 
+	case WIDGET_CHOOSE_EVENT:
+		// a fired event's choice: data 1 is the choice, data 2 the record (CvDLLButtonPopup::launchEventPopup)
+		GAMETEXT.setEventChoiceHelp(szBuffer, widgetDataStruct.m_iData2, widgetDataStruct.m_iData1);
+		break;
+
 	case WIDGET_PEDIA_JUMP_TO_TECH:
 		parseTechEntryHelp(widgetDataStruct, szBuffer);
 		break;
@@ -521,10 +526,6 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, CvWidgetDataStruct &w
 
 	case WIDGET_HELP_TRAIT:
 		parseTraitHelp(widgetDataStruct, szBuffer);
-		break;
-
-	case WIDGET_CHOOSE_EVENT:
-		parseEventHelp(widgetDataStruct, szBuffer);
 		break;
 
 	case WIDGET_PEDIA_JUMP_TO_IMPROVEMENT:
@@ -5249,9 +5250,9 @@ void CvDLLWidgetData::parseObsoleteBonusString(CvWidgetDataStruct &widgetDataStr
 	GAMETEXT.buildObsoleteBonusString(szBuffer, ((BonusTypes)(widgetDataStruct.m_iData1)));
 }
 
-void CvDLLWidgetData::parseObsoleteSpecialHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
+void CvDLLWidgetData::parseObsoleteBuildingGroupHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
 {
-	GAMETEXT.buildObsoleteSpecialString(szBuffer, ((TechTypes)(widgetDataStruct.m_iData1)));
+	GAMETEXT.buildObsoleteBuildingGroupString(szBuffer, ((TechTypes)(widgetDataStruct.m_iData1)));
 }
 
 void CvDLLWidgetData::parseMoveHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
@@ -5400,9 +5401,9 @@ void CvDLLWidgetData::parseTerrainTradeHelp(CvWidgetDataStruct &widgetDataStruct
 	}
 }
 
-void CvDLLWidgetData::parseSpecialBuildingHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
+void CvDLLWidgetData::parseBuildingGroupHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
 {
-	GAMETEXT.buildSpecialBuildingString(szBuffer, ((TechTypes)(widgetDataStruct.m_iData1)), widgetDataStruct.m_iData2);
+	GAMETEXT.buildBuildingGroupString(szBuffer, ((TechTypes)(widgetDataStruct.m_iData1)), widgetDataStruct.m_iData2);
 }
 
 void CvDLLWidgetData::parseYieldChangeHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
@@ -5571,11 +5572,6 @@ void CvDLLWidgetData::parseTraitHelp(CvWidgetDataStruct &widgetDataStruct, CvWSt
 	{
 		GAMETEXT.setTraitHelp(szBuffer, (TraitTypes)widgetDataStruct.m_iData1);
 	}
-}
-
-void CvDLLWidgetData::parseEventHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
-{
-	GAMETEXT.setEventHelp(szBuffer, (EventTypes)widgetDataStruct.m_iData1, widgetDataStruct.m_iData2, GC.getGame().getActivePlayer());
 }
 
 void CvDLLWidgetData::parseImprovementHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)

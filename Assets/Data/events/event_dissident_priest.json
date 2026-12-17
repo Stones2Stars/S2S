@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_DISSIDENT_PRIEST",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/DissidentPriest.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_KEMETISM",
+     { "noneOf": [ "TECH_PRINTING_PRESS", "IS_GOVERNMENT_CENTER", "HAS_STATE_RELIGION" ] },
+     { "type": "CULTURE_RATE", "scope": "city", "min": 30 }
+    ]
+   },
+   "weight": 32,
+   "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DISSIDENT_PRIEST",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST_1",
+      "hurryAnger": { "city": { "duration": 10 } },
+      "occupationTime": { "city": { "duration": 3 } }
+     },
+     { "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST_2", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } },
+     {
+      "text": "TXT_KEY_EVENT_DISSIDENT_PRIEST_3",
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "research": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 2 } } } },
+      "culture": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 2 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

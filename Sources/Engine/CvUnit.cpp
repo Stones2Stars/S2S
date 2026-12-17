@@ -11,6 +11,7 @@
 
 #include "Data/CvInfoValuation.h"   // InfoValuation::collectHealByUnitCombat + HealByUnitCombat
 #include "Engine/CvGameSpeedScale.h"
+#include "Engine/CvVerbs.h"         // purge -- the inquisition's removal, one applier for every plane
 #include "AI/BetterBTSAI.h"
 #include "CvArea.h"
 #include "CvBuildingInfo.h"
@@ -552,6 +553,7 @@ void CvUnit::init(int iID, UnitTypes eUnit, UnitAITypes eUnitAI, PlayerTypes eOw
 		calcUpkeep(); // This updates total upkeep on the player level too
 
 		GC.getGame().incrementUnitCreatedCount(eUnit);
+		GET_PLAYER(eOwner).incrementUnitCompletedCount(eUnit);
 		GET_PLAYER(eOwner).changeUnitCount(eUnit, 1);
 
 		if (eUnitAI == UNITAI_SUBDUED_ANIMAL)
@@ -792,10 +794,7 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_iExperiencePercent = 0;
 	m_iKamikazePercent = 0;
 	m_eFacingDirection = DIRECTION_SOUTH;
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = 0;
-	}
+	m_statuses.clear();
 
 	m_bCanRespawn = false; // Koshling - intentionally not saved - m_bCanrespawn should never persist in saves
 	// as it is used only within a combat round and set upon unit death IF the unit has outstanding oneUpCount.
@@ -1024,10 +1023,7 @@ CvUnit& CvUnit::operator=(const CvUnit& other)
 	m_iExperiencePercent = other.m_iExperiencePercent;
 	m_iKamikazePercent = other.m_iKamikazePercent;
 	m_eFacingDirection = other.m_eFacingDirection;
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
-	{
-		m_aiStatusTurns[iStatus] = other.m_aiStatusTurns[iStatus];
-	}
+	m_statuses = other.m_statuses;
 	m_bCanRespawn = other.m_bCanRespawn;
 	m_bSurvivor = other.m_bSurvivor;
 	m_bMadeAttack = other.m_bMadeAttack;
@@ -1904,7 +1900,6 @@ void CvUnit::doTurn()
 		m_iSleepTimer = 0;
 	}
 
-	doStatusTurn();
 	//TB Combat Mods (Att&DefCounter)
 	if (getAttackCount()>0)
 	{
@@ -6217,7 +6212,7 @@ int CvUnit::healRate(const CvPlot* pPlot, bool bHealCheck) const
 
 		const CvCity* pCity = pPlot->getPlotCity();
 
-		if (pCity && !pCity->isOccupation())
+		if (pCity && !pCity->hasStatus(CITYSTATUS_UNREST))
 		{
 			int aiHeals[NUM_HEAL_KINDS];
 			pCity->getHealKinds(aiHeals);
@@ -6325,7 +6320,7 @@ int CvUnit::getHealRateAsType(const CvPlot* pPlot, bool bHealCheck, UnitCombatTy
 
 		const CvCity* pCity = pPlot->getPlotCity();
 
-		if (pCity && !pCity->isOccupation())
+		if (pCity && !pCity->hasStatus(CITYSTATUS_UNREST))
 		{
 			int aiHeals[NUM_HEAL_KINDS];
 			pCity->getHealKinds(aiHeals);
@@ -8817,22 +8812,7 @@ TechTypes CvUnit::getDiscoveryTech() const
 
 int CvUnit::getDiscoverResearch(const TechTypes eTech) const
 {
-	int iResearch = (
-		m_pUnitInfo->getDiscoverBase() +
-		m_pUnitInfo->getDiscoverMultiplier() * GET_TEAM(getTeam()).getTotalPopulation()
-	);
-	if (iResearch > 0)
-	{
-		iResearch *= CvGameSpeedScale::speedPercent();
-		iResearch /= 100;
-
-		if (eTech != NO_TECH)
-		{
-			return std::min(GET_TEAM(getTeam()).getResearchLeft(eTech), iResearch);
-		}
-		return iResearch;
-	}
-	return 0;
+	return CvVerbs::discoverResearch(getTeam(), m_pUnitInfo->getDiscoverBase(), m_pUnitInfo->getDiscoverMultiplier(), eTech);
 }
 
 
@@ -9139,7 +9119,7 @@ bool CvUnit::greatWork()
 	if (pCity != NULL)
 	{
 		pCity->setCultureUpdateTimer(0);
-		pCity->setOccupationTimer(0);
+		pCity->setStatus(CITYSTATUS_UNREST, 0);
 
 		const int iCultureToAdd = 100 * getGreatWorkCulture();
 		const int iNumTurnsApplied = GC.getDefineINT("GREAT_WORKS_CULTURE_TURNS") * CvGameSpeedScale::speedPercent() / 100;
@@ -15640,7 +15620,7 @@ void CvUnit::rotateFacingDirectionCounterClockwise()
 int CvUnit::getStatus(UnitStatus eStatus) const
 {
 	FASSERT_BOUNDS(0, NUM_UNIT_STATUSES, eStatus);
-	return m_aiStatusTurns[eStatus];
+	return m_statuses.turns(eStatus);
 }
 
 // The gate IS the counter: held while there are turns left. There is no separate present/absent plane, so
@@ -15650,28 +15630,31 @@ bool CvUnit::hasStatus(UnitStatus eStatus) const
 	return getStatus(eStatus) > 0;
 }
 
-// The ONE write path for every unit status, so the HOLDS-crossing announces from exactly one place -- the tick
-// below, the load, and every applier alike come through here.
+// Every status crossing announces from here -- the one place, whichever write moved the store. Only a 0-CROSSING is
+// a fact: a status ticking 5 -> 4 moves nothing a consumer gates on.
+static void unitAnnounceStatuses(const CvUnit& unit, const std::vector<CvStatusCrossing>& crossings)
+{
+	const int iPlotNum = (unit.plot() != NULL) ? GC.getMap().plotNum(unit.getX(), unit.getY()) : -1;
+	for (size_t i = 0; i < crossings.size(); ++i)
+	{
+		const CvStatusCrossing& kCrossing = crossings[i];
+		if (kCrossing.bAdded)
+		{
+			emitUnitStatusAdded(unit.getID(), (int)unit.getOwner(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns, iPlotNum);
+		}
+		else
+		{
+			emitUnitStatusRemoved(unit.getID(), (int)unit.getOwner(), kCrossing.iStatus, kCrossing.iSize, 0, iPlotNum);
+		}
+	}
+}
+
 void CvUnit::setStatus(UnitStatus eStatus, int iTurns)
 {
 	FASSERT_BOUNDS(0, NUM_UNIT_STATUSES, eStatus);
-	const bool bWasHeld = m_aiStatusTurns[eStatus] > 0;
-	m_aiStatusTurns[eStatus] = std::max(0, iTurns);
-	// Only the 0-CROSSING is a fact: a status ticking 5 -> 4 moves nothing a consumer gates on, and the gate IS
-	// `count > 0`. The general rule for every timer-backed fact.
-	if (bWasHeld == (m_aiStatusTurns[eStatus] > 0))
-	{
-		return;
-	}
-	const int iPlotNum = (plot() != NULL) ? GC.getMap().plotNum(getX(), getY()) : -1;
-	if (m_aiStatusTurns[eStatus] > 0)
-	{
-		emitUnitStatusAdded(getID(), (int)getOwner(), (int)eStatus, m_aiStatusTurns[eStatus], iPlotNum);
-	}
-	else
-	{
-		emitUnitStatusRemoved(getID(), (int)getOwner(), (int)eStatus, 0, iPlotNum);
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.set(eStatus, iTurns, crossings);
+	unitAnnounceStatuses(*this, crossings);
 }
 
 void CvUnit::changeStatus(UnitStatus eStatus, int iChange)
@@ -15682,14 +15665,9 @@ void CvUnit::changeStatus(UnitStatus eStatus, int iChange)
 // One tick per turn for every held status; a status reaching zero is simply no longer held.
 void CvUnit::doStatusTurn()
 {
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
-	{
-		if (m_aiStatusTurns[iStatus] > 0)
-		{
-			// Through setStatus, so the turn a status runs out announces its expiry like any other crossing.
-			setStatus((UnitStatus)iStatus, m_aiStatusTurns[iStatus] - 1);
-		}
-	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.tickAll(crossings);
+	unitAnnounceStatuses(*this, crossings);
 }
 
 
@@ -16756,6 +16734,7 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion, bool bIgnoreHas, boo
 		}
 		CvCascadeEvalCtx promoCtx;
 		promoCtx.unit = this;
+		promoCtx.target = CASC_TARGET_UNIT;
 		promoCtx.empireContext = &GET_PLAYER(getOwner()).getEmpireContext();
 		const CvPlot* pUnitPlot = plot();
 		if (pUnitPlot != NULL)
@@ -16952,7 +16931,7 @@ bool CvUnit::isPromotionValid(PromotionTypes ePromotion, bool bFree, bool bKeepC
 		}
 	}
 	// Very few reasons to deny a unit promotions that are specifically set to be a free for it.
-	if (m_pUnitInfo->grantsPromotion(ePromotion) || GET_PLAYER(getOwner()).isFreePromotion(getUnitType(), ePromotion))
+	if (m_pUnitInfo->grantsPromotion(ePromotion))
 	{
 		return true;
 	}
@@ -18472,17 +18451,20 @@ void CvUnit::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper, "CvUnit", &m_transportUnit.iID);
 
 	WRAPPER_READ_ARRAY(wrapper, "CvUnit", NUM_DOMAIN_TYPES, m_aiExtraDomainModifier);
-	// The statuses deserialize WHOLESALE, then LAND through setStatus: take the loaded turns, zero the slot, hand
-	// it back to the one write path so the HOLDS-crossing announces. Written straight into the array they would
-	// announce nothing and every consumer gating on one would read a unit that is not held.
-	WRAPPER_READ_ARRAY(wrapper, "CvUnit", NUM_UNIT_STATUSES, m_aiStatusTurns);
-	for (int iStatus = 0; iStatus < NUM_UNIT_STATUSES; ++iStatus)
+	// The statuses deserialize WHOLESALE, then LAND through the one write path, so each crossing announces. Left
+	// in the store as read they would announce nothing and every consumer gating on one would read a unit that is
+	// not held. A unit's statuses carry no size.
+	STATUS_STORE_READ(wrapper, "CvUnit", m_statuses);
 	{
-		if (m_aiStatusTurns[iStatus] > 0)
+		std::vector<CvStatusInstance> loadedStatuses;
+		m_statuses.takeInstances(loadedStatuses);
+		for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
 		{
-			const int iLoadedStatusTurns = m_aiStatusTurns[iStatus];
-			m_aiStatusTurns[iStatus] = 0;
-			setStatus((UnitStatus)iStatus, iLoadedStatusTurns);
+			const CvStatusInstance& kStatus = loadedStatuses[iStatus];
+			if (kStatus.iStatus >= 0 && kStatus.iStatus < NUM_UNIT_STATUSES)
+			{
+				setStatus((UnitStatus)kStatus.iStatus, kStatus.iTurns);
+			}
 		}
 	}
 
@@ -19154,7 +19136,7 @@ void CvUnit::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvUnit", m_transportUnit.iID);
 
 	WRAPPER_WRITE_ARRAY(wrapper, "CvUnit", NUM_DOMAIN_TYPES, m_aiExtraDomainModifier);
-	WRAPPER_WRITE_ARRAY(wrapper, "CvUnit", NUM_UNIT_STATUSES, m_aiStatusTurns);
+	STATUS_STORE_WRITE(wrapper, "CvUnit", m_statuses);
 
 	WRAPPER_WRITE_STRING(wrapper, "CvUnit", m_szName);
 	WRAPPER_WRITE_STRING(wrapper, "CvUnit", m_szUniqueNameKey);
@@ -20252,130 +20234,6 @@ void CvUnit::getDefenderCombatValues(const CvUnit& kDefender, const CvPlot* pPlo
 	iTheirDamage = m.iDamageToDefender;
 }
 
-int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const
-{
-	PROFILE_EXTRA_FUNC();
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-	if (kTrigger.getNumUnits() <= 0)
-	{
-		return MIN_INT;
-	}
-
-	if (isDead())
-	{
-		return MIN_INT;
-	}
-
-	if (kTrigger.getNumUnitsRequired() > 0)
-	{
-		bool bFoundValid = false;
-		for (int i = 0; i < kTrigger.getNumUnitsRequired(); ++i)
-		{
-			if (getUnitType() == kTrigger.getUnitRequired(i))
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return MIN_INT;
-		}
-	}
-
-	if (bCheckPlot && plot() && kTrigger.isUnitsOnPlot())
-	{
-		if (!plot()->canTrigger(eTrigger, getOwner()))
-		{
-			return MIN_INT;
-		}
-	}
-
-	int iValue = 0;
-
-	if (0 == getDamage() && kTrigger.getUnitDamagedWeight() > 0)
-	{
-		return MIN_INT;
-	}
-
-	//	Call out to Python last as its the most expensive part of the calcuation
-	//	and we'll often have decided the trigger is inapplicable before this
-	if (!CvString(kTrigger.getPythonCanDoUnit()).empty())
-	{
-		if (!Cy::call<bool>(PYRandomEventModule, kTrigger.getPythonCanDoUnit(), Cy::Args()
-			<< eTrigger
-			<< getOwner()
-			<< getID()))
-		{
-			return MIN_INT;
-		}
-	}
-
-	iValue += getDamage() * kTrigger.getUnitDamagedWeight();
-
-	iValue += getExperience() * kTrigger.getUnitExperienceWeight();
-
-	if (NULL != pPlot)
-	{
-		iValue += plotDistance(getX(), getY(), pPlot->getX(), pPlot->getY()) * kTrigger.getUnitDistanceWeight();
-	}
-
-	return iValue;
-}
-
-bool CvUnit::canApplyEvent(EventTypes eEvent) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (0 != kEvent.getUnitExperience())
-	{
-		if (!canAcquirePromotionAny())
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-void CvUnit::applyEvent(EventTypes eEvent)
-{
-	if (!canApplyEvent(eEvent))
-	{
-		return;
-	}
-
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (0 != kEvent.getUnitExperience())
-	{
-		setDamage(0);
-		changeExperience(kEvent.getUnitExperience());
-	}
-
-
-	if (kEvent.getUnitImmobileTurns() > 0)
-	{
-		changeStatus(STATUS_PARALYZED, kEvent.getUnitImmobileTurns());
-
-
-		CvWString szText = gDLL->getText("TXT_KEY_EVENT_UNIT_IMMOBILE", getNameKey(), kEvent.getUnitImmobileTurns());
-		AddDLLMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_UNITGIFTED", MESSAGE_TYPE_INFO, getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_UNIT_TEXT"), getX(), getY(), true, true);
-	}
-
-	CvWString szNameKey(kEvent.getUnitNameKey());
-
-	if (!szNameKey.empty())
-	{
-		setName(gDLL->getText(kEvent.getUnitNameKey()));
-	}
-
-	if (kEvent.isDisbandUnit())
-	{
-		kill(false, NO_PLAYER, true);
-	}
-}
-
 const CvArtInfoUnit* CvUnit::getArtInfo(int i, EraTypes eEra) const
 {
 	return m_pUnitInfo->getArtInfo(i, eEra, (UnitArtStyleTypes) GC.getCivilizationInfo(getCivilizationType()).getUnitArtStyleType());
@@ -21112,158 +20970,11 @@ bool CvUnit::performInquisition()
 			}
 		}
 
-		int iHolyCityVal = 0;
-		int iReligionCount = 0;
-		for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
-		{
-			if ((ReligionTypes)iI != GET_PLAYER(getOwner()).getStateReligion() && pCity->isHasReligion((ReligionTypes)iI))
-			{
-				iReligionCount++;
-				if (pCity->isHolyCity((ReligionTypes)iI))
-				{
-					iHolyCityVal = 50;
-				}
-			}
-		}
 		int iCompensationGold = 0;
 
-		if (GC.getGame().getSorenRandNum(100, "Inquisition Persection Chance") < std::max(25, (95 - iHolyCityVal - (5 * iReligionCount))))
+		// the removal is the `purge` verb's, one applier for the inquisitor and every action that purges
+		if (CvVerbs::purge(*pCity, getOwner(), false, -1, iCompensationGold))
 		{
-			// Change memory if we are removing a religion that is another player's state religion
-			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
-			{
-				CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iI);
-				if (kLoopPlayer.isAlive()
-				&& (pPlot->isVisible(kLoopPlayer.getTeam(), false) || pPlot->isRevealed(kLoopPlayer.getTeam(), false))
-				&& GET_TEAM(kLoopPlayer.getTeam()).isHasMet(GET_PLAYER(getOwner()).getTeam()))
-				{
-					for (int iJ = 0; iJ < GC.getNumReligionInfos(); iJ++)
-					{
-						if (GET_PLAYER(getOwner()).getStateReligion() != (ReligionTypes)iJ
-						// if the player has the holy city, or has the religion as a state religion.
-						&& (kLoopPlayer.hasHolyCity((ReligionTypes)iJ) || pCity->isHasReligion((ReligionTypes)iJ) && kLoopPlayer.getStateReligion() == (ReligionTypes)iJ))
-						{
-							kLoopPlayer.AI_changeMemoryCount(getOwner(), MEMORY_INQUISITION, 1);
-							break;
-						}
-					}
-				}
-			}
-			//Remove temples, monasteries, etc...
-			{
-				std::vector<BuildingTypes> temp;
-
-				//	A building's religion PREREQ is an ordinary `requires` atom now (the curator emits it as the
-				//	reversible MEANS it always was -- a religion can leave via exactly this inquisition), so the
-				//	building's own tree names the religions it depends on. Asking every religion in the registry
-				//	whether THIS building named it was the own-data inversion.
-				//	⚠ The structural walk reports what a tree MENTIONS, not what it REQUIRES, so a religion named
-				//	under a `noneOf` would read as a dependency here. Nothing authors one, and a gate VERDICT is
-				//	the enabler's, never this walk's ([CvConditionQuery.h]).
-				const ReligionTypes eStateReligion = GET_PLAYER(getOwner()).getStateReligion();
-
-				foreach_(const BuildingTypes eType, pCity->getHasBuildings())
-				{
-					const CvBuildingInfo& buildingX = GC.getBuildingInfo(eType);
-					const CvRequires* pRequires = buildingX.getRequires();
-					if (pRequires == NULL)
-					{
-						continue;
-					}
-					std::vector<int> requiredReligions;
-					CvConditionQuery::collectIds(pRequires->build, EDGEB_RELIGIONS, requiredReligions);
-					CvConditionQuery::collectIds(pRequires->operate, EDGEB_RELIGIONS, requiredReligions);
-					if (requiredReligions.empty())
-					{
-						continue;
-					}
-					//	A building the STATE religion satisfies survives the purge, however many faiths it names.
-					bool bKeepsStateReligion = false;
-					for (size_t iReligion = 0; iReligion < requiredReligions.size(); ++iReligion)
-					{
-						if (requiredReligions[iReligion] == (int)eStateReligion)
-						{
-							bKeepsStateReligion = true;
-							break;
-						}
-					}
-					if (bKeepsStateReligion)
-					{
-						continue;
-					}
-					temp.push_back(eType);
-					iCompensationGold += buildingX.getCost() * CvGameSpeedScale::hammerCostPercent() / std::max(1, GC.getDefineINT("INQUISITION_BUILDING_GOLD_DIVISOR"));
-				}
-				foreach_(const BuildingTypes eType, temp)
-				{
-					pCity->changeHasBuilding(eType, false);
-				}
-			}
-			//Remove the Religion & Holy Cities
-			for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
-			{
-				if (GET_PLAYER(getOwner()).getStateReligion() != (ReligionTypes)iI)
-				{
-					if (pCity->isHolyCity((ReligionTypes)iI))
-					{
-						//TODO: This value needs to be set from python
-						if (GC.getDefineINT("OC_RESPAWN_HOLY_CITIES"))
-						{
-							GC.getGame().setHolyCity((ReligionTypes)iI, NULL , false);
-							iCompensationGold += GC.getDefineINT("HOLYCITY_REMOVAL_GOLD");
-							pCity->setHasReligion((ReligionTypes)iI, false, false, false);
-
-							//Find the best place to replace the holy city
-							PlayerTypes eBestPlayer = NO_PLAYER;
-							int iBestCount = 0;
-							for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
-							{
-								const CvPlayerAI& kLoopPlayer = GET_PLAYER((PlayerTypes)iJ);
-
-								if (kLoopPlayer.isAlive())
-								{
-									const int iCount = kLoopPlayer.getHasReligionCount((ReligionTypes)iI);
-									if (iCount > iBestCount)
-									{
-										iBestCount = iCount;
-										eBestPlayer = (PlayerTypes)iJ;
-									}
-								}
-							}
-							//Relocate the holy city
-							if (eBestPlayer != NO_PLAYER)
-							{
-								const CvPlayerAI& kPlayer = GET_PLAYER(eBestPlayer);
-								foreach_(const CvCity* pLoopCity, kPlayer.cities())
-								{
-									if (pLoopCity->isHasReligion((ReligionTypes)iI))
-									{
-										GC.getGame().setHolyCity((ReligionTypes)iI, pLoopCity, true);
-										//TODO: Create a text entry: "A Holy City Religion has been Respawned"
-										{
-
-											szBuffer = gDLL->getText("TXT_KEY_MSG_HOLY_CITY_RESPAWNED");
-											AddDLLMessage(
-												GC.getGame().getActivePlayer(), true, GC.getEVENT_MESSAGE_TIME(),
-												szBuffer, "AS2D_DISCOVERBONUS", MESSAGE_TYPE_MAJOR_EVENT,
-												"Art/Interface/Buttons/TerrainFeatures/Forest.dds",
-												ColorTypes(8), getX(), getY(), false, false
-											);
-										}
-										break;
-									}
-								}
-							}
-						}
-					}
-					else if (pCity->isHasReligion((ReligionTypes)iI))
-					{
-						pCity->setHasReligion((ReligionTypes)iI, false, false, false);
-						iCompensationGold += GC.getDefineINT("RELIGION_REMOVAL_GOLD");
-					}
-				}
-			}
-
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
 				const CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iI);
@@ -22636,8 +22347,6 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 		||
 		isPromotionFree(ePromotion)
 		||
-		GET_PLAYER(getOwner()).isFreePromotion(getUnitCombatType(), ePromotion)
-		||
 		promo.isZeroesXP()
 		||
 		promo.isForOffset()
@@ -22758,6 +22467,7 @@ bool CvUnit::canKeepPromotion(PromotionTypes ePromotion, bool bAssertFree, bool 
 	{
 		CvCascadeEvalCtx keepCtx;
 		keepCtx.unit = this;
+		keepCtx.target = CASC_TARGET_UNIT;
 		keepCtx.empireContext = &GET_PLAYER(getOwner()).getEmpireContext();
 		const CvPlot* pUnitPlot = plot();
 		if (pUnitPlot != NULL)
@@ -23105,31 +22815,11 @@ void CvUnit::doSetUnitCombats()
 void CvUnit::setFreePromotion(PromotionTypes ePromotion, bool bAdding, TraitTypes eTrait)
 {
 	PROFILE_EXTRA_FUNC();
-	const CvPlayer& pPlayer = GET_PLAYER(getOwner());
 
-	if (bAdding && !isHasPromotion(ePromotion))
+	if (bAdding && !isHasPromotion(ePromotion) && m_pUnitInfo->grantsPromotion((int)ePromotion))
 	{
-		if (m_pUnitInfo->grantsPromotion((int)ePromotion)
-		|| (NO_UNIT != getUnitType() && pPlayer.isFreePromotion(getUnitType(), ePromotion)))
-		{
-			setHasPromotion(ePromotion, true, true);
-			return;
-		}
-
-		for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = m_unitCombatKeyedInfo.begin(), end = m_unitCombatKeyedInfo.end(); it != end; ++it)
-		{
-			if (it->second.m_bHasUnitCombat)
-			{
-				// The player free-promotion registry STAYS: it is written only by applyEvent, i.e. genuine
-				// one-shot event state, which is out of the payload plane's scope entirely
-				// (legacy-grant-apply-sites.md par.4 -- the three legs of this function have three lifetimes).
-				if (pPlayer.isFreePromotion(it->first, ePromotion))
-				{
-					setHasPromotion(ePromotion, true, true);
-					return;
-				}
-			}
-		}
+		setHasPromotion(ePromotion, true, true);
+		return;
 	}
 	// The TRAIT legs are gone from both halves: a free promotion is a TRIGGER/GRANT payload (owner), so the
 	// curated traits author `onUnitEnteredCity` -> `action.promote`, each entry carrying its own

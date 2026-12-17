@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_TAX_COLLECTION_RECORDS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/TaxCollectionRecords.dds" } },
+ "triggers": [
+  {
+   "trigger": "CIVIC_BUREAUCRACY",
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_TAX_COLLECTION_RECORDS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TAX_COLLECTION_RECORDS_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TAX_COLLECTION_RECORDS_1", "grant": { "gold": { "empire": { "flat": -2000 } } } },
+     {
+      "text": "TXT_KEY_EVENT_TAX_COLLECTION_RECORDS_2",
+      "grant": { "gold": { "empire": { "flat": 1000 } } },
+      "occupationTime": { "empire": { "cities": { "duration": 1 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

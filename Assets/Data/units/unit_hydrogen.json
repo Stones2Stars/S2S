@@ -19,6 +19,7 @@
   }
  },
  "enabled": "GAMEOPTION_ADVANCED_NUKES",
+ "disabled": "GAMEOPTION_NO_NUKES",
  "movement": {
   "unit": {
    "flat": 1

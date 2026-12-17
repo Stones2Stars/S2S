@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_CYCLONE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/CycloneEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "HAS_COAST",
+     { "latitude": { "max": 30 } },
+     { "type": "POPULATION", "scope": "city", "min": 2 }
+    ]
+   },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_CYCLONE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CYCLONE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HURRICANE_1", "destroy": { "building": "random" } },
+     { "text": "TXT_KEY_EVENT_HURRICANE_2", "grant": { "population": { "city": { "flat": -1 } } } }
+    ]
+   }
+  }
+ ]
+}

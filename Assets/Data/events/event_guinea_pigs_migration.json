@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_GUINEA_PIGS_MIGRATION",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SCAVENGING",
+     { "noneOf": [ "TECH_INDUSTRIAL_LIFESTYLE" ] },
+     "VICINITY",
+     "!HAS_FEATURE",
+     "!HAS_ROUTE",
+     { "terrain": [ "TERRAIN_LUSH", "TERRAIN_GRASSLAND", "TERRAIN_SCRUB", "TERRAIN_MARSH", "TERRAIN_ROCKY", "TERRAIN_JAGGED" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_GAME_MIGRATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GAME_MIGRATION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GAME_MIGRATION_1", "places": "BONUS_GUINEA_PIG" }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "type": "EVENT_DEFECTING_AGENT_3",
+ "triggers": [
+  {
+   "action": {
+    "attitude": { "value": -2, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_BAD_TO_US", "mutual": false }
+   }
+  }
+ ]
+}

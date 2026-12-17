@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_OVERFISHING",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Overfishing.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CALENDAR",
+     { "noneOf": [ "TECH_ECOLOGY" ] },
+     { "type": "POPULATION", "scope": "empire", "min": 40 },
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_FISHING_BOATS" ] },
+     { "noneOf": [ { "type": "EVENT_OVERFISHING", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_OVERFISHING",
+   "announcement": "TXT_KEY_EVENTTRIGGER_OVERFISHING",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_OVERFISHING_1", "food": { "plot": { "flat": -1 } } },
+     { "text": "TXT_KEY_EVENT_OVERFISHING_2", "grant": { "gold": { "empire": { "flat": -1000 } } } }
+    ]
+   }
+  }
+ ]
+}

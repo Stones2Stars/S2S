@@ -63,22 +63,18 @@
     "mission": "MISSION_ENTERTAIN_CITY",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_ENTERTAIN_CITY"
-      },
+      "requires": { "outcome": "OUTCOME_ENTERTAIN_CITY" },
       "chance": 80,
       "consumes": true,
       "revolution": 3,
-      "culture": 5
+      "grant": { "culture": { "city": { "flat": 5 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_ENTERTAIN_CITY_EXALTED"
-      },
+      "requires": { "outcome": "OUTCOME_ENTERTAIN_CITY_EXALTED" },
       "chance": 20,
-      "promotes": "PROMOTION_EXPERIENCED_ARTIST",
+      "promote": { "promotions": [ "PROMOTION_EXPERIENCED_ARTIST" ] },
       "revolution": 4,
-      "culture": 10
+      "grant": { "culture": { "city": { "flat": 10 } } }
      }
     ]
    }

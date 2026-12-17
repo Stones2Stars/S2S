@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_VANILLA",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_LUSH" ] },
+     { "feature": [ "FEATURE_FOREST" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_VANILLA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_VANILLA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_VANILLA_1", "places": "BONUS_VANILLA" }
+    ]
+   }
+  }
+ ]
+}

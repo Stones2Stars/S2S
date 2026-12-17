@@ -47,10 +47,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_CRYSTAL"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PHILOSOPHERS_CASTLE",
   "civilopedia": "TXT_KEY_BUILDING_PHILOSOPHERS_CASTLE_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_CRYSTAL",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": 1,
   "mapCategories": [

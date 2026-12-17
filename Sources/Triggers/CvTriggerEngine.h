@@ -31,4 +31,30 @@ public:
 //	Register the trigger consumer + its [TRIGGERS] spine domain (idempotent). Called from spineRegisterConsumers.
 void triggerRegisterConsumer();
 
+//	The choice popup's reads of a fired event's record: the text the player reads, and each choice's line and whether
+//	it is offered there. The popup only shows them; the pick goes back as a message and the engine applies it.
+struct EventTriggeredData;
+class CvTriggerAction;
+struct CvCascadeEvalCtx;
+class CvCity;
+class CvPlot;
+CvWString triggerEventText(const EventTriggeredData& kRecord);
+///<summary>The picture the record's popup shows: its carrier's art (`ui.art.image`) -- an event's, or a building's
+/// whose trigger offers choices; empty when it has none.</summary>
+const char* triggerEventImage(const EventTriggeredData& kRecord);
+///<summary>The city the record's event happened at -- its target, whoever's it is -- or NULL when it involved none
+/// or the city is gone.</summary>
+CvCity* triggerEventCity(const EventTriggeredData& kRecord);
+int triggerEventChoiceCount(const EventTriggeredData& kRecord);
+CvWString triggerEventChoiceText(const EventTriggeredData& kRecord, int iChoice);
+bool triggerEventChoiceOffered(const EventTriggeredData& kRecord, int iChoice);
+///<summary>A choice's action and the context the event fired in -- its city, its plot and the evaluation there --
+/// for the choice's help text. False when the record names no such choice, or its city or plot is gone.</summary>
+bool triggerEventChoiceAction(const EventTriggeredData& kRecord, int iChoice, const CvTriggerAction*& pAction,
+	CvCascadeEvalCtx& ec, CvCity*& pCity, const CvPlot*& pPlot);
+
+///<summary>The action an event applies when it fires with no choice: its first entry's; NULL when the event has
+/// none or offers choices. For the help text of an event another one fires.</summary>
+const CvTriggerAction* triggerEventAction(int iEvent);
+
 #endif // CV_TRIGGER_ENGINE_H

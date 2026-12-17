@@ -80,9 +80,7 @@
   "noCorporations": true,
   "noForeignCorporations": true
  },
- "grants": {
-  "revolution": 70
- },
+ "grants": { "revolution": { "empire": { "flat": 70 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/economy_post_scarcity2.dds"

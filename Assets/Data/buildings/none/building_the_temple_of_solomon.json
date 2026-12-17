@@ -78,6 +78,9 @@
  "sound": {
   "construct": "AS2D_BUILD_JEWISH"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_TEMPLE_OF_SOLOMON",
   "civilopedia": "TXT_KEY_BUILDING_THE_TEMPLE_OF_SOLOMON_PEDIA",

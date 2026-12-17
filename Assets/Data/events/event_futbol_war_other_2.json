@@ -1,0 +1,10 @@
+{
+ "type": "EVENT_FUTBOL_WAR_OTHER_2",
+ "triggers": [
+  {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
+   "text": "TXT_KEY_EVENTOTHER_FUTBOL_WAR_2",
+   "action": { "grant": { "gold": { "empire": { "flat": 750 } } } }
+  }
+ ]
+}

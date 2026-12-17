@@ -1,0 +1,36 @@
+{
+ "type": "EVENT_CONTROVERSIAL_PHILOSOPHER",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/ControversialPhilosopher.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_PHILOSOPHY",
+     { "noneOf": [ "TECH_SCIENTIFIC_METHOD" ] },
+     "CIVIC_DIVINE_CULT",
+     "IS_CAPITAL",
+     { "noneOf": [ { "type": "EVENT_CONTROVERSIAL_PHILOSOPHER", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CONTROVERSIAL_PHILOSOPHER",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_1", "happiness": { "empire": { "cities": { "duration": 15, "flat": 1 } } } },
+     {
+      "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_2",
+      "happiness": { "city": { "flat": -2 } },
+      "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ] }
+     },
+     {
+      "text": "TXT_KEY_EVENT_CONTROVERSIAL_PHILOSOPHER_3",
+      "grant": { "buildings": [ "BUILDING_ACADEMY" ], "gold": { "empire": { "flat": -200 } } },
+      "happiness": { "city": { "flat": -3 } }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "type": "EVENT_MAJOR_IN_HUMANITIES",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/MajorInHumanities.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_EGALITARIAN",
+     "BUILDING_UNIVERSITY",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_MAJOR_IN_HUMANITIES",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 22,
+    "per": {
+     "type": "BUILDING_UNIVERSITY",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_MAJOR_IN_HUMANITIES",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MAJOR_IN_HUMANITIES",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_MAJOR_IN_HUMANITIES_1",
+      "culture": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 1 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MAJOR_IN_HUMANITIES_2",
+      "grant": { "gold": { "empire": { "flat": -2500 } } },
+      "culture": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 6 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 2 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

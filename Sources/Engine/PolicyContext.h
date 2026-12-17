@@ -8,8 +8,8 @@
 //
 //	IS-A ContextDict: the storage is inherited, never held. `has` / `count` / `add` / `clear` are the base's.
 //
-//	⛔ id -> COUNT, never a set. Several grantors can enact the SAME policy -- a civic, a trait, and (as the data
-//	grows) a project or a wonder -- so dropping one must not clear a state another live grantor still justifies
+//	⛔ id -> COUNT, never a set. Several things can set the SAME policy -- a civic, a trait, a policy set on the
+//	player directly (json §9) -- so dropping one must not clear a state another still justifies
 //	(docs/cascade.md §EVERY DERIVED STORE IS ONE SHAPE (keyed accumulator)). ⚠ A whole-union REFILL hides that: it recounts every time, so the multi-grantor case
 //	appears to work while nothing delta-maintains it. That is what this replaced.
 //

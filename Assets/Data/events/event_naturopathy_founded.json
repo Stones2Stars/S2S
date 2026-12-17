@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_NATUROPATHY_FOUNDED",
+ "categories": [ "randomEvent" ],
+ "disabled": true,
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_NATUROPATHY",
+     { "noneOf": [ "TECH_MACHINERY" ] },
+     "VICINITY",
+     { "noneOf": [ { "type": "EVENT_NATUROPATHY_FOUNDED", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_TRIGGER_NATUROPATHY_FOUNDED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NATUROPATHY_FOUNDED_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_NATUROPATHY_FOUNDED_1", "grant": { "buildings": [ "BUILDING_HEALERS_HUT" ] } },
+     { "text": "TXT_KEY_EVENT_NATUROPATHY_FOUNDED_2", "grant": { "gold": { "empire": { "flat": { "min": 0, "max": 1500 } } } } }
+    ]
+   }
+  }
+ ]
+}

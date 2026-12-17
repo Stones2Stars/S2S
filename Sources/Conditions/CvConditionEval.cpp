@@ -9,6 +9,7 @@
 #include "Conditions/CvConditionEval.h"
 #include "CvGate.h"              // cascadeGateOk -- the entity-level enabled/disabled pair
 #include "CvBuildingInfo.h"      // isEmpireLevel -- the atom implied-scope override (docs/specs/enabler.md §2 (empire-level buildings))
+#include "CvCivilizationInfo.h"  // isNpc -- a CIVILIZATION_ atom names an NPC civilization only (json §3.4)
 #include "CvFoldTargetInfo.h"    // FoldTargets -- what a generalized plot predicate MEANS (json.md §3.5)
 #include "Tally/CvTally.h"
 #include "AI/CvPlayerAI.h"          // GET_PLAYER
@@ -23,10 +24,13 @@
 #include "CvUnitInfo.h"              // getTags() (the unit tag bitset)
 #include "CvClassificationBlock.h"         // hasId (the classification bitset O(1) test)
 #include "CvClassificationRegistry.h"   // cachedKeyId(CLSD_POLICY) -- resolve a policy key to its minted id
+#include "Infos/CvClassificationIds.h"  // CLS_POLICY_NO_NUKES -- the policy NO_NUKES reads
 #include "Engine/CityContext.h"         // the city-scope HAVE read surface (contexts.md -- the evaluator's atoms ask it)
 #include "Engine/EmpireContext.h"       // the empire/team-scope HAVE read surface (incl. the prebuilt policy union)
 #include "Engine/PlotContext.h"         // the plot-fact read surface (every HAS_/IS_ plot predicate)
 #include "Engine/CvPlotGroup.h"         // the reserved TRADED-bonus source (the ctx.plotGroup connection:"trade" leg)
+#include "Data/CvDepositRead.h"         // MMKernel::perScale -- a count bound authored as a token or an entry
+#include "CvModEntry.h"
 #include <string>
 
 static bool ev_hasPolicy(const EmpireContext* empireContext, const char* szKey);   // defined below (the L1 policy read)
@@ -219,7 +223,19 @@ static bool ev_present(const CvCascadeEvalCtx& ctx, const CvCondition* a)
 		const CvPlot* pCityPlot = cityContext->cityPlot();
 		return pCityPlot == NULL || pCityPlot->isMapCategoryType((MapCategoryTypes)id);
 	}
-	// plot-substrate vicinity scans (owned, culture-grown radius)
+	// plot-substrate atoms are plot predicates, so target-relative (json §3.4/§3.5): a PLOT or UNIT target asks
+	// about the bound plot itself
+	const PlotContext* plotContext = ctx.plotContext;
+	if (ctx.target != CASC_TARGET_CITY && plotContext != NULL)
+	{
+		if (en_starts(t, "FEATURE_"))     return plotContext->hasFeature(a->id);
+		if (t == "TERRAIN_PEAK")          return plotContext->hasPeak();
+		if (t == "TERRAIN_HILL")          return plotContext->hasHills();
+		if (en_starts(t, "TERRAIN_"))     return plotContext->hasTerrain(a->id);
+		if (en_starts(t, "IMPROVEMENT_")) return plotContext->hasImprovement(a->id);
+		if (en_starts(t, "ROUTE_"))       return plotContext->hasRoute(a->id);
+	}
+	// a CITY target: the vicinity scans (owned, culture-grown radius)
 	if (en_starts(t, "FEATURE_"))     return ev_cityPlotHas(cityContext, evp_feature, a);
 	if (t == "TERRAIN_PEAK")          return ev_cityPlotHas(cityContext, evp_peak, a);
 	if (t == "TERRAIN_HILL")          return ev_cityPlotHas(cityContext, evp_hill, a);
@@ -248,6 +264,21 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		return true;
 	}
 	if (t == "POPULATION") { iOut = cityContext != NULL ? cityContext->population() : 0; return true; }
+	// the json §3.1 tokens: the unit in context's experience points and level, the city's signed net happiness and
+	// health, the religions it has, and the gold the player has accumulated. Matched by name before the prefix
+	// branches below: UNIT_LEVEL is no unit type.
+	if (t == "EXPERIENCE")    { iOut = ctx.unit != NULL ? ctx.unit->getExperience() : 0; return true; }
+	if (t == "UNIT_LEVEL")    { iOut = ctx.unit != NULL ? ctx.unit->getLevel() : 0; return true; }
+	if (t == "NET_HAPPINESS") { iOut = cityContext != NULL ? cityContext->netHappiness() : 0; return true; }
+	if (t == "NET_HEALTH")    { iOut = cityContext != NULL ? cityContext->netHealth() : 0; return true; }
+	if (t == "RELIGION")      { iOut = cityContext != NULL ? cityContext->religionCount() : 0; return true; }
+	if (t == "TREASURY")
+	{
+		iOut = (empireContext != NULL) ? (int)std::min<int64_t>(empireContext->treasury(), MAX_INT) : 0;
+		return true;
+	}
+	// the world size's default player count (json §3.1), the yardstick a goal scales with
+	if (t == "DEFAULT_PLAYER_COUNT") { iOut = GC.getWorldInfo(GC.getMap().getWorldSize()).getDefaultPlayers(); return true; }
 	// the §3.7 SPECIALIST count token -- json.md's own first worked example of a `per` scaler. Buildings,
 	// civics and traits all author "+N per specialist"; without this the deposits fell to the presence
 	// fallback and multiplied by 0/1 instead of a count.
@@ -336,6 +367,15 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		iOut = GC.getGame().countReligionLevels((ReligionTypes)id);
 		return true;
 	}
+	// BUILDINGGROUP_X at CITY scope: the city's own held buildings that belong to the group (the held list is
+	// walked, never the group's member list). A UNITCOMBAT_X has no city count; it is reported at parse.
+	if (eScope == CASC_SCOPE_CITY && en_starts(t, "BUILDINGGROUP_"))
+	{
+		const int iCityGroupId = id >= 0 ? id : GC.getInfoTypeForString(t.c_str(), /*bHideAssert*/true);
+		if (iCityGroupId < 0) return false;
+		iOut = cityContext != NULL ? cityContext->groupBuildingCount(iCityGroupId) : 0;
+		return true;
+	}
 	if (eScope == CASC_SCOPE_EMPIRE || eScope == CASC_SCOPE_TEAM || eScope == CASC_SCOPE_WORLD)
 	{
 		const CascadeCountScope sc = (eScope == CASC_SCOPE_TEAM) ? CASCADE_COUNT_TEAM
@@ -349,6 +389,17 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		// across cities is the tally's job -- one place holding the count of all specialists in scope.
 		if (t == "SPECIALIST") { iOut = CvCascadeTally::specialistCount(ent, sc); return true; }
 		if (en_starts(t, "BUILDING_") && id >= 0) { iOut = CvCascadeTally::buildingCount(ent, id, sc); return true; }
+		// BUILDINGGROUP_X / UNITCOMBAT_X as a COUNT: the group's members held, or the units whose type authors the
+		// combat class. An id unresolved at parse resolves lazily (as IS_TAG does); one that still names nothing
+		// returns false to the caller's presence fallback.
+		if (en_starts(t, "BUILDINGGROUP_") || en_starts(t, "UNITCOMBAT_"))
+		{
+			const int iGroupId = id >= 0 ? id : GC.getInfoTypeForString(t.c_str(), /*bHideAssert*/true);
+			if (iGroupId < 0) return false;
+			iOut = en_starts(t, "BUILDINGGROUP_") ? CvCascadeTally::buildingGroupCount(ent, iGroupId, sc)
+			                                      : CvCascadeTally::unitCombatCount(ent, iGroupId, sc);
+			return true;
+		}
 		// TECH_X as a COUNT: how many teams hold it (world) / does this side hold it (team, empire). The count
 		// domain a `techShare`-style threshold reads -- "known by N other teams" is `{TECH_X, world, min: N}`.
 		if (en_starts(t, "TECH_") && id >= 0) { iOut = CvCascadeTally::techCount(ent, id, sc); return true; }
@@ -364,6 +415,13 @@ static bool ev_countCore(const CvCascadeEvalCtx& ctx, const std::string& t, int 
 		if (en_starts(t, "TAG_") && id >= 0)
 		{
 			iOut = CvCascadeTally::countUnitsWithTag(ent, id, sc);
+			return true;
+		}
+		if (en_starts(t, "EVENT_"))
+		{
+			const int iEventId = id >= 0 ? id : GC.getInfoTypeForString(t.c_str(), /*bHideAssert*/true);
+			if (iEventId < 0) return false;
+			iOut = CvCascadeTally::eventCount(ent, iEventId, sc);
 			return true;
 		}
 	}
@@ -394,21 +452,41 @@ int cascadeCountOf(int iTypeId, const std::string& sType, CvCascScope eScope, co
 
 // ---- EvalPresence (StoneBase) ----------------------------------------------------------------------------------
 
+int cascadeConditionBound(const CvModEntry* pEntry, int iLiteral, const CvCascadeEvalCtx& ctx)
+{
+	if (pEntry == NULL) return iLiteral;
+	return (int)(MMKernel::perScale(*pEntry, ctx, pEntry->value) / 100);
+}
+
 static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& f, const CvCondition* a)
 {
 	if (f.ignorePlotScope && a->scope == CASC_SCOPE_PLOT) return true;
 	const std::string& t = a->type;
+	const int iMin = cascadeConditionBound(a->minEntry, a->min, ctx);
+	const int iMax = cascadeConditionBound(a->maxEntry, a->max, ctx);
 	// VISIBLE-frontier GREYABLE relaxation (enabler.md §6): for the build-list question, a connectable BONUS_ resource
 	// and an unadopted CIVIC_ are treated as PRESENT so the entity shows GREYED rather than HIDDEN ("go get copper" /
 	// "adopt this civic"). Every other clause (tech, building prereq, terrain/placement, religion, ...) stays a HARD
 	// hide. Model: "pretend the resource/civic is present" -- a positive requirement is satisfied. STRICT gates
 	// (bTestVisible=false) never set testVisible, so the buildable-now set is unchanged.
 	if (f.testVisible && (en_starts(t, "BONUS_") || en_starts(t, "CIVIC_"))) return true;
-	if (en_starts(t, "PROPERTY_"))
+	// a UNIT_X atom at `unit` scope (json §3.2: the unit scope is the unit itself): the unit in context is that type
+	if (a->scope == CASC_SCOPE_UNIT && en_starts(t, "UNIT_"))
+	{
+		return ctx.unit != NULL && a->id >= 0 && (int)ctx.unit->getUnitType() == a->id;
+	}
+	// CIVILIZATION_X (json §3.4): the empire in context is that civilization, and only an NPC one may be named
+	if (en_starts(t, "CIVILIZATION_"))
+	{
+		return a->id >= 0 && ctx.empireContext != NULL && GC.getCivilizationInfo((CivilizationTypes)a->id).isNpc()
+			&& ctx.empireContext->civilizationType() == a->id;
+	}
+	if (en_starts(t, "PROPERTY_") || t == "NET_HAPPINESS" || t == "NET_HEALTH")
 	{
 		const int val = ev_countOf(ctx, a);
-		// A PROPERTY value is legitimately NEGATIVE, so a bound's PRESENCE decides, never its sign.
-		return (!a->hasMin || val >= a->min) && (!a->hasMax || val <= a->max);
+		// A PROPERTY value, and a net happiness or health, is legitimately NEGATIVE, so a bound's PRESENCE decides,
+		// never its sign.
+		return (!a->hasMin || val >= iMin) && (!a->hasMax || val <= iMax);
 	}
 	// A typed BONUS_ presence whose reference did NOT resolve (a->id < 0 -- a curator typo like BONUS_ELEPHANT for
 	// BONUS_ELEPHANTS, or a renamed/removed bonus) names an entity that does not exist, so it is NOT present. Guard
@@ -416,9 +494,9 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 	// the load-warm-up AV), and a plot's NO_BONUS (== -1) would SPURIOUSLY match a->id == -1. An unknown reference must
 	// degrade to false, never crash/mis-satisfy (json §3.5); the miss is surfaced by the load-time FK census, not here.
 	if (a->id < 0 && en_starts(t, "BONUS_")) return false;
-	if (a->min >= 0 || a->max >= 0)
+	if (iMin >= 0 || iMax >= 0)
 	{
-		if (en_starts(t, "BONUS_") && (a->min < 0 || a->min <= 1) && a->max < 0)
+		if (en_starts(t, "BONUS_") && (iMin < 0 || iMin <= 1) && iMax < 0)
 		{
 			if (a->connection != CASC_CONN_NONE) return ev_bonusPresent(ctx, a->id, a->connection);
 			if (f.bonusFromPlot && ctx.plotContext != NULL) return ctx.plotContext->hasBonus(a->id, ctx.empireContext != NULL ? ctx.empireContext->teamId() : (int)NO_TEAM);
@@ -432,10 +510,15 @@ static bool ev_evalPresence(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlag
 			return ev_tradedBonus(ctx, a->id);
 		}
 		const int n = ev_countOf(ctx, a);
-		return (a->min < 0 || n >= a->min) && (a->max < 0 || n <= a->max);
+		return (iMin < 0 || n >= iMin) && (iMax < 0 || n <= iMax);
 	}
 	// bare presence -- an EXPLICIT empire/team BUILDING scope means "the player/team HAS it anywhere" (the tally).
 	if ((a->scope == CASC_SCOPE_EMPIRE || a->scope == CASC_SCOPE_TEAM) && en_starts(t, "BUILDING_"))
+		return ev_countOf(ctx, a) >= 1;
+	// the group counts read the same way bare: at least one member held / one unit of the class at the atom's scope
+	// (a building group also at city scope; a unitcombat has no city count)
+	if (en_starts(t, "BUILDINGGROUP_")
+	 || (en_starts(t, "UNITCOMBAT_") && a->scope != CASC_SCOPE_CITY))
 		return ev_countOf(ctx, a) >= 1;
 	return ev_present(ctx, a);
 }
@@ -462,17 +545,20 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	// ⚑ A predicate no foldtargets file defines keeps its own read: the registry is open (json.md §8), so this
 	// is "no set authored yet", never a missing case.
 	case CASC_PRED_HAS_PEAK:        return FoldTargets::defines(CASC_PRED_HAS_PEAK)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_HAS_PEAK, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_HAS_PEAK, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext != NULL && plotContext->hasPeak());
 	case CASC_PRED_IS_FLATLANDS:    return FoldTargets::defines(CASC_PRED_IS_FLATLANDS)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_IS_FLATLANDS, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_IS_FLATLANDS, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext == NULL || plotContext->isFlatlands());
 	case CASC_PRED_IS_WATER:        return FoldTargets::defines(CASC_PRED_IS_WATER)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_IS_WATER, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_IS_WATER, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext != NULL && plotContext->isWater());
 	case CASC_PRED_IS_LAND:         return FoldTargets::defines(CASC_PRED_IS_LAND)
-	                                     ? (plotContext != NULL && FoldTargets::terrainMatches(CASC_PRED_IS_LAND, plotContext->terrainId()))
+	                                     ? (plotContext != NULL && FoldTargets::plotMatches(CASC_PRED_IS_LAND, plotContext->terrainId(), plotContext->featureId()))
 	                                     : (plotContext == NULL || plotContext->isLand());
+	// impassable is a generalized plot type with no read of its own: only its fold set decides (json §3.5)
+	case CASC_PRED_IS_IMPASSABLE:   return plotContext != NULL
+	                                     && FoldTargets::plotMatches(CASC_PRED_IS_IMPASSABLE, plotContext->terrainId(), plotContext->featureId());
 	// WHERE a unit OPERATES -- read off its own domain, never through the tag set: a tag says what a unit IS and
 	// the domain is a separate axis with its own entry (docs/specs/tags.md). Without a case here it fell to the
 	// IGNORED default, so every `IS_AIR` gate answered TRUE for every unit -- a carrier accepting any cargo, and
@@ -486,16 +572,16 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	// every city fed by a provider building (the AQUEDUCT/WATER_TOWER chain -- the worked-plot yield collapse).
 	case CASC_PRED_HAS_FRESHWATER:  return (plotContext != NULL && plotContext->hasFreshWater())
 	                                     || (cityContext != NULL && cityContext->hasFreshWaterAccess());
-	// ⚖ TARGET-RELATIVE (json §3.5): a UNIT target asks about the tile it stands on -- an outcome gate, a
-	// promotion gate -- while a city target keeps the worked-radius reading. City evaluations bind their own tile
-	// as plotContext, so the bound plot alone cannot tell the two apart; the unit slot does.
-	case CASC_PRED_HAS_TERRAIN:     if (ctx.unit != NULL && plotContext != NULL) return plotContext->hasTerrain(pr->id);
+	// ⚖ TARGET-RELATIVE (json §3.5): a PLOT or UNIT target asks about the bound plot -- the plot itself, the tile
+	// the unit stands on -- while a city target keeps the worked-radius reading. A city evaluation binds its own
+	// tile as plotContext, so the bound plot alone cannot tell them apart; the ctx's target does.
+	case CASC_PRED_HAS_TERRAIN:     if (ctx.target != CASC_TARGET_CITY && plotContext != NULL) return plotContext->hasTerrain(pr->id);
 	                                return ev_cityPlotHas(cityContext, evp_workedTerrain, pr);
-	case CASC_PRED_HAS_FEATURE:     if (ctx.unit != NULL && plotContext != NULL)
+	case CASC_PRED_HAS_FEATURE:     if (ctx.target != CASC_TARGET_CITY && plotContext != NULL)
 	                                    return pr->id < 0 ? plotContext->hasFeatureAny() : plotContext->hasFeature(pr->id);
 	                                return pr->id < 0 ? ev_cityPlotHas(cityContext, evp_workedFeatureAny, pr)
 	                                                   : ev_cityPlotHas(cityContext, evp_workedFeature, pr);
-	case CASC_PRED_HAS_IMPROVEMENT: if (ctx.unit != NULL && plotContext != NULL) return plotContext->hasImprovement(pr->id);
+	case CASC_PRED_HAS_IMPROVEMENT: if (ctx.target != CASC_TARGET_CITY && plotContext != NULL) return plotContext->hasImprovement(pr->id);
 	                                return ev_cityPlotHas(cityContext, evp_workedImprovement, pr);
 	case CASC_PRED_CAN_FOUND:       return ctx.unit != NULL && plotContext != NULL
 	                                     && GET_PLAYER(ctx.unit->getOwner()).canFound(plotContext->x(), plotContext->y());
@@ -512,11 +598,31 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	                                     : ev_cityPlotHas(cityContext, evp_workedBonus, pr);
 	case CASC_PRED_IS_CAPITAL:            return cityContext != NULL && cityContext->isCapital();
 	case CASC_PRED_IS_HOME_AREA:          return cityContext != NULL && cityContext->isHomeArea();
-	// The route-partner predicates (json §3.5): no route in hand answers FALSE.
+	// The relation predicates (json §3.5): no counterpart in hand answers FALSE.
 	case CASC_PRED_IS_FOREIGN:
-		return ctx.routePartner != NULL && empireContext != NULL && ctx.routePartner->teamId() != empireContext->teamId();
+		if (ctx.counterpart == NULL || empireContext == NULL) return false;
+		if (pr->scope == CASC_SCOPE_TEAM) return ctx.counterpart->teamId() != empireContext->teamId();
+		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart->playerId() != empireContext->playerId();
 	case CASC_PRED_SHARES_CIVIC:
-		return ctx.routePartner != NULL && ctx.civic >= 0 && ctx.routePartner->hasCivic(ctx.civic);
+		return ctx.counterpart != NULL && ctx.civic >= 0 && ctx.counterpart->hasCivic(ctx.civic);
+	// Bare IS_AT_WAR asks the empire in context about anyone; {IS_AT_WAR: self} asks the counterpart about self.
+	case CASC_PRED_IS_AT_WAR:
+		if (pr->scope != CASC_SCOPE_SELF) return empireContext != NULL && empireContext->isAtWar();
+		return ctx.counterpart != NULL && empireContext != NULL && ctx.counterpart->isAtWarWith(empireContext->teamId());
+	case CASC_PRED_HAS_MET:
+		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart != NULL && empireContext != NULL
+		    && ctx.counterpart->hasMet(empireContext->teamId());
+	case CASC_PRED_IS_SET_OFF_BY_COUNTERPART:
+		return ctx.counterpart != NULL && ctx.setOffBy >= 0 && ctx.counterpart->playerId() == ctx.setOffBy;
+	case CASC_PRED_SHARES_BORDER:
+		return pr->scope == CASC_SCOPE_SELF && ctx.counterpart != NULL && empireContext != NULL
+		    && ctx.counterpart->sharesBorderWith(empireContext->teamId());
+	case CASC_PRED_BORDERS:
+		return pr->scope == CASC_SCOPE_SELF && plotContext != NULL && empireContext != NULL
+		    && plotContext->bordersPlayer(empireContext->playerId());
+	case CASC_PRED_IS_HUMAN:              return empireContext != NULL && empireContext->isHuman();
+	case CASC_PRED_CAN_TRAIN:             return empireContext != NULL && pr->id >= 0 && empireContext->canTrain(pr->id);
+	case CASC_PRED_HAS_ROUTE:             return plotContext != NULL && plotContext->hasRouteAny();
 	// Both predicates below read the CITY's own verdict through the context's forwards, and neither is a
 	// self-containment violation to re-flag.
 	// ⚖ isPowered resolves CvCity::isPowered -- the ONE definition of "powered" (a live grantor supplies it AND no
@@ -529,13 +635,21 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	case CASC_PRED_IS_GOLDEN_AGE:         return empireContext != NULL && empireContext->isGoldenAge();
 	case CASC_PRED_IS_REBEL:              return empireContext != NULL && empireContext->isRebel();
 	case CASC_PRED_IS_ANARCHY:            return empireContext != NULL && empireContext->isAnarchy();   // #430 outcome gate
-	case CASC_PRED_IS_OWNED:              return plotContext != NULL && plotContext->isOwned();         // #430 outcome gate (plot in owned territory)
-	case CASC_PRED_NO_NUKES:              return GC.getGame().isNoNukes();
+	// Bare: the plot lies in owned territory. {IS_OWNED: self}: the plot -- or, with no plot, the city -- is the
+	// empire in context's own.
+	case CASC_PRED_IS_OWNED:
+		if (pr->scope != CASC_SCOPE_SELF) return plotContext != NULL && plotContext->isOwned();
+		if (empireContext == NULL) return false;
+		if (plotContext != NULL) return plotContext->owner() == empireContext->playerId();
+		return cityContext != NULL && cityContext->owner() == empireContext->playerId();
+	case CASC_PRED_NO_NUKES:              return empireContext != NULL && empireContext->hasPolicy(CLS_POLICY_NO_NUKES);
 	case CASC_PRED_HAS_STATE_RELIGION:    return empireContext != NULL && empireContext->stateReligion() >= 0;
 	case CASC_PRED_STATE_RELIGION_IN_CITY:
 		return empireContext != NULL && empireContext->stateReligion() >= 0
 		    && cityContext != NULL && cityContext->hasReligion(empireContext->stateReligion());
-	case CASC_PRED_HAS_RELIGION:          return cityContext != NULL && pr->id >= 0 && cityContext->hasReligion(pr->id);
+	case CASC_PRED_HAS_RELIGION:
+		if (pr->id == CASC_ID_SOURCE_SLOT) return cityContext != NULL && ctx.religion >= 0 && cityContext->hasReligion(ctx.religion);
+		return cityContext != NULL && pr->id >= 0 && cityContext->hasReligion(pr->id);
 	// {HAS_CORPORATION:X} = corp ACTIVE (json §3.5 / enabler §3), distinct from a bare CORPORATION_ presence atom.
 	// isActiveCorporation is a SANCTIONED engine-owned input (engine-driven spread state like religion), NOT a ride-in.
 	case CASC_PRED_HAS_CORPORATION:       return cityContext != NULL && pr->id >= 0 && cityContext->hasActiveCorporation(pr->id);
@@ -544,6 +658,7 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 	case CASC_PRED_IS_HEADQUARTERS:
 		return cityContext != NULL && (pr->id < 0 ? cityContext->isHeadquartersAny() : cityContext->isHeadquartersOf(pr->id));
 	case CASC_PRED_IS_HOLY_CITY:
+		if (pr->id == CASC_ID_SOURCE_SLOT) return cityContext != NULL && ctx.religion >= 0 && cityContext->isHolyCityOf(ctx.religion);
 		return cityContext != NULL && (pr->id < 0 ? cityContext->isHolyCityAny() : cityContext->isHolyCityOf(pr->id));
 	case CASC_PRED_IS_STATE_RELIGION_HOLY_CITY:
 		return empireContext != NULL && empireContext->stateReligion() >= 0
@@ -635,8 +750,8 @@ static bool ev_evalPredicate(const CvCascadeEvalCtx& ctx, const CvCascadeEvalFla
 // ---- IsWaivedPrereq + EvalGroup (StoneBase) --------------------------------------------------------------------
 
 // A BUILDING prereq is WAIVED iff it is in the cascade's precomputed waived set (StoneBase IsWaivedPrereq reading
-// EvalState.ObsoleteBuildings ∪ PrereqWaivedBuildings: a prereq obsoleted by a held tech, OR one whose SpecialBuilding
-// group is civic-not-required). The set is built by AugmentState (en_augmentWaived) and pointed-to in the ctx; the
+// EvalState.ObsoleteBuildings ∪ PrereqWaivedBuildings: a prereq obsoleted by a held tech, OR one in a building
+// group that is civic-not-required). The set is built by AugmentState (en_augmentWaived) and pointed-to in the ctx; the
 // evaluator just reads it (decoupled -- no InfoRepo / civic walk here). NULL set -> no waivers.
 static bool ev_isWaivedPrereq(const CvCascadeEvalCtx& ctx, const CvCondition* c)
 {
@@ -704,12 +819,86 @@ int cascadeCountCityReligions(const CvCondition* filter, const CvCascadeEvalCtx&
 	return iCount;
 }
 
+static bool ev_evalGroup(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);
+
+bool cascadeTypeHolds(const CvCondition* pNode, const CvClassificationBlock& tags, int iDomain)
+{
+	if (pNode == NULL)
+	{
+		return true;
+	}
+	if (pNode->kind == CASC_COND_GROUP)
+	{
+		for (size_t iChild = 0; iChild < pNode->all.size(); ++iChild)
+		{
+			if (!cascadeTypeHolds(pNode->all[iChild], tags, iDomain)) return false;
+		}
+		// a bare `!IS_X` parses to a group carrying it in noneOf, so negation arrives here and nowhere else
+		for (size_t iChild = 0; iChild < pNode->noneOf.size(); ++iChild)
+		{
+			if (cascadeTypeHolds(pNode->noneOf[iChild], tags, iDomain)) return false;
+		}
+		if (!pNode->anyOf.empty())
+		{
+			bool bAnyHolds = false;
+			for (size_t iChild = 0; iChild < pNode->anyOf.size() && !bAnyHolds; ++iChild)
+			{
+				bAnyHolds = cascadeTypeHolds(pNode->anyOf[iChild], tags, iDomain);
+			}
+			if (!bAnyHolds) return false;
+		}
+		return true;
+	}
+	if (pNode->kind != CASC_COND_PREDICATE)
+	{
+		return true;   // a presence atom asks about world state a type has none of: IGNORED (json §3.5)
+	}
+	switch (pNode->predKind)
+	{
+	case CASC_PRED_IS_LAND:  return iDomain < 0 || iDomain == DOMAIN_LAND;
+	case CASC_PRED_IS_AIR:   return iDomain < 0 || iDomain == DOMAIN_AIR;
+	case CASC_PRED_IS_WATER: return iDomain < 0 || iDomain == DOMAIN_SEA;
+	case CASC_PRED_IS_TAG:
+	{
+		// the TAG_* infotypes mint after condition parse, so the id resolves lazily; an unminted tag is IGNORED
+		const int iTagId = pNode->id >= 0 ? pNode->id : GC.getInfoTypeForString(pNode->param.c_str(), /*bHideAssert*/true);
+		return iTagId < 0 || tags.hasId(iTagId);
+	}
+	default:
+		return true;
+	}
+}
+
+CvCascadeEvalCtx cascadeCounterpartView(const CvCascadeEvalCtx& ctx)
+{
+	CvCascadeEvalCtx counterpartCtx = ctx;
+	counterpartCtx.empireContext = ctx.counterpart;
+	counterpartCtx.counterpart = ctx.empireContext;
+	counterpartCtx.cityContext = ctx.counterpartCity;
+	counterpartCtx.counterpartCity = ctx.cityContext;
+	counterpartCtx.unit = NULL;
+	counterpartCtx.plotGroup = NULL;
+	counterpartCtx.waivedPrereqBuildings = NULL;
+	counterpartCtx.activeBuildings = NULL;
+	counterpartCtx.obsoleteBuildings = NULL;
+	counterpartCtx.vicinityProvidedBonuses = NULL;
+	return counterpartCtx;
+}
+
 bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags)
 {
 	if (c == NULL) return true;                                  // vacuously true
 	if (c->kind == CASC_COND_PRESENCE) return ev_evalPresence(ctx, flags, c);
 	if (c->kind == CASC_COND_PREDICATE) return ev_evalPredicate(ctx, flags, c);
+	if (c->asCounterpart)
+	{
+		return ctx.counterpart != NULL && ev_evalGroup(c, cascadeCounterpartView(ctx), flags);
+	}
+	return ev_evalGroup(c, ctx, flags);
+}
 
+static bool ev_evalGroup(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags)
+{
 	// ConditionGroup (json §3.4): AND(all, non-waived) ∧ OR(any, non-waived) ∧ NONE(noneOf) ∧ enabled ∧ ¬disabled.
 	for (size_t i = 0; i < c->all.size(); ++i)
 		if (!ev_isWaivedPrereq(ctx, c->all[i]) && !cascadeEvalCondition(c->all[i], ctx, flags)) return false;
@@ -741,9 +930,9 @@ static const CvCondition* ev_offendingAtom(const CvCondition* c, const CvCascade
 	{
 		return NULL;
 	}
-	if (c->kind != CASC_COND_GROUP)
+	if (c->kind != CASC_COND_GROUP || c->asCounterpart)
 	{
-		return c;                                              // a leaf IS the answer
+		return c;                                              // a leaf IS the answer; so is a node asked of the counterpart
 	}
 
 	if (bWantTrue)

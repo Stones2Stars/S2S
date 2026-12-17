@@ -97,12 +97,15 @@
    "define": "ART_DEF_BUILDING_CAO_DAI_CATHEDRAL"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CAO_DAI_CATHEDRAL",
   "civilopedia": "TXT_KEY_BUILDING_CAO_DAI_CATHEDRAL_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_CAO_DAI",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

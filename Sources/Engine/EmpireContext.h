@@ -59,12 +59,16 @@ public:
 	// verdict, both the object's own O(1) data -- FORWARDED, never stored (the STORES-vs-FORWARDS split).
 	bool hasEmpireBuilding(int eBuilding) const;         // CvPlayer::hasEmpireBuilding
 	bool isEmpireBuildingActive(int eBuilding) const;    // CvPlayer::isEmpireBuildingActive
-	bool isGoldenAge() const;                 // CvPlayer::isGoldenAge (IS_GOLDEN_AGE)
-	bool isAnarchy() const;                   // CvPlayer::isAnarchy (IS_ANARCHY)
+	bool isGoldenAge() const;                 // the player's golden-age status (IS_GOLDEN_AGE)
+	bool isAnarchy() const;                   // the player's anarchy status (IS_ANARCHY)
 	bool isRebel() const;                     // CvPlayer::isRebel (IS_REBEL)
 	int  numCities() const;                   // CvPlayer::getNumCities (the CITY counter)
 	int  currentEra() const;                  // CvPlayer::getCurrentEra (the ERA counter's engine value; 0-based)
 	int  commerceRate(int eCommerce) const;   // CvPlayer::getCommercePercent (the <CHANNEL>_RATE slider counters)
+	///<summary>The gold the player has accumulated (CvPlayer::getGold) -- the TREASURY token (json §3.1).</summary>
+	int64_t treasury() const;
+	///<summary>The player's civilization (CvPlayer::getCivilizationType) -- the CIVILIZATION_ atom (json §3.4).</summary>
+	int  civilizationType() const;
 	bool teamHasTech(int eTech) const;        // GET_TEAM(player)::isHasTech -- the TECH_ atom (team is not a context)
 	int  teamProjectCount(int eProject) const;   // GET_TEAM(player)::getProjectCount -- the PROJECT_ atom
 	int  teamMemberCount() const;             // GET_TEAM(player)::getNumMembers (the TEAM counter)
@@ -79,6 +83,13 @@ public:
 	// The §3.9 `ai` AUDIENCE gate: an aiOnly entry applies to AI players only, so the deposit read asks the
 	// asking player which side of that split it is on. Raw, object-owned, O(1) -- forwarded like population.
 	bool isHuman() const;                     // CvPlayer::isHuman
+	// The RELATIONS to another team (json §3.5's IS_AT_WAR / HAS_MET / SHARES_BORDER), through the player's team.
+	bool isAtWar() const;                     // CvTeam::isAtWar -- at war with anyone (bare IS_AT_WAR)
+	bool isAtWarWith(int eTeam) const;        // CvTeam::isAtWar(eTeam)
+	bool hasMet(int eTeam) const;             // CvTeam::isHasMet(eTeam)
+	bool sharesBorderWith(int eTeam) const;   // CvTeamAI::AI_hasAdjacentLandPlots(eTeam) -- the territories touch
+	// {CAN_TRAIN: UNIT_X} -- the enabler's own player verdict over the unit's `requires`, forwarded.
+	bool canTrain(int eUnit) const;           // EnablerKernel::requiresMetForPlayer
 	// The empire's CURRENT REALIZED COMMERCE -- CvPlayer::getCommerces, the player's own O(1) group read, handed
 	// on unchanged. The empire-scope twin of CityContext::yields and forwarded for the same reason: it is the
 	// base an empire-scope percent deposit resolves against (contexts.md: THE CONTEXT *IS* THE CURRENT VALUE --

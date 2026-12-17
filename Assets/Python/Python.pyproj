@@ -140,7 +140,6 @@
     <Compile Include="EntryPoints\CvGameInterface.py" />
     <Compile Include="EntryPoints\CvOptionsScreenCallbackInterface.py" />
     <Compile Include="EntryPoints\CvOutcomeInterface.py" />
-    <Compile Include="EntryPoints\CvRandomEventInterface.py" />
     <Compile Include="EntryPoints\CvScreensInterface.py" />
     <Compile Include="EntryPoints\CvTranslator.py" />
     <Compile Include="EntryPoints\CvWBInterface.py" />
@@ -200,7 +199,6 @@
     <Compile Include="Screens\CvWonderMovieScreen.py" />
     <Compile Include="Screens\Debug\CvDebugInfoScreen.py" />
     <Compile Include="Screens\Debug\HelperFunctions.py" />
-    <Compile Include="Screens\EventTriggerScreen.py" />
     <Compile Include="Screens\ExtensionScreens\CityOptions.py" />
     <Compile Include="Screens\Forgetful.py" />
     <Compile Include="Screens\IconGrid.py" />

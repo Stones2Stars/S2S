@@ -97,12 +97,14 @@
  "sound": {
   "construct": "AS2D_BUILD_RODNOVERY"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_GAJ",
   "civilopedia": "TXT_KEY_BUILDING_GAJ_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "religion": "RELIGION_RODNOVERA",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

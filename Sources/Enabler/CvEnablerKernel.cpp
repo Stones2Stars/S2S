@@ -275,6 +275,7 @@ static unsigned char ek_reasonForAtom(const CvCondition* pAtom)
 		// split one disposition across a dozen entries that could never differ.
 		case CASC_PRED_IS_WATER:
 		case CASC_PRED_IS_LAND:
+		case CASC_PRED_IS_IMPASSABLE:
 		case CASC_PRED_IS_FLATLANDS:
 		case CASC_PRED_HAS_PEAK:
 		case CASC_PRED_HAS_HILLS:

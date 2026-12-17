@@ -1,0 +1,49 @@
+{
+ "type": "EVENT_SPORTS_LEAGUE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SportsLeague.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CONSTRUCTION",
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", "TECH_SATELLITES", "TECH_ECOLOGY", { "type": "EVENT_SPORTS_LEAGUE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_SPORTS_LEAGUE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SPORTS_LEAGUE_1",
+      "quest": {
+       "success": {
+        "trigger": { "type": "BUILDING_COLOSSEUM", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" },
+        "text": "TXT_KEY_EVENT_TRIGGER_SPORTS_LEAGUE_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_SPORTS_LEAGUE_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_SPORTS_LEAGUE_DONE_1",
+           "happiness": { "city": { "buildings": { "BUILDING_COLOSSEUM": { "flat": 2 } } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_SPORTS_LEAGUE_DONE_2",
+           "culture": { "city": { "buildings": { "BUILDING_COLOSSEUM": { "flat": 5 } } } }
+          },
+          {
+           "text": "TXT_KEY_EVENT_SPORTS_LEAGUE_DONE_3",
+           "enabled": { "type": "BUILDING_CIRCUS_MAXIMUS", "scope": "empire", "min": 1 },
+           "grant": { "goldenAge": true }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": { "any": [ "TECH_SATELLITES", "TECH_ECOLOGY" ] }, "text": "TXT_KEY_EVENT_FAIL_SPORTS_LEAGUE" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

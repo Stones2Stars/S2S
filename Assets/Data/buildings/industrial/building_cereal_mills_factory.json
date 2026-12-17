@@ -84,13 +84,15 @@
  "sound": {
   "construct": "AS2D_BUILD_FACTORY"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CEREAL_MILLS_FACTORY",
   "civilopedia": "TXT_KEY_BUILDING_CORPORATION_1_PEDIA",
   "worth": 6,
   "militaryWorth": 2,
   "conquestProbability": 75,
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION",
   "advisor": "ADVISOR_GROWTH",
   "visibilityPriority": 1,
   "mapCategories": [

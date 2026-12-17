@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_THE_CORSAIRS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ASTRONOMY", { "type": "EVENT_THE_CORSAIRS", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_OPTICS", "scope": "world", "min": 1 },
+     { "type": "TAG_NAVAL", "scope": "empire", "max": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" } },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "IS_WATER",
+     "!IS_IMPASSABLE",
+     { "noneOf": [ { "HAS_TERRAIN": "TERRAIN_LAKE" }, { "HAS_TERRAIN": "TERRAIN_LAKE_SHORE" } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_THE_CORSAIRS",
+   "announcement": "TXT_KEY_EVENT_WORLD_THE_CORSAIRS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_THE_CORSAIRS_1",
+      "spawns": { "world": { "empires": { "unit": "UNIT_PORTUGAL_CARRACK", "count": { "value": 4, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     },
+     { "text": "TXT_KEY_EVENT_THE_CORSAIRS_2", "grant": { "gold": { "empire": { "flat": -2000 } } } }
+    ]
+   }
+  }
+ ]
+}

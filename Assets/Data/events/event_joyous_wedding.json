@@ -1,0 +1,69 @@
+{
+ "type": "EVENT_JOYOUS_WEDDING",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/JoyousWeddingEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "HAS_STATE_RELIGION",
+     "PREDICATE_MET_AT_PEACE",
+     {
+      "SHARES_BORDER": "self"
+     },
+     "IS_STATE_RELIGION",
+     {
+      "counterpart": "IS_STATE_RELIGION"
+     }
+    ]
+   },
+   "weight": 10,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_JOYOUS_WEDDING_1",
+     "enabled": {
+      "type": "ERA",
+      "max": 3
+     }
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_JOYOUS_WEDDING_2",
+     "enabled": {
+      "type": "ERA",
+      "min": 4,
+      "max": 5
+     }
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_JOYOUS_WEDDING_3",
+     "enabled": {
+      "type": "ERA",
+      "min": 6
+     }
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_JOYOUS_WEDDING",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_1",
+      "grant": { "gold": { "empire": { "flat": -25 } } },
+      "fires": "EVENT_JOYOUS_WEDDING_OTHER_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_2",
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+      "fires": "EVENT_JOYOUS_WEDDING_OTHER_2"
+     },
+     {
+      "text": "TXT_KEY_EVENT_JOYOUS_WEDDING_3",
+      "grant": { "gold": { "empire": { "flat": -300 } } },
+      "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+      "fires": "EVENT_JOYOUS_WEDDING_OTHER_3"
+     }
+    ]
+   }
+  }
+ ]
+}

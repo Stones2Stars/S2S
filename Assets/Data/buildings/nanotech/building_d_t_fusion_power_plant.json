@@ -28,17 +28,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
-   ],
+   ]
+  },
+  "operate": {
    "dormant": [
     "BUILDING_D_HE3_FUSION_PLANT",
     "BUILDING_HE3_FUSION_POWER_PLANT",
@@ -93,10 +91,12 @@
  "sound": {
   "construct": "AS2D_BUILD_PLANTNUCLEAR"
  },
+ "groups": [
+  "BUILDINGGROUP_D_T_FUSION_POWER_PLANT"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_D_T_FUSION_POWER_PLANT",
   "civilopedia": "TXT_KEY_BUILDING_D_T_FUSION_POWER_PLANT_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_D_T_FUSION_POWER_PLANT",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": 1,
   "mapCategories": [

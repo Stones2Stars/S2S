@@ -1,0 +1,58 @@
+{
+ "type": "EVENT_BROTHERS_IN_NEED",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BrothersInNeedEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "HAS_STATE_RELIGION",
+     "PREDICATE_MET_AT_PEACE",
+     "IS_STATE_RELIGION",
+     { "counterpart": "IS_STATE_RELIGION" },
+     { "counterpart": "IS_AT_WAR" },
+     {
+      "any": [
+       { "all": [ { "type": "BONUS_COPPER_ORE", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_COPPER_ORE", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_OBSIDIAN", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_OBSIDIAN", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_STONE", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_STONE", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_IRON_ORE", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_IRON_ORE", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_HORSE", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_HORSE", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_ELEPHANT", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_ELEPHANT", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_OIL", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_OIL", "scope": "empire", "max": 0 } } ] },
+       { "all": [ { "type": "BONUS_URANIUM", "scope": "empire", "min": 2 }, { "counterpart": { "type": "BONUS_URANIUM", "scope": "empire", "max": 0 } } ] }
+      ]
+     }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_BROTHERS_IN_NEED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BROTHERS_IN_NEED",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_1", "attitude": { "value": -5, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_BAD" } },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_2", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_2" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_3", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD", "mutual": false }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_3" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_4", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_4" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_5", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_5" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_6", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_6" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_7", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_7" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_8", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_8" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_9", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_9" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_10", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_10" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_11", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_11" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_12", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_12" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_13", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_13" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_14", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_14" },
+     { "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_15", "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }, "fires": "EVENT_BROTHERS_IN_NEED_OTHER_15" },
+     {
+      "text": "TXT_KEY_EVENT_BROTHERS_IN_NEED_16",
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "attitude": { "value": 3, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+      "fires": "EVENT_BROTHERS_IN_NEED_OTHER_16"
+     }
+    ]
+   }
+  }
+ ]
+}

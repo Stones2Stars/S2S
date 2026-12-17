@@ -46,6 +46,10 @@ class CvDeal;
 class CvInfo;
 class CvClassificationBlock;   // appendClassificationLines renders an entity's §8/§9 block keys
 class CvCondition;             // buildRequiresClauses renders one requires tree, clause by clause
+class CvGrants;                // appendGrantLines renders an action's grant as well as an entity's
+class CvTriggerAction;         // appendEventActionLines renders an event's action
+class CvPlot;
+struct CvCascadeEvalCtx;
 class CvPopupInfo;
 class CvPlayer;
 
@@ -206,6 +210,15 @@ public:
 	// renderer rather than being hand-listed per composer (docs/architecture/patterns.md §DRY (single implementation)). A conditioned entry
 	// carries its condition, because rendering one unconditionally claims something the data does not say.
 	void appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& info) const;
+	///<summary>The same lists for a grant an action carries, such as an event choice's `grant`.</summary>
+	void appendGrantLines(CvWStringBuffer& szBuffer, const CvGrants& grants) const;
+	///<summary>A fired event's choice, as its hover shows it (WIDGET_CHOOSE_EVENT): what its action does, one line
+	/// each, in the context the event fired in.</summary>
+	void setEventChoiceHelp(CvWStringBuffer& szBuffer, int iRecord, int iChoice);
+	///<summary>What one action does, one line per verb and value, read in the context it lands in; an event it
+	/// fires follows under its own heading, to iDepth levels.</summary>
+	void appendEventActionLines(CvWStringBuffer& szBuffer, const CvTriggerAction& action, const CvPlayer& player,
+		const CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec, int iDepth) const;
 	///<summary>A unit's blocks after its name. Without a live unit, the TYPE's: the price, its own strength, moves
 	/// and sight on one stat line, its upkeep, its modifier lines, skills and hideAndSeek rows, the promotions it is
 	/// created with, and the edge and requires blocks. With pLiveUnit, that unit's: its upkeep, then the modifier
@@ -249,7 +262,6 @@ public:
 	void setConvertHelp(CvWStringBuffer& szBuffer, PlayerTypes ePlayer, ReligionTypes eReligion);
 	void setRevolutionHelp(CvWStringBuffer& szBuffer, PlayerTypes ePlayer);
 	void setVassalRevoltHelp(CvWStringBuffer& szBuffer, TeamTypes eMaster, TeamTypes eVassal);
-	void setEventHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, int iEventTriggeredId, PlayerTypes ePlayer);
 	void setTradeRouteHelp(CvWStringBuffer &szBuffer, int iRoute, CvCity* pCity);
 	void setEspionageCostHelp(CvWStringBuffer &szBuffer, EspionageMissionTypes eMission, PlayerTypes eTargetPlayer, const CvPlot* pPlot, int iExtraData, const CvUnit* pSpyUnit);
 	// WHAT the mission does to its target, beside what it costs. Hand-composed by design: a mission's effect is
@@ -261,7 +273,7 @@ public:
 
 	void buildObsoleteString( CvWStringBuffer& szBuffer, int iItem, bool bList = false, bool bPlayerContext = false );
 	void buildObsoleteBonusString( CvWStringBuffer& szBuffer, int iItem, bool bList = false, bool bPlayerContext = false);
-	void buildObsoleteSpecialString( CvWStringBuffer& szBuffer, int iItem, bool bList = false, bool bPlayerContext = false );
+	void buildObsoleteBuildingGroupString( CvWStringBuffer& szBuffer, int iItem, bool bList = false, bool bPlayerContext = false );
 	void buildMoveString( CvWStringBuffer& szBuffer, TechTypes eTech, bool bList = false, bool bPlayerContext = false );
 	void buildFreeUnitString( CvWStringBuffer& szBuffer, TechTypes eTech, bool bList = false, bool bPlayerContext = false );
 	void buildFeatureProductionString( CvWStringBuffer& szBuffer, TechTypes eTech, bool bList = false, bool bPlayerContext = false );
@@ -274,7 +286,7 @@ public:
 	void buildDomainExtraMovesString( CvWStringBuffer& szBuffer, TechTypes eTech, int iCommerceType, bool bList = false, bool bPlayerContext = false );
 	void buildAdjustString( CvWStringBuffer& szBuffer, TechTypes eTech, int iCommerceType, bool bList = false, bool bPlayerContext = false );
 	void buildTerrainTradeString( CvWStringBuffer& szBuffer, TechTypes eTech, int iTerrainType, bool bList = false, bool bPlayerContext = false );
-	void buildSpecialBuildingString( CvWStringBuffer& szBuffer, TechTypes eTech, int iBuildingType, bool bList = false, bool bPlayerContext = false );
+	void buildBuildingGroupString( CvWStringBuffer& szBuffer, TechTypes eTech, int iBuildingType, bool bList = false, bool bPlayerContext = false );
 	// The int is an IMPROVEMENT id, not a yield -- the widget asks what this tech does to that improvement's output.
 	void buildYieldChangeString( CvWStringBuffer& szBuffer, TechTypes eTech, int iImprovement, bool bList = false, bool bPlayerContext = false );
 	void setEmploymentHelp(CvWStringBuffer &szBuffer, CvCity& city);
@@ -370,8 +382,6 @@ public:
 	void buildGameObjectRelationString(CvWStringBuffer& szBuffer, GameObjectTypes eObject, RelationTypes eRelation, int iData) const;
 
 private:
-	void eventTechHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, TechTypes eTech, PlayerTypes ePlayer, PlayerTypes eOtherPlayer) const;
-	void eventGoldHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, PlayerTypes ePlayer, PlayerTypes eOtherPlayer) const;
 
 	void setCityPlotYieldValueString(CvWStringBuffer& szString, CvCity* pCity, int iIndex, bool bAvoidGrowth, bool bIgnoreGrowth, bool bIgnoreFood = false) const;
 	void setYieldValueString(CvWStringBuffer& szString, int iValue, bool bActive = false, bool bMakeWhitespace = false) const;

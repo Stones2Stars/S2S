@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_THE_HUNS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/TheHuns.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_NATIONALISM", { "type": "EVENT_THE_HUNS", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_MOUNTED_ARCHERY", "scope": "world", "min": 1 },
+     { "type": "TECH_IRON_WORKING", "scope": "world", "min": 1 },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "!IS_WATER",
+     "!IS_IMPASSABLE"
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENTTRIGGER_THE_HUNS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_THE_HUNS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BARBARIAN_UPRISING",
+      "spawns": { "world": { "empires": { "unit": "UNIT_HORSE_ARCHER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     }
+    ]
+   }
+  }
+ ]
+}

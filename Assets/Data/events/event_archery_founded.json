@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_ARCHERY_FOUNDED",
+ "categories": [ "randomEvent" ],
+ "disabled": true,
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ARCHERY",
+     { "noneOf": [ "TECH_FEUDALISM", { "type": "EVENT_ARCHERY_FOUNDED", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 100,
+   "text": "TXT_KEY_EVENT_TRIGGER_ARCHERY_FOUNDED_1",
+   "announcement": "TXT_KEY_EVENT_TRIGGER_ARCHERY_FOUNDED1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ARCHERY_FOUNDED_1", "grant": { "units": [ { "unit": "UNIT_ARCHER", "count": 1 } ] } },
+     { "text": "TXT_KEY_EVENT_ARCHERY_FOUNDED_2", "grant": { "units": [ { "unit": "UNIT_ARCHER", "count": 5 } ], "gold": { "empire": { "flat": -1000 } } } }
+    ]
+   }
+  }
+ ]
+}

@@ -46,6 +46,9 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_STEAM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CULTURE_STEAMPUNK",
   "civilopedia": "TXT_KEY_BUILDING_CULTURE_STEAMPUNK_PEDIA",
@@ -53,7 +56,6 @@
   "noInstanceLimit": true,
   "worth": 5,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_STEAM",
   "advisor": "ADVISOR_CULTURE",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

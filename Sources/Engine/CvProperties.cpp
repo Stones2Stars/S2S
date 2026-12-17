@@ -148,8 +148,8 @@ void CvProperties::changeChangeByProperty(PropertyTypes eProp, int iChange)
 
 // Announce the property DOMAIN fact for this bag's owning game object (event-spine.md: one fact, one emit, at the
 // genuine mutation choke point). Every caller sits inside the `m_pGameObject` test that already guards the
-// notification hook -- which is also what keeps the INFO-side bags silent: CvOutcome / CvEventInfo /
-// CvEventTriggerInfo hold CvProperties as authored DATA, built through the default constructor, so their
+// notification hook -- which is also what keeps the INFO-side bags silent: CvOutcome holds CvProperties as
+// authored DATA, built through the default constructor, so its
 // m_pGameObject is NULL and an XML/JSON parse announces nothing.
 static void emitPropertyFact(const CvGameObject* pObject, PropertyTypes eProperty, int iNewValue, int iOldValue)
 {

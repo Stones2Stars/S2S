@@ -59,7 +59,8 @@
  ],
  "tags": [
   "military",
-  "landUnit"
+  "landUnit",
+  "weaponSword"
  ],
  "combatClass": "UNITCOMBAT_GUN",
  "combatClasses": [
@@ -72,7 +73,8 @@
   "UNITCOMBAT_QUALITY_SUPERIOR",
   "UNITCOMBAT_GROUP_COMPANY",
   "UNITCOMBAT_SIZE_MEDIUM",
-  "UNITCOMBAT_HEALS_AS_PEOPLE"
+  "UNITCOMBAT_HEALS_AS_PEOPLE",
+  "UNITCOMBAT_MUSKETEERS"
  ],
  "vision": {
   "unit": {

@@ -13,6 +13,7 @@
 #include "AI/CvHunterAI.h"
 #include "AI/CvDecisionAI.h"
 #include "CvGameObject.h"
+#include "Engine/CvStatus.h"   // PlayerStatus + the status model (an applied counter, ticking down)
 #include "UI/CvBuildLists.h"
 #include "CvPlotGroup.h"
 #include "CvProperties.h"
@@ -36,9 +37,9 @@
 
 class CvArea;
 class CvCityBreakdown;
+class CvCondition;
 struct DemographicStanding;
 class CvDiploParameters;
-class CvEventTriggerInfo;
 class CvPlot;
 class CvPopupInfo;
 class CvTaggedSaveFormatWrapper;
@@ -49,7 +50,6 @@ class CvPlayerAI;
 #define	UNIT_BIRTHMARK_TEMP_UNIT	20000
 
 #define MAX_RESEARCH_RATE_VALUE 1999999999
-#define MAX_COMMERCE_RATE_MODIFIER_VALUE 1999999999
 #define MAX_GOLD_VALUE 9999999999999999
 #define MAX_GOLD_PER_TURN_VALUE 1999999999
 
@@ -66,9 +66,6 @@ typedef std::list<CvTalkingHeadMessage> CvMessageQueue;
 typedef std::list<CvPopupInfo*> CvPopupQueue;
 typedef std::list<CvDiploParameters*> CvDiploQueue;
 typedef stdext::hash_map<int, int64_t> CvTurnScoreMap;
-typedef stdext::hash_map<EventTypes, EventTriggeredData> CvEventMap;
-typedef std::vector< std::pair<UnitCombatTypes, PromotionTypes> > UnitCombatPromotionArray;
-typedef std::vector< std::pair<UnitTypes, PromotionTypes> > UnitPromotionArray;
 typedef std::vector< std::pair<CivilizationTypes, LeaderHeadTypes> > CivLeaderArray;
 typedef std::vector<TechTypes> techPath;
 
@@ -144,6 +141,10 @@ public:
 	void initFreeUnits();
 
 	UnitTypes getBestUnitType(UnitAITypes eUnitAI) const;
+	///<summary>The best unit the player can train that a combination of tags describes (tags.md): among those it can
+	/// train anywhere and the combination holds for, the highest AI_unitValue in the unit's own default role, the
+	/// first of equals. NO_UNIT when none.</summary>
+	UnitTypes getBestUnitTypeDescribedBy(const CvCondition* pTags) const;
 
 	int getBestUnitTypeCargoVolume(UnitAITypes eUnitAI) const;
 	bool addStartUnitAI(const UnitAITypes eUnitAI, const int iCount);
@@ -498,21 +499,30 @@ public:
 	// ⚠ `makeNukesValid` needs no twin -- it is already commit + announce with no effects of its own.
 	void setCurrentEraInternal(EraTypes eNewValue);
 	void setLastStateReligionInternal(ReligionTypes eNewReligion);
-	void changeGoldenAgeTurnsInternal(int iChange);
-	void changeAnarchyTurnsInternal(int iChange);
 	void setCommercePercentInternal(CommerceTypes eIndex, int iNewValue);
 
-	int getGoldenAgeTurns() const;
-	bool isGoldenAge() const;
+	// --- PLAYER STATUS (Engine/CvStatus.h, docs/specs/state.md) -- an applied counter, ticking down, over at zero;
+	// the same shape as the city's and the unit's. ---
+	///<summary>The turns a status has left; 0 when it is not held.</summary>
+	int getStatus(PlayerStatus eStatus) const;
+	///<summary>Whether a status is held: more than zero turns left.</summary>
+	bool hasStatus(PlayerStatus eStatus) const;
+	///<summary>The store's one write path: sets the turns left and announces the 0-crossing as
+	/// SEVT_EMPIRE_STATUS_ADDED / _REMOVED. A status's start and end effects belong to its own changer.</summary>
+	void setStatus(PlayerStatus eStatus, int iTurns);
+	void changeStatus(PlayerStatus eStatus, int iChange);
+	///<summary>Reduces, by one turn, every held status that ticks on eStep, through its own changer. A status that
+	/// reduces only if held when the player's own step began is passed that verdict in abHeldAtStepStart.</summary>
+	void doStatusTurn(PlayerStatusTick eStep, const bool (&abHeldAtStepStart)[NUM_PLAYER_STATUSES]);
+
+	///<summary>Changes the golden age's turns; starting one ends anarchy and announces it to every player met.</summary>
 	void changeGoldenAgeTurns(int iChange);
 	int getGoldenAgeLength() const;
 
 	int getNumUnitGoldenAges() const;
 	void changeNumUnitGoldenAges(int iChange);
 
-	int getAnarchyTurns() const;
-	bool isAnarchy() const;
-
+	///<summary>Changes anarchy's turns; anarchy does not land on an empire in a golden age.</summary>
 	void changeAnarchyTurns(int iChange, bool bHideMessages = false);
 
 	int getStrikeTurns() const;
@@ -590,6 +600,10 @@ public:
 
 	int getFreeUnitUpkeepCivilian() const;
 	int getFreeUnitUpkeepMilitary() const;
+	///<summary>Changes the free civilian upkeep events have granted this empire.</summary>
+	void changeFreeUnitUpkeepCivilianEvents(int iChange);
+	///<summary>Changes the inflation percent events have granted this empire.</summary>
+	void changeInflationModifier(int iChange);
 
 	int getTypicalUnitValue(UnitAITypes eUnitAI) const;
 
@@ -668,14 +682,6 @@ public:
 	bool isNoForeignCorporations() const;
 
 	int getTradeRoutes() const;
-
-	int getRevolutionTimer() const;
-	void setRevolutionTimer(int iNewValue);
-	void changeRevolutionTimer(int iChange);
-
-	int getConversionTimer() const;
-	void setConversionTimer(int iNewValue);
-	void changeConversionTimer(int iChange);
 
 	bool isStateReligion() const;
 	bool isNoNonStateReligionSpread() const;
@@ -821,6 +827,10 @@ public:
 	// it up the scope chain for empire facts (not mirrored per city). Maintained event-driven.
 	const EmpireContext& getEmpireContext() const { return m_empireContext; }
 	PolicyContext& policies() const { return m_policies; }
+	///<summary>Sets or clears a policy on this player directly, not through a civic or a trait: a UN resolution or an
+	/// event setting it on every empire (json §9). Saved by name; announced as SEVT_EMPIRE_POLICY_ADDED / _REMOVED,
+	/// which the policy store folds.</summary>
+	void setPolicy(int iPolicy, bool bSet);
 	// The empire's ABILITY union (capabilities / canTrade / canWorkOn / canTradeOn). It is the PLAYER's, never
 	// the team's -- CvTeam is the tech BRIDGE and owns no live-state surface (docs/cascade.md §The contexts (plot/city/player own one live-state context)).
 	CapabilityContext& capabilities() const { return m_capabilities; }
@@ -1016,11 +1026,6 @@ public:
 
 	void changeCommerceRate(CommerceTypes eIndex, int iChange);
 
-
-	void changeCommerceRateModifierfromEvents(CommerceTypes eIndex, int iChange);
-
-
-
 	int getStateReligionBuildingCommerce(CommerceTypes eIndex) const;
 
 
@@ -1058,6 +1063,13 @@ public:
 
 	int getUnitCount(const UnitTypes eUnit) const;
 	void changeUnitCount(const UnitTypes eUnit, const int iChange);
+	/// <summary>Units this player owns whose type authors the unitcombat as primary or sub class; a unit in
+	/// several counts once in each. Maintained by changeUnitCount, rebuilt from the per-type counts on load.</summary>
+	int getUnitCombatCount(const UnitCombatTypes eUnitCombat) const;
+	void changeUnitCombatCount(const UnitCombatTypes eUnitCombat, const int iChange);
+	/// <summary>Units of the type this player has ever completed, living or dead; raised where CvGame's world created count is, never lowered.</summary>
+	int getUnitCompletedCount(const UnitTypes eUnit) const;
+	void incrementUnitCompletedCount(const UnitTypes eUnit);
 	int getUnitCountSM(const UnitTypes eUnit) const;
 	void changeUnitCountSM(const UnitTypes eUnit, const int iChange);
 	bool isUnitMaxedOut(const UnitTypes eUnit, const int iExtra = 0) const;
@@ -1091,16 +1103,11 @@ public:
 	// vector, and the reads reachable from load-stream facts answer false rather than trusting reset ordering.
 	void ensureEmpireBuildingActiveSized();
 
-	int getBuildingGroupCount(SpecialBuildingTypes eIndex) const;
 	bool isBuildingMaxedOut(BuildingTypes eIndex, int iExtra = 0) const;
 	void changeBuildingCount(BuildingTypes eIndex, int iChange);
-	void changeBuildingGroupCount(SpecialBuildingTypes eIndex, int iChange);
 
 	int getBuildingMaking(const BuildingTypes eIndex) const;
 	void changeBuildingMaking(const BuildingTypes eIndex, int iChange);
-
-	int getBuildingGroupMaking(SpecialBuildingTypes eIndex) const;
-	void changeBuildingGroupMaking(SpecialBuildingTypes eIndex, int iChange);
 
 	int getBuildingCountPlusMaking(BuildingTypes eIndex) const;
 
@@ -1109,8 +1116,8 @@ public:
 	bool canPopRush() const;
 	void changeHurryCount(HurryTypes eIndex, int iChange);
 
-	int getSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex) const;
-	void changeSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex, int iChange);
+	int getBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex) const;
+	void changeBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex, int iChange);
 
 	int getHasReligionCount(ReligionTypes eIndex) const;
 	int countTotalHasReligion() const;
@@ -1191,6 +1198,8 @@ public:
 	safe_city_iterator endCitiesSafe() const { return safe_city_iterator(); }
 	typedef bst::iterator_range<safe_city_iterator> safe_city_range;
 	safe_city_range cities_safe() const { return safe_city_range(beginCitiesSafe(), endCitiesSafe()); }
+	///<summary>Every city of the player on every map, where cities() covers the current map only.</summary>
+	void getCitiesOnEveryMap(std::vector<CvCity*>& cities) const;
 
 	// deprecated, use city_iterator
 	CvCity* firstCity(int* pIterIdx, bool bRev = false) const;
@@ -1276,9 +1285,6 @@ public:
 	EventTriggeredData* getEventTriggered(int iID) const;
 	EventTriggeredData* addEventTriggered();
 	void deleteEventTriggered(int iID);
-	EventTriggeredData* initTriggeredData(EventTriggerTypes eEventTrigger, bool bFire = false, int iCityId = -1, int iPlotX = INVALID_PLOT_COORD, int iPlotY = INVALID_PLOT_COORD, PlayerTypes eOtherPlayer = NO_PLAYER, int iOtherPlayerCityId = -1, ReligionTypes eReligion = NO_RELIGION, CorporationTypes eCorporation = NO_CORPORATION, int iUnitId = -1, BuildingTypes eBuilding = NO_BUILDING);
-	int getEventTriggerWeight(EventTriggerTypes eTrigger) const;
-	bool isEventTriggerPossible(EventTriggerTypes eTrigger, bool bIgnoreActive = false) const;
 
 	DllExport void addMessage(const CvTalkingHeadMessage& message);
 	void showMissedMessages();
@@ -1316,27 +1322,35 @@ public:
 	DllExport const CvString getSmtpHost() const;
 	void setSmtpHost(const char* szHost);
 
-	const EventTriggeredData* getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents = false) const;
-	bool isTriggerFired(EventTriggerTypes eEventTrigger) const;
-	void setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered, bool bOthers = true);
-	void resetEventOccured(EventTypes eEvent, bool bAnnounce = true);
-	void setTriggerFired(const EventTriggeredData& kTriggeredData, bool bOthers = true, bool bAnnounce = true);
-	void resetTriggerFired(EventTriggerTypes eEventTrigger);
-	void trigger(EventTriggerTypes eEventTrigger);
-	void trigger(const EventTriggeredData& kData);
-	void applyEvent(EventTypes eEvent, int iTriggeredId, bool bUpdateTrigger = true);
-	bool canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const;
-	TechTypes getBestEventTech(EventTypes eEvent, PlayerTypes eOtherPlayer) const;
-	int getEventCost(EventTypes eEvent, PlayerTypes eOtherPlayer, bool bRandom) const;
-	bool canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer, ReligionTypes eReligion) const;
-	const EventTriggeredData* getEventCountdown(EventTypes eEvent) const;
-	void setEventCountdown(EventTypes eEvent, const EventTriggeredData& kEventTriggered);
-	void resetEventCountdown(EventTypes eEvent);
+	///<summary>One change to this player's attitude toward another that an action left (json §5 `attitude`): how
+	/// much, the turns it has left, and the text key of its reason. It is this player's own record, never folded
+	/// into the AI's memory counts, and it ends when its turns run out.</summary>
+	struct AttitudeRecord
+	{
+		PlayerTypes eToward;
+		int iAmount;
+		int iTurnsLeft;
+		std::string szReasonKey;
+	};
+	///<summary>Records a change to this player's attitude toward eToward for iTurns turns.</summary>
+	void addAttitudeRecord(PlayerTypes eToward, int iAmount, int iTurns, const std::string& szReasonKey);
+	///<summary>What the records add to this player's attitude toward eToward.</summary>
+	int getAttitudeRecordTotal(PlayerTypes eToward) const;
+	const std::vector<AttitudeRecord>& getAttitudeRecords() const { return m_attitudeRecords; }
 
-	bool isFreePromotion(UnitCombatTypes eUnitCombat, PromotionTypes ePromotion) const;
-	void setFreePromotion(UnitCombatTypes eUnitCombat, PromotionTypes ePromotion, bool bFree);
-	bool isFreePromotion(UnitTypes eUnit, PromotionTypes ePromotion) const;
-	void setFreePromotion(UnitTypes eUnit, PromotionTypes ePromotion, bool bFree);
+	///<summary>How many times the event has happened to this player (tally.md §5, the `EVENT_` domain).</summary>
+	int getEventOccurrences(EventTypes eEvent) const;
+	///<summary>The event happened to this player once more.</summary>
+	void addEventOccurrence(EventTypes eEvent);
+
+	///<summary>The quests this empire holds open (triggers.md), in the order they were placed.</summary>
+	const std::vector<QuestData>& getQuests() const { return m_quests; }
+	///<summary>Places a quest on this empire.</summary>
+	void addQuest(const QuestData& kQuest) { m_quests.push_back(kQuest); }
+	///<summary>Closes the quest at iIndex of getQuests().</summary>
+	void removeQuest(int iIndex) { m_quests.erase(m_quests.begin() + iIndex); }
+	///<summary>One of the entries of the quest at iIndex of getQuests() applied once more.</summary>
+	void addQuestApplication(int iIndex) { ++m_quests[iIndex].m_iApplications; }
 
 	PlayerVoteTypes getVote(int iId) const;
 	void setVote(int iId, PlayerVoteTypes ePlayerVote);
@@ -1670,6 +1684,8 @@ public:
 	virtual int AI_getMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2) const = 0;
 	virtual void AI_changeMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2, int iChange) = 0;
 	virtual void AI_doCommerce() = 0;
+	// ⛔ The closed EXE calls this class's virtuals by POSITION, so this slot stays, inert: removing it shifts every
+	// virtual below it, and a load then calls write() where it meant read() (docs/reference/engine.md).
 	virtual EventTypes AI_chooseEvent(int iTriggeredId, int* pValue = NULL) const = 0;
 	virtual void AI_launch(VictoryTypes eVictory) = 0;
 	virtual void AI_doAdvancedStart(bool bNoExit = false) = 0;
@@ -1689,10 +1705,9 @@ protected:
 	int64_t m_iGold;
 	int m_iGoldPerTurn;
 	int m_iAdvancedStartPoints;
-	int m_iGoldenAgeTurns;
+	CvStatusStore m_statuses;   // the player's held statuses (Engine/CvStatus.h), keyed by PlayerStatus
 	int m_iNumUnitGoldenAges;
 	int m_iStrikeTurns;
-	int m_iAnarchyTurns;
 	int m_iMaxAnarchyTurns;
 	int m_iMinAnarchyTurns;
 	int m_iGreatPeopleCreated;
@@ -1721,8 +1736,6 @@ protected:
 	int m_iExtraHappiness;
 	int m_iExtraHappinessUnattributed;
 	int m_iWarWearinessPercentAnger;
-	int m_iRevolutionTimer;
-	int m_iConversionTimer;
 	int m_iStateReligionUnitProductionModifier;
 	int m_iStateReligionBuildingProductionModifier;
 	int m_iCapitalCityID;
@@ -1785,6 +1798,7 @@ protected:
 	// reason: the player owns the STORAGE while the context owns the delta LOGIC and the facts that drive it
 	// (Engine/PolicyContext.h -- one place responsible). Its maintainer reaches this accessor directly.
 	mutable PolicyContext m_policies;
+	std::vector<int> m_setPolicies;   // the POLICY_ ids set on this player directly (setPolicy), ascending
 	mutable CapabilityContext m_capabilities;
 	mutable TraitContext m_traits;   // the empire's held-trait set (see traits()); a delta store, never serialized
 	mutable DemographicsContext m_demographics;   // the power and assets ledgers (see demographics()); never serialized
@@ -1801,7 +1815,6 @@ protected:
 	int* m_aiYieldRateModifier;
 	int* m_aiExtraYieldThreshold;
 	int* m_aiCommercePercent;
-	int* m_aiCommerceRateModifierfromEvents;
 	int* m_aiGoldPerTurnByPlayer;
 	int* m_aiEspionageSpendingWeightAgainstTeam;
 
@@ -1821,18 +1834,15 @@ protected:
 	// DERIVED, never serialized -- maintained by `changeBuildingCount` at its 0<->held crossings and rebuilt
 	// by the load reseed, exactly as `CvCity::m_hasBuildings` is at city scope.
 	std::vector<BuildingTypes> m_heldBuildings;
-	int* m_paiBuildingGroupCount;
-	int* m_paiBuildingGroupMaking;
 	int* m_paiHurryCount;
-	int* m_paiSpecialBuildingNotRequiredCount;
+	int* m_paiUnitCompletedCount;
+	int* m_paiBuildingGroupNotRequiredCount;
 	int* m_paiHasReligionCount;
 	int* m_paiHasCorporationCount;
 	int* m_paiSpecialistValidCount;
 
 	bool* m_pabResearchingTech;
 	bool* m_pabLoyalMember;
-
-	std::vector<EventTriggerTypes> m_triggersFired;
 
 	CivicTypes* m_paeCivics;
 
@@ -1851,10 +1861,11 @@ protected:
 #endif 
 
 	FFreeListTrashArray<EventTriggeredData> m_eventsTriggered;
-	CvEventMap m_mapEventsOccured;
-	CvEventMap m_mapEventCountdown;
-	UnitCombatPromotionArray m_aFreeUnitCombatPromotions;
-	UnitPromotionArray m_aFreeUnitPromotions;
+	std::map<EventTypes, int> m_eventOccurrences;
+	std::vector<QuestData> m_quests;
+	std::vector<AttitudeRecord> m_attitudeRecords;   // serialized: what an action left is state nothing re-derives
+	///<summary>Each record runs down a turn; one with none left ends, and the AI's attitude loses it.</summary>
+	void tickAttitudeRecords();
 
 	std::vector< std::pair<int, PlayerVoteTypes> > m_aVote;
 
@@ -1902,15 +1913,7 @@ protected:
 	void doResearch();
 	void doEspionagePoints();
 	void doWarnings();
-	void doEvents();
 
-	bool checkExpireEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const;
-	void expireEvent(EventTypes eEvent, EventTriggeredData& kTriggeredData, bool bFail);
-	bool isValidTriggerReligion(const CvEventTriggerInfo& kTrigger, const CvCity* pCity, ReligionTypes eReligion) const;
-	bool isValidTriggerCorporation(const CvEventTriggerInfo& kTrigger, const CvCity* pCity, CorporationTypes eCorporation) const;
-	CvCity* pickTriggerCity(EventTriggerTypes eTrigger) const;
-	CvUnit* pickTriggerUnit(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const;
-	bool isValidEventTech(TechTypes eTech, EventTypes eEvent, PlayerTypes eOtherPlayer) const;
 
 	int calculatePlotRouteYieldDifference(const CvPlot* pPlot, const RouteTypes eRoute, YieldTypes eYield) const;
 	RouteTypes getBestRouteInternal(const CvPlot* pPlot, bool bConnect, const CvUnit* pBuilder, BuildTypes* eBestRouteBuild = NULL) const;
@@ -2082,6 +2085,7 @@ private:
 	std::map<BuildingTypes, int> m_unitConstructionCounts;
 	std::map<short, uint32_t> m_unitCount;
 	std::map<short, uint32_t> m_unitCountSM;
+	std::map<short, uint32_t> m_unitCombatCount;
 	std::map<short, uint32_t> m_unitMaking;
 	std::map<short, uint32_t> m_buildingMaking;
 	std::map<short, uint32_t> m_bonusExport;

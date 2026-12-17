@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_HEALING_PLANT_6",
+ "triggers": [ { "text": "TXT_KEY_EVENT_HEALING_PLANT_6", "action": { "health": { "empire": { "flat": 2 } } } } ]
+}

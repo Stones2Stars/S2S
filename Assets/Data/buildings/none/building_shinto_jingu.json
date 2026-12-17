@@ -137,12 +137,15 @@
  "sound": {
   "construct": "SND_BUILD_SHINTO"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SHINTO_JINGU",
   "civilopedia": "TXT_KEY_BUILDING_SHINTO_JINGU_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_SHINTO",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

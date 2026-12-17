@@ -1,0 +1,11 @@
+{
+ "type": "BUILDINGGROUP_HOUSES_OF_WORSHIP",
+ "ui": {
+  "art": {
+   "icon": "Art/Interface/Buttons/Buildings/Cathedral.dds"
+  }
+ },
+ "identity": {
+  "description": "TXT_KEY_SPECIALBUILDING_CATHEDRAL"
+ }
+}

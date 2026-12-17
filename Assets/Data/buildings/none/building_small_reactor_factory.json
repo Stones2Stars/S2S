@@ -18,6 +18,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ]
   },
@@ -29,11 +34,6 @@
      "connection": "trade"
     },
     "HAS_POWER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
-    },
     {
      "type": "BONUS_ATOMPUNK",
      "scope": "city",
@@ -82,10 +82,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SMALL_REACTOR_FACTORY",
   "civilopedia": "TXT_KEY_BUILDING_SMALL_REACTOR_FACTORY_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_ECONOMY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

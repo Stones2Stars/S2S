@@ -148,7 +148,7 @@ A pedia page is served by a HANDFUL of coherent reads, replacing the hundreds of
    stays derived from the entity's own era. ⛔ The banned repair is publishing the legacy getters so the Python
    classifier resolves — it reads as migrated while preserving the substring-match-on-display-name buckets.
    The original finding, kept because it is the evidence for what the field replaces: the hub derives groupings from
-   heterogeneous heuristics: `getEra`+1, `getBonusClassType`, `getSpecialBuildingType`, `getMapCategories`
+   heterogeneous heuristics: `getEra`+1, `getBonusClassType`, `getGroups`, `getMapCategories`
    (space test), `getDefaultUnitAIType` (animal/missionary buckets), `getProductionCost() <= 0` (misc),
    `getMaxGlobalInstances() == 1` (world unit/wonder), promotion-line `isBuildUp`/`isStatus`, `isDisable`,
    `isGraphicalOnly`, grid X/Y (chronology sort). The pedia's taxonomy should be a classification/identity

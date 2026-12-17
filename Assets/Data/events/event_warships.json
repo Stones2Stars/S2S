@@ -1,0 +1,66 @@
+{
+ "type": "EVENT_WARSHIPS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Warships.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_SHIP_BUILDING",
+     { "noneOf": [ "GAMEOPTION_COMBAT_SIZE_MATTERS", "TECH_NATIONALISM", { "type": "EVENT_WARSHIPS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_WARSHIPS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_WARSHIPS_1",
+      "quest": {
+       "success": {
+        "trigger": { "type": "UNIT_TRIREME", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" },
+        "text": "TXT_KEY_EVENT_TRIGGER_WARSHIPS_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_WARSHIPS_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_WARSHIPS_DONE_1",
+           "enabled": { "type": "BUILDING_THE_GREAT_LIGHTHOUSE", "scope": "empire", "min": 1 },
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": {
+               "promote": {
+                "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": "UNIT_TRIREME" } ],
+                "units": "present"
+               }
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_WARSHIPS_DONE_2",
+           "commerce": {
+            "city": {
+             "buildings": {
+              "BUILDING_HARBOR": { "flat": 2 },
+              "BUILDING_PORT": { "flat": 2 },
+              "BUILDING_COMMERCIAL_PORT": { "flat": 2 },
+              "BUILDING_INTERNATIONAL_PORT": { "flat": 2 }
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_NATIONALISM", "text": "TXT_KEY_EVENT_FAIL_WARSHIPS" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

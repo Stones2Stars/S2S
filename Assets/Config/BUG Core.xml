@@ -15,6 +15,9 @@
 				<change module="BugUtil" function="readLoggingOptions"/>
 			</option>
 		</section>
+		<section id="Debug">
+			<option id="EventDebugPage" key="Event Debug Page" type="boolean" default="False"/>
+		</section>
 	</options>
 	<init module="BugUtil" function="readLoggingOptions" immediate="true"/>
 	<init module="BugOptionsScreen"/>

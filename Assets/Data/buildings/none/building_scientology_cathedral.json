@@ -113,12 +113,15 @@
  "sound": {
   "construct": "AS2D_BUILD_BUDDHIST"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SCIENTOLOGY_CATHEDRAL",
   "civilopedia": "TXT_KEY_BUILDING_SCIENTOLOGY_CATHEDRAL_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_SCIENTOLOGY",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

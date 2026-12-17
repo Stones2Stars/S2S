@@ -51,6 +51,9 @@ public:
 	int getAdvancedStartPointsMod() const { return m_iAdvancedStartPointsMod; }
 	// Scales civic city limits by map size (100 = no change) under GAMEOPTION_EXP_OVEREXPANSION_PENALTIES.
 	int getCityLimitsScalePercent() const { return m_iCityLimitsScalePercent; }
+	///<summary>How much an amount that grows with the map scales on this size, ×100 (100 on Standard): the
+	/// `WORLD_SIZE_MULTIPLIER` token (json §3.1).</summary>
+	int getWorldSizeMultiplier() const { return m_iWorldSizeMultiplier; }
 
 private:
 	int m_iDefaultPlayers;
@@ -68,6 +71,7 @@ private:
 	int m_iNumCitiesAnarchyPercent;
 	int m_iAdvancedStartPointsMod;
 	int m_iCityLimitsScalePercent;
+	int m_iWorldSizeMultiplier;
 };
 
 #endif // CV_WORLD_INFO_H

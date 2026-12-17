@@ -45,6 +45,8 @@ bool PolicyContext::wantsEvent(int iEventId)
 	case SEVT_CIVIC_ADOPTED:          // the swap: iType adopted, iB displaced
 	case SEVT_EMPIRE_TRAIT_ADDED:     // iType trait; the direction is the fact's identity
 	case SEVT_EMPIRE_TRAIT_REMOVED:   // the initial leader traits ride these too (initMore's setHasTraitInternal)
+	case SEVT_EMPIRE_POLICY_ADDED:    // iType policy, set on the player directly (CvPlayer::setPolicy)
+	case SEVT_EMPIRE_POLICY_REMOVED:
 		return true;
 	default:
 		return false;
@@ -76,6 +78,12 @@ void PolicyContext::onSpineEvent(const CvSpineEvent& kEvent)
 		break;
 	case SEVT_EMPIRE_TRAIT_REMOVED:
 		pPolicies->foldTrait(kEvent.iType, -1);
+		break;
+	case SEVT_EMPIRE_POLICY_ADDED:
+		pPolicies->add(kEvent.iType, +1);
+		break;
+	case SEVT_EMPIRE_POLICY_REMOVED:
+		pPolicies->add(kEvent.iType, -1);
 		break;
 	default:
 		break;

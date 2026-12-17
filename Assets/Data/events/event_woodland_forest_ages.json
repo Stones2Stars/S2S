@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_WOODLAND_FOREST_AGES",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_FOREST"
+    ]
+   },
+   "weight": 400,
+   "action": {
+    "places": "FEATURE_FOREST_ANCIENT"
+   }
+  }
+ ]
+}

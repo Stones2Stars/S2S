@@ -17,6 +17,127 @@
    "max": 1000
   }
  },
+ "triggers": [
+  {
+   "trigger": {
+    "type": "PROPERTY_FLAMMABILITY",
+    "scope": "city",
+    "min": 5,
+    "max": 24
+   },
+   "chance": 0.5,
+   "text": "TXT_KEY_EVENT_TRIGGER_CITYFIRE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CITYFIRE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CITYFIRE_1",
+      "destroy": {
+       "building": "random"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "trigger": {
+    "type": "PROPERTY_FLAMMABILITY",
+    "scope": "city",
+    "min": 25
+   },
+   "chance": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_CITYFIRE_2",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CITYFIRE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CITYFIRE_2",
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "destroy": {
+       "building": "random"
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_CITYFIRE_3",
+      "destroy": {
+       "building": "random"
+      },
+      "fires": {
+       "value": "EVENT_CITYFIRE_MINOR_1",
+       "chance": 20
+      }
+     }
+    ]
+   }
+  },
+  {
+   "trigger": {
+    "all": [
+     {
+      "type": "PROPERTY_FLAMMABILITY",
+      "scope": "city",
+      "min": 25
+     },
+     "BUILDING_THEATRE",
+     "TECH_DRAMA"
+    ]
+   },
+   "chance": 0.2,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_CIGARETTE_SMOKER_1"
+    },
+    {
+     "value": "TXT_KEY_EVENT_TRIGGER_CIGARETTE_SMOKER_2"
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_CIGARETTE_SMOKER",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_1", "grant": { "gold": { "empire": { "flat": -150 } } } },
+     {
+      "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_2",
+      "grant": { "gold": { "empire": { "flat": -50 } } },
+      "destroy": { "building": "BUILDING_THEATRE" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_CIGARETTE_SMOKER_3",
+      "destroy": { "building": "BUILDING_THEATRE" },
+      "hurryAnger": { "city": { "duration": 50 } }
+     }
+    ]
+   }
+  },
+  {
+   "trigger": {
+    "all": [
+     {
+      "type": "PROPERTY_FLAMMABILITY",
+      "scope": "city",
+      "min": 50
+     },
+     "BUILDING_FACTORY"
+    ]
+   },
+   "chance": 0.2,
+   "text": "TXT_KEY_EVENT_TRIGGER_INDUSTRIAL_FIRE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INDUSTRIAL_FIRE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INDUSTRIAL_FIRE_1",
+      "destroy": {
+       "building": "BUILDING_FACTORY"
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_INDUSTRIAL_FIRE_2",
+      "grant": { "gold": { "empire": { "flat": -500 } } }
+     }
+    ]
+   }
+  }
+ ],
  "identity": {
   "description": "TXT_KEY_PROPERTY_FLAMMABILITY",
   "fontButtonIndex": 1,

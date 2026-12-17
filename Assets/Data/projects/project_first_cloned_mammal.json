@@ -1,8 +1,8 @@
 {
  "type": "PROJECT_FIRST_CLONED_MAMMAL",
  "enables": {
-  "specialBuildings": [
-   "SPECIALBUILDING_CLONING_LABORATORY"
+  "buildingGroups": [
+   "BUILDINGGROUP_CLONING_LABORATORY"
   ]
  },
  "allowed": {

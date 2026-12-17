@@ -23,19 +23,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ],
-   "noneOf": [
-    "BUILDING_PEARL_HARBOR"
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 3
     }
+   ],
+   "noneOf": [
+    "BUILDING_PEARL_HARBOR"
    ]
   }
  },

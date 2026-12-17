@@ -1752,7 +1752,7 @@ class Revolution:
 
 		taxesIdx = 0
 		finIdx = 0
-		if( iNetCommerce > 20 and iFundedPercent > iThresholdPercent + 25 and not pPlayer.isMinorCiv() and not pPlayer.isAnarchy() ) :
+		if( iNetCommerce > 20 and iFundedPercent > iThresholdPercent + 25 and not pPlayer.isMinorCiv() and not pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) ) :
 			# Great long-term financial situation
 			finIdx = min([((iFundedPercent - (iThresholdPercent+25))/4 + cultPerc/5),4 + iEra])
 			if( bIsRevWatch ) :
@@ -1815,7 +1815,7 @@ class Revolution:
 		BugUtil.debug("Empire Stability Marker 6, %d", civStabilityIdx)
 		# Any civic or religion changes cause anarchy for non-spiritual civs
 		# TODO: single turn anarchy doesn't show up at beginning or end of players turn
-		if( pPlayer.isAnarchy() ) :
+		if( pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) ) :
 			if self.LOG_DEBUG: print "[REV] Revolt: The %s is in anarchy!" % pPlayer.getCivilizationDescription(0)
 			if( bIsRevWatch ) : negList.append( (-100, TRNSLTR.getText("TXT_KEY_REV_WATCH_ANARCHY",())) )
 			if( pPlayer.isRebel() ) :
@@ -1826,7 +1826,7 @@ class Revolution:
 				civStabilityIdx -= 70
 			revIdxHistEvents += 100
 		BugUtil.debug("Empire Stability Marker 7, %d", civStabilityIdx)
-		if( pPlayer.isGoldenAge() ) :
+		if( pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE) ) :
 			if self.LOG_DEBUG: print "[REV] Revolt: The %s are in their golden age!" % pPlayer.getCivilizationDescription(0)
 			if( bIsRevWatch ) : posList.append( (10, TRNSLTR.getText("TXT_KEY_REV_WATCH_GOLDEN_AGE",())) )
 			civRevIdx -= 20
@@ -1942,7 +1942,7 @@ class Revolution:
 
 		iGold = player.getGold()
 
-		if iGold < 100 or player.isAnarchy():
+		if iGold < 100 or player.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 			return
 
 		for cityX in player.cities():
@@ -4764,7 +4764,7 @@ class Revolution:
 				newCivicOption = INFO.civicOptions().getValue( newCivic )
 				pPlayer.setCivics( newCivicOption, newCivic )
 				iSpiritual = CvUtil.getActiveTraitId(RevDefs.sXMLSpiritual)
-				pPlayer.changeRevolutionTimer(5)
+				pPlayer.changeStatus(PlayerStatus.PLAYERSTATUS_REVOLUTION_COOLDOWN, 5)
 				if( not pPlayer.hasTrait(iSpiritual) ) :
 					if( pPlayer.getCurrentEra() > GC.getNumEraInfos()/2 ) :
 						pPlayer.changeAnarchyTurns(2)
@@ -5295,7 +5295,7 @@ class Revolution:
 						if( not bIsBarbRev ) : RevData.updateCityVal(pCity, 'RevolutionCiv', pRevPlayer.getCivilizationType() )
 
 						# City starts in disorder
-						pCity.setOccupation( 2 )
+						pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 2 )
 
 					vassalStyle = revData.dict.get('vassalStyle',None)
 					if( not bIsBarbRev and not vassalStyle == None ) :
@@ -5461,7 +5461,7 @@ class Revolution:
 							if( not bIsBarbRev ) : RevData.updateCityVal(pCity, 'RevolutionCiv', joinPlayer.getCivilizationType() )
 
 							# City starts in disorder
-							pCity.setOccupation( 2 )
+							pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 2 )
 
 				# Update score to show new agreements, especially Vassal
 				CyInterface().setDirty( InterfaceDirtyBits.Score_DIRTY_BIT, True )
@@ -5806,7 +5806,7 @@ class Revolution:
 
 		# Cause disorder in rebelling cities, injure units now
 		for pCity in cityList :
-			pCity.setOccupation( 2 )
+			pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 2 )
 			pCity.setRevolutionCounter( 2 )
 
 			mess = TRNSLTR.getText("TXT_KEY_REV_MESS_BREWING",())%(pCity.getName())
@@ -6123,7 +6123,7 @@ class Revolution:
 				print "[ERROR] No rev units possible in " + pCity.getName()
 				continue
 
-			pCity.setOccupation(1)
+			pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 1)
 
 			# First look just for rebel, homeland, or unowned territory to spawn in
 			spawnablePlots = RevUtils.getSpawnablePlots( ix, iy, pRevPlayer, bLand = True, bIncludePlot = False, bIncludeCities = False, bSameArea = True, iRange = 1, iSpawnPlotOwner = pRevPlayer.getID(), bCheckForEnemy = True, bAtWarPlots = False, bOpenBordersPlots = False )
@@ -6140,7 +6140,7 @@ class Revolution:
 				# Put them anywhere nearby, this will only fail on single plot islands
 				spawnablePlots = RevUtils.getSpawnablePlots( ix, iy, pRevPlayer, bLand = True, bIncludePlot = False, bIncludeCities = False, bSameArea = True, iRange = 3, iSpawnPlotOwner = -1, bCheckForEnemy = False )
 
-			pCity.setOccupation(0)
+			pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 0)
 
 			revSpawnLoc = None
 			if spawnablePlots:
@@ -6364,9 +6364,9 @@ class Revolution:
 #****************************************************************
 
 				if pCity.getPopulation() > 3 + pPlayer.getCurrentEra():
-					pCity.setOccupation(3)
+					pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 3)
 				else:
-					pCity.setOccupation(2)
+					pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 2)
 
 				newCulVal = int( self.revCultureModifier*max([(pCity.getCultureForPlayer(pPlayer.getID()) / 100),pCity.countTotalCulture()/200]) )
 				newPlotVal = int( self.revCultureModifier*max([pCity.plot().getCulture(pPlayer.getID()),pCity.plot().countTotalCulture()/2]) )
@@ -6469,7 +6469,7 @@ class Revolution:
 				else:
 					iTurns = int(min([iTurns,1 + self.turnsBetweenRevs/2]))
 
-				pCity.setOccupation( max([iTurns,1]) )
+				pCity.setStatus(CityStatus.CITYSTATUS_UNREST, max([iTurns,1]) )
 				if self.LOG_DEBUG:
 					print "[REV] Revolt: City occupation timer set to " + str(pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION])
 

@@ -28,10 +28,7 @@
    ]
   }
  },
- "grants": {
-  "freeUnit": "UNIT_BAHAI_MISSIONARY",
-  "numFreeUnits": 1
- },
+ "grants": { "freeUnit": "UNIT_BAHAI_MISSIONARY", "numFreeUnits": { "empire": { "flat": 1 } } },
  "ai": {
   "flavours": [
    {

@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_WOODLAND_BURNT_CLEARS",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_FOREST_BURNT"
+    ]
+   },
+   "weight": 10,
+   "action": {
+    "destroy": {
+     "feature": "FEATURE_FOREST_BURNT"
+    }
+   }
+  }
+ ]
+}

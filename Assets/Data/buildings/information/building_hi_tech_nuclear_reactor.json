@@ -23,6 +23,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -32,11 +37,6 @@
      "type": "BONUS_ATOMPUNK",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
     },
     {
      "type": "BONUS_URANIUM",
@@ -77,10 +77,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HI_TECH_NUCLEAR_REACTOR",
   "civilopedia": "TXT_KEY_BUILDING_HI_TECH_NUCLEAR_REACTOR_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

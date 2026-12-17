@@ -77,13 +77,7 @@ void CvPlot::getYields(int (&yields)[NUM_YIELD_TYPES]) const
 	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 	{
 		const int iChannel = CascadeChannelRegistry::channelLookup(infoYieldFamily(iYield), (int)CHANNEL_AMOUNT, -1);
-		// ⛔ THE READER SUMS DERIVABLE + PERSISTED ([three-planes.md] § WHY DELTA-DERIVING FAILED BEFORE). A
-		// random event's plot yield has no live source to re-derive it from, so it is NOT a deposit and is never
-		// folded into the accumulator -- it is its own persisted store, and this read is where the two meet.
-		// ⚠ That store holds WHOLE yields: the event infos are XML and pass through no readJson conversion, so
-		// the authored `<iExtraYield>2</iExtraYield>` arrives unscaled and is lifted onto the ×100 plane here,
-		// at the boundary it crosses (docs/specs/curators/fixed-point-and-scales.md §4d).
-		yields[iYield] = InfoValuation::realizedAtPlot(*this, iChannel) + m_aExtraYield[iYield] * 100;
+		yields[iYield] = InfoValuation::realizedAtPlot(*this, iChannel);
 	}
 }
 
@@ -1090,7 +1084,7 @@ void CvPlot::updateCulture(bool bBumpUnits, bool bUpdatePlotGroups)
 PlayerTypes CvPlot::getCityRevoltAttacker() const
 {
 	const CvCity* pCity = getPlotCity();
-	if (pCity == NULL || pCity->isOccupation())
+	if (pCity == NULL || pCity->hasStatus(CITYSTATUS_UNREST))
 	{
 		return NO_PLAYER;
 	}
@@ -1175,7 +1169,7 @@ void CvPlot::checkCityRevolt()
 			else
 			{
 				pCity->changeNumRevolts(eCulturalOwner, 1);
-				pCity->changeOccupationTimer(
+				pCity->changeStatus(CITYSTATUS_UNREST,
 					CvGameSpeedScale::speedPercent()
 					*
 					(GC.getDefineINT("BASE_REVOLT_OCCUPATION_TURNS") + iCityStrength100 * GC.getDefineINT("REVOLT_OCCUPATION_TURNS_PERCENT") / 10000)
@@ -2833,7 +2827,8 @@ void CvPlot::updateSeeFromSight(bool bIncrement, bool bUpdatePlotGroups)
 }
 
 
-bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
+bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude, TerrainTypes eAsTerrain, FeatureTypes eAsFeature,
+	bool bAsNoBonus, bool bAsNoFeature) const
 {
 	FAssertMsg(getTerrainType() != NO_TERRAIN, "TerrainType is not assigned a valid value");
 
@@ -2841,12 +2836,14 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
 	{
 		return true;
 	}
-	if (getBonusType() != NO_BONUS || !isPotentialCityWork())
+	if ((!bAsNoBonus && getBonusType() != NO_BONUS) || !isPotentialCityWork())
 	{
 		return false;
 	}
 
-	const FeatureTypes eFeature = getFeatureType();
+	const FeatureTypes eFeature = (eAsFeature != NO_FEATURE) ? eAsFeature : bAsNoFeature ? NO_FEATURE : getFeatureType();
+	const TerrainTypes eTerrain = terrainAfterTerraform(eAsTerrain);
+	const PlotTypes ePlotType = plotTypeAfterTerraform(eAsTerrain);
 
 	if (eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS))
 	{
@@ -2854,27 +2851,28 @@ bool CvPlot::canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude) const
 	}
 	const CvBonusInfo& bonus = GC.getBonusInfo(eBonus);
 
-	if (!bonus.isTerrain(getTerrainType())
-	&& (eFeature == NO_FEATURE || !bonus.isFeature(eFeature) || !bonus.isFeatureTerrain(getTerrainType())))
+	if (!bonus.isTerrain(eTerrain)
+	&& (eFeature == NO_FEATURE || !bonus.isFeature(eFeature) || !bonus.isFeatureTerrain(eTerrain)))
 	{
 		return false;
 	}
 
-	if (isHills())
+	if (ePlotType == PLOT_HILLS)
 	{
 		if (!bonus.isHills())
 		{
 			return false;
 		}
 	}
-	else if (isAsPeak())
+	else if (ePlotType == PLOT_PEAK
+	|| eFeature != NO_FEATURE && GC.getFeatureInfo(eFeature).hasCharacteristic(CLS_CHARACTERISTIC_COUNTS_AS_PEAK))
 	{
 		if (!bonus.isPeaks())
 		{
 			return false;
 		}
 	}
-	else if (isFlatlands())
+	else if (ePlotType == PLOT_LAND)
 	{
 		if (!bonus.isFlatlands())
 		{
@@ -5108,14 +5106,6 @@ bool CvPlot::isEnemyCity(const CvUnit& kUnit, bool bOnlyRealCities) const
 }
 
 
-bool CvPlot::isOccupation() const
-{
-	const CvCity* pCity = getPlotCity();
-
-	return pCity ? pCity->isOccupation() : false;
-}
-
-
 bool CvPlot::isBeingWorked() const
 {
 	const CvCity* pWorkingCity = getWorkingCity();
@@ -5286,7 +5276,8 @@ bool CvPlot::isBattle() const
 }
 
 
-bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature) const
+bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature, TerrainTypes eAsTerrain,
+	bool bAsNoBonus, bool bAsNoImprovement) const
 {
 	FAssertMsg(getTerrainType() != NO_TERRAIN, "TerrainType is not assigned a valid value");
 
@@ -5294,20 +5285,29 @@ bool CvPlot::canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature) co
 	{
 		return true;
 	}
+	const CvFeatureInfo& feature = GC.getFeatureInfo(eFeature);
+	const TerrainTypes eTerrain = terrainAfterTerraform(eAsTerrain);
+	PlotTypes ePlotType = plotTypeAfterTerraform(eAsTerrain);
+	// a feature that counts as a peak takes the place of a peak (setFeatureType): it stands on the flat land it leaves
+	if (ePlotType == PLOT_PEAK && feature.hasCharacteristic(CLS_CHARACTERISTIC_COUNTS_AS_PEAK))
+	{
+		ePlotType = PLOT_LAND;
+	}
+	const ImprovementTypes eImprovement = bAsNoImprovement ? NO_IMPROVEMENT : getImprovementType();
+	const BonusTypes eBonus = bAsNoBonus ? NO_BONUS : getBonusType();
 	if (!bOverExistingFeature
 	&& getFeatureType() != NO_FEATURE
-	|| getImprovementType() != NO_IMPROVEMENT
-	&& !GC.getImprovementInfo(getImprovementType()).getFeatureMakesValid(eFeature)
-	|| isPeak())
+	|| eImprovement != NO_IMPROVEMENT
+	&& !GC.getImprovementInfo(eImprovement).getFeatureMakesValid(eFeature)
+	|| ePlotType == PLOT_PEAK)
 	{
 		return false;
 	}
-	const CvFeatureInfo& feature = GC.getFeatureInfo(eFeature);
 
 	if (feature.hasCharacteristic(CLS_CHARACTERISTIC_UNFOUNDABLE) && isCity()
-	|| !feature.isTerrain(getTerrainType())
-	||  feature.hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS) && getBonusType() != NO_BONUS
-	||  feature.isRequiresFlatlands() && isHills()
+	|| !feature.isTerrain(eTerrain)
+	||  feature.hasCharacteristic(CLS_CHARACTERISTIC_PROHIBITS_BONUS) && eBonus != NO_BONUS
+	||  feature.isRequiresFlatlands() && ePlotType == PLOT_HILLS
 	||  feature.isNoCoast() && isCoastal()
 	||  feature.isCoastalOnly() && !isCoastal()
 	||  feature.isNoRiver() && isRiver()
@@ -7130,6 +7130,57 @@ void CvPlot::setTerrainType(TerrainTypes eNewValue, bool bRecalculate, bool bReb
 	}
 }
 
+void CvPlot::terraform(TerrainTypes eTerrain)
+{
+	if (eTerrain == GC.getTERRAIN_HILL())
+	{
+		setPlotType(PLOT_HILLS);
+	}
+	else if (eTerrain == GC.getTERRAIN_PEAK())
+	{
+		setPlotType(PLOT_PEAK);
+	}
+	else if (eTerrain != NO_TERRAIN)
+	{
+		setTerrainType(eTerrain);
+	}
+}
+
+PlotTypes CvPlot::plotTypeAfterTerraform(TerrainTypes eTerrain) const
+{
+	if (eTerrain == NO_TERRAIN)
+	{
+		return getPlotType();
+	}
+	if (eTerrain == GC.getTERRAIN_HILL())
+	{
+		return PLOT_HILLS;
+	}
+	if (eTerrain == GC.getTERRAIN_PEAK())
+	{
+		return PLOT_PEAK;
+	}
+	if (GC.getTerrainInfo(eTerrain).isWaterTerrain())
+	{
+		return PLOT_OCEAN;
+	}
+	return isWater() ? PLOT_LAND : getPlotType();
+}
+
+TerrainTypes CvPlot::terrainAfterTerraform(TerrainTypes eTerrain) const
+{
+	if (eTerrain == NO_TERRAIN)
+	{
+		return getTerrainType();
+	}
+	if (eTerrain == GC.getTERRAIN_HILL() || eTerrain == GC.getTERRAIN_PEAK())
+	{
+		// raised out of water, the plot takes the land terrain setPlotType gives it
+		return isWater() ? (TerrainTypes)GC.getDefineINT("LAND_TERRAIN") : getTerrainType();
+	}
+	return eTerrain;
+}
+
 
 FeatureTypes CvPlot::getFeatureTypeExternal() const
 {
@@ -7189,6 +7240,12 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety, bool bImprovem
 			setLandmarkType(NO_LANDMARK);
 			removeSignForAllPlayers();
 		}
+	}
+
+	// a feature that counts as a peak takes the place of the peak it is placed on: the plot under it is flat land
+	if (eNewValue != NO_FEATURE && isPeak() && GC.getFeatureInfo(eNewValue).hasCharacteristic(CLS_CHARACTERISTIC_COUNTS_AS_PEAK))
+	{
+		setPlotType(PLOT_LAND);
 	}
 
 	if (eOldFeature != eNewValue || m_iFeatureVariety != iVariety)
@@ -8008,7 +8065,14 @@ void CvPlot::setExtraYield(YieldTypes eYield, short iExtraYield)
 	FAssertMsg(iExtraYield != 0, "Redundant function call");
 
 	m_aExtraYield[eYield] += iExtraYield;
-
+	if (iExtraYield > 0)
+	{
+		emitPlotEventYieldAdded(GC.getMap().plotNum(getX(), getY()), (int)getOwner(), (int)eYield, iExtraYield);
+	}
+	else if (iExtraYield < 0)
+	{
+		emitPlotEventYieldRemoved(GC.getMap().plotNum(getX(), getY()), (int)getOwner(), (int)eYield, -iExtraYield);
+	}
 }
 
 int CvPlot::getEventYield(YieldTypes eYield) const
@@ -9843,7 +9907,7 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, TeamTypes eTeam
 			// Set feature/terrain after removal of existing feature if necessary
 			if (GC.getBuildInfo(eBuild).getTerrainChange() != NO_TERRAIN)
 			{
-				setTerrainType ((TerrainTypes) GC.getBuildInfo(eBuild).getTerrainChange());
+				terraform((TerrainTypes)GC.getBuildInfo(eBuild).getTerrainChange());
 				bCultureDistUpdate = true;
 			}
 			if (GC.getBuildInfo(eBuild).getFeatureChange() != NO_FEATURE)
@@ -11423,6 +11487,18 @@ void CvPlot::read(FDataStreamBase* pStream)
 		m_aExtraYield[eYield] += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);
 	}
 	// ! SAVEBREAK
+	// THE RESEED EMIT (docs/spine.md §5 (the load reseed)): the stored event yield is the plot's own output.
+	foreach_(const YieldTypes eYield, YieldTypesRange())
+	{
+		if (m_aExtraYield[eYield] > 0)
+		{
+			emitPlotEventYieldAdded(GC.getMap().plotNum(m_iX, m_iY), (int)m_eOwner, (int)eYield, m_aExtraYield[eYield]);
+		}
+		else if (m_aExtraYield[eYield] < 0)
+		{
+			emitPlotEventYieldRemoved(GC.getMap().plotNum(m_iX, m_iY), (int)m_eOwner, (int)eYield, -m_aExtraYield[eYield]);
+		}
+	}
 
 	//Example of how to Skip Element
 	//WRAPPER_SKIP_ELEMENT(wrapper, "CvPlot", m_bPeaks, SAVE_VALUE_ANY);
@@ -11966,288 +12042,6 @@ int CvPlot::getYieldWithBuild(BuildTypes eBuild, YieldTypes eYield, bool bWithUp
 	// x100 native; this read answers WHOLE yields, as its callers weigh them (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model))
 	// ×100 NATIVE -- a getter never reduces (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)); the READ EDGE reduces.
 	return aiYields[eYield];
-}
-
-bool CvPlot::canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer) const
-{
-	PROFILE_EXTRA_FUNC();
-
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-
-	if (kTrigger.isOwnPlot() && getOwner() != ePlayer)
-	{
-		return false;
-	}
-
-	if (kTrigger.getPlotType() != NO_PLOT)
-	{
-		if (getPlotType() != kTrigger.getPlotType())
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getNumFeaturesRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumFeaturesRequired(); ++i)
-		{
-			if (kTrigger.getFeatureRequired(i) == getFeatureType())
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getNumTerrainsRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumTerrainsRequired(); ++i)
-		{
-			if (kTrigger.getTerrainRequired(i) == getTerrainType())
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getNumImprovementsRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumImprovementsRequired(); ++i)
-		{
-			if (kTrigger.getImprovementRequired(i) == getImprovementType())
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getNumBonusesRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int i = 0; i < kTrigger.getNumBonusesRequired(); ++i)
-		{
-			if (kTrigger.getBonusRequired(i) == getBonusType(kTrigger.isOwnPlot() ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM))
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getNumRoutesRequired() > 0)
-	{
-		bool bFoundValid = false;
-
-		if (NULL == getPlotCity())
-		{
-			for (int i = 0; i < kTrigger.getNumRoutesRequired(); ++i)
-			{
-				if (kTrigger.getRouteRequired(i) == getRouteType())
-				{
-					bFoundValid = true;
-					break;
-				}
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.isUnitsOnPlot())
-	{
-		bool bFoundValid = false;
-
-		foreach_(const CvUnit* pLoopUnit, units())
-		{
-			if (pLoopUnit->getOwner() == ePlayer)
-			{
-				if (MIN_INT != pLoopUnit->getTriggerValue(eTrigger, this, false))
-				{
-					bFoundValid = true;
-					break;
-				}
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-
-	if (kTrigger.isPrereqEventCity() && kTrigger.getNumPrereqEvents() > 0)
-	{
-		bool bFoundValid = true;
-
-		for (int iI = 0; iI < kTrigger.getNumPrereqEvents(); ++iI)
-		{
-			const EventTriggeredData* pTriggeredData = GET_PLAYER(ePlayer).getEventOccured((EventTypes)kTrigger.getPrereqEvent(iI));
-			if (NULL == pTriggeredData || pTriggeredData->m_iPlotX != getX() || pTriggeredData->m_iPlotY != getY())
-			{
-				bFoundValid = false;
-				break;
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	return true;
-}
-
-bool CvPlot::canApplyEvent(EventTypes eEvent) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (kEvent.getFeatureChange() > 0)
-	{
-		if (NO_FEATURE != kEvent.getFeature()
-		&& (NO_IMPROVEMENT != getImprovementType() || !canHaveFeature((FeatureTypes)kEvent.getFeature())))
-		{
-			return false;
-		}
-	}
-	else if (kEvent.getFeatureChange() < 0 && NO_FEATURE == getFeatureType())
-	{
-		return false;
-	}
-
-	if (kEvent.getImprovementChange() > 0)
-	{
-		if (getImprovementType() == kEvent.getImprovement()
-		|| !canHaveImprovement(kEvent.getImprovement(), getTeam(), false))
-		{
-			return false;
-		}
-	}
-	else if (kEvent.getImprovementChange() < 0 && NO_IMPROVEMENT == getImprovementType())
-	{
-		return false;
-	}
-
-	if (kEvent.getBonusChange() > 0)
-	{
-		if (NO_BONUS != kEvent.getBonus() && !canHaveBonus((BonusTypes)kEvent.getBonus(), false))
-		{
-			return false;
-		}
-	}
-	else if (kEvent.getBonusChange() < 0 && NO_BONUS == getBonusType())
-	{
-		return false;
-	}
-
-	if (kEvent.getRouteChange() < 0)
-	{
-		if (NO_ROUTE == getRouteType())
-		{
-			return false;
-		}
-		if (isCity())
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-void CvPlot::applyEvent(EventTypes eEvent)
-{
-	PROFILE_EXTRA_FUNC();
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (kEvent.getFeatureChange() > 0)
-	{
-		if (NO_FEATURE != kEvent.getFeature())
-		{
-			setFeatureType((FeatureTypes)kEvent.getFeature());
-		}
-	}
-	else if (kEvent.getFeatureChange() < 0)
-	{
-		setFeatureType(NO_FEATURE);
-	}
-
-	if (kEvent.getImprovementChange() > 0)
-	{
-		if (NO_IMPROVEMENT != kEvent.getImprovement())
-		{
-			setImprovementType(kEvent.getImprovement());
-		}
-	}
-	else if (kEvent.getImprovementChange() < 0)
-	{
-		setImprovementType(NO_IMPROVEMENT);
-	}
-
-	if (kEvent.getBonusChange() > 0)
-	{
-		if (NO_BONUS != kEvent.getBonus())
-		{
-			setBonusType((BonusTypes)kEvent.getBonus());
-		}
-	}
-	else if (kEvent.getBonusChange() < 0)
-	{
-		setBonusType(NO_BONUS);
-	}
-
-	if (kEvent.getRouteChange() > 0)
-	{
-		if (NO_ROUTE != kEvent.getRoute())
-		{
-			setRouteType((RouteTypes)kEvent.getRoute(), true);
-		}
-	}
-	else if (kEvent.getRouteChange() < 0)
-	{
-		setRouteType(NO_ROUTE, true);
-	}
-
-	for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-	{
-		const int iChange = kEvent.getPlotExtraYield(i);
-		if (0 != iChange)
-		{
-			setExtraYield((YieldTypes)i, iChange);
-		}
-	}
 }
 
 

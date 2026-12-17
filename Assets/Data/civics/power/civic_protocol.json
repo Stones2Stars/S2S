@@ -64,9 +64,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 10
- },
+ "grants": { "revolution": { "empire": { "flat": 10 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/power_protocol.dds"

@@ -470,9 +470,9 @@ class WBCityEditScreen:
 
 		elif inputClass.getFunctionName().find("CityOccupationTurn") > -1:
 			if inputClass.getData1() == 1030:
-				pCity.changeOccupation(iChange)
+				pCity.changeStatus(CityStatus.CITYSTATUS_UNREST, iChange)
 			elif inputClass.getData1() == 1031:
-				pCity.changeOccupation(- min(iChange, pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION]))
+				pCity.changeStatus(CityStatus.CITYSTATUS_UNREST, - min(iChange, pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION]))
 			self.placeStats()
 
 		elif inputClass.getFunctionName().find("CityDraftAnger") > -1:
@@ -512,9 +512,10 @@ class WBCityEditScreen:
 
 		elif inputClass.getFunctionName().find("CityTemporaryHappy") > -1:
 			if inputClass.getData1() == 1030:
-				pCity.changeHappinessTimer(iChange)
+				pCity.addStatus(CityStatus.CITYSTATUS_HAPPINESS, 1, iChange)
 			elif inputClass.getData1() == 1031:
-				pCity.changeHappinessTimer(- min(iChange, pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_HAPPINESS]))
+				for i in xrange(iChange):
+					pCity.tickStatus(CityStatus.CITYSTATUS_HAPPINESS)
 			self.placeStats()
 
 		elif inputClass.getFunctionName() == "WBCityProduction":

@@ -34,6 +34,9 @@
 #include "Infos/CvEspionageMissionInfo.h"  // the mission whose cost the espionage census decomposes
 #include "CvClassificationBlock.h"   // the §8/§9 block appendClassificationLines walks
 #include "UI/CvEntryText.h"           // entryDetailLine -- the ONE per-entry renderer
+#include "Infos/CvTriggers.h"         // CvTriggerAction -- an event choice's verbs
+#include "Engine/CvVerbs.h"           // grantedAmount -- what a grant amount hands over where it lands
+#include "Triggers/CvTriggerEngine.h" // triggerEventChoiceAction -- a choice's action and its context
 #include "Python/CyTeam.h"            // the controller reads the tech hover prints
 #include "Python/CyPlayer.h"
 #include "Enabler/CvEnablerKernel.h"  // operatingBuildings -- the enabler's OWN active/obsolete verdict
@@ -454,9 +457,9 @@ void CvGameTextMgr::setInterfaceTime(CvWString& szString, PlayerTypes ePlayer)
 {
 	CvWString szTempBuffer;
 
-	if (GET_PLAYER(ePlayer).isGoldenAge())
+	if (GET_PLAYER(ePlayer).hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
-		szString.Format(L"%c(%d) ", gDLL->getSymbolID(GOLDEN_AGE_CHAR), GET_PLAYER(ePlayer).getGoldenAgeTurns());
+		szString.Format(L"%c(%d) ", gDLL->getSymbolID(GOLDEN_AGE_CHAR), GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_GOLDEN_AGE));
 	}
 	else
 	{
@@ -1754,10 +1757,6 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool b
 		const int64_t iObserverDelta = (int64_t)aiObserverBonusDelta[iYield];
 		// Floored like the package's own max(0,·) -- withdrawing a hidden bonus from an already-floored tile is
 		// the one way this arithmetic can go under zero, and a negative yield is not a thing to show a player.
-		// A random event's grant is a PERSISTED store beside the cascade, never a deposit in it, so it appears
-		// in neither the substrate nor the improvement nor the rest -- it is summed by the reader
-		// ([three-planes.md] § WHY DELTA-DERIVING FAILED BEFORE, which is also what CvPlot::getYields does).
-		// ⚠ It has to be in the TOTAL here or the hover and the tile disagree about the same number.
 		// ⚖ ON A FOGGED TILE ONLY THE NATURE SEGMENT IS SHOWN. The improvement, route and event parts are what the
 		// tile holds now, and the observer has only seen its revealed improvement and route; nature is the terrain,
 		// the feature and the revealed bonus, which the map itself shows.
@@ -1766,7 +1765,7 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool b
 		const int64_t iImprovement = bVisible ? pPlot->getCascadePackage().readImprovementFlat(iChannel) : 0;
 		const int64_t iRest = bVisible ? pPlot->getCascadePackage().readRestFlat(iChannel) : 0;
 		const int64_t iTotal = bVisible
-			? std::max<int64_t>(0, pPlot->getCascadePackage().readFlat(iChannel) + iObserverDelta + iEvent)
+			? std::max<int64_t>(0, pPlot->getCascadePackage().readFlat(iChannel) + iObserverDelta)
 			: iNature;
 		if (iTotal == 0 && iNature == 0 && iImprovement == 0 && iRest == 0 && iEvent == 0)
 		{
@@ -1782,9 +1781,7 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot, bool b
 				amountText(iImprovement).GetCString(),
 				amountText(iRest).GetCString()));
 
-			// Named separately because it belongs to no segment above: the three the breakdown names are the
-			// package's, and this one is the persisted store. Shown only when a tile actually carries one, so
-			// an ordinary tile's breakdown is unchanged.
+			// the part of route/other a past event left
 			if (iEvent != 0)
 			{
 				szYieldBreakdown.append(gDLL->getText("TXT_KEY_PLOTHELP_YIELD_EVENT",
@@ -2703,6 +2700,8 @@ void CvGameTextMgr::parseTraits(CvWStringBuffer &szHelpString, TraitTypes eTrait
 	{
 		appendEntryLines(szHelpString, kTrait, aeDisplayFamilies[iFamily]);
 	}
+	// the policies it enacts (json §9)
+	appendClassificationLines(szHelpString, kTrait.getPolicies());
 }
 
 
@@ -4379,7 +4378,7 @@ void CvGameTextMgr::buildObsoleteBonusString(CvWStringBuffer &szBuffer, int iIte
 	szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_OBSOLETES", CvWString(GC.getBonusInfo((BonusTypes)iItem).getType()).GetCString(), GC.getBonusInfo((BonusTypes) iItem).getTextKeyWide()));
 }
 
-void CvGameTextMgr::buildObsoleteSpecialString(CvWStringBuffer &szBuffer, int iItem, bool bList, bool bPlayerContext)
+void CvGameTextMgr::buildObsoleteBuildingGroupString(CvWStringBuffer &szBuffer, int iItem, bool bList, bool bPlayerContext)
 {
 	CvWString szTempBuffer;
 
@@ -4387,7 +4386,7 @@ void CvGameTextMgr::buildObsoleteSpecialString(CvWStringBuffer &szBuffer, int iI
 	{
 		szBuffer.append(NEWLINE);
 	}
-	szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_OBSOLETES_NO_LINK", GC.getSpecialBuildingInfo((SpecialBuildingTypes) iItem).getTextKeyWide()));
+	szBuffer.append(gDLL->getText("TXT_KEY_TECHHELP_OBSOLETES_NO_LINK", GC.getBuildingGroupInfo((BuildingGroupTypes) iItem).getTextKeyWide()));
 }
 
 void CvGameTextMgr::buildMoveString(CvWStringBuffer &szBuffer, TechTypes eTech, bool bList, bool bPlayerContext)
@@ -4505,7 +4504,7 @@ void CvGameTextMgr::buildFreeTechString(CvWStringBuffer &szBuffer, TechTypes eTe
 	}
 	static const int iFreeTechsKey = CvGrants::key("freeTechs");
 	// A pulse is stored ×100 like every amount, so the READER reduces at its point of use (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)).
-	const int iFreeTechs = pGrants->pulse(iFreeTechsKey) / 100;
+	const int iFreeTechs = pGrants->amount(iFreeTechsKey) / 100;
 	if (iFreeTechs <= 0)
 	{
 		return;
@@ -4598,10 +4597,10 @@ void CvGameTextMgr::buildTerrainTradeString(CvWStringBuffer &szBuffer, TechTypes
 		GC.getTerrainInfo((TerrainTypes)iTerrainType).getTextKeyWide()));
 }
 
-void CvGameTextMgr::buildSpecialBuildingString(CvWStringBuffer &szBuffer, TechTypes eTech, int iBuildingType, bool bList, bool bPlayerContext)
+void CvGameTextMgr::buildBuildingGroupString(CvWStringBuffer &szBuffer, TechTypes eTech, int iBuildingType, bool bList, bool bPlayerContext)
 {
-	// The two legacy prereqs are two EDGE BUCKETS ([json.md] par.4.1): `specialBuildings` is what THIS player may
-	// then construct, `specialBuildingsWaived` is the anyone-may-build flip. Both render -- a tech can carry either.
+	// The two legacy prereqs are two EDGE BUCKETS ([json.md] par.4.1): `buildingGroups` is what THIS player may
+	// then construct, `buildingGroupsWaived` is the anyone-may-build flip. Both render -- a tech can carry either.
 	if ((int)eTech < 0 || iBuildingType < 0)
 	{
 		return;
@@ -4611,23 +4610,23 @@ void CvGameTextMgr::buildSpecialBuildingString(CvWStringBuffer &szBuffer, TechTy
 	{
 		return;
 	}
-	const CvInfo& kSpecialBuilding = GC.getSpecialBuildingInfo((SpecialBuildingTypes)iBuildingType);
-	if (pEdges->has(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS, iBuildingType))
+	const CvInfo& kBuildingGroup = GC.getBuildingGroupInfo((BuildingGroupTypes)iBuildingType);
+	if (pEdges->has(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS, iBuildingType))
 	{
 		if (bList)
 		{
 			szBuffer.append(NEWLINE);
 		}
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING", kSpecialBuilding.getTextKeyWide()));
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING", kBuildingGroup.getTextKeyWide()));
 	}
-	if (pEdges->has(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, iBuildingType))
+	if (pEdges->has(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, iBuildingType))
 	{
 		if (bList)
 		{
 			szBuffer.append(NEWLINE);
 		}
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_CAN_CONSTRUCT_BUILDING_ANYONE",
-			CvWString(kSpecialBuilding.getType()).GetCString(), kSpecialBuilding.getTextKeyWide()));
+			CvWString(kBuildingGroup.getType()).GetCString(), kBuildingGroup.getTextKeyWide()));
 	}
 }
 
@@ -4825,6 +4824,8 @@ void CvGameTextMgr::appendEntityBlocks(CvWStringBuffer& szBuffer, const CvInfo& 
 	//	⚠ It spans FAMILIES, so it cannot live inside the per-family pass: food, production and commerce are
 	//	three families and one line.
 	appendEntityEffectLines(szBuffer, info, aeFamilies, iFamilyCount);
+	//	the policies it enacts (json §9) -- what it does to the empire, named as the classification lines name a key
+	appendClassificationLines(szBuffer, info.getPolicies());
 
 	//	WHAT IT LEADS TO. Reading order is what it DOES (the families above), then what it GIVES YOU (here), then
 	//	what it NEEDS (the requires block below) -- and "what does this unlock" is the first question anyone asks
@@ -4910,6 +4911,8 @@ enum GrantRegistry
 	GRANTREG_BUILDING,
 	GRANTREG_PROMOTION,
 	GRANTREG_SPECIALIST,
+	GRANTREG_UNIT,
+	GRANTREG_BONUS,
 };
 
 //	A granted id resolved through the registry its bucket names.
@@ -4935,6 +4938,10 @@ static CvWString gt_grantedEntityName(int eRegistry, int iId)
 		return (iId < GC.getNumPromotionInfos()) ? GC.getPromotionInfo((PromotionTypes)iId).getDescription() : CvWString();
 	case GRANTREG_SPECIALIST:
 		return (iId < GC.getNumSpecialistInfos()) ? GC.getSpecialistInfo((SpecialistTypes)iId).getDescription() : CvWString();
+	case GRANTREG_UNIT:
+		return (iId < GC.getNumUnitInfos()) ? GC.getUnitInfo((UnitTypes)iId).getDescription() : CvWString();
+	case GRANTREG_BONUS:
+		return (iId < GC.getNumBonusInfos()) ? GC.getBonusInfo((BonusTypes)iId).getDescription() : CvWString();
 	}
 	return CvWString();
 }
@@ -4975,9 +4982,9 @@ static CvWString gt_edgeEntityName(EnEdgeBucket eBucket, int iId)
 		return (iId < GC.getNumPromotionLineInfos()) ? GC.getPromotionLineInfo((PromotionLineTypes)iId).getDescription() : CvWString();
 	case EDGEB_HERITAGES:
 		return (iId < GC.getNumHeritageInfos()) ? GC.getHeritageInfo((HeritageTypes)iId).getDescription() : CvWString();
-	case EDGEB_SPECIAL_BUILDINGS:
-	case EDGEB_SPECIAL_BUILDINGS_WAIVED:
-		return (iId < GC.getNumSpecialBuildingInfos()) ? GC.getSpecialBuildingInfo((SpecialBuildingTypes)iId).getDescription() : CvWString();
+	case EDGEB_BUILDING_GROUPS:
+	case EDGEB_BUILDING_GROUPS_WAIVED:
+		return (iId < GC.getNumBuildingGroupInfos()) ? GC.getBuildingGroupInfo((BuildingGroupTypes)iId).getDescription() : CvWString();
 	case EDGEB_IMPROVEMENTS:
 		return (iId < GC.getNumImprovementInfos()) ? GC.getImprovementInfo((ImprovementTypes)iId).getDescription() : CvWString();
 	case EDGEB_BONUSES:
@@ -5274,10 +5281,15 @@ void CvGameTextMgr::appendGateReason(CvWStringBuffer& szBuffer, unsigned char eR
 void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& info) const
 {
 	const CvGrants* pGrants = info.consideredGrants();
-	if (pGrants == NULL)
+	if (pGrants != NULL)
 	{
-		return;
+		appendGrantLines(szBuffer, *pGrants);
 	}
+}
+
+void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvGrants& grants) const
+{
+	const CvGrants* pGrants = &grants;
 
 	//	The §5 list buckets the authored data carries, each with the registry its ids index and the heading its
 	//	entries are listed under. A bucket nothing authors renders nothing, so the table costs only its own row —
@@ -5293,6 +5305,9 @@ void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& in
 		{ "techs",       "TXT_KEY_GRANTHELP_TECHS",       GRANTREG_TECH },
 		{ "civics",      "TXT_KEY_GRANTHELP_CIVICS",      GRANTREG_CIVIC },
 		{ "buildings",   "TXT_KEY_GRANTHELP_BUILDINGS",   GRANTREG_BUILDING },
+		{ "units",       "TXT_KEY_GRANTHELP_UNITS",       GRANTREG_UNIT },
+		{ "specialists", "TXT_KEY_GRANTHELP_SPECIALISTS", GRANTREG_SPECIALIST },
+		{ "bonuses",     "TXT_KEY_GRANTHELP_BONUSES",     GRANTREG_BONUS },
 		{ "promotions",  "TXT_KEY_GRANTHELP_PROMOTIONS",  GRANTREG_PROMOTION },
 		{ "greatPeople", "TXT_KEY_GRANTHELP_GREATPEOPLE", GRANTREG_SPECIALIST },
 	};
@@ -5342,6 +5357,391 @@ void CvGameTextMgr::appendGrantLines(CvWStringBuffer& szBuffer, const CvInfo& in
 				szBuffer.append(entryConditionText(pCondition));
 			}
 		}
+	}
+}
+
+//	The name of one placed thing, by the registry its kind names.
+static CvWString gt_placedName(const CvTriggerPlace& place)
+{
+	switch (place.kind)
+	{
+	case TRIGGER_PLACE_BONUS:       return GC.getBonusInfo((BonusTypes)place.id).getDescription();
+	case TRIGGER_PLACE_FEATURE:     return GC.getFeatureInfo((FeatureTypes)place.id).getDescription();
+	case TRIGGER_PLACE_IMPROVEMENT: return GC.getImprovementInfo((ImprovementTypes)place.id).getDescription();
+	case TRIGGER_PLACE_TERRAIN:     return GC.getTerrainInfo((TerrainTypes)place.id).getDescription();
+	}
+	return CvWString();
+}
+
+void CvGameTextMgr::setEventChoiceHelp(CvWStringBuffer& szBuffer, int iRecord, int iChoice)
+{
+	const PlayerTypes eActivePlayer = GC.getGame().getActivePlayer();
+	if (eActivePlayer == NO_PLAYER)
+	{
+		return;
+	}
+	const CvPlayer& player = GET_PLAYER(eActivePlayer);
+	const EventTriggeredData* pRecord = player.getEventTriggered(iRecord);
+	const CvTriggerAction* pAction = NULL;
+	CvCascadeEvalCtx ec;
+	CvCity* pCity = NULL;
+	const CvPlot* pPlot = NULL;
+	if (pRecord == NULL || !triggerEventChoiceAction(*pRecord, iChoice, pAction, ec, pCity, pPlot))
+	{
+		return;
+	}
+	appendEventActionLines(szBuffer, *pAction, player, pCity, pPlot, ec, 2);
+}
+
+//	The name of what one `destroy` takes: the thing it names, or with `random` what the plot holds now.
+static CvWString gt_destroyedName(const CvTriggerDestroy& kDestroy, const CvPlot* pPlot)
+{
+	int iId = kDestroy.id;
+	if (iId < 0 && pPlot != NULL)
+	{
+		switch (kDestroy.kind)
+		{
+		case TRIGGER_DESTROY_IMPROVEMENT: iId = pPlot->getImprovementType(); break;
+		case TRIGGER_DESTROY_BONUS:       iId = pPlot->getBonusType(); break;
+		case TRIGGER_DESTROY_FEATURE:     iId = pPlot->getFeatureType(); break;
+		case TRIGGER_DESTROY_ROUTE:       iId = pPlot->getRouteType(); break;
+		default: break;
+		}
+	}
+	if (iId < 0)
+	{
+		return CvWString();
+	}
+	switch (kDestroy.kind)
+	{
+	case TRIGGER_DESTROY_BUILDING:    return GC.getBuildingInfo((BuildingTypes)iId).getDescription();
+	case TRIGGER_DESTROY_IMPROVEMENT: return GC.getImprovementInfo((ImprovementTypes)iId).getDescription();
+	case TRIGGER_DESTROY_BONUS:       return GC.getBonusInfo((BonusTypes)iId).getDescription();
+	case TRIGGER_DESTROY_FEATURE:     return GC.getFeatureInfo((FeatureTypes)iId).getDescription();
+	case TRIGGER_DESTROY_ROUTE:       return GC.getRouteInfo((RouteTypes)iId).getDescription();
+	default:                          return CvWString();
+	}
+}
+
+void CvGameTextMgr::appendEventActionLines(CvWStringBuffer& szBuffer, const CvTriggerAction& action,
+	const CvPlayer& player, const CvCity* pCity, const CvPlot* pPlot, const CvCascadeEvalCtx& ec, int iDepth) const
+{
+	// the policies it sets on every empire (json §9), named as the classification lines name a key
+	for (size_t iPolicy = 0; iPolicy < action.policies.size(); ++iPolicy)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(entryClassificationName(action.policies[iPolicy]));
+	}
+	if (action.grant != NULL)
+	{
+		const CvGrants& grant = *action.grant;
+		appendGrantLines(szBuffer, grant);
+		//	each amount as the entry renderer reads it; a percent of what its channel holds reads as the amount it
+		//	comes to here (json §8)
+		const std::vector<CvModEntry*>& amounts = grant.amounts();
+		for (size_t i = 0; i < amounts.size(); ++i)
+		{
+			const CvModEntry& entry = *amounts[i];
+			if (entryHiddenByGameOptions(entry))
+			{
+				continue;
+			}
+			int iAmount = 0;
+			szBuffer.append(NEWLINE);
+			if (entry.unit == CASC_UNIT_PERCENT
+			&& CvVerbs::grantedAmount(grant, i, player, pCity, ec, true, iAmount) && iAmount != 0)
+			{
+				szBuffer.append(entryResolvedAmountLine(entry, (int64_t)iAmount * 100));
+			}
+			else
+			{
+				szBuffer.append(entryDetailLine(entry));
+			}
+		}
+		static const int iKeyGoldenAge = CvGrants::key("goldenAge");
+		if (grant.flag(iKeyGoldenAge))
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLDEN_AGE"));
+		}
+	}
+
+	//	what it places: each thing, or with `any` one of them
+	CvWString szAnyOf;
+	const char* szAnyKey = NULL;
+	for (size_t i = 0; i < action.places.size(); ++i)
+	{
+		const CvTriggerPlace& place = *action.places[i];
+		const char* szKey = NULL;
+		switch (place.kind)
+		{
+		case TRIGGER_PLACE_BONUS:       szKey = "TXT_KEY_EVENT_BONUS_GROWTH"; break;
+		case TRIGGER_PLACE_FEATURE:     szKey = "TXT_KEY_EVENT_FEATURE_GROWTH"; break;
+		case TRIGGER_PLACE_IMPROVEMENT: szKey = "TXT_KEY_EVENT_IMPROVEMENT_GROWTH"; break;
+		case TRIGGER_PLACE_TERRAIN:     break;
+		}
+		if (szKey == NULL)
+		{
+			continue;
+		}
+		const CvWString szName = gt_placedName(place);
+		if (action.placesAny)
+		{
+			if (!szAnyOf.empty())
+			{
+				szAnyOf += L" / ";
+			}
+			szAnyOf += szName;
+			szAnyKey = szKey;
+			continue;
+		}
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(szKey, szName.GetCString()));
+		if (place.enabled != NULL)
+		{
+			szBuffer.append(L" ");
+			szBuffer.append(entryConditionText(place.enabled));
+		}
+	}
+	if (!szAnyOf.empty())
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(szAnyKey, szAnyOf.GetCString()));
+	}
+
+	//	the units it spawns, how many, and for whom: the player, or the empires its plural address names
+	for (size_t i = 0; i < action.spawns.size(); ++i)
+	{
+		const CvTriggerSpawn& kSpawn = *action.spawns[i];
+		if (kSpawn.unit < 0 || kSpawn.unit >= GC.getNumUnitInfos())
+		{
+			continue;
+		}
+		int iCount = 1;
+		if (!kSpawn.count.empty())
+		{
+			int iCount100 = 0;
+			for (size_t iEntry = 0; iEntry < kSpawn.count.size(); ++iEntry)
+			{
+				iCount100 += CvVerbs::expectedAmount(*kSpawn.count[iEntry], ec);
+			}
+			iCount = iCount100 / 100;
+		}
+		szBuffer.append(NEWLINE);
+		if (kSpawn.plural)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPAWN_FOR_EMPIRES", iCount,
+				GC.getUnitInfo((UnitTypes)kSpawn.unit).getTextKeyWide(), entryConditionText(kSpawn.enabled).GetCString()));
+		}
+		else
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_UNIT", iCount, GC.getUnitInfo((UnitTypes)kSpawn.unit).getTextKeyWide()));
+		}
+	}
+
+	//	the timed families: happy turns and turns of unrest, in the event's city or in every city
+	for (size_t i = 0; i < action.durations.size(); ++i)
+	{
+		const CvTriggerDuration& kDuration = *action.durations[i];
+		const int iTurns = CvVerbs::expectedAmount(*kDuration.entry, ec) / 100;
+		if (iTurns <= 0)
+		{
+			continue;
+		}
+		const bool bInCity = !kDuration.everyCity && pCity != NULL;
+		switch (kDuration.timer)
+		{
+		case TRIGGER_TIMER_HAPPY:
+		{
+			const int iSize = (kDuration.size != NULL) ? CvVerbs::expectedAmount(*kDuration.size, ec) / 100 : 0;
+			szBuffer.append(NEWLINE);
+			szBuffer.append(bInCity
+				? gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", iSize, iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY", iSize, iTurns));
+			break;
+		}
+		case TRIGGER_TIMER_HURRY_ANGER:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(bInCity
+				? gDLL->getText("TXT_KEY_EVENT_HURRY_ANGER_TURNS_CITY", iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_HURRY_ANGER_TURNS", iTurns));
+			break;
+		case TRIGGER_TIMER_OCCUPATION:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(bInCity
+				? gDLL->getText("TXT_KEY_EVENT_REVOLT_TURNS", iTurns, pCity->getNameKey())
+				: gDLL->getText("TXT_KEY_EVENT_REVOLT_TURNS_ALL", iTurns));
+			break;
+		case TRIGGER_TIMER_ANARCHY:
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ANARCHY_TURNS", iTurns));
+			break;
+		}
+	}
+
+	//	the values it leaves, as the entry renderer reads every §6 value
+	if (action.deposits != NULL)
+	{
+		const std::vector<CvModEntry*>& entries = action.deposits->entries();
+		for (size_t i = 0; i < entries.size(); ++i)
+		{
+			if (!entryHiddenByGameOptions(*entries[i]))
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(entryDetailLine(*entries[i]));
+			}
+		}
+	}
+	if (action.propertyId >= 0 && action.propertyAmount != 0)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(propertySourceLine((PropertyTypes)action.propertyId, action.propertyAmount / 100,
+			action.spatialOn == "plot"));
+	}
+
+	//	what it destroys: a building of the city, the things of a plot -- improvements around the plot when its
+	//	address reaches past it -- and the terrain it sets
+	for (size_t i = 0; i < action.destroys.size(); ++i)
+	{
+		const CvTriggerDestroy& kDestroy = *action.destroys[i];
+		if (kDestroy.kind == TRIGGER_DESTROY_BUILDING && kDestroy.id < 0)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REMOVE_BUILDINGS", std::max(1, kDestroy.max)));
+			continue;
+		}
+		if (kDestroy.kind == TRIGGER_DESTROY_IMPROVEMENT && kDestroy.id < 0
+		&& action.spatialOn == "plot" && action.spatialRelation == "near")
+		{
+			szBuffer.append(NEWLINE);
+			if (action.reachMin > 0 && action.reachMax > action.reachMin)
+			{
+				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE_RANGE", action.reachMin, action.reachMax));
+			}
+			else
+			{
+				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE",
+					action.reachMax > 0 ? action.reachMax : std::max(1, action.reachMin)));
+			}
+			continue;
+		}
+		const CvWString szName = gt_destroyedName(kDestroy, pPlot);
+		const char* szKey = NULL;
+		switch (kDestroy.kind)
+		{
+		case TRIGGER_DESTROY_BUILDING:    szKey = "TXT_KEY_EVENT_REMOVE_BUILDING"; break;
+		case TRIGGER_DESTROY_IMPROVEMENT: szKey = "TXT_KEY_EVENT_IMPROVEMENT_REMOVE"; break;
+		case TRIGGER_DESTROY_BONUS:       szKey = "TXT_KEY_EVENT_BONUS_REMOVE"; break;
+		case TRIGGER_DESTROY_FEATURE:     szKey = "TXT_KEY_EVENT_FEATURE_REMOVE"; break;
+		case TRIGGER_DESTROY_ROUTE:       szKey = "TXT_KEY_EVENT_ROUTE_REMOVE"; break;
+		default: break;
+		}
+		if (szKey != NULL && !szName.empty())
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText(szKey, szName.GetCString()));
+		}
+	}
+	for (size_t i = 0; i < action.terraforms.size(); ++i)
+	{
+		const int iTerrain = action.terraforms[i]->id;
+		if (iTerrain >= 0 && iTerrain < GC.getNumTerrainInfos()
+		&& (action.terraforms[i]->enabled == NULL || cascadeEvalCondition(action.terraforms[i]->enabled, ec, CvCascadeEvalFlags())))
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TERRAFORM", GC.getTerrainInfo((TerrainTypes)iTerrain).getTextKeyWide()));
+		}
+	}
+	if (action.collateral.damage > 0)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_COLLATERAL", action.collateral.damage));
+	}
+
+	//	the city verbs and the relations
+	if (action.reduceOccupation > 0 && pCity != NULL)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REVOLT_REDUCED", action.reduceOccupation, pCity->getNameKey()));
+	}
+	for (size_t i = 0; i < action.spreads.size(); ++i)
+	{
+		const CvTriggerSpread& kSpread = action.spreads[i];
+		if (kSpread.id < 0)
+		{
+			continue;
+		}
+		const CvWString szFaith = kSpread.corporation
+			? CvWString(GC.getCorporationInfo((CorporationTypes)kSpread.id).getDescription())
+			: CvWString(GC.getReligionInfo((ReligionTypes)kSpread.id).getDescription());
+		szBuffer.append(NEWLINE);
+		if (kSpread.plural)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPREAD_CITIES", szFaith.GetCString(), std::max(1, CvVerbs::spreadMaxCities(kSpread, ec))));
+		}
+		else if (pCity != NULL)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_SPREAD_CITY", szFaith.GetCString(), pCity->getNameKey()));
+		}
+	}
+	for (size_t i = 0; i < action.attitudes.size(); ++i)
+	{
+		const CvTriggerAttitude& kAttitude = *action.attitudes[i];
+		if (kAttitude.value == 0 || !kAttitude.plural)
+		{
+			continue;   // toward the counterpart, which an event does not have in context yet
+		}
+		const CvWString szWho = gDLL->getText("TXT_KEY_EVENT_EVERY_EMPIRE_MET");
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText(kAttitude.value > 0 ? "TXT_KEY_EVENT_ATTITUDE_GOOD" : "TXT_KEY_EVENT_ATTITUDE_BAD",
+			kAttitude.value, szWho.GetCString()));
+	}
+
+	//	a quest it places: what its standing entries hand out while it lasts, and what ends it
+	if (action.quest != NULL)
+	{
+		const CvTriggerQuest& kQuest = *action.quest;
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST"));
+		for (size_t i = 0; i < kQuest.triggers.size(); ++i)
+		{
+			const std::vector<CvTriggerPromotion*>& promotions = kQuest.triggers[i]->action.promotePromotions;
+			for (size_t iPromotion = 0; iPromotion < promotions.size(); ++iPromotion)
+			{
+				const CvTriggerPromotion& kPromotion = *promotions[iPromotion];
+				const CvWString szWho = (kPromotion.enabled != NULL)
+					? entryConditionText(kPromotion.enabled) : gDLL->getText("TXT_KEY_EVENT_QUEST_EVERY_UNIT");
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST_PROMOTION",
+					GC.getPromotionInfo((PromotionTypes)kPromotion.promotionId).getDescription(), szWho.GetCString()));
+			}
+		}
+		if (kQuest.success != NULL && kQuest.success->condition != NULL)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST_SUCCESS", entryConditionText(kQuest.success->condition).GetCString()));
+		}
+		if (kQuest.fail != NULL && kQuest.fail->condition != NULL)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_QUEST_FAIL", entryConditionText(kQuest.fail->condition).GetCString()));
+		}
+	}
+
+	//	the events it sets off, each under the legacy heading and then what it does
+	for (size_t i = 0; i < action.fires.size() && iDepth > 0; ++i)
+	{
+		const CvTriggerFire& kFire = action.fires[i];
+		const CvTriggerAction* pFired = triggerEventAction(kFire.eventId);
+		if (pFired == NULL)
+		{
+			continue;
+		}
+		const CvWString szDelay = (kFire.delay > 0) ? gDLL->getText("TXT_KEY_EVENT_DELAY_TURNS", kFire.delay) : CvWString();
+		szBuffer.append(kFire.chance > 0
+			? gDLL->getText("TXT_KEY_EVENT_ADDITIONAL_CHANCE", kFire.chance / 100, szDelay.GetCString())
+			: gDLL->getText("TXT_KEY_EVENT_DELAY", szDelay.GetCString()));
+		appendEventActionLines(szBuffer, *pFired, player, pCity, pPlot, ec, iDepth - 1);
 	}
 }
 
@@ -5667,6 +6067,23 @@ void CvGameTextMgr::getAttitudeString(CvWStringBuffer& szBuffer, PlayerTypes ePl
 	gt_attitudeTerm(szBuffer, kPlayer.AI_getTraitAttitude(eTargetPlayer), "TXT_KEY_MISC_ATTITUDE_TRAIT_GOOD", "TXT_KEY_MISC_ATTITUDE_TRAIT_BAD");
 	gt_attitudeTerm(szBuffer, kPlayer.AI_getCivicShareAttitude(eTargetPlayer), "TXT_KEY_MISC_ATTITUDE_CIVIC_SHARE_GOOD", "TXT_KEY_MISC_ATTITUDE_CIVIC_SHARE_BAD");
 	gt_attitudeTerm(szBuffer, kPlayer.AI_getEmbassyAttitude(eTargetPlayer), "TXT_KEY_EMBASSY_DIPLOMACY_BONUS", "TXT_KEY_EMBASSY_DIPLOMACY_MALUS");
+	//	what actions left (json §5 `attitude`): each record's amount and the reason its action authored, which reads
+	//	the amount and the other player's name where it names them
+	const std::vector<CvPlayer::AttitudeRecord>& records = kPlayer.getAttitudeRecords();
+	for (size_t iRecord = 0; iRecord < records.size(); ++iRecord)
+	{
+		if (records[iRecord].eToward != eTargetPlayer)
+		{
+			continue;
+		}
+		szBuffer.append(NEWLINE);
+		szBuffer.append(CvWString::format(L"%+d: ", records[iRecord].iAmount));
+		if (!records[iRecord].szReasonKey.empty())
+		{
+			szBuffer.append(gDLL->getText(records[iRecord].szReasonKey.c_str(), records[iRecord].iAmount,
+				GET_PLAYER(eTargetPlayer).getNameKey()));
+		}
+	}
 
 	//	WHO THEY ANSWER TO. A vassal's attitude is not a leader opinion at all -- it is a standing relationship,
 	//	so it is stated rather than scored, and only for teams the target has actually met.
@@ -6364,11 +6781,11 @@ void CvGameTextMgr::getCityHoverLines(CvCity& city, CityBreakdownSubject eSubjec
 	if (eSubject == CITY_BREAKDOWN_HAPPINESS || eSubject == CITY_BREAKDOWN_HEALTH)
 	{
 		const bool bHappiness = (eSubject == CITY_BREAKDOWN_HAPPINESS);
-		if (bHappiness && city.isOccupation())
+		if (bHappiness && city.hasStatus(CITYSTATUS_UNREST))
 		{
 			kTextLines.push_back(gDLL->getText("TXT_KEY_ANGER_RESISTANCE"));
 		}
-		if (bHappiness && GET_PLAYER(city.getOwner()).isAnarchy())
+		if (bHappiness && city.hasStatus(CITYSTATUS_ANARCHY))
 		{
 			kTextLines.push_back(gDLL->getText("TXT_KEY_ANGER_ANARCHY"));
 		}
@@ -6848,7 +7265,7 @@ void CvGameTextMgr::setConvertHelp(CvWStringBuffer& szBuffer, PlayerTypes ePlaye
 
 	szBuffer.assign(gDLL->getText("TXT_KEY_MISC_CANNOT_CONVERT_TO", szReligion.GetCString()));
 
-	if (GET_PLAYER(ePlayer).isAnarchy())
+	if (GET_PLAYER(ePlayer).hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WHILE_IN_ANARCHY"));
 	}
@@ -6857,11 +7274,11 @@ void CvGameTextMgr::setConvertHelp(CvWStringBuffer& szBuffer, PlayerTypes ePlaye
 		szBuffer.append(L". ");
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_ALREADY_STATE_REL"));
 	}
-	else if (GET_PLAYER(ePlayer).getConversionTimer() > 0)
+	else if (GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_CONVERSION_COOLDOWN) > 0)
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_ANOTHER_REVOLUTION_RECENTLY"));
 		szBuffer.append(L". ");
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getConversionTimer()));
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_CONVERSION_COOLDOWN)));
 	}
 }
 
@@ -6869,15 +7286,15 @@ void CvGameTextMgr::setRevolutionHelp(CvWStringBuffer& szBuffer, PlayerTypes ePl
 {
 	szBuffer.assign(gDLL->getText("TXT_KEY_MISC_CANNOT_CHANGE_CIVICS"));
 
-	if (GET_PLAYER(ePlayer).isAnarchy())
+	if (GET_PLAYER(ePlayer).hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WHILE_IN_ANARCHY"));
 	}
-	else if (GET_PLAYER(ePlayer).getRevolutionTimer() > 0)
+	else if (GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN) > 0)
 	{
 		szBuffer.append(gDLL->getText("TXT_KEY_MISC_ANOTHER_REVOLUTION_RECENTLY"));
 		szBuffer.append(L" : ");
-		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getRevolutionTimer()));
+		szBuffer.append(gDLL->getText("TXT_KEY_MISC_WAIT_MORE_TURNS", GET_PLAYER(ePlayer).getStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN)));
 	}
 }
 
@@ -7075,9 +7492,9 @@ void CvGameTextMgr::buildCityBillboardIconString( CvWStringBuffer& szBuffer, CvC
 	}
 
 	// XXX out this in bottom bar???
-	if (pCity->isOccupation())
+	if (pCity->hasStatus(CITYSTATUS_UNREST))
 	{
-		szBuffer.append(CvWString::format(L" (%c:%d)", gDLL->getSymbolID(OCCUPATION_CHAR), pCity->getOccupationTimer()));
+		szBuffer.append(CvWString::format(L" (%c:%d)", gDLL->getSymbolID(OCCUPATION_CHAR), pCity->getStatus(CITYSTATUS_UNREST)));
 	}
 
 	// defense icon and text
@@ -7232,925 +7649,6 @@ void CvGameTextMgr::setScoreHelp(CvWStringBuffer &szString, PlayerTypes ePlayer)
 			aszParts[SCORE_PART_WONDERS].GetCString(), player.getWondersScore(), kGame.getMaxWonders(),
 			player.calculateScore(), player.calculateScore(true, true))
 		);
-	}
-}
-
-void CvGameTextMgr::setEventHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, int iEventTriggeredId, PlayerTypes ePlayer)
-{
-	PROFILE_EXTRA_FUNC();
-	if (NO_EVENT == eEvent || NO_PLAYER == ePlayer)
-	{
-		return;
-	}
-
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-	CvPlayer& kActivePlayer = GET_PLAYER(ePlayer);
-	const EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(iEventTriggeredId);
-
-	if (!pTriggeredData)
-	{
-		return;
-	}
-
-	CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
-	CvCity* pOtherPlayerCity = NULL;
-	CvPlot* pPlot = GC.getMap().plot(pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY);
-	CvUnit* pUnit = kActivePlayer.getUnit(pTriggeredData->m_iUnitId);
-
-	if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-	{
-		pOtherPlayerCity = GET_PLAYER(pTriggeredData->m_eOtherPlayer).getCity(pTriggeredData->m_iOtherPlayerCityId);
-	}
-
-	CvWString szCity = gDLL->getText("TXT_KEY_EVENT_THE_CITY");
-	if (pCity && kEvent.isCityEffect())
-	{
-		szCity = pCity->getNameKey();
-	}
-	else if (pOtherPlayerCity && kEvent.isOtherPlayerCityEffect())
-	{
-		szCity = pOtherPlayerCity->getNameKey();
-	}
-
-	CvWString szUnit = gDLL->getText("TXT_KEY_EVENT_THE_UNIT");
-	if (pUnit)
-	{
-		szUnit = pUnit->getNameKey();
-	}
-
-	CvWString szReligion = gDLL->getText("TXT_KEY_EVENT_THE_RELIGION");
-	if (NO_RELIGION != pTriggeredData->m_eReligion)
-	{
-		szReligion = GC.getReligionInfo(pTriggeredData->m_eReligion).getTextKeyWide();
-	}
-
-	eventGoldHelp(szBuffer, eEvent, ePlayer, pTriggeredData->m_eOtherPlayer);
-
-	eventTechHelp(szBuffer, eEvent, kActivePlayer.getBestEventTech(eEvent, pTriggeredData->m_eOtherPlayer), ePlayer, pTriggeredData->m_eOtherPlayer);
-
-	if (NO_PLAYER != pTriggeredData->m_eOtherPlayer && NO_BONUS != kEvent.getBonusGift())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GIFT_BONUS_TO_PLAYER", GC.getBonusInfo((BonusTypes)kEvent.getBonusGift()).getTextKeyWide(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-	}
-
-	if (kEvent.getHappy() != 0)
-	{
-		if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-		{
-			if (kEvent.getHappy() > 0)
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HAPPY_FROM_PLAYER", kEvent.getHappy(), kEvent.getHappy(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HAPPY_TO_PLAYER", -kEvent.getHappy(), -kEvent.getHappy(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-			}
-		}
-		else
-		{
-			if (kEvent.getHappy() > 0)
-			{
-				if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HAPPY_CITY", kEvent.getHappy(), szCity.GetCString()));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HAPPY", kEvent.getHappy()));
-				}
-			}
-			else
-			{
-				if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNHAPPY_CITY", -kEvent.getHappy(), szCity.GetCString()));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNHAPPY", -kEvent.getHappy()));
-				}
-			}
-		}
-	}
-
-	if (kEvent.getHealth() != 0)
-	{
-		if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-		{
-			if (kEvent.getHealth() > 0)
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HEALTH_FROM_PLAYER", kEvent.getHealth(), kEvent.getHealth(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HEALTH_TO_PLAYER", -kEvent.getHealth(), -kEvent.getHealth(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-			}
-		}
-		else
-		{
-			if (kEvent.getHealth() > 0)
-			{
-				if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HEALTH_CITY", kEvent.getHealth(), szCity.GetCString()));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HEALTH", kEvent.getHealth()));
-				}
-			}
-			else
-			{
-				if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNHEALTH", -kEvent.getHealth(), szCity.GetCString()));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNHEALTH_CITY", -kEvent.getHealth()));
-				}
-			}
-		}
-	}
-
-	if (kEvent.getHurryAnger() != 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HURRY_ANGER_CITY", kEvent.getHurryAnger(), szCity.GetCString()));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_HURRY_ANGER", kEvent.getHurryAnger()));
-		}
-	}
-
-	if (kEvent.getHappyTurns() > 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY_CITY", GC.getTEMP_HAPPY(), kEvent.getHappyTurns(), szCity.GetCString()));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TEMP_HAPPY", GC.getTEMP_HAPPY(), kEvent.getHappyTurns()));
-		}
-	}
-
-	if (kEvent.getFood() != 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FOOD_CITY", kEvent.getFood(), szCity.GetCString()));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FOOD", kEvent.getFood()));
-		}
-	}
-
-	if (kEvent.getFoodPercent() != 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FOOD_PERCENT_CITY", kEvent.getFoodPercent(), szCity.GetCString()));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FOOD_PERCENT", kEvent.getFoodPercent()));
-		}
-	}
-
-	if (kEvent.getRevoltTurns() > 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REVOLT_TURNS", kEvent.getRevoltTurns(), szCity.GetCString()));
-		}
-	}
-
-
-	if (kEvent.getMaxPillage() > 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			if (kEvent.getMaxPillage() == kEvent.getMinPillage())
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE_CITY", kEvent.getMinPillage(), szCity.GetCString()));
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE_RANGE_CITY", kEvent.getMinPillage(), kEvent.getMaxPillage(), szCity.GetCString()));
-			}
-		}
-		else
-		{
-			if (kEvent.getMaxPillage() == kEvent.getMinPillage())
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE", kEvent.getMinPillage()));
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_PILLAGE_RANGE", kEvent.getMinPillage(), kEvent.getMaxPillage()));
-			}
-		}
-	}
-
-	for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
-	{
-		if (kEvent.getFreeSpecialistCount(i) > 0)
-		{
-			if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FREE_SPECIALIST", kEvent.getFreeSpecialistCount(i), GC.getSpecialistInfo((SpecialistTypes)i).getTextKeyWide(), szCity.GetCString()));
-			}
-		}
-	}
-
-	if (kEvent.getPopulationChange() != 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_POPULATION_CHANGE_CITY", kEvent.getPopulationChange(), szCity.GetCString()));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_POPULATION_CHANGE", kEvent.getPopulationChange()));
-		}
-	}
-
-	if (kEvent.getCulture() != 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_CULTURE_CITY", kEvent.getCulture(), szCity.GetCString()));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_CULTURE", kEvent.getCulture()));
-		}
-	}
-
-	if (kEvent.getFreeUnit() != NO_UNIT)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_UNIT", kEvent.getNumUnits(), GC.getUnitInfo((UnitTypes) kEvent.getFreeUnit()).getTextKeyWide()));
-	}
-
-	const BuildingTypes eBuilding = static_cast<BuildingTypes>(kEvent.getBuilding());
-	if (eBuilding != NO_BUILDING)
-	{
-		if (kEvent.getBuildingChange() > 0)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_BUILDING", GC.getBuildingInfo(eBuilding).getTextKeyWide()));
-		}
-		else if (kEvent.getBuildingChange() < 0)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REMOVE_BUILDING", GC.getBuildingInfo(eBuilding).getTextKeyWide()));
-		}
-	}
-
-	if (kEvent.getNumBuildingYieldChanges() > 0)
-	{
-		if (pCity)
-		{
-			foreach_(const BuildingTypes eType, pCity->getHasBuildings())
-			{
-				int aiYields[NUM_YIELD_TYPES];
-				for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
-				{
-					aiYields[iYield] = kEvent.getBuildingYieldChange(eType, iYield);
-				}
-				CvWStringBuffer szYield;
-				szYield.clear();
-				setYieldChangeHelp(szYield, L"", L"", L"", aiYields, false, false);
-				if (!szYield.isEmpty())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_YIELD_CHANGE_BUILDING",
-							GC.getBuildingInfo(eType).getTextKeyWide(),
-							szYield.getCString()
-						)
-					);
-				}
-			}
-		}
-		else
-		{
-			for (int i = GC.getNumBuildingInfos() - 1; i > -1; i--)
-			{
-				int aiYields[NUM_YIELD_TYPES];
-				for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
-				{
-					aiYields[iYield] = kEvent.getBuildingYieldChange(i, iYield);
-				}
-				CvWStringBuffer szYield;
-				szYield.clear();
-				setYieldChangeHelp(szYield, L"", L"", L"", aiYields, false, false);
-				if (!szYield.isEmpty())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_YIELD_CHANGE_BUILDING",
-							GC.getBuildingInfo(static_cast<BuildingTypes>(i)).getTextKeyWide(),
-							szYield.getCString()
-						)
-					);
-				}
-			}
-		}
-	}
-
-	if (kEvent.getNumBuildingCommerceChanges() > 0)
-	{
-		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
-		{
-			const BuildingTypes eBuilding = static_cast<BuildingTypes>(iBuilding);
-			if (!pCity || pCity->hasBuilding(eBuilding))
-			{
-				int aiCommerces[NUM_COMMERCE_TYPES];
-				for (int iCommerce = 0; iCommerce < NUM_COMMERCE_TYPES; ++iCommerce)
-				{
-					aiCommerces[iCommerce] = kEvent.getBuildingCommerceChange(iBuilding, iCommerce);
-				}
-				listCommerceChange(szBuffer, CvWString::format(L"\n%c%s: ", gDLL->getSymbolID(BULLET_CHAR), GC.getBuildingInfo(eBuilding).getDescription()), L"", aiCommerces);
-			}
-		}
-	}
-
-	if (kEvent.getNumBuildingHappyChanges() > 0)
-	{
-		if (pCity)
-		{
-			foreach_(const BuildingTypes eType, pCity->getHasBuildings())
-			{
-				const int iHappy = kEvent.getBuildingHappyChange(eType);
-				if (iHappy > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(eType).getTextKeyWide(),
-							iHappy, gDLL->getSymbolID(HAPPY_CHAR)
-						)
-					);
-				}
-				else if (iHappy < 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(eType).getTextKeyWide(),
-							-iHappy, gDLL->getSymbolID(UNHAPPY_CHAR)
-						)
-					);
-				}
-			}
-		}
-		else
-		{
-			for (int i = GC.getNumBuildingInfos() - 1; i > -1; i--)
-			{
-				const int iHappy = kEvent.getBuildingHappyChange(i);
-				if (iHappy > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(static_cast<BuildingTypes>(i)).getTextKeyWide(),
-							iHappy, gDLL->getSymbolID(HAPPY_CHAR)
-						)
-					);
-				}
-				else if (iHappy < 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(static_cast<BuildingTypes>(i)).getTextKeyWide(),
-							-iHappy, gDLL->getSymbolID(UNHAPPY_CHAR)
-						)
-					);
-				}
-			}
-		}
-	}
-
-	if (kEvent.getNumBuildingHealthChanges() > 0)
-	{
-		if (pCity)
-		{
-			foreach_(const BuildingTypes eType, pCity->getHasBuildings())
-			{
-				const int iHealth = kEvent.getBuildingHealthChange(eType);
-				if (iHealth > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(eType).getTextKeyWide(),
-							iHealth, gDLL->getSymbolID(HEALTHY_CHAR)
-						)
-					);
-				}
-				else if (iHealth < 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(eType).getTextKeyWide(),
-							-iHealth, gDLL->getSymbolID(UNHEALTHY_CHAR)
-						)
-					);
-				}
-			}
-		}
-		else
-		{
-			for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
-			{
-				const int iHealth = kEvent.getBuildingHealthChange(i);
-				if (iHealth > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(static_cast<BuildingTypes>(i)).getTextKeyWide(),
-							iHealth, gDLL->getSymbolID(HEALTHY_CHAR)
-						)
-					);
-				}
-				else if (iHealth < 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(
-						gDLL->getText(
-							"TXT_KEY_EVENT_HAPPY_BUILDING",
-							GC.getBuildingInfo(static_cast<BuildingTypes>(i)).getTextKeyWide(),
-							-iHealth, gDLL->getSymbolID(UNHEALTHY_CHAR)
-						)
-					);
-				}
-			}
-		}
-	}
-
-	if (kEvent.getRevolutionIndexChange() != 0)
-	{
-		if (kEvent.isCityEffect() || kEvent.isOtherPlayerCityEffect())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REVOLUTION_INDEX_CITY"));
-		}
-		else
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_REVOLUTION_INDEX"));
-		}
-	}
-
-	if (kEvent.getFeatureChange() > 0)
-	{
-		if (kEvent.getFeature() != NO_FEATURE)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FEATURE_GROWTH", GC.getFeatureInfo((FeatureTypes)kEvent.getFeature()).getTextKeyWide()));
-		}
-	}
-	else if (kEvent.getFeatureChange() < 0)
-	{
-		if (pPlot && NO_FEATURE != pPlot->getFeatureType())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FEATURE_REMOVE", GC.getFeatureInfo(pPlot->getFeatureType()).getTextKeyWide()));
-		}
-	}
-
-	if (kEvent.getImprovementChange() > 0)
-	{
-		if (kEvent.getImprovement() != NO_IMPROVEMENT)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_IMPROVEMENT_GROWTH", GC.getImprovementInfo(kEvent.getImprovement()).getTextKeyWide()));
-		}
-	}
-	else if (kEvent.getImprovementChange() < 0)
-	{
-		if (pPlot && NO_IMPROVEMENT != pPlot->getImprovementType())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_IMPROVEMENT_REMOVE", GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide()));
-		}
-	}
-
-	if (kEvent.getBonusChange() > 0)
-	{
-		if (kEvent.getBonus() != NO_BONUS)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_GROWTH", GC.getBonusInfo((BonusTypes)kEvent.getBonus()).getTextKeyWide()));
-		}
-	}
-	else if (kEvent.getBonusChange() < 0)
-	{
-		// The event is being read BY kActivePlayer, so the tile is described as THEY see it
-		// (docs/reference/tooltip-look.md § WHOSE VIEW) -- an unrevealed resource is not named to them here any
-		// more than it is on the map.
-		const BonusTypes eObservedBonus = (pPlot != NULL) ? pPlot->getBonusRevealedTo(ePlayer) : NO_BONUS;
-		if (NO_BONUS != eObservedBonus)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_REMOVE", GC.getBonusInfo(eObservedBonus).getTextKeyWide()));
-		}
-	}
-
-	if (kEvent.getRouteChange() > 0)
-	{
-		if (kEvent.getRoute() != NO_ROUTE)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ROUTE_GROWTH", GC.getRouteInfo((RouteTypes)kEvent.getRoute()).getTextKeyWide()));
-		}
-	}
-	else if (kEvent.getRouteChange() < 0)
-	{
-		if (pPlot && NO_ROUTE != pPlot->getRouteType())
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ROUTE_REMOVE", GC.getRouteInfo(pPlot->getRouteType()).getTextKeyWide()));
-		}
-	}
-
-	int aiYields[NUM_YIELD_TYPES];
-	for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-	{
-		aiYields[i] = kEvent.getPlotExtraYield(i);
-	}
-
-	CvWStringBuffer szYield;
-	setYieldChangeHelp(szYield, L"", L"", L"", aiYields, false, false);
-	if (!szYield.isEmpty())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_YIELD_CHANGE_PLOT", szYield.getCString()));
-	}
-
-	if (NO_BONUS != kEvent.getBonusRevealed())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_BONUS_REVEALED", GC.getBonusInfo((BonusTypes)kEvent.getBonusRevealed()).getTextKeyWide()));
-	}
-
-	if (0 != kEvent.getUnitExperience())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNIT_EXPERIENCE", kEvent.getUnitExperience(), szUnit.GetCString()));
-	}
-
-	if (0 != kEvent.isDisbandUnit())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNIT_DISBAND", szUnit.GetCString()));
-	}
-
-	for (int i = 0; i < GC.getNumUnitCombatInfos(); ++i)
-	{
-		if (NO_PROMOTION != kEvent.getUnitCombatPromotion(i))
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNIT_COMBAT_PROMOTION", GC.getUnitCombatInfo((UnitCombatTypes)i).getTextKeyWide(), GC.getPromotionInfo((PromotionTypes)kEvent.getUnitCombatPromotion(i)).getTextKeyWide()));
-		}
-	}
-
-	for (int i = 0; i < GC.getNumUnitInfos(); ++i)
-	{
-		if (NO_PROMOTION != kEvent.getUnitPromotion(i))
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_UNIT_CLASS_PROMOTION", GC.getUnitInfo((UnitTypes) i).getTextKeyWide(), GC.getPromotionInfo((PromotionTypes)kEvent.getUnitPromotion(i)).getTextKeyWide()));
-		}
-	}
-
-	if (kEvent.getConvertOwnCities() > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_CONVERT_OWN_CITIES", kEvent.getConvertOwnCities(), szReligion.GetCString()));
-	}
-
-	if (kEvent.getConvertOtherCities() > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_CONVERT_OTHER_CITIES", kEvent.getConvertOtherCities(), szReligion.GetCString()));
-	}
-
-	if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-	{
-		if (kEvent.getAttitudeModifier() > 0)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ATTITUDE_GOOD", kEvent.getAttitudeModifier(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-		}
-		else if (kEvent.getAttitudeModifier() < 0)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ATTITUDE_BAD", kEvent.getAttitudeModifier(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-		}
-
-		TeamTypes eWorstEnemy = GET_TEAM(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam()).AI_getWorstEnemy();
-		if (NO_TEAM != eWorstEnemy)
-		{
-			if (kEvent.getTheirEnemyAttitudeModifier() > 0)
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ATTITUDE_GOOD", kEvent.getTheirEnemyAttitudeModifier(), GET_TEAM(eWorstEnemy).getName().GetCString()));
-			}
-			else if (kEvent.getTheirEnemyAttitudeModifier() < 0)
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ATTITUDE_BAD", kEvent.getTheirEnemyAttitudeModifier(), GET_TEAM(eWorstEnemy).getName().GetCString()));
-			}
-		}
-
-		if (kEvent.getEspionagePoints() > 0)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ESPIONAGE_POINTS", kEvent.getEspionagePoints(), GET_PLAYER(pTriggeredData->m_eOtherPlayer).getNameKey()));
-		}
-		else if (kEvent.getEspionagePoints() < 0)
-		{
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ESPIONAGE_COST", -kEvent.getEspionagePoints()));
-		}
-	}
-
-	if (kEvent.isGoldenAge())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLDEN_AGE"));
-	}
-
-	if (0 != kEvent.getFreeUnitSupport())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_FREE_UNIT_SUPPORT", kEvent.getFreeUnitSupport()));
-	}
-
-	if (0 != kEvent.getInflationModifier())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_INFLATION_MODIFIER", kEvent.getInflationModifier()));
-	}
-
-	if (kEvent.isDeclareWar())
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_DECLARE_WAR", GET_PLAYER(pTriggeredData->m_eOtherPlayer).getCivilizationAdjectiveKey()));
-	}
-
-	if (kEvent.getUnitImmobileTurns() > 0)
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_EVENT_IMMOBILE_UNIT", kEvent.getUnitImmobileTurns(), szUnit.GetCString()));
-	}
-
-	if (kEvent.isCityEffect())
-		kEvent.getProperties()->buildChangesString(szBuffer, &szCity);
-
-	kEvent.getPropertiesAllCities()->buildChangesAllCitiesString(szBuffer);
-
-	if (!CvWString(kEvent.getPythonHelp()).empty())
-	{
-		CvWString szHelp = Cy::call<CvWString>(PYRandomEventModule, kEvent.getPythonHelp(), Cy::Args() << eEvent << pTriggeredData);
-		szBuffer.append(NEWLINE);
-		szBuffer.append(szHelp);
-	}
-
-	CvWStringBuffer szTemp;
-	for (int i = 0; i < GC.getNumEventInfos(); ++i)
-	{
-		if (0 == kEvent.getAdditionalEventTime(i))
-		{
-			if (kEvent.getAdditionalEventChance(i) > 0 && kActivePlayer.canDoEvent((EventTypes)i, *pTriggeredData))
-			{
-				szTemp.clear();
-				setEventHelp(szTemp, (EventTypes)i, iEventTriggeredId, ePlayer);
-
-				if (!szTemp.isEmpty())
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ADDITIONAL_CHANCE", kEvent.getAdditionalEventChance(i), L""));
-					szBuffer.append(NEWLINE);
-					szBuffer.append(szTemp);
-				}
-			}
-		}
-		else
-		{
-			szTemp.clear();
-			setEventHelp(szTemp, (EventTypes)i, iEventTriggeredId, ePlayer);
-
-			if (!szTemp.isEmpty())
-			{
-				CvWString szDelay = gDLL->getText("TXT_KEY_EVENT_DELAY_TURNS", kEvent.getAdditionalEventTime((EventTypes)i) * CvGameSpeedScale::speedPercent() / 100);
-				szBuffer.append(NEWLINE);
-
-				if (kEvent.getAdditionalEventChance(i) > 0)
-				{
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_ADDITIONAL_CHANCE", kEvent.getAdditionalEventChance(i), szDelay.GetCString()));
-				}
-				else
-				{
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_DELAY", szDelay.GetCString()));
-				}
-				szBuffer.append(NEWLINE);
-				szBuffer.append(szTemp);
-			}
-		}
-	}
-
-	if (NO_TECH != kEvent.getPrereqTech() && !GET_TEAM(kActivePlayer.getTeam()).isHasTech(kEvent.getPrereqTech()))
-	{
-		szBuffer.append(NEWLINE);
-		szBuffer.append(gDLL->getText("TXT_KEY_REQUIRES_LINK", CvWString(GC.getTechInfo(kEvent.getPrereqTech()).getType()).GetCString(), GC.getTechInfo(kEvent.getPrereqTech()).getTextKeyWide()));
-	}
-
-	bool done = false;
-	while(!done)
-	{
-		done = true;
-		if(!szBuffer.isEmpty())
-		{
-			const wchar_t* wideChar = szBuffer.getCString();
-			if(wideChar[0] == L'\n')
-			{
-				CvWString tempString(&wideChar[1]);
-				szBuffer.clear();
-				szBuffer.append(tempString);
-				done = false;
-			}
-		}
-	}
-}
-
-void CvGameTextMgr::eventTechHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, TechTypes eTech, PlayerTypes eActivePlayer, PlayerTypes eOtherPlayer) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (eTech != NO_TECH)
-	{
-		if (100 == kEvent.getTechPercent())
-		{
-			if (NO_PLAYER != eOtherPlayer)
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TECH_GAINED_FROM_PLAYER", GC.getTechInfo(eTech).getTextKeyWide(), GET_PLAYER(eOtherPlayer).getNameKey()));
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TECH_GAINED", GC.getTechInfo(eTech).getTextKeyWide()));
-			}
-		}
-		else if (0 != kEvent.getTechPercent())
-		{
-			CvTeam& kTeam = GET_TEAM(GET_PLAYER(eActivePlayer).getTeam());
-			int iBeakers = (kTeam.getResearchCost(eTech) * kEvent.getTechPercent()) / 100;
-			if (kEvent.getTechPercent() > 0)
-			{
-				iBeakers = std::min(kTeam.getResearchLeft(eTech), iBeakers);
-			}
-			else if (kEvent.getTechPercent() < 0)
-			{
-				iBeakers = std::max(kTeam.getResearchLeft(eTech) - kTeam.getResearchCost(eTech), iBeakers);
-			}
-
-			if (NO_PLAYER != eOtherPlayer)
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TECH_GAINED_FROM_PLAYER_PERCENT", iBeakers, GC.getTechInfo(eTech).getTextKeyWide(), GET_PLAYER(eOtherPlayer).getNameKey()));
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_EVENT_TECH_GAINED_PERCENT", iBeakers, GC.getTechInfo(eTech).getTextKeyWide()));
-			}
-		}
-	}
-}
-
-void CvGameTextMgr::eventGoldHelp(CvWStringBuffer& szBuffer, EventTypes eEvent, PlayerTypes ePlayer, PlayerTypes eOtherPlayer) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-	CvPlayer& kPlayer = GET_PLAYER(ePlayer);
-
-	int iGold1 = kPlayer.getEventCost(eEvent, eOtherPlayer, false);
-	int iGold2 = kPlayer.getEventCost(eEvent, eOtherPlayer, true);
-
-	if (iGold1 != iGold2) iGold2 = abs(iGold2);
-
-	if (0 != iGold1 || 0 != iGold2)
-	{
-		if (iGold1 == iGold2)
-		{
-			if (NO_PLAYER != eOtherPlayer && kEvent.isGoldToPlayer())
-			{
-				if (iGold1 > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_FROM_PLAYER", iGold1, GET_PLAYER(eOtherPlayer).getNameKey()));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_TO_PLAYER", -iGold1, GET_PLAYER(eOtherPlayer).getNameKey()));
-				}
-			}
-			else
-			{
-				if (iGold1 > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_GAINED", iGold1));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_LOST", -iGold1));
-				}
-			}
-		}
-		else
-		{
-			if (NO_PLAYER != eOtherPlayer && kEvent.isGoldToPlayer())
-			{
-				if (iGold1 > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_RANGE_FROM_PLAYER", iGold1, iGold2, GET_PLAYER(eOtherPlayer).getNameKey()));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_RANGE_TO_PLAYER", -iGold1, -iGold2, GET_PLAYER(eOtherPlayer).getNameKey()));
-				}
-			}
-			else
-			{
-				if (iGold1 > 0)
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_RANGE_GAINED", iGold1, iGold2));
-				}
-				else
-				{
-					szBuffer.append(NEWLINE);
-					szBuffer.append(gDLL->getText("TXT_KEY_EVENT_GOLD_RANGE_LOST", -iGold1, iGold2));
-				}
-			}
-		}
 	}
 }
 

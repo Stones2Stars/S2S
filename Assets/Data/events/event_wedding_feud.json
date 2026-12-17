@@ -1,0 +1,75 @@
+{
+ "type": "EVENT_WEDDING_FEUD",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/WeddingFeudEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "HAS_STATE_RELIGION",
+     "PREDICATE_MET_AT_PEACE",
+     { "SHARES_BORDER": "self" },
+     "IS_STATE_RELIGION",
+     { "counterpart": "!IS_STATE_RELIGION" }
+    ]
+   },
+   "weight": 10,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_WEDDING_FEUD_1", "enabled": { "type": "ERA", "max": 3 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_WEDDING_FEUD_2", "enabled": { "type": "ERA", "min": 4, "max": 5 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_WEDDING_FEUD_3", "enabled": { "type": "ERA", "min": 6 } }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_WEDDING_FEUD",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_WEDDING_FEUD_1",
+      "grant": { "gold": { "empire": { "flat": -25 } } },
+      "attitude": {
+       "world": {
+        "empires": {
+         "value": -1,
+         "duration": 50,
+         "reason": "TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_1",
+         "enabled": { "all": [ "IS_STATE_RELIGION", { "counterpart": "IS_STATE_RELIGION" } ] }
+        }
+       }
+      },
+      "fires": "EVENT_WEDDING_FEUD_OTHER_1"
+     },
+     {
+      "text": "TXT_KEY_EVENT_WEDDING_FEUD_2",
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "attitude": {
+       "world": {
+        "empires": {
+         "value": -2,
+         "duration": 50,
+         "reason": "TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_2",
+         "enabled": { "all": [ "IS_STATE_RELIGION", { "counterpart": "IS_STATE_RELIGION" } ] }
+        }
+       }
+      },
+      "happiness": { "empire": { "cities": { "duration": { "value": 30, "enabled": "STATE_RELIGION_IN_CITY" }, "flat": 1 } } },
+      "fires": "EVENT_WEDDING_FEUD_OTHER_2"
+     },
+     {
+      "text": "TXT_KEY_EVENT_WEDDING_FEUD_3",
+      "grant": { "gold": { "empire": { "flat": -300 } } },
+      "attitude": {
+       "world": {
+        "empires": {
+         "value": -3,
+         "duration": 50,
+         "reason": "TXT_KEY_EVENT_WEDDING_FEUD_ATTITUDE_3",
+         "enabled": { "all": [ "IS_STATE_RELIGION", { "counterpart": "IS_STATE_RELIGION" } ] }
+        }
+       }
+      },
+      "fires": "EVENT_WEDDING_FEUD_OTHER_3"
+     }
+    ]
+   }
+  }
+ ]
+}

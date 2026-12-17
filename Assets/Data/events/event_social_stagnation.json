@@ -1,0 +1,20 @@
+{
+ "type": "EVENT_SOCIAL_STAGNATION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SocialStagnation.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_CASTE_SYSTEM", { "type": "POPULATION", "scope": "city", "min": 5 } ] },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_SOCIAL_STAGNATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SOCIAL_STAGNATION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_1", "grant": { "population": { "city": { "flat": -1 } } } },
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_2", "grant": { "gold": { "empire": { "flat": { "min": -750, "max": -250 } } } } },
+     { "text": "TXT_KEY_EVENT_SOCIAL_STAGNATION_3", "occupationTime": { "empire": { "cities": { "duration": 5 } } }, "hurryAnger": { "empire": { "cities": { "duration": 100 } } } }
+    ]
+   }
+  }
+ ]
+}

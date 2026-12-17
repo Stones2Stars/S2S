@@ -46,13 +46,15 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_ACHIEVEMENT"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ACHIEVEMENT_SAFETY",
   "civilopedia": "TXT_KEY_BUILDING_ACHIEVEMENT_SAFETY_PEDIA",
   "pediaCategory": "nationalWonder",
   "notConstructible": true,
   "worth": 10,
-  "specialBuildingType": "SPECIALBUILDING_ACHIEVEMENT",
   "advisor": "ADVISOR_GROWTH",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

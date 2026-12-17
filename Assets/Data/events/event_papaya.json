@@ -1,0 +1,15 @@
+{
+ "type": "EVENT_PAPAYA",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", { "feature": [ "FEATURE_JUNGLE", "FEATURE_FOREST" ] } ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_PAPAYA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PAPAYA",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_PAPAYA_1", "places": "BONUS_PAPAYA" } ] }
+  }
+ ]
+}

@@ -25,23 +25,23 @@
    "nationalWonder": {
     "percent": -20
    },
-   "specialBuildings": {
-    "SPECIALBUILDING_TEMPLE": {
+   "buildingGroups": {
+    "BUILDINGGROUP_TEMPLE": {
      "percent": -25
     },
-    "SPECIALBUILDING_CATHEDRAL": {
+    "BUILDINGGROUP_CATHEDRAL": {
      "percent": -25
     },
-    "SPECIALBUILDING_CATHEDRAL_II": {
+    "BUILDINGGROUP_CATHEDRAL_II": {
      "percent": -25
     },
-    "SPECIALBUILDING_PANTHEON": {
+    "BUILDINGGROUP_PANTHEON": {
      "percent": -25
     },
-    "SPECIALBUILDING_MONASTERY": {
+    "BUILDINGGROUP_MONASTERY": {
      "percent": -25
     },
-    "SPECIALBUILDING_MONASTERY_II": {
+    "BUILDINGGROUP_MONASTERY_II": {
      "percent": -25
     }
    }

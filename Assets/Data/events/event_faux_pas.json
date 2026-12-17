@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_FAUX_PAS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FauxPasEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_DIPLOMACY", "PREDICATE_MET_AT_PEACE" ] },
+   "weight": 12,
+   "text": "TXT_KEY_EVENT_TRIGGER_FAUX_PAS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FAUX_PAS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_FAUX_PAS_1",
+      "attitude": { "value": -1, "duration": 50, "reason": "TXT_KEY_MEMORY_EVENT_BAD_TO_US", "mutual": false },
+      "fires": "EVENT_FAUX_PAS_OTHER_1"
+     },
+     { "text": "TXT_KEY_EVENT_FAUX_PAS_2", "grant": { "gold": { "empire": { "flat": -150 } } }, "fires": "EVENT_FAUX_PAS_OTHER_2" }
+    ]
+   }
+  }
+ ]
+}

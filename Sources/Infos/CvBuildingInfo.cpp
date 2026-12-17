@@ -6,6 +6,8 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvBuildingInfo.h"
+#include "CvBuildingGroupInfo.h"   // the groups' tag blocks deriveAtRegistryComplete folds
+#include <algorithm>   // sort / unique / binary_search over the `groups` list
 #include "CvJsonParse.h"   // jsonChildObj / jsonIdInt / jsonIdBool / jsonIdFk / jsonIdStr / jsonResolveId / jsonCommerceMap
 #include "Property/CvPropertyBridge.h" // the shared PROPERTY_* family -> manipulator walk
 #include "UI/CvArtFileMgr.h"    // ARTFILEMGR -- the getArtInfo shim (mirrors CvUnitInfo)
@@ -38,7 +40,6 @@ CvBuildingInfo::CvBuildingInfo()
 	, m_bForceNoPrereqScaling(false)
 	, m_iGreatPeopleUnitType(-1)
 	, m_iAdvisor(-1)
-	, m_iSpecialBuildingType(-1)
 	, m_iWhenObsoleteBecomes(-1)
 	, m_iFreeStartEra(-1)
 	, m_iDiploVoteType(-1)
@@ -103,6 +104,37 @@ const char* CvBuildingInfo::getButton() const
 	return pArtInfo != NULL ? pArtInfo->getButton() : "";
 }
 
+bool CvBuildingInfo::isInGroup(int iGroup) const
+{
+	return std::binary_search(m_aiGroups.begin(), m_aiGroups.end(), iGroup);
+}
+
+const std::vector<int>& CvBuildingInfo::taggedBuildings()
+{
+	static std::vector<int> s_tagged;
+	static bool s_bBuilt = false;
+	if (!s_bBuilt)
+	{
+		s_bBuilt = true;
+		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
+		{
+			if (!GC.getBuildingInfo((BuildingTypes)iBuilding).getTags()->isEmpty())
+			{
+				s_tagged.push_back(iBuilding);
+			}
+		}
+	}
+	return s_tagged;
+}
+
+void CvBuildingInfo::deriveAtRegistryComplete()
+{
+	for (size_t iIndex = 0; iIndex < m_aiGroups.size(); ++iIndex)
+	{
+		m_tags.mergeGrantedIds(*GC.getBuildingGroupInfo((BuildingGroupTypes)m_aiGroups[iIndex]).getTags());
+	}
+}
+
 void CvBuildingInfo::mapFrom(const picojson::value& entity)
 {
 	CvInfo::mapFrom(entity);   // core reading (type / text keys) + the section dispatch (compiles m_modifiers)
@@ -120,12 +152,49 @@ void CvBuildingInfo::mapFrom(const picojson::value& entity)
 	m_iFreeTechs = 0;
 	m_szArtDefineTag.clear();
 	m_szMovieDefineTag.clear();
+	m_aiGroups.clear();
 
 	if (!entity.is<picojson::object>())
 	{
 		return;
 	}
 	const picojson::object& entityObj = entity.get<picojson::object>();
+
+	// `groups` -- the BUILDINGGROUP_* ids this building belongs to. An id of any other kind is reported through
+	// the load census (never dropped silently); the list is stored sorted and unique.
+	{
+		picojson::object::const_iterator groupsIter = entityObj.find("groups");
+		if (groupsIter != entityObj.end() && !groupsIter->second.is<picojson::array>())
+		{
+			jsonNoteUnconsumed(getType(), "groups/notAnArray");
+		}
+		else if (groupsIter != entityObj.end())
+		{
+			static const std::string szGroupPrefix = "BUILDINGGROUP_";
+			const picojson::array& groupEntries = groupsIter->second.get<picojson::array>();
+			for (size_t iEntry = 0; iEntry < groupEntries.size(); ++iEntry)
+			{
+				if (!groupEntries[iEntry].is<std::string>())
+				{
+					jsonNoteUnconsumed(getType(), "groups/entryNotAString");
+					continue;
+				}
+				const std::string& szGroupId = groupEntries[iEntry].get<std::string>();
+				if (szGroupId.compare(0, szGroupPrefix.size(), szGroupPrefix) != 0)
+				{
+					jsonNoteUnconsumed(getType(), "groups/notABuildingGroup:" + szGroupId);
+					continue;
+				}
+				const int iGroup = jsonResolveId(szGroupId);
+				if (iGroup >= 0)
+				{
+					m_aiGroups.push_back(iGroup);
+				}
+			}
+			std::sort(m_aiGroups.begin(), m_aiGroups.end());
+			m_aiGroups.erase(std::unique(m_aiGroups.begin(), m_aiGroups.end()), m_aiGroups.end());
+		}
+	}
 
 	// world.art.define -- the ART_DEF_* tag getArtInfo resolves through ArtFileMgr (every building authors one),
 	// beside the curator-derived verdict on whether that define carries a model the city can actually place.
@@ -198,17 +267,14 @@ void CvBuildingInfo::mapFrom(const picojson::value& entity)
 		if (pAiMeta != NULL) { jsonReadFlavours(*pAiMeta, m_flavours); }
 	}
 
-	// The considered-action PULSES, materialized as HUMAN counts: `grants.population` per scope and
-	// `grants.freeTechs`. Interned key handles, resolved once (docs/architecture/patterns.md §Materialize at mapFrom); the pulses are
-	// ×100 at parse, so the /100 here is the single human boundary and no reader repeats it.
+	// The considered-action AMOUNTS, materialized as HUMAN counts: `grants.population` per scope and
+	// `grants.freeTechs`. The /100 here is the single human boundary and no reader repeats it.
 	{
 		static const int iKeyPopulation = CvGrants::key("population");
 		static const int iKeyFreeTechs  = CvGrants::key("freeTechs");
-		static const int iKeyScopeCity  = CvGrants::key("city");
-		static const int iKeyScopeEmpire = CvGrants::key("empire");
-		m_iPopulationChange       = grantScopedPulse(iKeyPopulation, iKeyScopeCity) / 100;
-		m_iGlobalPopulationChange = grantScopedPulse(iKeyPopulation, iKeyScopeEmpire) / 100;
-		m_iFreeTechs              = grantPulse(iKeyFreeTechs) / 100;
+		m_iPopulationChange       = grantAmount(iKeyPopulation, CASC_SCOPE_CITY) / 100;
+		m_iGlobalPopulationChange = grantAmount(iKeyPopulation, CASC_SCOPE_EMPIRE) / 100;
+		m_iFreeTechs              = grantAmount(iKeyFreeTechs) / 100;
 	}
 
 	m_iMilitaryWorth = jsonIdX100(identity, "militaryWorth");
@@ -234,7 +300,6 @@ void CvBuildingInfo::mapFrom(const picojson::value& entity)
 	}
 	m_iGreatPeopleUnitType = jsonIdFk(identity, "greatPeopleUnitType");
 	m_iAdvisor = jsonIdFk(identity, "advisor");
-	m_iSpecialBuildingType = jsonIdFk(identity, "specialBuildingType");
 	m_iFreeStartEra = jsonIdFk(identity, "freeStartEra");
 	m_iDiploVoteType = jsonIdFk(identity, "diploVoteType");
 	m_iReligion = jsonIdFk(identity, "religion");

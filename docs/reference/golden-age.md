@@ -1,20 +1,22 @@
 # Golden Age — how it influences everything
 
-A **golden age** is a temporary, player-wide boost period. Everything hangs off one counter:
-`CvPlayer::getGoldenAgeTurns()` (turns remaining); **`isGoldenAge()` is just `goldenAgeTurns > 0`**
-(`CvPlayer.cpp:9390`). Every effect below is gated on `isGoldenAge()` and stops the turn the counter hits 0.
-It decrements 1/turn at end of the player's turn (`CvPlayer.cpp:3852`).
+A **golden age** is a temporary, player-wide boost period: the player status `PLAYERSTATUS_GOLDEN_AGE`
+([state.md](../specs/state.md)), whose count is the turns remaining. Each of the player's cities mirrors it as
+`CITYSTATUS_GOLDEN_AGE`, so an effect on a city (its great-people rate, its golden-age base) is gated on the city's
+status and an effect on the empire or a plot on the player's; every one stops the turn the count hits 0. It is
+reduced once the cities' deposits are done (`SEVT_CITIES_TURN_ENDED`), and only if it was held when the player's
+own step began.
 
 > **⚖ A GOLDEN AGE INSTANTLY ENDS ANARCHY — it is not merely mutually exclusive with it.** On the
-> 0 → non-zero crossing `changeGoldenAgeTurns` runs `changeAnarchyTurns(-getAnarchyTurns())`, so an anarchic
-> empire that triggers one is out of anarchy that instant, with the anarchy crossing's own fact and every
-> consequence riding it. ⚑ **It sits in the PUBLIC setter's EFFECT half, never in
-> `changeGoldenAgeTurnsInternal`** — which is exactly the [the load reseed](../spine/05-the-load-reseed.md#5-the-load-reseed)
-> split doing its job: a genuine golden-age START cancels anarchy, while a save read (which reaches the internal
-> setter directly, commit + maintain + announce and nothing else) restores a loaded golden age without
-> retroactively clearing the anarchy the save recorded beside it.
-> ⛔ So do not "simplify" the cancel into the internal setter to put it beside the counter — that would make a
-> LOAD mutate base state the stream is authoritative for.
+> 0 → non-zero crossing `changeGoldenAgeTurns` runs `changeAnarchyTurns(-getStatus(PLAYERSTATUS_ANARCHY))`, so an
+> anarchic empire that triggers one is out of anarchy that instant, with the anarchy crossing's own fact and every
+> consequence riding it; and anarchy does not land while a golden age runs. ⚑ **It sits in the PUBLIC setter's
+> EFFECT half, never in `setStatus`** — which is exactly the
+> [the load reseed](../spine/05-the-load-reseed.md#5-the-load-reseed) split doing its job: a genuine golden-age START
+> cancels anarchy, while a save read (which lands through `setStatus` directly, commit + announce and nothing
+> else) restores a loaded golden age without retroactively clearing the anarchy the save recorded beside it.
+> ⛔ So do not "simplify" the cancel into `setStatus` to put it beside the counter — that would make a LOAD mutate
+> base state the stream is authoritative for.
 
 This doc exists so we don't re-derive golden-age behaviour from the engine each time. Locations are `file:line`
 into `Sources/`.

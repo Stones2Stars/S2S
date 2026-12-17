@@ -358,11 +358,6 @@ void CyGame::changeTradeRoutes(int iChange)
 	m_pGame.changeTradeRoutes(iChange);
 }
 
-void CyGame::changeNoNukesCount(int iChange)
-{
-	m_pGame.changeNoNukesCount(iChange);
-}
-
 int CyGame::getSecretaryGeneralTimer(int iVoteSource) const
 {
 	return m_pGame.getSecretaryGeneralTimer((VoteSourceTypes)iVoteSource);
@@ -1039,7 +1034,6 @@ void CyGame::pythonPublish()
 
 		.def("getTradeRoutes", &CyGame::getTradeRoutes)
 		.def("changeTradeRoutes", &CyGame::changeTradeRoutes)
-		.def("changeNoNukesCount", &CyGame::changeNoNukesCount)
 		.def("getSecretaryGeneralTimer", &CyGame::getSecretaryGeneralTimer)
 		.def("getVoteTimer", &CyGame::getVoteTimer)
 		.def("getNukesExploded", &CyGame::getNukesExploded)

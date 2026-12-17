@@ -120,9 +120,14 @@ void CvMessageControl::sendLaunch(PlayerTypes ePlayer, VictoryTypes eVictory)
 	gDLL->sendMessageData(new CvNetLaunchSpaceship(ePlayer, eVictory));
 }
 
-void CvMessageControl::sendEventTriggered(PlayerTypes ePlayer, EventTypes eEvent, int iEventTriggeredId)
+void CvMessageControl::sendSetOffEvent(PlayerTypes ePlayer, EventTypes eEvent)
 {
-	gDLL->sendMessageData(new CvNetEventTriggered(ePlayer, eEvent, iEventTriggeredId));
+	gDLL->sendMessageData(new CvNetSetOffEvent(ePlayer, eEvent));
+}
+
+void CvMessageControl::sendEventChoice(PlayerTypes ePlayer, int iRecord, int iChoice)
+{
+	gDLL->sendMessageData(new CvNetEventChoice(ePlayer, iRecord, iChoice));
 }
 
 void CvMessageControl::sendJoinGroup(int iUnitID, int iHeadID)

@@ -1,0 +1,12 @@
+{
+ "type": "EVENT_BLARNEYVISIT_2",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_BLARNEYVISIT_2",
+   "action": {
+    "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" },
+    "fires": "EVENT_BLARNEYVISIT_OTHER_2"
+   }
+  }
+ ]
+}

@@ -121,7 +121,8 @@ The full address of a deposit:
 - **`buildRate` vs `production` — keep them distinct.** `production.city` is the city's *total* output (scales
   every build); **`buildRate`** only speeds up *building a specific target*: `buildRate.self` (build **this**
   entity faster — the off-spine `self` scope), or keyed by what's built (`buildRate.<scope>.buildings.{BUILDING}`,
-  or a category like `military`).
+  or a category like `military`). A group-keyed target (`buildRate.<scope>.buildingGroups.{X}`) applies once per
+  targeted group a building is in: a building in two targeted groups takes both.
 - **Era-dependent values use the `ERA` COUNTER, not a bespoke key.** Era is a plain
   counter (1…X, §3.1) like `POPULATION`/`TURN`; a value that changes with era is authored as ordinary conditioned
   deposits gated on an `ERA` count-threshold — `flat: [ {value, enabled:{type:ERA, min:N}}, … ]` — so the bands

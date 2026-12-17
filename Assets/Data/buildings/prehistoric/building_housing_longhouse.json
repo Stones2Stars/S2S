@@ -6,17 +6,21 @@
   ]
  },
  "requires": {
+  "build": {
+   "all": [
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
+    }
+   ]
+  },
   "operate": {
    "all": [
     {
      "type": "BONUS_PRIME_TIMBER",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
     },
     "TECH_CARPENTRY",
     {

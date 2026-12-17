@@ -12,16 +12,16 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 8
     }
    ]
   },
   "operate": {
    "all": [
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 8
-    },
     {
      "type": "BONUS_COPPER_WARES",
      "scope": "city",

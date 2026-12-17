@@ -77,6 +77,9 @@
  "sound": {
   "construct": "AS2D_BUILD_MESOPOTAMIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_BABEL_TOWER",
   "civilopedia": "TXT_KEY_BUILDING_TMESO_SHRINE_PEDIA",

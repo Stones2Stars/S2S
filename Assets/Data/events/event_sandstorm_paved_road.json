@@ -1,0 +1,37 @@
+{
+ "type": "EVENT_SANDSTORM_PAVED_ROAD",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "terrain": [
+       "TERRAIN_DESERT",
+       "TERRAIN_DUNES"
+      ]
+     },
+     {
+      "type": "ROUTE_PAVED_ROAD",
+      "scope": "plot"
+     }
+    ]
+   },
+   "weight": 35,
+   "text": "TXT_KEY_EVENT_TRIGGER_SANDSTORM_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SANDSTORM",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SANDSTORM_1",
+      "destroy": {
+       "route": "ROUTE_PAVED_ROAD"
+      }
+     },
+     { "text": "TXT_KEY_EVENT_SANDSTORM_2", "grant": { "gold": { "empire": { "flat": -30 } } } }
+    ]
+   }
+  }
+ ]
+}

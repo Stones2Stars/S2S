@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_HEIR_ASSASSINATED",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HeirAssassinated.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_MONARCHY", "TECH_RIFLING" ] },
+   "weight": 4,
+   "text": "TXT_KEY_EVENT_HEIR_ASSASSINATED",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HEIR_ASSASSINATED",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HEIR_ASSASSINATED_1", "hurryAnger": { "empire": { "cities": { "duration": 50 } } } }
+    ]
+   }
+  }
+ ]
+}

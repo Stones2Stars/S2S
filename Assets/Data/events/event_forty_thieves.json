@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_FORTY_THIEVES",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FortyThieves.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_STATE_CHURCH",
+     "TECH_ANIMAL_RIDING",
+     { "noneOf": [ "TECH_NATIONALISM" ] },
+     "VICINITY",
+     { "terrain": [ "TERRAIN_TAIGA", "TERRAIN_PLAINS", "TERRAIN_GRASSLAND", "TERRAIN_ICE", "TERRAIN_DESERT", "TERRAIN_MARSH" ] },
+     { "noneOf": [ { "type": "EVENT_FORTY_THIEVES", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 12,
+   "text": "TXT_KEY_EVENT_TRIGGER_FORTY_THIEVES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FORTY_THIEVES_1",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_FORTY_THIEVES_1", "commerce": { "plot": { "flat": 3 } } } ] }
+  }
+ ]
+}

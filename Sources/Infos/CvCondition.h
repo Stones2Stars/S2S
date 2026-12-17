@@ -17,6 +17,8 @@
 #include <string>
 #include <vector>
 
+class CvModEntry;
+
 // This class carries `min`/`max` MEMBERS, and the windef.h min/max FUNCTION-MACROS are live on any include path
 // that reaches here before Engine/CvGameCoreUtils.h's #undef (boost pulls windows.h in ahead of the PCH's
 // NOMINMAX). Inside that window `min(-1)` in the ctor's initializer list macro-expands and the class will not
@@ -97,15 +99,42 @@ enum CvCascPredKind
 	///<summary>The city is on its owner's capital's area -- the home-continent test (json §3.5); "other areas" is
 	/// its negation. Re-resolved on the capital facts, since moving the capital moves the home area.</summary>
 	CASC_PRED_IS_HOME_AREA,
-	///<summary>Trade route (json §3.5), evaluated against the route's partner (CvCascadeEvalCtx::routePartner):
-	/// the partner belongs to another team.</summary>
+	///<summary>Relation (json §3.5), between the empire in context and its counterpart
+	/// (CvCascadeEvalCtx::counterpart): the counterpart is another player than self, or another team when the
+	/// node's scope is CASC_SCOPE_TEAM.</summary>
 	CASC_PRED_IS_FOREIGN,
-	///<summary>Trade route (json §3.5), evaluated against the route's partner: the partner's owner runs the
-	/// deposit's source civic (a source-slot predicate).</summary>
+	///<summary>Relation (json §3.5): the counterpart runs the deposit's source civic (a source-slot
+	/// predicate).</summary>
 	CASC_PRED_SHARES_CIVIC,
+	///<summary>The empire in context is played by a human (json §3.5) -- the player, never a unit's species.</summary>
+	CASC_PRED_IS_HUMAN,
+	///<summary>Bare: the empire in context is at war with anyone. `{IS_AT_WAR: self}` (scope SELF): the
+	/// counterpart is at war with it (json §3.5).</summary>
+	CASC_PRED_IS_AT_WAR,
+	///<summary>Relation `{HAS_MET: self}`: the counterpart has met the empire in context (json §3.5).</summary>
+	CASC_PRED_HAS_MET,
+	///<summary>Relation `{SHARES_BORDER: self}`: the counterpart's territory touches the empire's (json §3.5).</summary>
+	CASC_PRED_SHARES_BORDER,
+	///<summary>`{BORDERS: self}`: the plot is adjacent to a plot the empire in context owns (json §3.5).</summary>
+	CASC_PRED_BORDERS,
+	///<summary>`{CAN_TRAIN: UNIT_X}`: the empire in context can train the unit -- the enabler's own verdict over
+	/// the unit's `requires` (json §3.5).</summary>
+	CASC_PRED_CAN_TRAIN,
+	///<summary>The plot carries any route (json §3.5).</summary>
+	CASC_PRED_HAS_ROUTE,
+	///<summary>`IS_SET_OFF_BY_COUNTERPART`: the counterpart in context is the player whose `fires` set the event off
+	/// -- a follow-up for the second party says so in its condition (triggers.md).</summary>
+	CASC_PRED_IS_SET_OFF_BY_COUNTERPART,
+	///<summary>`IS_IMPASSABLE`: the plot is impassable -- a generalized plot predicate, resolved through its
+	/// foldTargets set (json §3.5).</summary>
+	CASC_PRED_IS_IMPASSABLE,
 
 	NUM_CASC_PRED_KINDS
 };
+
+///<summary>A predicate node's `id` when its parameter is the source slot in context -- `{HAS_RELIGION: religion}`
+/// asks about the religion the engine picked (json §3.5), FALSE with none in hand.</summary>
+static const int CASC_ID_SOURCE_SLOT = -2;
 
 // The node discriminator (StoneBase's three Condition subtypes).
 enum CvCascCondKind { CASC_COND_GROUP, CASC_COND_PRESENCE, CASC_COND_PREDICATE };
@@ -126,6 +155,9 @@ public:
 	std::vector<CvCondition*> noneOf;    // NONE -- no child may hold
 	CvCondition* enabled;                // applies only while this holds (NULL = always)
 	CvCondition* disabled;               // suppressed while this holds (NULL = never)
+	///<summary>The `counterpart` node (json §3.4): the group is asked of the counterpart, as if it were the empire
+	/// in context, and answers false with no counterpart in hand. A group still, so every walker reads its atoms.</summary>
+	bool asCounterpart;
 
 	// --- PRESENCE (PresenceAtom, json §3.4) ---
 	std::string type;                           // an INFOTYPE id: TECH_*/BUILDING_*/BONUS_*/CIVIC_*/... (or a token)
@@ -137,6 +169,11 @@ public:
 	// `min < 0 means absent` test silently drops a real bound and collapses the clause to always-true.
 	bool hasMin;
 	bool hasMax;
+	///<summary>A bound authored as a token or a §3.9 entry instead of a number -- `"min": "DEFAULT_PLAYER_COUNT"`,
+	/// `"max": { "value": 17, "per": "WORLD_SIZE_MULTIPLIER" }` (json §3.1) -- resolved where the condition is asked.
+	/// Owned; NULL = the bound is the number in min / max.</summary>
+	CvModEntry* minEntry;
+	CvModEntry* maxEntry;
 	CvCascConnection connection;
 
 	// --- PREDICATE (Predicate, json §3.5) ---
@@ -148,8 +185,8 @@ public:
 	int id;
 
 	CvCondition()
-		: kind(CASC_COND_GROUP), enabled(NULL), disabled(NULL), scope(CASC_SCOPE_CITY), min(-1), max(-1), hasMin(false), hasMax(false),
-		  connection(CASC_CONN_NONE), predKind(CASC_PRED_UNKNOWN), id(-1) {}
+		: kind(CASC_COND_GROUP), enabled(NULL), disabled(NULL), asCounterpart(false), scope(CASC_SCOPE_CITY), min(-1), max(-1), hasMin(false), hasMax(false),
+		  minEntry(NULL), maxEntry(NULL), connection(CASC_CONN_NONE), predKind(CASC_PRED_UNKNOWN), id(-1) {}
 	~CvCondition();
 
 private:

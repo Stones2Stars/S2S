@@ -1,0 +1,41 @@
+{
+ "type": "EVENT_HARRY_POTTER",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Harry_Potter.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "HAS_STATE_RELIGION",
+     "IS_STATE_RELIGION",
+     "TECH_PRINTING_PRESS",
+     { "noneOf": [ { "type": "EVENT_HARRY_POTTER", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_HARRY_POTTER",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HARRY_POTTER",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HARRY_POTTER_1", "happiness": { "empire": { "cities": { "duration": 30, "flat": 1 } } } },
+     {
+      "text": "TXT_KEY_EVENT_HARRY_POTTER_2",
+      "grant": { "buildings": [ { "building": "BUILDING_LIBRARY", "scope": "empire" } ] },
+      "hurryAnger": { "empire": { "cities": { "duration": 10, "enabled": "STATE_RELIGION_IN_CITY" } } },
+      "attitude": {
+       "world": {
+        "empires": {
+         "value": -1,
+         "duration": 50,
+         "reason": "TXT_KEY_EVENT_ATTITUDE_BAD",
+         "mutual": false,
+         "enabled": { "all": [ { "HAS_MET": "self" }, "IS_STATE_RELIGION" ] }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

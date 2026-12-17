@@ -10,10 +10,6 @@ this shape; the future modder reference is *derived* from this spec, never the o
 Keys say what they mean; values say what they are. If a shape only makes sense once you know the C++, it is
 wrong — the engine is built to fit the data.
 
-> **Validate while you author.** `readjson.exe Assets/Data --render BUILDING_FORGE` parses a file, flags anything
-> unrecognized, and renders it to plain English (*"Forge: +25% production; +1 happiness while powered; unlocks
-> Crossbowman"*) so you can check "is this what I meant?".
-
 ---
 
 ⛔ **The pages below ARE the spec — this page is a map and carries no ruling of its own.**

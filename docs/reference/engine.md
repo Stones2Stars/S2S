@@ -71,6 +71,18 @@ today, and it is known to be EXE-bound only because a comment recorded it. Treat
 widgets, interface modes, control and mission types — as ordinal-bound until shown otherwise, and prefer adding
 at the END over inserting anywhere.
 
+## ⛔ AN EXE-BOUND CLASS'S VIRTUAL SLOT IS AN ABI OBLIGATION — never remove a virtual above one
+
+The same obligation as an enum ordinal, one level up. The EXE calls the virtuals of the classes it holds
+(`CvPlayer`, `CvCity`, `CvUnit`, `CvPlot`, `CvGame`, `CvTeam`, …) **by their POSITION in the vtable**, never by name, so
+removing a virtual declaration shifts every virtual declared after it, and the EXE's call lands on a different
+function. The export test above cannot see it: a virtual call uses no export. ⇒ **A dead virtual's slot stays,
+inert,** with its signature unchanged, and the derived class answers it with nothing; a new virtual goes at the END.
+⚑ The worked case: removing `CvPlayer::AI_chooseEvent` (a pure virtual) with the event machinery moved
+`CvPlayerAI::write` into the slot the EXE calls as `read`, so every save load wrote to the read stream
+(`ERR: Not a writable stream` in `app.log`), the EXE threw, and the game exited during the load, crashing in the
+teardown. Nothing reached `SaveRead.log`, which is why it read as a save-migration fault and was not one.
+
 ## Save / load
 
 The name-keyed save format, the soft-add / soft-remove rules, the `Assets/savemigration.txt` drain, the two kinds of
@@ -362,13 +374,13 @@ where it is. Read what the option is being ASKED, never match on the option name
   consumer-less serialized state found on the way belongs to it — record it here rather than cutting it alone.
   Recorded so far for that pass: `CvPlayer::m_iCompatCheckCount` and `CvPlayer::m_iMotherPlayer` (both
   round-trip the save and are read by nothing).
-- **Category id ORDER comes from the `_order.json` manifest** (`Assets/Data/<cat>/_order.json`, curator-derived —
-  `Tools/Migration/curate_order.py`): `loadJsonCategory` sorts a category's entities by manifest position before
+- **Category id ORDER comes from the `_order.json` manifest** (`Assets/Data/<cat>/_order.json`): `loadJsonCategory` sorts a category's entities by manifest position before
   the registration assigns ids, so the engine ids reproduce the LEGACY id order (base XML document order, then
   module additions) and every id-ordered UI surface keeps its familiar layout (the level-up promotion popup groups
   each line's tiers adjacently because the XML did). A type absent from the manifest (synthetic `TECH_GAME_START`,
   future additions, a manifest-less category) sorts AFTER every listed one, alphabetically — the legacy
-  new-stuff-appends-last behaviour. Manifests are derived artifacts: regenerate + commit freely, never hand-edit.
+  new-stuff-appends-last behaviour. A manifest is authored JSON like the rest: a new entity is appended to its
+  category's manifest, and a removed one leaves it.
 - **⛔ `TECH_GAME_START` IS AN ORDINARY TECH RECORD — one object, registered and mapped like every other tech,
   never a second object beside the registry's ([superseded-ideas #43](../architecture/superseded-ideas.md)).** It is
   never researchable (`identity.disable`, the tech domain's static exclusion), every civilization grants it, and
@@ -418,7 +430,9 @@ where it is. Read what the option is being ASKED, never match on the option name
   attached to no unit — vestigial)**; ~96% of live classes are inert tags (size/species/motility taxonomies crammed
   into the combat-role enum). **The proliferation came largely from the killed EQUIPMENT mod** — it minted a
   combat class per equipment permutation, which is why the enum bloated into a size/species/weapon taxonomy far
-  beyond the strengths/weaknesses role.
+  beyond the strengths/weaknesses role. ⛔ **The `UNITCOMBAT_WEAPON_*` classes are relics of that mod and are never
+  used** — not as a group a condition or count names, not as a modifier target, not as the home of a new
+  membership; they go in the full unitcombat pass ([group consolidation](../plans/parked/group-consolidation.md)).
 - Combat resolution: **additive-accumulate, multiply-once** — ~40 signed-% layers sum into one `iModifier`, applied
   multiplicatively once; "vs X" folds into the *defender's* number. **Four overlapping "vs" channels** add into the
   same `iModifier` with no precedence (silent stacking; a known live bug swaps the vs-class / vs-unit help labels).

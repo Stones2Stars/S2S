@@ -20,8 +20,8 @@
    "PROMOTION_BUILD_UP_TEACH3",
    "PROMOTION_EDUCATE4"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_GROUP_ELITE_UNIVERSITIES"
+  "buildingGroups": [
+   "BUILDINGGROUP_GROUP_ELITE_UNIVERSITIES"
   ],
   "techs": [
    "TECH_ACOUSTICS",

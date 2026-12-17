@@ -1,0 +1,10 @@
+{
+ "type": "EVENT_LOOTERS_OTHER_2",
+ "triggers": [
+  {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
+   "text": "TXT_KEY_EVENT_LOOTERS_OTHER_2",
+   "action": { "on": "plot", "relation": "near", "distance": 2, "min": 2, "max": 4, "destroy": { "improvement": "random" } }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_BROKEN_DAM",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BrokenDam.dds" } },
+ "triggers": [
+  {
+   "trigger": "BUILDING_HYDRO_PLANT",
+   "weight": { "value": 2, "per": { "type": "BUILDING_HYDRO_PLANT", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_BROKEN_DAM",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BROKEN_DAM",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BROKEN_DAM_1",
+      "destroy": { "building": "BUILDING_HYDRO_PLANT" },
+      "hurryAnger": { "city": { "duration": 50 } },
+      "grant": { "population": { "city": { "flat": -2 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_BROKEN_DAM_2",
+      "grant": { "gold": { "empire": { "flat": -300 } }, "population": { "city": { "flat": -1 } } },
+      "hurryAnger": { "city": { "duration": 30 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_BROKEN_DAM_3",
+      "grant": {
+       "gold": { "empire": { "flat": { "min": -5000, "max": 0 } } },
+       "population": { "city": { "flat": -1 } }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

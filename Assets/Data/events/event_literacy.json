@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_LITERACY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Literacy.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EDUCATION",
+     { "type": "BUILDING_LIBRARY", "scope": "empire", "min": { "value": 1, "per": { "type": "CITY" } } },
+     { "noneOf": [ { "type": "EVENT_LITERACY", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_TRIGGER_LITERACY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LITERACY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LITERACY_1", "grant": { "specialists": [ "SPECIALIST_GREAT_SCIENTIST" ] } }
+    ]
+   }
+  }
+ ]
+}

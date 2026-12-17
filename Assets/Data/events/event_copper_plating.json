@@ -1,0 +1,36 @@
+{
+ "type": "EVENT_COPPER_PLATING",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_METALLURGY",
+     { "noneOf": [ "TECH_STEAM_POWER" ] },
+     "BUILDING_SHIPYARD",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_COPPER_WARES" },
+     { "noneOf": [ { "type": "EVENT_COPPER_PLATING", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_SHIPYARD", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_COPPER_PLATING_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COPPER_PLATING_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_COPPER_PLATING_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COPPER_PLATING", "enabled": "IS_NAVAL" } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

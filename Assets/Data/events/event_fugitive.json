@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_FUGITIVE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FugitiveEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_FEUDALISM", "PREDICATE_MET_AT_PEACE", "VICINITY" ] },
+   "weight": 3,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_FUGITIVE_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_FUGITIVE_2" }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_FUGITIVE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_FUGITIVE_1",
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_FUGITIVE_1" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_FUGITIVE_2",
+      "grant": { "espionage": { "empire": { "flat": 1000 } } },
+      "fires": { "value": "EVENT_FUGITIVE_5", "chance": 50 }
+     },
+     { "text": "TXT_KEY_EVENT_FUGITIVE_3" }
+    ]
+   }
+  }
+ ]
+}

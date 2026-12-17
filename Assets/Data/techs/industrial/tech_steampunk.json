@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_STEAMPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_STEAM"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_STEAM"
   ],
   "units": [
    "UNIT_CLOUD_DESTROYER",

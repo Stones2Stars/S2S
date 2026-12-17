@@ -1,0 +1,49 @@
+{
+ "type": "EVENT_RIFLED_CANNON",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/RifledCannon.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "noneOf": [
+       "TECH_ARTILLERY"
+      ]
+     },
+     { "type": "UNITCOMBAT_FIELD_CANNONS", "scope": "empire", "min": 3 },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_RIFLED_CANNON",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 3,
+    "per": {
+     "type": "UNITCOMBAT_FIELD_CANNONS",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_RIFLED_CANNON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_RIFLED_CANNON_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RIFLED_CANNON_1",
+      "promote": {
+       "promotions": [
+        "PROMOTION_COMBAT1"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -40,10 +40,14 @@ public:
 	// The TERRAIN ids this predicate means, in authored order. FK-resolved at mapFrom, so the read is a bare
 	// member (docs/architecture/patterns.md §Materialize at mapFrom).
 	const std::vector<int>& getTerrains() const { return m_aiTerrains; }
+	///<summary>The FEATURE ids this predicate means beside its terrains (FOLDTARGET_IS_IMPASSABLE names
+	/// FEATURE_ICE), FK-resolved at mapFrom.</summary>
+	const std::vector<int>& getFeatures() const { return m_aiFeatures; }
 
 private:
 	std::string m_szPredicate;
 	std::vector<int> m_aiTerrains;
+	std::vector<int> m_aiFeatures;
 };
 
 //
@@ -60,8 +64,9 @@ private:
 class FoldTargets
 {
 public:
-	// Is iTerrain in ePredicate's authored fold set? False when the predicate has no set.
-	static bool terrainMatches(CvCascPredKind ePredicate, int iTerrain);
+	///<summary>Is a plot with this terrain and feature in ePredicate's authored fold set -- its terrain or its
+	/// feature named there? False when the predicate has no set.</summary>
+	static bool plotMatches(CvCascPredKind ePredicate, int iTerrain, int iFeature);
 	// Does any authored file define a fold set for this predicate? (The evaluator uses this to tell "not in the
 	// set" from "this predicate does not fold through terrain at all", so a non-fold predicate keeps its own read.)
 	static bool defines(CvCascPredKind ePredicate);

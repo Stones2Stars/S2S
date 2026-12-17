@@ -1,0 +1,11 @@
+{
+ "type": "UNITCOMBAT_HEAVY_MELEE_INFANTRY",
+ "ui": {
+  "art": {
+   "icon": "Art/Interface/Buttons/units/sparth/categories/armor_type.dds"
+  }
+ },
+ "identity": {
+  "description": "TXT_KEY_UNITCOMBAT_ARMOR_HEAVY"
+ }
+}

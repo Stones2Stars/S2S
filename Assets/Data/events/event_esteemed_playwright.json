@@ -1,0 +1,29 @@
+{
+ "type": "EVENT_ESTEEMED_PLAYWRIGHT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/EsteemedPlaywright.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_THEATRE",
+     { "noneOf": [ { "type": "BUILDING_WORLDVIEW_SLAVERY_ACTIVE", "scope": "empire", "min": 1 } ] },
+     { "noneOf": [ { "type": "EVENT_ESTEEMED_PLAYWRIGHT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "BUILDING_THEATRE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_ESTEEMED_PLAYWRIGHT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ESTEEMED_PLAYWRIGHT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_1", "commerce": { "city": { "buildings": { "BUILDING_THEATRE": { "flat": 4 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_ESTEEMED_PLAYWRIGHT_2",
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "culture": { "city": { "buildings": { "BUILDING_THEATRE": { "flat": 10 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

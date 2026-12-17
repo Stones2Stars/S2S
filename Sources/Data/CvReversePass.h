@@ -10,7 +10,7 @@
 //	  (1) FORWARD COMPAT RECONSTRUCTIONS -- the store-inverted authored views un-inverted back onto the legacy
 //	      forward getters the consumers still read (route<-bonus prereqs, the
 //	      tech-FK un-inversions onto bonus/build/corp/religion/process/promotion/promotionLine/project,
-//	      special-building techPrereq, project<-project needs), plus the tech-side forward obsoletion views
+//	      building-group techPrereq, project<-project needs), plus the tech-side forward obsoletion views
 //	      (EDGEF_OBSOLETES onto the techs for buildings/processes -- the enabler's O(delta) tech application),
 //	      plus the religion SHRINE-BUILDING registry feed (each building's §9 `shrine` FK ->
 //	      CvReligionInfo::addShrineBuilding; the legacy self-register path died in the cutover).

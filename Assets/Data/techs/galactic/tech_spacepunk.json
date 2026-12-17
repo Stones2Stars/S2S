@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_SPACEPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_SPACE"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_SPACE"
   ]
  },
  "requires": {

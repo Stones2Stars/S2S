@@ -69,7 +69,7 @@ static const char* ATOM_KEYS[] = { "type", "scope", "min", "max", "connection", 
 static const char* PER_KEYS[] = { "type", "anyOf", "each", "scope", 0 };
 static const char* ENABLES_BUCKETS[] = {
     "buildings", "units", "builds", "techs", "civics", "religions", "corporations", "projects",
-    "processes", "promotions", "promotionLines", "heritages", "specialBuildings", "specialBuildingsWaived",
+    "processes", "promotions", "promotionLines", "heritages", "buildingGroups", "buildingGroupsWaived",
     "improvements", "bonuses", "routes", "votes", "hurries", "traits", "specialists", "outcomes", 0
 };
 static const char* PRED_BARE[] = {

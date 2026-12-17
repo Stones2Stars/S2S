@@ -28,6 +28,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ]
   },
@@ -37,11 +42,6 @@
      "type": "BONUS_URANIUM",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
     },
     {
      "type": "BONUS_LEAD_WARES",
@@ -100,6 +100,9 @@
  "sound": {
   "construct": "AS2D_BUILD_PLANTNUCLEAR"
  },
+ "groups": [
+  "BUILDINGGROUP_ALTERNATIVE_POWER"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_NUCLEAR_PLANT",
   "civilopedia": "TXT_KEY_BUILDING_NUCLEAR_PLANT_PEDIA",

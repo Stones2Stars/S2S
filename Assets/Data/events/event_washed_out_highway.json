@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_WASHED_OUT_HIGHWAY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/WashedOutEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "type": "ROUTE_HIGHWAY", "scope": "plot" } ] },
+   "weight": 18,
+   "text": "TXT_KEY_EVENT_TRIGGER_WASHED_OUT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WASHED_OUT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_1", "destroy": { "route": "ROUTE_HIGHWAY" } },
+     { "text": "TXT_KEY_EVENT_WASHED_OUT_2", "grant": { "gold": { "empire": { "flat": -35 } } } }
+    ]
+   }
+  }
+ ]
+}

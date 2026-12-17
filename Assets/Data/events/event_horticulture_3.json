@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_HORTICULTURE_3",
+ "triggers": [
+  {
+   "text": "TXT_KEY_NEWS_EVENT_HORTICULTURE_3",
+   "action": { "health": { "city": { "flat": 3 } }, "grant": { "specialists": [ "SPECIALIST_SCIENTIST" ] } }
+  }
+ ]
+}

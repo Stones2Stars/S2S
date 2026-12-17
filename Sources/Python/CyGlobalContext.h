@@ -101,7 +101,6 @@ public:
 	int getNumGameOptionInfos() const { return GC.getNumGameOptionInfos(); }
 	int getNumMPOptionInfos() const { return GC.getNumMPOptionInfos(); }
 	int getNumForceControlInfos() const { return GC.getNumForceControlInfos(); }
-	int getNumEventTriggerInfos() const { return GC.getNumEventTriggerInfos(); }
 	int getNumEventInfos() const { return GC.getNumEventInfos(); }
 	int getNumEspionageMissionInfos() const { return GC.getNumEspionageMissionInfos(); }
 	int getNumMainMenus() const { return GC.getNumMainMenus(); }

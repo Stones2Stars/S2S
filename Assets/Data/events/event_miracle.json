@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_MIRACLE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Miracle.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "any": [ "BUILDING_WALLS", "BUILDING_HIGH_WALLS" ] },
+     "HAS_STATE_RELIGION",
+     { "noneOf": [ "TECH_RIFLING" ] },
+     { "noneOf": [ { "type": "EVENT_MIRACLE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 3, "per": { "anyOf": [ "BUILDING_WALLS", "BUILDING_HIGH_WALLS" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_MIRACLE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MIRACLE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_MIRACLE_1",
+      "commerce": { "city": { "buildings": { "BUILDING_WALLS": { "flat": 2 }, "BUILDING_HIGH_WALLS": { "flat": 2 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MIRACLE_2",
+      "grant": { "gold": { "empire": { "flat": -75 } } },
+      "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 3 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

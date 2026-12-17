@@ -1,0 +1,52 @@
+{
+ "type": "EVENT_WAR_CHARIOTS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/WarChariots.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CHARIOTRY",
+     { "noneOf": [ "GAMEOPTION_COMBAT_SIZE_MATTERS", "TECH_FEUDALISM", { "type": "EVENT_WAR_CHARIOTS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_WAR_CHARIOTS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_WAR_CHARIOTS_1",
+      "quest": {
+       "success": {
+        "trigger": { "type": "UNIT_CHARIOT", "scope": "empire", "min": { "value": 9, "per": "WORLD_SIZE_MULTIPLIER" } },
+        "text": "TXT_KEY_EVENT_TRIGGER_WAR_CHARIOTS_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_WAR_CHARIOTS_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_WAR_CHARIOTS_DONE_1",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_COMBAT1", "enabled": "UNIT_CHARIOT" } ], "units": "present" } }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_WAR_CHARIOTS_DONE_2",
+           "enabled": "IS_STATE_RELIGION",
+           "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 5 } } } }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_FEUDALISM", "text": "TXT_KEY_EVENT_FAIL_WAR_CHARIOTS" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

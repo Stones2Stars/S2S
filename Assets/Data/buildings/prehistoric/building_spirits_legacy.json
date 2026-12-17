@@ -106,12 +106,14 @@
  "sound": {
   "construct": "AS2D_BUILD_SHAMAN"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL_II"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_SPIRITS_LEGACY",
   "civilopedia": "TXT_KEY_BUILDING_SPIRITS_LEGACY_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL_II",
   "religion": "RELIGION_SHAMANISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

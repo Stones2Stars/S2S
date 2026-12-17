@@ -51,10 +51,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_SPACE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CENTER_FOR_THE_STUDY_OF_CIVILIZATION",
   "civilopedia": "TXT_KEY_BUILDING_CENTER_FOR_THE_STUDY_OF_CIVILIZATION_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_SPACE",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": 1,
   "mapCategories": [

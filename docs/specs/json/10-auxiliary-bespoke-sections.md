@@ -6,8 +6,18 @@ Data read by a specific system, not the cascade. Use only when the entity needs 
 
 - **`policies`** — **pure empire STATES** an entity enacts: named declarative on/off conditions of the whole
   civilization (`noForeignTrade`, `noCorporations`, `allReligionsBanned`, `fixedBorders`, `noNonStateReligionSpread`,
-  …). Granted by a **civic** (adopted — active while the civic is in force) or a **trait** (permanent while the trait
-  is held) — one meaning, two grantors, exactly parallel to a tech granting a [capability](../capabilities.md). **A policy
+  …). ⚖ **A POLICY DOES NOT CARE WHAT SETS IT.** Anything may set one — a **civic** (adopted — active while the civic
+  is in force), a **trait** (permanent while the trait is held), a UN resolution, an event — and the policy is the
+  same state whichever did; which setters a given policy has is a fact about the data, never part of the policy
+  (`noNukes` is set today only by the no-nukes resolution and an event). Exactly parallel to a tech granting a
+  [capability](../capabilities.md).
+  ⚖ **A UN RESOLUTION OR AN EVENT THAT ENACTS A POLICY SETS IT ON EVERY EMPIRE.** It is held per empire, never as
+  one world flag, because a resolution can be defied: each empire holds the policy for itself. Repealing the
+  resolution ends the policy on every empire, whatever else set it there. A resolution authors the policies it
+  enacts as its own `policies` block, and an action as its `policies` verb ([§5](05-grants-pure-payload-on-the-considered-action-t.md)).
+  A game option that
+  bans something for the whole game (`GAMEOPTION_NO_NUKES`) is not a policy; it is that entity's own game-option
+  gate ([§2](02-anatomy-of-an-entity.md)). **A policy
   is a PURE STATE, never a parameterized/targeted rule:** `allReligionsBanned` ✓;
   `onlyAllowedToBuildReligion: X` ✗ — a *targeted* restriction that carries a WHAT is an [enabler](../enabler.md) concern
   (`enables`/`disables`/`requires`), not a policy. This is the group-unambiguity discipline (each group name = exactly

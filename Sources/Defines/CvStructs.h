@@ -483,7 +483,7 @@ struct TradeData
 struct EventTriggeredData
 {
 	int m_iId;
-	EventTriggerTypes m_eTrigger;
+	EventTypes m_eEvent;
 	int m_iTurn;
 	PlayerTypes m_ePlayer;
 	int m_iCityId;
@@ -498,26 +498,72 @@ struct EventTriggeredData
 	CvWString m_szText;
 	CvWString m_szGlobalText;
 	bool m_bExpired;
+	// The entry whose `choices` await the player's pick: the type of the entity whose plane authors it, and its
+	// place in that plane's flat entry list (CvTriggers::entryAt). m_eEvent is the event the pick closes, counted
+	// as an occurrence; NO_EVENT for a building's or a quest's choices.
+	int m_iEntry;
+	CvString m_szCarrier;
+	///<summary>Whose city m_iCityId is: the event's target may be another player's city (triggers.md). NO_PLAYER =
+	/// the record's own player.</summary>
+	PlayerTypes m_eCityOwner;
 
 	EventTriggeredData()
 		: m_iId(0)
-		, m_eTrigger(NO_EVENTTRIGGER)
+		, m_eEvent(NO_EVENT)
 		, m_iTurn(0)
 		, m_ePlayer(NO_PLAYER)
 		, m_iCityId(0)
 		, m_iPlotX(0)
 		, m_iPlotY(0)
-		, m_iUnitId(0)
+		, m_iUnitId(-1)
 		, m_eOtherPlayer(NO_PLAYER)
-		, m_iOtherPlayerCityId(0)
+		, m_iOtherPlayerCityId(-1)
 		, m_eReligion(NO_RELIGION)
 		, m_eCorporation(NO_CORPORATION)
 		, m_eBuilding(NO_BUILDING)
 		, m_bExpired(false)
+		, m_iEntry(0)
+		, m_eCityOwner(NO_PLAYER)
 	{}
 
 	int getID() const;
 	void setID(int iID);
+	void read(FDataStreamBase* pStream);
+	void write(FDataStreamBase* pStream);
+};
+
+///<summary>A placed quest (triggers.md): which quest, the context it was placed in and how often its entries have
+/// applied. The empire holding it keeps the list of its open quests, saved.</summary>
+struct QuestData
+{
+	CvString m_szCarrier;   // the type of the entity whose plane authors the quest
+	int m_iQuest;           // its place in that plane (CvTriggers::questAt)
+	int m_iTurn;            // the turn it was placed
+	int m_iCityId;          // the city of its context
+	int m_iPlotX;           // the plot of its context
+	int m_iPlotY;
+	int m_iApplications;    // how many times its entries have applied (json §3.1, APPLICATIONS)
+	PlayerTypes m_eOtherPlayer;   // the counterpart of its context; NO_PLAYER = none
+	ReligionTypes m_eReligion;    // the religion of its context; NO_RELIGION = none
+	///<summary>The tile of its target when the event's city was another player's (triggers.md: a quest on a target
+	/// follows it): the city is whichever stands there now, whoever holds it. -1 = its city is the empire's own,
+	/// m_iCityId.</summary>
+	int m_iTargetX;
+	int m_iTargetY;
+
+	QuestData()
+		: m_iQuest(-1)
+		, m_iTurn(0)
+		, m_iCityId(-1)
+		, m_iPlotX(-1)
+		, m_iPlotY(-1)
+		, m_iApplications(0)
+		, m_eOtherPlayer(NO_PLAYER)
+		, m_eReligion(NO_RELIGION)
+		, m_iTargetX(-1)
+		, m_iTargetY(-1)
+	{}
+
 	void read(FDataStreamBase* pStream);
 	void write(FDataStreamBase* pStream);
 };

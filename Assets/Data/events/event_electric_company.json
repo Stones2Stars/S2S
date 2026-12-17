@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_ELECTRIC_COMPANY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/ElectricCompanyEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ELECTRICITY",
+     "CIVIC_EGALITARIAN",
+     { "type": "NET_HAPPINESS", "scope": "city", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_ELECTRIC_COMPANY", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_ELECTRIC_COMPANY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ELECTRIC_COMPANY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ELECTRIC_COMPANY_1", "happiness": { "empire": { "cities": { "flat": 1 } } } }
+    ]
+   }
+  }
+ ]
+}

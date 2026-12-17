@@ -6,13 +6,17 @@
   ]
  },
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 6
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     {
      "any": [
       {

@@ -68,22 +68,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_ELEPHANT",
-    "food": {
-     "base": 1000,
-     "random": 1000
-    },
-    "production": {
-     "base": 300,
-     "random": 350
-    },
-    "commerce": {
-     "base": 82,
-     "random": 55
+    "grant": {
+     "food": { "city": { "flat": { "min": 1000, "max": 1999 } } },
+     "production": { "city": { "flat": { "min": 300, "max": 649 } } },
+     "commerce": { "city": { "flat": { "min": 82, "max": 136 } } }
     }
    },
    {
@@ -97,21 +88,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 1000,
-     "random": 1000
-    },
-    "production": {
-     "base": 300,
-     "random": 350
-    },
-    "commerce": {
-     "base": 82,
-     "random": 55
+    "grant": {
+     "food": { "city": { "flat": { "min": 1000, "max": 1999 } } },
+     "production": { "city": { "flat": { "min": 300, "max": 649 } } },
+     "commerce": { "city": { "flat": { "min": 82, "max": 136 } } }
     }
    }
   ]

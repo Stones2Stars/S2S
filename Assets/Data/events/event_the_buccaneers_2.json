@@ -1,0 +1,8 @@
+{
+ "type": "EVENT_THE_BUCCANEERS_2",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_LOCAL_THE_BUCCANEERS_2"
+  }
+ ]
+}

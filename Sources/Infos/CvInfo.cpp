@@ -177,6 +177,7 @@ const CvInfo::ClassBlockRow CvInfo::s_classBlocks[] =
 	{ "policies",        &CvInfo::mutPolicies,        CLSD_POLICY },
 	{ "canTrade",        &CvInfo::mutCanTrade,        CLSD_CANTRADE },
 	{ "canWorkOn",       &CvInfo::mutCanWorkOn,       CLSD_CANWORKON },
+	{ "categories",      &CvInfo::mutEventCategories,      CLSD_CATEGORY },
 	{ NULL, NULL, NUM_CLS_DOMAINS }
 };
 
@@ -192,6 +193,7 @@ void CvInfo::mapSections(const picojson::value& entity)
 	//	must FULLY DEFINE its output each call, and this member is ABSENT on most entities (empty = the ordinary
 	//	bucket). Without the clear, an entity would keep whatever the first pass left.
 	m_szPediaCategory = "";
+	m_szImage = "";
 	if (const picojson::object* io = jsonChildObj(o, "identity"))
 	{
 		if (jsonIdStr(*io, "description", s)) m_szTextKey        = CvWString(s.c_str());
@@ -202,7 +204,10 @@ void CvInfo::mapSections(const picojson::value& entity)
 	}
 	if (const picojson::object* ui = jsonChildObj(o, "ui"))
 		if (const picojson::object* art = jsonChildObj(*ui, "art"))
+		{
 			if (jsonIdStr(*art, "icon", s)) m_szButton = s.c_str();
+			if (jsonIdStr(*art, "image", s)) m_szImage = s.c_str();
+		}
 
 	// --- the ONE section dispatch: route each authored section to the type's composed unit (or record the gap) ---
 	bool bHasFamilyKeys = false;
@@ -236,7 +241,26 @@ void CvInfo::mapSections(const picojson::value& entity)
 			if (CvProvides* u = mutProvides()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_ALLOWED:
-			if (CvAllowed* u = mutAllowed()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
+			if (CvAllowed* u = mutAllowed())
+			{
+				u->parse(v);
+				// Authored caps no reader consumes are reported, never dropped silently: `rebuildable` is read for
+				// units and unitcombats only, and a unitcombat's caps are world and empire.
+				static const std::string szUnitPrefix = "UNIT_";
+				static const std::string szUnitCombatPrefix = "UNITCOMBAT_";
+				const std::string szOwnerType(m_szType.GetCString());
+				const bool bIsUnitCombat = szOwnerType.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) == 0;
+				const bool bIsUnit = szOwnerType.compare(0, szUnitPrefix.size(), szUnitPrefix) == 0;
+				if (u->rebuildableAuthored() >= 0 && !bIsUnit && !bIsUnitCombat)
+				{
+					jsonNoteUnconsumed(szOwnerType, "allowed/rebuildableNotRead");
+				}
+				if (bIsUnitCombat && u->cap(ALLOWEDCAP_TEAM) >= 0)
+				{
+					jsonNoteUnconsumed(szOwnerType, "allowed/teamCapNotRead");
+				}
+			}
+			else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_GRANTS:
 			// The `grants` AUTHORING shape compiles into the SAME entry list as `triggers` -- a grant is a
@@ -244,7 +268,7 @@ void CvInfo::mapSections(const picojson::value& entity)
 			if (CvTriggers* u = mutTriggers()) u->parseGrants(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_TRIGGERS:
-			if (CvTriggers* u = mutTriggers()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
+			if (CvTriggers* u = mutTriggers()) u->parse(v, m_szType.GetCString()); else jsonNoteUnconsumed(m_szType.GetCString(), k);
 			break;
 		case CJK_REQUIRES:
 			if (CvRequires* u = mutRequires()) u->parse(v); else jsonNoteUnconsumed(m_szType.GetCString(), k);
@@ -296,10 +320,10 @@ void CvInfo::triggerPromotions(std::vector<int>& outAlways, std::vector<int>& ou
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
 		const CvTriggerEntry* pEntry = entries[i];
-		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->promotePromotions.empty()) continue;
-		for (size_t k = 0; k < pEntry->promotePromotions.size(); ++k)
+		if (pEntry->happening != TRIGGER_UNIT_ENTERED_CITY || pEntry->action.promotePromotions.empty()) continue;
+		for (size_t k = 0; k < pEntry->action.promotePromotions.size(); ++k)
 		{
-			const CvTriggerPromotion* pPromotion = pEntry->promotePromotions[k];
+			const CvTriggerPromotion* pPromotion = pEntry->action.promotePromotions[k];
 			// EITHER gate makes it conditional: the entry's own condition, or the promotion's unit filter. The
 			// second is the usual one -- a source hands its promotion to one unit class and not the rest.
 			const bool bConditional = (pEntry->condition != NULL) || (pPromotion->enabled != NULL);
@@ -316,8 +340,8 @@ bool CvInfo::hasTriggerFullHeal() const
 	const std::vector<CvTriggerEntry*>& entries = pTriggers->entries();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		// healCount is the unit cap; healFull is what makes it the set-to-100% shape rather than an amount.
-		if (entries[i]->healFull && entries[i]->healCount > 0) return true;
+		// the action's reach is the unit cap; healFull is what makes it the set-to-100% shape rather than an amount.
+		if (entries[i]->action.healFull && entries[i]->action.reachMax > 0) return true;
 	}
 	return false;
 }
@@ -329,7 +353,7 @@ bool CvInfo::hasTriggerPromotions() const
 	const std::vector<CvTriggerEntry*>& entries = pTriggers->entries();
 	for (size_t i = 0; i < entries.size(); ++i)
 	{
-		if (entries[i]->happening == TRIGGER_UNIT_ENTERED_CITY && !entries[i]->promotePromotions.empty()) return true;
+		if (entries[i]->happening == TRIGGER_UNIT_ENTERED_CITY && !entries[i]->action.promotePromotions.empty()) return true;
 	}
 	return false;
 }

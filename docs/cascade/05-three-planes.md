@@ -122,18 +122,18 @@ concludes delta was TRIED AND FOUND WANTING. It was not: it was unavailable.
    *"something in here moved"* — which is exactly what a staleness flag encodes. The flag was the best available
    statement, not a preference. ⇒ **The spine was never only an observability project; it is the precondition
    that makes the cache unnecessary**, which is why it had to land first.
-2. **⛔ ONE-SHOT EVENT GRANTS WERE BAKED INTO THE SAME ACCUMULATOR AS THE DERIVABLE DEPOSITS — and that is the
+2. **⛔ THE MODIFIERS EVENTS ADD WERE BAKED INTO THE SAME ACCUMULATOR AS THE DERIVABLE DEPOSITS — and that is the
    one that actually poisoned it.** Such a slot can be maintained by NEITHER mechanism: you cannot DELTA it,
    because the event contribution has no live source to withdraw against; and you cannot RECOMPUTE it either,
-   because recomputing WIPES the grant. The accumulator becomes unrecoverable — the history pollution
+   because recomputing WIPES the event's contribution. The accumulator becomes unrecoverable — the history pollution
    [the uniform legacy-accumulator cut](03-no-staleness-no-selfheal.md#-the-legacy-accumulator-cut--every-accumulator-one-uniform-mechanism) describes. ⚑ So the old model was not
-   choosing recompute OVER delta; with a baked-in grant both were broken, and recompute was the one that failed
-   quietly.
+   choosing recompute OVER delta; with a baked-in event contribution both were broken, and recompute was the one
+   that failed quietly.
 
-**Both preconditions are now satisfied** — the spine carries the facts, and the event/vote grant has been split
-into its own persisted store outside the derivation (§ Event/vote grants, above: *"having events just be stored
-in the cache is lunacy"*; the reader sums `derivable + persisted`). The model that failed then is not the model
-specified here.
+**Both preconditions are now satisfied** — the spine carries the facts, and the modifiers events and votes add
+have been split into their own persisted store outside the derivation
+([the persisted event/vote store](03-no-staleness-no-selfheal.md): *"having events just be stored in the cache is
+lunacy"*; the reader sums `derivable + persisted`). The model that failed then is not the model specified here.
 
 ⛔ **THE GUARD, so it cannot recur — and it is the test to run on any slot, not a historical note.**
 **Can EVERY contribution to this slot be attributed to a live source that announces itself?**

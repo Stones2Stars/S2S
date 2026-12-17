@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_BONUS_TAX_MODERN",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CIVIL_ENGINEERING",
+     { "type": "BUILDING_MODERN_OFFICES", "scope": "empire", "min": 1 }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_MODERN_OFFICES", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BONUS_TAX_3",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BONUS_TAX",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BONUS_TAX_1", "grant": { "gold": { "empire": { "flat": 320 } } } } ] }
+  }
+ ]
+}

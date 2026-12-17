@@ -1,8 +1,8 @@
 {
  "type": "PROJECT_HUBBLE_SPACE_TELESCOPE",
  "enables": {
-  "specialBuildings": [
-   "SPECIALBUILDING_DEEP_SPACE_RESEARCH_INSTITUTE"
+  "buildingGroups": [
+   "BUILDINGGROUP_DEEP_SPACE_RESEARCH_INSTITUTE"
   ]
  },
  "allowed": {

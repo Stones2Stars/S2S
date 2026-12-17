@@ -34,16 +34,19 @@ void CvFoldTargetInfo::mapFrom(const picojson::value& entity)
 	// cleared first: mapFrom is idempotent by contract and runs again on the full-pass re-map.
 	m_aiTerrains.clear();
 	jsonReadIdList(entityObj, "terrains", m_aiTerrains);
+	m_aiFeatures.clear();
+	jsonReadIdList(entityObj, "features", m_aiFeatures);
 }
 
 // ---- FoldTargets: the load-derived predicate -> terrain-set index (see the header) --------------------------
 
 namespace
 {
-	// predicate kind -> the terrain ids it MEANS. Built ONCE from the loaded fold-target infos, which are
-	// write-once-at-load, so there is nothing here that can go stale (docs/architecture/patterns.md §Materialize at mapFrom one plane
-	// out: the authored strings resolve once and every later read is a lookup).
+	// predicate kind -> the terrain ids and the feature ids it MEANS. Built ONCE from the loaded fold-target infos,
+	// which are write-once-at-load, so there is nothing here that can go stale (docs/architecture/patterns.md
+	// §Materialize at mapFrom one plane out: the authored strings resolve once and every later read is a lookup).
 	std::map<int, std::set<int> > s_foldSets;
+	std::map<int, std::set<int> > s_foldFeatureSets;
 	bool s_bFoldSetsBuilt = false;
 
 	// Resolve an authored spelling to its kind through the ONE public speller rather than a second
@@ -88,6 +91,12 @@ namespace
 			{
 				kSet.insert(kTerrains[iTerrain]);
 			}
+			const std::vector<int>& kFeatures = kFoldTarget.getFeatures();
+			std::set<int>& kFeatureSet = s_foldFeatureSets[(int)ePredicate];
+			for (size_t iFeature = 0; iFeature < kFeatures.size(); ++iFeature)
+			{
+				kFeatureSet.insert(kFeatures[iFeature]);
+			}
 		}
 	}
 }
@@ -98,17 +107,14 @@ bool FoldTargets::defines(CvCascPredKind ePredicate)
 	return s_foldSets.find((int)ePredicate) != s_foldSets.end();
 }
 
-bool FoldTargets::terrainMatches(CvCascPredKind ePredicate, int iTerrain)
+bool FoldTargets::plotMatches(CvCascPredKind ePredicate, int iTerrain, int iFeature)
 {
 	ft_ensureBuilt();
-	if (iTerrain < 0)
+	const std::map<int, std::set<int> >::const_iterator terrains = s_foldSets.find((int)ePredicate);
+	if (iTerrain >= 0 && terrains != s_foldSets.end() && terrains->second.find(iTerrain) != terrains->second.end())
 	{
-		return false;
+		return true;
 	}
-	const std::map<int, std::set<int> >::const_iterator found = s_foldSets.find((int)ePredicate);
-	if (found == s_foldSets.end())
-	{
-		return false;
-	}
-	return found->second.find(iTerrain) != found->second.end();
+	const std::map<int, std::set<int> >::const_iterator features = s_foldFeatureSets.find((int)ePredicate);
+	return iFeature >= 0 && features != s_foldFeatureSets.end() && features->second.find(iFeature) != features->second.end();
 }

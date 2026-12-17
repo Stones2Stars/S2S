@@ -85,6 +85,9 @@
  "sound": {
   "construct": "AS2D_BUILD_ANDEAN"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CORICANCHA",
   "civilopedia": "TXT_KEY_BUILDING_CORICANCHA_PEDIA",

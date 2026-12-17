@@ -1,0 +1,20 @@
+{
+ "type": "EVENT_NATIONAL_ANTHEM",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_NATIONALIST",
+     { "type": "NET_HAPPINESS", "scope": "city", "max": -3 },
+     "TECH_NATIONALISM",
+     { "noneOf": [ { "type": "EVENT_NATIONAL_ANTHEM", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 200,
+   "text": "TXT_KEY_EVENT_NATIONAL_ANTHEM",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NATIONAL_ANTHEM",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_NATIONAL_ANTHEM_1", "happiness": { "city": { "flat": 10 } } } ] }
+  }
+ ]
+}

@@ -84,6 +84,9 @@
  "sound": {
   "construct": "AS2D_BUILD_BUDDHIST"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_MAHABODHI",
   "civilopedia": "TXT_KEY_BUILDING_THE_MAHABODHI_PEDIA",

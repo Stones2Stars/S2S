@@ -8,8 +8,8 @@
   "hurries": [
    "HURRY_GOLD"
   ],
-  "specialBuildingsWaived": [
-   "SPECIALBUILDING_CORPORATION_HQ"
+  "buildingGroupsWaived": [
+   "BUILDINGGROUP_CORPORATION_HQ"
   ]
  },
  "food": {
@@ -92,9 +92,7 @@
    "percent": 15
   }
  },
- "grants": {
-  "revolution": 15
- },
+ "grants": { "revolution": { "empire": { "flat": 15 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/economy_corporatist.dds"

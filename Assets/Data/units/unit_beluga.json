@@ -101,25 +101,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_BELUGA",
-     "toCity": true
-    },
-    "food": {
-     "base": 400,
-     "random": 200
-    },
-    "production": {
-     "base": 40,
-     "random": 80
-    },
-    "commerce": {
-     "base": 40,
-     "random": 35
+    "spawns": { "unit": "UNIT_TALESOF_BELUGA", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 400, "max": 599 } } },
+     "production": { "city": { "flat": { "min": 40, "max": 119 } } },
+     "commerce": { "city": { "flat": { "min": 40, "max": 74 } } }
     }
    },
    {
@@ -132,21 +120,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 400,
-     "random": 200
-    },
-    "production": {
-     "base": 40,
-     "random": 80
-    },
-    "commerce": {
-     "base": 40,
-     "random": 35
+    "grant": {
+     "food": { "city": { "flat": { "min": 400, "max": 599 } } },
+     "production": { "city": { "flat": { "min": 40, "max": 119 } } },
+     "commerce": { "city": { "flat": { "min": 40, "max": 74 } } }
     }
    }
   ]

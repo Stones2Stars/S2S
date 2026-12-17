@@ -63,6 +63,9 @@ public:
 	// selectability -- load-only identity metadata (json.md §7); EXE-bound (civ-selection screen)
 	DllExport bool isPlayable() const { return m_bPlayable; }       // identity.playable
 	DllExport bool isAIPlayable() const { return m_bAIPlayable; }   // identity.aiPlayable
+	///<summary>identity.isNpc: a non-player civilization, static data present in every game -- the only kind a
+	/// condition may name (json §3.4).</summary>
+	bool isNpc() const { return m_bNpc; }
 	CivilizationTypes getDerivativeCiv() const { return m_eDerivativeCiv; }   // identity.derivativeCiv (FK)
 	// leaders -- identity.leaders (FK list); the count feeds random-leader generation
 	const std::vector<LeaderHeadTypes>& getLeaders() const { return m_leaders; }
@@ -129,6 +132,8 @@ private:
 	// per-form localized-text render caches (the CvInfoBase text idiom; cleared by reset/mapFrom)
 	mutable std::vector<CvWString> m_aszShortDescription;
 	mutable std::vector<CvWString> m_aszAdjective;
+
+	bool m_bNpc;
 };
 
 #endif // CV_CIVILIZATION_INFO_H

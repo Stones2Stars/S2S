@@ -114,12 +114,15 @@
  "sound": {
   "construct": "AS2D_BUILD_TAOIST"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_TAOIST_PAGODA",
   "civilopedia": "TXT_KEY_BUILDING_TAOIST_PAGODA_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_TAOISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

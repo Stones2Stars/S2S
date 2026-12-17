@@ -56,6 +56,7 @@ class CvLandscapeInfo;
 class CvTerrainInfo;
 class CvBonusClassInfo;
 class CvFoldTargetInfo;
+class CvPredicateInfo;
 class CvBonusInfo;
 class CvFeatureInfo;
 class CvCivilizationInfo;
@@ -86,7 +87,7 @@ class CvProcessInfo;
 class CvVoteInfo;
 class CvProjectInfo;
 class CvBuildingInfo;
-class CvSpecialBuildingInfo;
+class CvBuildingGroupInfo;
 class CvActionInfo;
 class CvMissionInfo;
 class CvControlInfo;
@@ -111,7 +112,6 @@ class CvMPOptionInfo;
 class CvForceControlInfo;
 class CvPlayerOptionInfo;
 class CvGraphicOptionInfo;
-class CvEventTriggerInfo;
 class CvEventInfo;
 class CvEspionageMissionInfo;
 class CvUnitArtStyleTypeInfo;
@@ -383,6 +383,8 @@ public:
 	// The generalized-plot-predicate fold sets (json.md par.3.5 -- we never fold onto a boolean).
 	int getNumFoldTargetInfos() const;
 	CvFoldTargetInfo& getFoldTargetInfo(int iIndex) const;
+	int getNumPredicateInfos() const;
+	CvPredicateInfo& getPredicateInfo(int iIndex) const;
 
 	int getNumBonusInfos() const;
 	const std::vector<CvBonusInfo*>& getBonusInfos() const;
@@ -618,8 +620,8 @@ public:
 	InvisibleTypes getUnitMethod(UnitTypes eUnit) const;   // which method a unit TYPE hides by (info-level)
 	const std::vector<UnitTypes>& getUnitsSeeingInvisible(InvisibleTypes eInvisible) const;
 
-	int getNumSpecialBuildingInfos() const;
-	CvSpecialBuildingInfo& getSpecialBuildingInfo(SpecialBuildingTypes eSpecialBuildingNum) const;
+	int getNumBuildingGroupInfos() const;
+	CvBuildingGroupInfo& getBuildingGroupInfo(BuildingGroupTypes eBuildingGroupNum) const;
 
 	int getNumActionInfos() const;
 	CvActionInfo& getActionInfo(int i) const;
@@ -680,8 +682,6 @@ public:
 	int getNumVictoryInfos() const;
 	CvVictoryInfo& getVictoryInfo(VictoryTypes eVictoryNum) const;
 
-	int getNumEventTriggerInfos() const;
-	CvEventTriggerInfo& getEventTriggerInfo(EventTriggerTypes eEventTrigger) const;
 
 	int getNumEventInfos() const;
 	CvEventInfo& getEventInfo(EventTypes eEvent) const;
@@ -998,6 +998,7 @@ protected:
 	std::vector<CvBonusClassInfo*> m_paBonusClassInfo;
 public:
 	std::vector<CvFoldTargetInfo*> m_paFoldTargetInfo;
+	std::vector<CvPredicateInfo*> m_paPredicateInfo;
 private:
 	std::vector<CvBonusInfo*> m_paBonusInfo;
 	std::vector<CvImprovementInfo*> m_paImprovementInfo;
@@ -1028,7 +1029,7 @@ private:
 	std::vector< std::vector<UnitTypes> > m_buildingToUnitsEnabledIndex;
 	mutable std::vector<int> m_invisibleMethodSkill;   // InvisibleTypes -> its SKILL_* id (lazy; -2 = unresolved)
 	mutable std::vector< std::vector<UnitTypes> > m_invisibleSeerUnits;   // method -> trainable seers (lazy)
-	std::vector<CvSpecialBuildingInfo*> m_paSpecialBuildingInfo;
+	std::vector<CvBuildingGroupInfo*> m_paBuildingGroupInfo;
 	std::vector<CvUnitInfo*> m_paUnitInfo;
 	std::vector<CvSpawnInfo*> m_paSpawnInfo;
 	std::vector<CvSpecialUnitInfo*> m_paSpecialUnitInfo;
@@ -1088,7 +1089,6 @@ private:
 	std::vector<CvUnitFormationInfo*> m_paUnitFormationInfo;
 	std::vector<CvEffectInfo*> m_paEffectInfo;
 	std::vector<CvAttachableInfo*> m_paAttachableInfo;
-	std::vector<CvEventTriggerInfo*> m_paEventTriggerInfo;
 	std::vector<CvEventInfo*> m_paEventInfo;
 	std::vector<CvEspionageMissionInfo*> m_paEspionageMissionInfo;
 	std::vector<CvUnitArtStyleTypeInfo*> m_paUnitArtStyleTypeInfo;

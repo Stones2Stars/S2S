@@ -20,6 +20,29 @@
    "flat": 1
   }
  },
+ "triggers": [
+  {
+   "trigger": "onTurn",
+   "enabled": {"noneOf": ["HAS_FEATURE", "HAS_PEAK"]},
+   "chance": [
+    {"value": 0.83, "enabled": {"type": "ERA", "max": 1}},
+    {"value": 0.42, "enabled": {"type": "ERA", "min": 2, "max": 2}},
+    {"value": 0.28, "enabled": {"type": "ERA", "min": 3, "max": 3}},
+    {"value": 0.21, "enabled": {"type": "ERA", "min": 4, "max": 4}},
+    {"value": 0.17, "enabled": {"type": "ERA", "min": 5, "max": 5}},
+    {"value": 0.14, "enabled": {"type": "ERA", "min": 6, "max": 6}},
+    {"value": 0.12, "enabled": {"type": "ERA", "min": 7, "max": 7}},
+    {"value": 0.1, "enabled": {"type": "ERA", "min": 8, "max": 8}},
+    {"value": 0.09, "enabled": {"type": "ERA", "min": 9, "max": 9}},
+    {"value": 0.08, "enabled": {"type": "ERA", "min": 10, "max": 10}},
+    {"value": 0.08, "enabled": {"type": "ERA", "min": 11, "max": 11}},
+    {"value": 0.07, "enabled": {"type": "ERA", "min": 12, "max": 12}},
+    {"value": 0.06, "enabled": {"type": "ERA", "min": 13, "max": 13}},
+    {"value": 0.06, "enabled": {"type": "ERA", "min": 14}}
+   ],
+   "action": {"fires": {"category": "CATEGORY_WOODLAND_CYCLE"}}
+  }
+ ],
  "ui": {
   "art": {
    "icon": "Art/Interface/Buttons/baseterrain/DuneGrassland.dds"

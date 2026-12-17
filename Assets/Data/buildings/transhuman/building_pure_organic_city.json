@@ -8,6 +8,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -18,12 +23,7 @@
      "scope": "city",
      "connection": "trade"
     },
-    "HAS_POWER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
-    }
+    "HAS_POWER"
    ]
   }
  },
@@ -86,10 +86,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_BIO"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PURE_ORGANIC_CITY",
   "civilopedia": "TXT_KEY_BUILDING_PURE_ORGANIC_CITY_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_BIO",
   "advisor": "ADVISOR_SCIENCE",
   "visibilityPriority": "1.0",
   "mapCategories": [

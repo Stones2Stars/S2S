@@ -513,11 +513,11 @@ class CvTechChooser:
 						elif sType == "ObsoleteBuilding":
 							ddsgfc("", INFO.getButton("BUILDING_", iItem), eWidGen, 1, 2, False)
 							imageButton("WID|BUILDING|OBS" + str(iItem) + '|', RED_X)
-						elif sType == "UnlockSpecialBuilding":
-							ddsgfc("Item", INFO.getButton("SPECIALBUILDING_", iItem), WidgetTypes.WIDGET_HELP_SPECIAL_BUILDING, iTech, iItem, False)
-						elif sType == "ObsoleteSpecialBuilding":
-							ddsgfc("Item", INFO.getButton("SPECIALBUILDING_", iItem), WidgetTypes.WIDGET_HELP_OBSOLETE_SPECIAL, iTech, iItem, False)
-							ddsgfc("Obsolete", RED_X, WidgetTypes.WIDGET_HELP_OBSOLETE_SPECIAL, iItem, -1, False)
+						elif sType == "UnlockBuildingGroup":
+							ddsgfc("Item", INFO.getButton("BUILDINGGROUP_", iItem), WidgetTypes.WIDGET_HELP_BUILDING_GROUP, iTech, iItem, False)
+						elif sType == "ObsoleteBuildingGroup":
+							ddsgfc("Item", INFO.getButton("BUILDINGGROUP_", iItem), WidgetTypes.WIDGET_HELP_OBSOLETE_BUILDING_GROUP, iTech, iItem, False)
+							ddsgfc("Obsolete", RED_X, WidgetTypes.WIDGET_HELP_OBSOLETE_BUILDING_GROUP, iItem, -1, False)
 						elif sType == "RevealBonus":
 							ddsgfc("Item", INFO.getButton("BONUS_", iItem), WidgetTypes.WIDGET_HELP_BONUS_REVEAL, iTech, iItem, False)
 						elif sType == "ObsoleteBonus":
@@ -799,9 +799,9 @@ class CvTechChooser:
 					techBenefits[iTech].append([sTag, iItem])
 			iTech += 1
 
-		#	The route MOVEMENT tail, the improvement tech-YIELD table and the SPECIALBUILDING unlock rows are
+		#	The route MOVEMENT tail, the improvement tech-YIELD table and the BUILDINGGROUP unlock rows are
 		#	not served yet -- the first two are keyed tech modifiers with no Python read, and no EDGEB_ bucket
-		#	names specialBuildings. Their rows are absent rather than wrong ([DEC-no-legacy-masking]).
+		#	names buildingGroups. Their rows are absent rather than wrong ([DEC-no-legacy-masking]).
 		self.techBenefits = techBenefits
 
 	def cacheArrowEdges(self):

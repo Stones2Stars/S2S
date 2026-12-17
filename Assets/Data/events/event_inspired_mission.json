@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_INSPIRED_MISSION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/InspiredMissionEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "IS_STATE_RELIGION", { "HAS_MET": "self" } ] },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_INSPIRED_MISSION_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INSPIRED_MISSION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_INSPIRED_MISSION_1", "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 4 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_INSPIRED_MISSION_2",
+      "grant": { "gold": { "empire": { "flat": -75 } } },
+      "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 4 } } } },
+      "fires": "EVENT_INSPIRED_MISSION_OTHER_2"
+     },
+     {
+      "text": "TXT_KEY_EVENT_INSPIRED_MISSION_3",
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "spread": { "religion": { "empire": { "cities": { "value": 100, "max": 4 } } } },
+      "fires": "EVENT_INSPIRED_MISSION_OTHER_3"
+     }
+    ]
+   }
+  }
+ ]
+}

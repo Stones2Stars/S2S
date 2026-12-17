@@ -268,7 +268,10 @@ public:
 	void updateSight(bool bIncrement, bool bUpdatePlotGroups);
 	void updateSeeFromSight(bool bIncrement, bool bUpdatePlotGroups);
 
-	bool canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude = false) const;
+	///<summary>Whether the bonus can stand here -- or, with the as-if arguments, on this plot as a change about to land
+	///leaves it: terraformed to that terrain, that feature or its feature destroyed, no bonus.</summary>
+	bool canHaveBonus(BonusTypes eBonus, bool bIgnoreLatitude = false, TerrainTypes eAsTerrain = NO_TERRAIN,
+		FeatureTypes eAsFeature = NO_FEATURE, bool bAsNoBonus = false, bool bAsNoFeature = false) const;
 
 	bool canBuildImprovement(ImprovementTypes eImprovement, TeamTypes eTeam) const;
 	bool canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam = NO_TEAM, bool bPotential = false, bool bUpgradeCheck = false) const;
@@ -471,7 +474,6 @@ public:
 	bool isFriendlyCity(const CvUnit& kUnit, bool bCheckImprovement) const;
 	bool isEnemyCity(const CvUnit& kUnit, bool bOnlyRealCities = false) const;
 
-	bool isOccupation() const;
 	bool isBeingWorked() const;
 
 	bool isUnit() const;
@@ -498,7 +500,10 @@ public:
 	bool isVisibleEnemyUnit(const CvUnit* pUnit) const;
 	bool isVisibleOtherUnit(PlayerTypes ePlayer) const;
 
-	bool canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature = false) const;
+	///<summary>Can the plot hold the feature? The optional inputs ask it of the plot as an action will leave it before
+	/// placing the feature: terraformed to eAsTerrain, and its bonus or improvement destroyed.</summary>
+	bool canHaveFeature(FeatureTypes eFeature, bool bOverExistingFeature = false, TerrainTypes eAsTerrain = NO_TERRAIN,
+		bool bAsNoBonus = false, bool bAsNoImprovement = false) const;
 
 	DllExport bool isRoute() const;
 
@@ -749,6 +754,13 @@ public:
 	DllExport TerrainTypes getTerrainTypeExternal() const;
 	TerrainTypes getTerrainType() const;
 	void setTerrainType(TerrainTypes eNewValue, bool bRecalculate = true, bool bRebuildGraphics = true);
+	///<summary>Terraforms the plot (json §8): TERRAIN_HILL or TERRAIN_PEAK sets its relief and keeps the terrain under
+	/// it, any other terrain is laid under its relief, and a water terrain makes it water.</summary>
+	void terraform(TerrainTypes eTerrain);
+	///<summary>The plot type terraform(eTerrain) leaves the plot with; its own for NO_TERRAIN.</summary>
+	PlotTypes plotTypeAfterTerraform(TerrainTypes eTerrain) const;
+	///<summary>The terrain terraform(eTerrain) leaves under the plot's relief; its own for NO_TERRAIN.</summary>
+	TerrainTypes terrainAfterTerraform(TerrainTypes eTerrain) const;
 
 	DllExport FeatureTypes getFeatureTypeExternal() const;
 	FeatureTypes getFeatureType() const;
@@ -1009,9 +1021,6 @@ public:
 	CvString getScriptData() const;
 	void setScriptData(const char* szNewValue);
 
-	bool canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer) const;
-	bool canApplyEvent(EventTypes eEvent) const;
-	void applyEvent(EventTypes eEvent);
 
 	bool canTrain(UnitTypes eUnit, bool bTestVisible) const;
 

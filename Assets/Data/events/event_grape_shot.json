@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_GRAPE_SHOT",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GUNPOWDER",
+     { "noneOf": [ "TECH_STEAM_POWER" ] },
+     "VICINITY",
+     { "type": "UNITCOMBAT_GUNPOWDER_ARTILLERY", "scope": "empire", "min": 2 },
+     { "noneOf": [ { "type": "EVENT_GRAPE_SHOT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_GRAPE_SHOT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GRAPE_SHOT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GRAPE_SHOT_1", "promote": { "promotions": [ "PROMOTION_GRAPE_SHOT" ] } }
+    ]
+   }
+  }
+ ]
+}

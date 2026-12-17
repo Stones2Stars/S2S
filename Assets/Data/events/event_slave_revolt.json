@@ -1,0 +1,54 @@
+{
+ "type": "EVENT_SLAVE_REVOLT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SlaveRevoltEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "any": [
+     {
+      "all": [
+       "TECH_SLAVERY",
+       "VICINITY",
+       "BUILDING_WORLDVIEW_SLAVERY",
+       { "type": "POPULATION", "scope": "city", "min": 4 },
+       { "type": "NET_HAPPINESS", "scope": "city", "max": -5 }
+      ]
+     },
+     { "all": [ "VICINITY", { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": [
+    50,
+    { "value": 100, "enabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } }
+   ],
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_SLAVE_REVOLT_1", "disabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_SLAVE_REVOLT_2", "disabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_SLAVE_REVOLT_3", "disabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_SLAVE_REVOLT_AGAIN_1", "enabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_SLAVE_REVOLT_AGAIN_2", "enabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } }
+   ],
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_SLAVE_REVOLT", "disabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENTTRIGGER_SLAVE_REVOLT_AGAIN", "enabled": { "type": "EVENT_SLAVE_REVOLT", "scope": "empire", "min": 1 } }
+   ],
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SLAVE_REVOLT_1",
+      "hurryAnger": { "city": { "duration": 10 } },
+      "occupationTime": { "city": { "duration": 1 } },
+      "grant": { "population": { "city": { "flat": -2 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SLAVE_REVOLT_2",
+      "grant": { "gold": { "empire": { "flat": -250 } }, "population": { "city": { "flat": -1 } } },
+      "occupationTime": { "city": { "duration": 1 } }
+     },
+     { "text": "TXT_KEY_EVENT_SLAVE_REVOLT_3", "occupationTime": { "city": { "duration": 1 } } }
+    ]
+   }
+  }
+ ]
+}

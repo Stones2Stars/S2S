@@ -1,13 +1,17 @@
 {
  "type": "BUILDING_NATIONAL_DRUG_PROHIBITION",
  "requires": {
-  "operate": {
+  "build": {
    "all": [
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
-    },
+    }
+   ]
+  },
+  "operate": {
+   "all": [
     "BUILDING_SUPREME_COURT",
     "TECH_COUNTERCULTURE",
     {

@@ -53,9 +53,8 @@ hand out what their difficulty steps add (`calcFinalUnitUpkeepFrom`, `calculateU
   > ONE-TURN status re-applied every turn ([state.md](../specs/state.md)); marking on it would thrash the cache
   > every turn over a number that never moved — the stored value stays real, and the read just declines to
   > forward it.
-  > ⚑ `isDisorder()` is the OR of two ticking counters — the city's occupation timer and the player's anarchy
-  > turns, a CITY status and a PLAYER status composed into one verdict
-  > ([CvStatus.h](../../Sources/Engine/CvStatus.h)). The legacy `population > 0` guard is dropped.
+  > ⚑ `isDisorder()` is the OR of two city statuses — the city's own `unrest` and the `anarchy` it mirrors from its
+  > owner ([state.md](../specs/state.md), [CvStatus.h](../../Sources/Engine/CvStatus.h)). The legacy `population > 0` guard is dropped.
   > ⚖ **There is NO effective-modifier sum to maintain, and no area surface.** The percent stack IS the roll-up
   > over the chain the city sits under (team + empire + city), so the hand-summed city + player + area +
   > connected-city legs collapse into one read. Three of those legs were never kinds but CONDITIONS wearing a
@@ -143,7 +142,7 @@ hand out what their difficulty steps add (`calcFinalUnitUpkeepFrom`, `calculateU
   exhaustive consumer sweep finds no such site. Distinct from the trait-fed "free-city yield" accumulator
   `m_aiFreeCityYield` — [modifier.md §2a](../cascade.md).)*
 - **Decaying timers** (−1/turn): hurry, conscript, defy, happiness, rev-request, rev-success, landmark; the WW city
-  timer −20/turn; event anger −1 per `10·speedPct/100` turns; espionage counters −1/turn.
+  timer −20/turn; espionage counters −1/turn.
 
 ## War-weariness
 
@@ -172,16 +171,11 @@ hand out what their difficulty steps add (`calcFinalUnitUpkeepFrom`, `calculateU
   by a real detonation (`CvPlot`), is serialized and is published to Python; it merely happened to be READ by the
   warming calc. Owner-ruled KEEP even with no C++ consumer — *"it's worth having"* — so a removal that follows
   the NAME rather than the WRITER zeroes a live counter.
-  > **⛔ THE PYTHON GLOBAL WARMING IS NOT ALIVE EITHER — "it just pretends to be".**
-  > `CvRandomEventInterface.doGlobalWarming`, its `TXT_KEY_EVENT_GLOBAL_WARMING*` text, the
-  > `BUILDING_POLLUTION_*_GLOBAL_WARMING` pseudo-buildings and the event trigger that requires one are all still
-  > in the tree and all still reachable — which is exactly why it reads as a live mechanic on inspection.
-  > ⚑ **It shares NOTHING with the C++ half**: it reads none of the removed defines (its weights are hardcoded
-  > 100 / 10000 / 1000000) and never called `doGlobalWarming` in the DLL. That independence is what made the C++
-  > removal safe, and it is the fact to re-check rather than re-derive.
-  > ⛔ It is NOT removed here: it is a random event, and those move into the engine through the event port (#425,
-  > the trigger plane). ⚠ So do not read its survival as evidence the mechanic works, and do not "restore" the
-  > removed C++ leg to serve it.
+  > **⛔ GLOBAL WARMING IS A TRIGGER ON THE TRIGGER PLANE, AND IT IS OFF.** It is authored on
+  > `BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING` with `disabled: true` until its spec covers what its terrain changes
+  > do when they rewrite the map's areas ([event-port.md](../plans/event-port.md)); the Python that once ran it is
+  > deleted. ⚠ So do not read the `BUILDING_POLLUTION_*_GLOBAL_WARMING` buildings as evidence the mechanic works,
+  > and do not "restore" the removed C++ leg to serve it.
 - **Pollution is LIVE** via the [property solver](engine.md#properties--the-generic-attribute-bag--its-legacy-auto-placement) (propagators → interactions → sources).
   Rates (`CIV4PropertyInfos.xml`): city decay ~6%/turn + 1/pop/turn; city→plot ~5%, plot→city ~12%, plot→plot ~4%;
   target 0. **24 band buildings** (12 air, `POLLUTION_LIGHT_SMOG`@≥400 … `BLACKENED_SKIES`@≥1950; 12 water …

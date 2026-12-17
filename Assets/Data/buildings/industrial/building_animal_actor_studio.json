@@ -26,17 +26,15 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
      "min": 7
     }
-   ],
+   ]
+  },
+  "operate": {
    "dormant": [
     "BUILDING_HIGH_TECH_CULTURAL_ENRICHMENT"
    ]

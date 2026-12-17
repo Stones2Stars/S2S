@@ -2,7 +2,8 @@
  "type": "WORLDSIZE_SMALL",
  "identity": {
   "description": "TXT_KEY_WORLD_SMALL",
-  "defaultPlayers": 6,
+  "defaultPlayerCount": 6,
+  "worldSizeMultiplier": 0.75,
   "targetNumCities": 4,
   "buildingPrereqModifier": -40,
   "maxConscriptModifier": -25,

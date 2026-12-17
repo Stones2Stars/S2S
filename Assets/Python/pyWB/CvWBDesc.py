@@ -581,10 +581,10 @@ class CvPlayerDesc:
 					if playerX.isAlive() and player.AI_getAttitudeExtra(i) != 0:
 						f.write("\tAttitudePlayer=%d, (%s), AttitudeExtra=%d\n" %(i, playerX.getName().encode(fEncode), player.AI_getAttitudeExtra(i)))
 
-				if player.getGoldenAgeTurns() > 0:
-					f.write("\tGoldenAge=%d\n" % player.getGoldenAgeTurns())
-				if player.getAnarchyTurns() > 0:
-					f.write("\tAnarchy=%d\n" % player.getAnarchyTurns())
+				if player.getStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE) > 0:
+					f.write("\tGoldenAge=%d\n" % player.getStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE))
+				if player.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) > 0:
+					f.write("\tAnarchy=%d\n" % player.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY))
 				if player.getGreatGeneralsThresholdModifier() > 0:
 					f.write("\tCombatXP_ThresholdMod=%d\n" % player.getGreatGeneralsThresholdModifier())
 				if player.getCombatExperience() > 0:
@@ -1431,7 +1431,7 @@ class CvCityDesc:
 		if self.iDamage > 0:
 			GC.getPlayer(iOwner).getCity(iCity).setDefenseDamage(self.iDamage)
 		if self.iOccupation > 0:
-			GC.getPlayer(iOwner).getCity(iCity).setOccupation(self.iOccupation)
+			GC.getPlayer(iOwner).getCity(iCity).setStatus(CityStatus.CITYSTATUS_UNREST, self.iOccupation)
 
 	def postApply(self):
 		print "CvCityDesc.postApply"
@@ -2076,8 +2076,8 @@ Randomize Resources=0\nEndMap\n"
 			player.setGold(pWBPlayer.iStartingGold)
 			player.changeGreatGeneralsThresholdModifier(pWBPlayer.iCombatXP_ThresholdMod)
 			player.setCombatExperience(pWBPlayer.iCombatXP)
-			player.changeGoldenAgeTurns(pWBPlayer.iGoldenAge - player.getGoldenAgeTurns())
-			player.changeAnarchyTurns(pWBPlayer.iAnarchy - player.getAnarchyTurns())
+			player.changeGoldenAgeTurns(pWBPlayer.iGoldenAge - player.getStatus(PlayerStatus.PLAYERSTATUS_GOLDEN_AGE))
+			player.changeAnarchyTurns(pWBPlayer.iAnarchy - player.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY))
 			player.changeStateReligionUnitProductionModifier(pWBPlayer.iStateReligionUnit - player.getStateReligionUnitProductionModifier())
 			player.changeStateReligionBuildingProductionModifier(pWBPlayer.iStateReligionBuilding - player.getStateReligionBuildingProductionModifier())
 

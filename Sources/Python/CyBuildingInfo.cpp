@@ -19,10 +19,18 @@ namespace
 	}
 }
 
-int CyBuildingInfo::getSpecialBuilding(int iBuilding) const
+python::list CyBuildingInfo::getGroups(int iBuilding) const
 {
+	python::list groupIds;
 	const CvBuildingInfo* pBuilding = cyb_building(iBuilding);
-	return pBuilding ? pBuilding->getSpecialBuildingType() : NO_SPECIALBUILDING;
+	if (pBuilding == NULL) return groupIds;
+
+	const std::vector<int>& groups = pBuilding->getGroups();
+	for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
+	{
+		groupIds.append(groups[iGroupIndex]);
+	}
+	return groupIds;
 }
 
 int CyBuildingInfo::getWonderScope(int iBuilding) const
@@ -83,7 +91,7 @@ int CyBuildingInfo::getHeadquartersCorporation(int iBuilding) const
 void CyBuildingInfo::pythonPublish()
 {
 	python::class_<CyBuildingInfo>("CyBuildingInfo")
-		.def("getSpecialBuilding",          &CyBuildingInfo::getSpecialBuilding)
+		.def("getGroups",                 &CyBuildingInfo::getGroups)
 		.def("getWonderScope",              &CyBuildingInfo::getWonderScope)
 		.def("isLimitedWonder",             &CyBuildingInfo::isLimitedWonder)
 		.def("isRelocatable",               &CyBuildingInfo::isRelocatable)

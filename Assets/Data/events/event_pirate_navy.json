@@ -1,0 +1,69 @@
+{
+ "type": "EVENT_PIRATE_NAVY",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ASTRONOMY",
+     {
+      "noneOf": [
+       "TECH_COMBUSTION"
+      ]
+     },
+     "VICINITY",
+     { "type": "UNITCOMBAT_EARLY_WARSHIPS", "scope": "world", "min": 5 },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PIRATE_NAVY",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 50,
+   "text": [
+    {
+     "value": "TXT_KEY_EVENTTRIGGER_PIRATE_NAVY_1",
+     "enabled": {
+      "type": "ERA",
+      "min": 5,
+      "max": 5
+     }
+    },
+    {
+     "value": "TXT_KEY_EVENTTRIGGER_PIRATE_NAVY_2",
+     "enabled": {
+      "type": "ERA",
+      "min": 6,
+      "max": 6
+     }
+    }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_PIRATE_NAVY",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_NAVY_1",
+      "grant": { "units": [ { "unit": "UNIT_PRIVATEER", "count": 1 } ], "experience": { "unit": { "flat": 2 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_NAVY_2",
+      "grant": {
+       "specialists": [
+        "SPECIALIST_GREAT_MILITARY_INSTRUCTOR"
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_PIRATE_NAVY_3",
+      "grant": { "gold": { "empire": { "flat": { "min": 50, "max": 2050 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

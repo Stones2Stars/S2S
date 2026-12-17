@@ -1,0 +1,44 @@
+{
+ "type": "EVENT_PRAIRIE_DOGS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/PrairieDogsEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_BARTER",
+     "VICINITY",
+     {
+      "all": [
+       "IS_LAND",
+       "IS_FLATLANDS"
+      ]
+     },
+     "!HAS_FEATURE",
+     {
+      "terrain": [
+       "TERRAIN_PLAINS"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_PRAIRIE_DOGS",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 13,
+   "text": "TXT_KEY_EVENT_TRIGGER_PRAIRIE_DOGS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PRAIRIE_DOGS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_PRAIRIE_DOGS_1", "commerce": { "plot": { "flat": 2 } } }
+    ]
+   }
+  }
+ ]
+}

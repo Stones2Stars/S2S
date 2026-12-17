@@ -77,11 +77,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_TECHNARCHIST"
-     ]
-    }
+    "spawns": { "unit": "UNIT_TECHNARCHIST", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

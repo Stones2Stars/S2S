@@ -1,0 +1,15 @@
+{
+ "type": "EVENT_WEDDING_FEUD_OTHER_3",
+ "triggers": [
+  {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
+   "text": "TXT_KEY_EVENT_WEDDING_FEUD_OTHER_3",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_POPUP_YES", "grant": { "gold": { "empire": { "flat": 300 } } }, "war": true },
+     { "text": "TXT_KEY_POPUP_NO", "grant": { "gold": { "empire": { "flat": 300 } } } }
+    ]
+   }
+  }
+ ]
+}

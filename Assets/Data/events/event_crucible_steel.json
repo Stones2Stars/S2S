@@ -1,0 +1,43 @@
+{
+ "type": "EVENT_CRUCIBLE_STEEL",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_IRON_WORKING",
+     "TECH_GLASS_BLOWING",
+     { "noneOf": [ "TECH_STEEL" ] },
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_IRON_ORE" },
+     {
+      "any": [
+       { "type": "BUILDING_FORGE", "scope": "empire", "min": 2 },
+       { "type": "BUILDING_ARMOURER", "scope": "empire", "min": 2 },
+       { "all": [ { "type": "BUILDING_FORGE", "scope": "empire", "min": 1 }, { "type": "BUILDING_ARMOURER", "scope": "empire", "min": 1 } ] }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_CRUCIBLE_STEEL", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 15, "per": { "anyOf": [ "BUILDING_FORGE", "BUILDING_ARMOURER" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CRUCIBLE_STEEL_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CRUCIBLE_STEEL_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CRUCIBLE_STEEL_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_CRUCIBLE_STEEL", "enabled": { "any": [ "IS_MELEE", "IS_MOUNTED", "IS_RECON", "IS_OUTLAW" ] } } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

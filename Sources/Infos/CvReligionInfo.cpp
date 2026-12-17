@@ -62,7 +62,7 @@ void CvReligionInfo::mapFrom(const picojson::value& entity)
 	// grants-materialized reads (bucket-string reads are load-time only; pulses store ×100, /100 = human count)
 	const CvGrants* pGrants = m_triggers.consideredGrant();
 	m_iFreeUnit = (pGrants != NULL) ? pGrants->firstListId("freeUnit") : -1;
-	m_iNumFreeUnits = (pGrants != NULL) ? pGrants->pulse("numFreeUnits") / 100 : 0;
+	m_iNumFreeUnits = (pGrants != NULL) ? pGrants->amount("numFreeUnits") / 100 : 0;
 
 	if (!entity.is<picojson::object>())
 	{

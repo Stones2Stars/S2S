@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_CHARISMATIC",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Charismatic.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EDUCATION",
+     "CIVIC_TOTALITARIANISM",
+     { "noneOf": [ { "type": "EVENT_CHARISMATIC", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_CHARISMATIC_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CHARISMATIC",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CHARISMATIC_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_MARCH", "enabled": "IS_GUNPOWDER" } ], "units": "present" } }
+        }
+       ]
+      }
+     },
+     { "text": "TXT_KEY_EVENT_CHARISMATIC_2", "happiness": { "empire": { "cities": { "flat": 3 } } } }
+    ]
+   }
+  }
+ ]
+}

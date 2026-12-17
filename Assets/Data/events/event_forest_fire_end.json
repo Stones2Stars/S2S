@@ -1,0 +1,1 @@
+{ "type": "EVENT_FOREST_FIRE_END", "triggers": [ { "action": { "destroy": { "improvement": "random" }, "places": "FEATURE_FOREST_BURNT" } } ] }

@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_STARPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_STAR"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_STAR"
   ]
  },
  "requires": {

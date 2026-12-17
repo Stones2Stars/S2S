@@ -1,0 +1,36 @@
+{
+ "type": "EVENT_WOODLAND_FIRE",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_BAMBOO",
+     "FEATURE_FOREST",
+     "FEATURE_FOREST_ANCIENT"
+    ]
+   },
+   "weight": 280,
+   "text": [
+    {
+     "value": "TXT_KEY_FOREST_FIRE_CITY_VICINITY",
+     "enabled": "VICINITY"
+    },
+    {
+     "value": "TXT_KEY_FOREST_FIRE_REMOTE",
+     "disabled": "VICINITY"
+    }
+   ],
+   "action": {
+    "destroy": { "improvement": "random" },
+    "places": "FEATURE_FOREST_BURNT",
+    "collateral": {
+     "damage": 19,
+     "limit": 100
+    }
+   }
+  }
+ ]
+}

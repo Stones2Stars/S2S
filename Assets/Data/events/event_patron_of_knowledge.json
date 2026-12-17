@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_PATRON_OF_KNOWLEDGE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/PatronOfKnowledgeEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [ "BUILDING_LIBRARY", "VICINITY", { "noneOf": [ { "type": "EVENT_PATRON_OF_KNOWLEDGE", "scope": "empire", "min": 1 } ] } ]
+   },
+   "weight": { "value": 30, "per": { "type": "BUILDING_LIBRARY", "scope": "empire" } },
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_PATRON_OF_KNOWLEDGE_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_PATRON_OF_KNOWLEDGE_2" }
+   ],
+   "announcement": [ { "value": "TXT_KEY_EVENTTRIGGER_PATRON_OF_KNOWLEDGE_1" }, { "value": "TXT_KEY_EVENTTRIGGER_PATRON_OF_KNOWLEDGE_2" } ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_PATRON_OF_KNOWLEDGE_1", "grant": { "research": { "empire": { "percent": 45 } } } },
+     {
+      "text": "TXT_KEY_EVENT_PATRON_OF_KNOWLEDGE_2",
+      "grant": { "gold": { "empire": { "flat": -500 } } },
+      "research": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 4 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

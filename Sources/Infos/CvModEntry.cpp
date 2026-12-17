@@ -75,6 +75,18 @@ std::string CvModEntry::address() const
 	return szAddress;
 }
 
+// A UNITCOMBAT_ count exists at empire/team/world only; a per taken at city scope has no count to read, so say so
+// at load rather than answering a silent 0.
+static void mod_noteUnitCombatPerAtCity(const CvModEntry* entry)
+{
+	const CvCascScope eScope = (entry->perScope >= 0) ? (CvCascScope)entry->perScope : entry->scope;
+	static const std::string szUnitCombatPrefix = "UNITCOMBAT_";
+	if (eScope == CASC_SCOPE_CITY && entry->perType.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) == 0)
+	{
+		jsonNoteUnconsumed(entry->perType, "per/unitCombatCountNeedsEmpireTeamOrWorldScope");
+	}
+}
+
 // The §3.7 `per` count-scaler on an entry: {type|anyOf, each?, scope?} or a bare type string. Shared (declared
 // in the header): a trigger entry's `chance.per` parses through this same function -- ONE per parser.
 void jsonParsePer(CvModEntry* entry, const picojson::value& v)
@@ -84,6 +96,7 @@ void jsonParsePer(CvModEntry* entry, const picojson::value& v)
 	{
 		entry->perType = v.get<std::string>();
 		entry->perTypeId = jsonResolveId(entry->perType);
+		mod_noteUnitCombatPerAtCity(entry);
 		return;
 	}
 	if (!v.is<picojson::object>())
@@ -140,4 +153,5 @@ void jsonParsePer(CvModEntry* entry, const picojson::value& v)
 			}
 		}
 	}
+	mod_noteUnitCombatPerAtCity(entry);
 }

@@ -74,9 +74,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 100
- },
+ "grants": { "revolution": { "empire": { "flat": 100 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/military_mercenaries.dds"

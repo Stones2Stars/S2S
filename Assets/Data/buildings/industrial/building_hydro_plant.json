@@ -94,6 +94,9 @@
  "sound": {
   "construct": "AS2D_BUILD_PLANTHYDRO"
  },
+ "groups": [
+  "BUILDINGGROUP_ALTERNATIVE_POWER"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HYDRO_PLANT",
   "civilopedia": "TXT_KEY_BUILDING_HYDRO_PLANT_PEDIA",

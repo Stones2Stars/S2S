@@ -110,12 +110,14 @@
  "sound": {
   "construct": "AS2D_BUILD_CONFUCIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CONFUCIAN_TEMPLE",
   "civilopedia": "TXT_KEY_BUILDING_CONFUCIAN_TEMPLE_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "religion": "RELIGION_CONFUCIANISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

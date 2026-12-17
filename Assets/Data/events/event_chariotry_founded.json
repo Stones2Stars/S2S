@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_CHARIOTRY_FOUNDED",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CHARIOTRY",
+     "VICINITY",
+     "BUILDING_CHARIOT_WORKSHOP",
+     { "noneOf": [ "BUILDING_STABLE" ] },
+     "BONUS_HORSE",
+     { "latitude": { "min": 1 } },
+     { "any": [ { "type": "BUILDING_STABLE", "scope": "empire", "min": 1 }, { "type": "BUILDING_CHARIOT_WORKSHOP", "scope": "empire", "min": 2 } ] },
+     { "noneOf": [ { "type": "EVENT_CHARIOTRY_FOUNDED", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 25, "per": { "anyOf": [ "BUILDING_STABLE", "BUILDING_CHARIOT_WORKSHOP" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_CHARIOTRY_FOUNDED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CHARIOTRY_FOUNDED_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CHARIOTRY_FOUNDED_1", "grant": { "units": [ { "unit": "UNIT_CHARIOT", "count": 4 } ], "gold": { "empire": { "flat": -100 } } } },
+     { "text": "TXT_KEY_EVENT_CHARIOTRY_FOUNDED_2", "grant": { "buildings": [ "BUILDING_STABLE" ], "gold": { "empire": { "flat": -200 } } } },
+     { "text": "TXT_KEY_EVENT_CHARIOTRY_FOUNDED_3" }
+    ]
+   }
+  }
+ ]
+}

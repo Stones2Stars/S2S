@@ -1,8 +1,8 @@
 {
  "type": "PROJECT_INTERNATIONAL_SPACE_STATION",
  "enables": {
-  "specialBuildings": [
-   "SPECIALBUILDING_SPACE_LABORATORY"
+  "buildingGroups": [
+   "BUILDINGGROUP_SPACE_LABORATORY"
   ]
  },
  "allowed": {

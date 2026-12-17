@@ -1,0 +1,29 @@
+{
+ "type": "EVENT_STONE_TOOL_MAKER",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_STONE_TOOL_MAKER",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_STONE" },
+     { "noneOf": [ { "type": "EVENT_STONE_TOOL_MAKER", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 10, "per": { "type": "BUILDING_STONE_TOOL_MAKER", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_STONE_TOOL_MAKER_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_STONE_TOOL_MAKER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_STONE_TOOL_MAKER_1",
+      "grant": { "gold": { "empire": { "flat": -10 } } },
+      "production": { "city": { "buildings": { "BUILDING_STONE_TOOL_MAKER": { "flat": 2 } } } }
+     },
+     { "text": "TXT_KEY_EVENT_STONE_TOOL_MAKER_2", "production": { "city": { "buildings": { "BUILDING_STONE_TOOL_MAKER": { "flat": 1 } } } } }
+    ]
+   }
+  }
+ ]
+}

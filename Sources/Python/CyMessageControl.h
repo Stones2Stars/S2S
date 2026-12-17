@@ -15,6 +15,7 @@ public:
 	void sendAdvancedStartAction(int /*AdvancedStartActionTypes*/ eAction, int /*PlayerTypes*/ ePlayer, int iX, int iY, int iData, bool bAdd);
 	void sendModNetMessage(int iData1, int iData2, int iData3, int iData4, int iData5);
 	void sendEmpireSplit(int /*PlayerTypes*/ ePlayer, int iAreaId);
+	void sendSetOffEvent(int /*PlayerTypes*/ ePlayer, int /*EventTypes*/ eEvent);
 
 	//	Helper function to determine the first bad connection...
 	int GetFirstBadConnection() const;

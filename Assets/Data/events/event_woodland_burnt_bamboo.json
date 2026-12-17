@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_WOODLAND_BURNT_BAMBOO",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": {
+    "feature": [
+     "FEATURE_FOREST_BURNT"
+    ]
+   },
+   "weight": 2,
+   "action": {
+    "places": "FEATURE_BAMBOO"
+   }
+  }
+ ]
+}

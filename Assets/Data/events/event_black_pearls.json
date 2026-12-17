@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_BLACK_PEARLS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BlackPearlsEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_FISHING_BOATS" ] },
+     { "any": [ { "HAS_BONUS": "BONUS_CLAM" }, { "HAS_BONUS": "BONUS_PEARLS" } ] },
+     { "noneOf": [ { "type": "EVENT_BLACK_PEARLS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 9,
+   "text": "TXT_KEY_EVENT_TRIGGER_BLACK_PEARLS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BLACK_PEARLS",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_BLACK_PEARLS_1", "commerce": { "plot": { "flat": 2 } } } ] }
+  }
+ ]
+}

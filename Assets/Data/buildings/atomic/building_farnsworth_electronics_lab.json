@@ -13,6 +13,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -22,11 +27,6 @@
      "type": "BONUS_DIESELPUNK",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
     }
    ]
   }
@@ -61,10 +61,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_DIESEL"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_FARNSWORTH_ELECTRONICS_LAB",
   "civilopedia": "TXT_KEY_BUILDING_FARNSWORTH_ELECTRONICS_LAB_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_DIESEL",
   "advisor": "ADVISOR_SCIENCE",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

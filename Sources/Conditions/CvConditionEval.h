@@ -62,6 +62,16 @@ struct CvCascadeHypothetical
 // predicates; `unit` for unit-scope (the deliberate FUTURE context scope -- unit reads stay raw until it
 // exists). A predicate whose context is NULL here is treated as not-present (false) -- the cascade asks a city
 // question only at a city scope.
+///<summary>What an evaluation is ABOUT, which a target-relative plot predicate answers for (json §3.5): a CITY
+/// target asks about its worked radius; a PLOT or a UNIT target asks about the plot bound in plotContext (the plot
+/// itself, or the tile the unit stands on). Set by whoever binds the context; a city evaluation is the default.</summary>
+enum CvCascTarget
+{
+	CASC_TARGET_CITY = 0,
+	CASC_TARGET_PLOT,
+	CASC_TARGET_UNIT
+};
+
 struct CvCascadeEvalCtx
 {
 	// ⛔ THE CTX CARRIES CONTEXTS, NOT GAME OBJECTS (owner, [contexts.md]). Each scope's context is the isolated
@@ -128,14 +138,21 @@ struct CvCascadeEvalCtx
 	// and {CIVIC_CATEGORY:X} then answers FALSE -- resolving it against whichever civic a walk reached last
 	// would be worse than declining (contexts.md § THE SOURCE SLOTS).
 	int civic;
-	///<summary>The TRADE ROUTE's partner, as its owner's empire context: set on a local copy by the read that
-	/// prices one route (InfoValuation::routeGatedTradeModifier) and NULL everywhere else, where IS_FOREIGN and
-	/// SHARES_CIVIC answer FALSE -- with no route in hand there is no partner to ask about.</summary>
-	const EmpireContext* routePartner;
+	///<summary>The other empire a relation predicate is asked about (json §3.5): set on a local copy by whatever
+	/// asks the relation, a trade route's partner among them, and NULL everywhere else, where IS_FOREIGN and
+	/// SHARES_CIVIC answer FALSE.</summary>
+	const EmpireContext* counterpart;
+	///<summary>The counterpart's city in context, which a condition asked of the counterpart reads as its city
+	/// (json §3.4); NULL where none is in hand.</summary>
+	const CityContext* counterpartCity;
+	///<summary>The player whose `fires` set off the event in context (triggers.md), which IS_SET_OFF_BY_COUNTERPART
+	/// compares with the counterpart; -1 where no event was set off by one.</summary>
+	int setOffBy;
 	// The AS-IF-HELD hypothetical (above) -- NULL on every ordinary evaluation, so the normal path pays one
 	// null test. Set ONLY by a caller asking a what-if, and never stored anywhere.
 	const CvCascadeHypothetical* hypothetical;
-	CvCascadeEvalCtx() : cityContext(NULL), empireContext(NULL), plotContext(NULL), unit(NULL), plotGroup(NULL), waivedPrereqBuildings(NULL), activeBuildings(NULL), obsoleteBuildings(NULL), vicinityProvidedBonuses(NULL), buildingAtomsPresence(false), religion(-1), sourceBuilding(-1), civic(-1), routePartner(NULL), hypothetical(NULL) {}
+	CvCascTarget target;
+	CvCascadeEvalCtx() : cityContext(NULL), empireContext(NULL), plotContext(NULL), unit(NULL), plotGroup(NULL), waivedPrereqBuildings(NULL), activeBuildings(NULL), obsoleteBuildings(NULL), vicinityProvidedBonuses(NULL), buildingAtomsPresence(false), religion(-1), sourceBuilding(-1), civic(-1), counterpart(NULL), counterpartCity(NULL), setOffBy(-1), hypothetical(NULL), target(CASC_TARGET_CITY) {}
 };
 
 // Evaluator flags (StoneBase's init-only props). For a `requires.build` gate set strictStateReligionForBuild=true.
@@ -168,6 +185,23 @@ bool cascadeIsBuildingObsolete(int eBuilding, const CvCascadeEvalCtx& ec);
 // path (docs/architecture/patterns.md §DRY (single implementation)). Routes by type prefix / catch-all token, tally-resolved at the cross-city
 // scopes (tally.md); a type naming no countable domain falls back to presence 0/1.
 int cascadeCountOf(int iTypeId, const std::string& sType, CvCascScope eScope, const CvCascadeEvalCtx& ec);
+
+///<summary>A count atom's bound in whole units: iLiteral, or pEntry -- a bound authored as a token or a §3.9 entry
+/// (CvCondition::minEntry / maxEntry) -- resolved through the one `per` resolver.</summary>
+int cascadeConditionBound(const CvModEntry* pEntry, int iLiteral, const CvCascadeEvalCtx& ctx);
+
+///<summary>The evaluation as the counterpart sees it (json §3.4): the counterpart is the empire in context and the
+/// empire its counterpart, the counterpart's city the city in context and the city its counterpart city; what is
+/// bound to the empire's city, plot group or unit is not the counterpart's. A `counterpart` node is asked in it, and
+/// a plural empire target's filter is asked in it with the target as the counterpart (json §3.5).</summary>
+CvCascadeEvalCtx cascadeCounterpartView(const CvCascadeEvalCtx& ctx);
+
+class CvClassificationBlock;
+///<summary>Does a TYPE -- a unit or a building info, never a live object -- answer a combination of tags (tags.md:
+/// `all` / `any` / `noneOf` over `IS_<TAG>`)? IS_LAND / IS_AIR / IS_WATER read the type's domain, iDomain
+/// (NO_DOMAIN for a type that has none, where they are not asked); anything a type cannot answer is IGNORED
+/// (json §3.5). A carrier's cargo qualifier and a grant's pick among types ask it.</summary>
+bool cascadeTypeHolds(const CvCondition* pNode, const CvClassificationBlock& tags, int iDomain);
 
 // Evaluate the condition tree against the live engine. `c == NULL` -> true (vacuous).
 bool cascadeEvalCondition(const CvCondition* c, const CvCascadeEvalCtx& ctx, const CvCascadeEvalFlags& flags);

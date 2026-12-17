@@ -50,11 +50,9 @@
   "actions": [
    {
     "mission": "MISSION_SAMPLE_STUDY",
-    "requires": {
-     "outcome": "OUTCOME_SAMPLE_STUDY"
-    },
+    "requires": { "outcome": "OUTCOME_SAMPLE_STUDY" },
     "chance": 100,
-    "commerce": 5000
+    "grant": { "commerce": { "city": { "flat": 5000 } } }
    }
   ]
  },

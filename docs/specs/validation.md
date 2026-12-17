@@ -102,7 +102,7 @@ mystery. **The completeness discipline survives parity's retirement and outranks
 ([represent, don't fit](#the-observation-surface)): *"the real reason for matching was to
 make sure the cascade evaluates everything legacy does."* So a divergence is your signal that you have NOT yet found a
 source the engine uses — the job is to FIND it (map it to a named legacy source with numbers on both sides), never to
-change the legacy/curator/numbers to make it reconcile. "It doesn't reconcile, so I'll change the numbers" is the
+change the legacy/data/numbers to make it reconcile. "It doesn't reconcile, so I'll change the numbers" is the
 banned shortcut — 99% of the time the value DOES reconcile once the missing source is found by reading ALL the writers.
 
 > **⛔ THE SPEC LEADS — NOW, not after some later flip.** The ground truth is the **JSON spec**, not the
@@ -115,18 +115,17 @@ banned shortcut — 99% of the time the value DOES reconcile once the missing so
 > behaviour is a FACT to state plainly and weigh, never a thing to defer.
 >
 > **⛔ Data migration is NEVER deferred ([data migration is never deferred](#the-observation-surface)).** ANY known
-> curator/JSON item not yet updated — a legacy field not converted, a reclassification not applied, a legacy shape
-> still emitted — is the highest-priority task, handled BEFORE any downstream work. A deferred data item forces every
+> JSON item not yet updated — a legacy field not converted, a reclassification not applied, a legacy shape
+> still authored — is the highest-priority task, handled BEFORE any downstream work. A deferred data item forces every
 > downstream consumer to ASSUME its eventual shape, and an assumption in this codebase is the kraken's shortcut
-> ([the no-guessing rule](../../AGENTS.md#conduct), [the kraken rule](../../AGENTS.md#conduct)). Finish the data (curators + JSON) first, then build on solid, known data. This is
+> ([the no-guessing rule](../../AGENTS.md#conduct), [the kraken rule](../../AGENTS.md#conduct)). Finish the data (the JSON) first, then build on solid, known data. This is
 > the specific case of the general rule that nothing is "deferred" (["deferred" is banned](../../AGENTS.md#design)).
 >
-> **⛔ AND IT IS AN ORDERING WITHIN THE WORK ITEM, NOT ONLY A PRIORITY BETWEEN THEM — THE CURATOR UPDATE GOES
-> FIRST, ALWAYS — every deferral of a curator update has, without fail, bitten later.**
-> Not "usually", not "as a rule of thumb" — the owner reports it has cost them EVERY time, which is why this is
-> stated as a sequence rather than a preference. ⇒ When a work item touches both the data and its consumer,
-> the curator change + regen land BEFORE the engine side, even when the engine side is the part that looks
-> urgent and the curator change looks trivial.
+> **⛔ AND IT IS AN ORDERING WITHIN THE WORK ITEM, NOT ONLY A PRIORITY BETWEEN THEM — THE DATA CHANGE GOES
+> FIRST, ALWAYS — every deferral of a data change has, without fail, bitten later.**
+> Not "usually", not "as a rule of thumb" — it is stated as a sequence rather than a preference because it has
+> cost every time. ⇒ When a work item touches both the data and its consumer, the JSON change lands BEFORE the
+> engine side, even when the engine side is the part that looks urgent and the data change looks trivial.
 > ⚑ **The mechanism, so it is not mistaken for ceremony:** an engine consumer written against the data's
 > EVENTUAL shape is written against an assumption, and the assumption is invisible once it compiles — so the
 > two halves drift and the drift surfaces later, as a wrong number nobody can attribute. Landing the data first
@@ -279,7 +278,7 @@ event spine, accumulators, all condition *evaluation*) — dictates *when* each 
 Divergence counts, sweep checklists, per-run numbers — none of it belongs in the durable docs
 ([run results stay out of the docs](#run-results-stay-out-of-the-docs)). Stale results poison
 contexts: an agent fixates on a number and misdiagnoses (a ~1100-building enable diff was repeatedly misattributed to a
-band-model change it had nothing to do with). The spec says what the model **is**; the curator code + the live
+band-model change it had nothing to do with). The spec says what the model **is**; the authored data + the live
 endpoints prove it; the result is ephemeral and stays ephemeral.
 
 ## ⛔ A REFERENCE NUMBER IS A SMELL TEST, NEVER A TARGET

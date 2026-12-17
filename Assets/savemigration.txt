@@ -36,11 +36,11 @@
 
 | CvUnit::m_iImmobileTimer -- REPLACED by the unit STATUS store (STATUS_PARALYZED). A status is the same thing
 | the timer was -- an applied counter ticking down per turn -- so the timer is the legacy shape of it, not a
-| separate field. REPLACEMENT: CvUnit::m_aiStatusTurns, serialized in its place.
+| separate field. REPLACEMENT: the unit's status store, serialized in its place.
 CvUnit::m_iImmobileTimer
 | CvCity::m_bWeLoveTheKingDay -- REPLACED by the city STATUS store
 | (CITYSTATUS_WE_LOVE_THE_KING_DAY). WLTKD is a ONE-TURN status re-applied each turn while its conditions
-| hold, so the bool was its legacy shape. REPLACEMENT: CvCity::m_aiStatusTurns, serialized in its place.
+| hold, so the bool was its legacy shape. REPLACEMENT: the city's status store, serialized in its place.
 CvCity::m_bWeLoveTheKingDay
 | CvPlayer war-weariness percent anger -- DERIVED (save.md §5): the per-enemy weariness and modifiers it sums are
 | saved or rebuilt elsewhere, so a saved copy only carried a stale number past every change to its inputs. The member
@@ -2412,3 +2412,73 @@ CvPlayer::m_iUnitPower                    (int)
 CvArea::m_aiPower                         (int array, per player)
 CvUnit::m_iSMAssetValue                   (int)
 CvUnit::m_iSMPowerValue                   (int)
+
+| ---- BUILDING GROUP: the special-building registry is the building-group registry ----
+| The registry and every id in it were renamed (SPECIALBUILDING_X -> BUILDINGGROUP_X); a save written before holds
+| the old ids in its class mapping table, so each id is a TYPE rename. The two serialized per-group arrays follow
+| their members.
+CvGame::m_pabSpecialBuildingValid -> CvGame::m_pabBuildingGroupValid
+CvPlayer::m_paiSpecialBuildingNotRequiredCount -> CvPlayer::m_paiBuildingGroupNotRequiredCount
+TYPE::SPECIALBUILDING_ACHIEVEMENT -> TYPE::BUILDINGGROUP_ACHIEVEMENT
+TYPE::SPECIALBUILDING_C2C_CULTURE -> TYPE::BUILDINGGROUP_C2C_CULTURE
+TYPE::SPECIALBUILDING_CATHEDRAL -> TYPE::BUILDINGGROUP_CATHEDRAL
+TYPE::SPECIALBUILDING_CATHEDRAL_II -> TYPE::BUILDINGGROUP_CATHEDRAL_II
+TYPE::SPECIALBUILDING_CLONING_LABORATORY -> TYPE::BUILDINGGROUP_CLONING_LABORATORY
+TYPE::SPECIALBUILDING_CORPORATION -> TYPE::BUILDINGGROUP_CORPORATION
+TYPE::SPECIALBUILDING_CORPORATION_HQ -> TYPE::BUILDINGGROUP_CORPORATION_HQ
+TYPE::SPECIALBUILDING_D_T_FUSION_POWER_PLANT -> TYPE::BUILDINGGROUP_D_T_FUSION_POWER_PLANT
+TYPE::SPECIALBUILDING_DEEP_SPACE_RESEARCH_INSTITUTE -> TYPE::BUILDINGGROUP_DEEP_SPACE_RESEARCH_INSTITUTE
+TYPE::SPECIALBUILDING_FOLKLORE_EXPLORATION -> TYPE::BUILDINGGROUP_FOLKLORE_EXPLORATION
+TYPE::SPECIALBUILDING_FOLKLORE_TAXONOMY -> TYPE::BUILDINGGROUP_FOLKLORE_TAXONOMY
+TYPE::SPECIALBUILDING_GROUP_DELUXE_WINERIES -> TYPE::BUILDINGGROUP_GROUP_DELUXE_WINERIES
+TYPE::SPECIALBUILDING_GROUP_ELITE_MILITARY_ACADEMIES -> TYPE::BUILDINGGROUP_GROUP_ELITE_MILITARY_ACADEMIES
+TYPE::SPECIALBUILDING_GROUP_ELITE_UNIVERSITIES -> TYPE::BUILDINGGROUP_GROUP_ELITE_UNIVERSITIES
+TYPE::SPECIALBUILDING_GROUP_LEGENDARY_LANDSCAPES -> TYPE::BUILDINGGROUP_GROUP_LEGENDARY_LANDSCAPES
+TYPE::SPECIALBUILDING_GROUP_PREHISTORIC_CAVES -> TYPE::BUILDINGGROUP_GROUP_PREHISTORIC_CAVES
+TYPE::SPECIALBUILDING_GUILD -> TYPE::BUILDINGGROUP_GUILD
+TYPE::SPECIALBUILDING_MONASTERY -> TYPE::BUILDINGGROUP_MONASTERY
+TYPE::SPECIALBUILDING_MONASTERY_II -> TYPE::BUILDINGGROUP_MONASTERY_II
+TYPE::SPECIALBUILDING_PANTHEON -> TYPE::BUILDINGGROUP_PANTHEON
+TYPE::SPECIALBUILDING_PUNK_ATOM -> TYPE::BUILDINGGROUP_PUNK_ATOM
+TYPE::SPECIALBUILDING_PUNK_BIO -> TYPE::BUILDINGGROUP_PUNK_BIO
+TYPE::SPECIALBUILDING_PUNK_CLOCK -> TYPE::BUILDINGGROUP_PUNK_CLOCK
+TYPE::SPECIALBUILDING_PUNK_CRYSTAL -> TYPE::BUILDINGGROUP_PUNK_CRYSTAL
+TYPE::SPECIALBUILDING_PUNK_CYBER -> TYPE::BUILDINGGROUP_PUNK_CYBER
+TYPE::SPECIALBUILDING_PUNK_DIESEL -> TYPE::BUILDINGGROUP_PUNK_DIESEL
+TYPE::SPECIALBUILDING_PUNK_MEGAFAUNA -> TYPE::BUILDINGGROUP_PUNK_MEGAFAUNA
+TYPE::SPECIALBUILDING_PUNK_NANO -> TYPE::BUILDINGGROUP_PUNK_NANO
+TYPE::SPECIALBUILDING_PUNK_SPACE -> TYPE::BUILDINGGROUP_PUNK_SPACE
+TYPE::SPECIALBUILDING_PUNK_STAR -> TYPE::BUILDINGGROUP_PUNK_STAR
+TYPE::SPECIALBUILDING_PUNK_STEAM -> TYPE::BUILDINGGROUP_PUNK_STEAM
+TYPE::SPECIALBUILDING_SPACE_LABORATORY -> TYPE::BUILDINGGROUP_SPACE_LABORATORY
+TYPE::SPECIALBUILDING_TEMPLE -> TYPE::BUILDINGGROUP_TEMPLE
+TYPE::SPECIALBUILDING_WORLD_BANK -> TYPE::BUILDINGGROUP_WORLD_BANK
+| The per-player group count and in-production arrays were removed unread: the group count sums the building tally over its members.
+CvPlayer::m_paiBuildingGroupCount         (int array, per building group)
+CvPlayer::m_paiBuildingGroupMaking        (int array, per building group)
+| A fired event's record is keyed by its event: an old record named its trigger, so it loads with no event and drops.
+EventTriggeredData::m_eTrigger             (event trigger enum)
+| The world no-nukes count was removed: the ban is the noNukes policy, set on every empire and saved on the player.
+CvGame::m_iNoNukesCount                  (int)
+| The player's golden age, anarchy and two cooldowns moved onto its status store; an existing save's in-flight
+| golden age, anarchy and cooldowns are not carried across (docs/specs/state.md).
+CvPlayer::m_iGoldenAgeTurns              (int)
+CvPlayer::m_iAnarchyTurns                (int)
+CvPlayer::m_iRevolutionTimer             (int)
+CvPlayer::m_iConversionTimer             (int)
+| Every scope's statuses moved from a turns-per-status array to the instance store (status, size, turns), and a
+| city's happy turns became a sized happiness status; an existing save's statuses and happy turns are not carried
+| across (docs/specs/state.md).
+CvUnit::m_aiStatusTurns                  (int array, per unit status)
+CvCity::m_aiStatusTurns                  (int array, per city status)
+CvPlayer::m_aiStatusTurns                (int array, per player status)
+CvCity::m_iHappinessTimer                (int)
+| A city's unrest moved onto its status store (unrest); an existing save's unrest is not carried across
+| (docs/specs/state.md).
+CvCity::m_iOccupationTimer               (int)
+| An event's anger is a timed status, the anger family's duration (docs/specs/json, section 8); the legacy
+| counter had no writer left. An existing save's event anger is not carried across.
+CvCity::m_iEventAnger                    (int)
+| An event's commerce is a value left on its object (docs/specs/triggers.md); this player modifier had no
+| writer and no reader left.
+CvPlayer::m_aiCommerceRateModifierfromEvents   (int array, per commerce)

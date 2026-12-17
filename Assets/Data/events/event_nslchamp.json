@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_NSLCHAMP",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/event_images/nslchamp.dds" } },
+ "triggers": [
+  {
+   "trigger": { "type": "BUILDING_DISNEYLAND", "scope": "world", "min": 2 },
+   "weight": 6,
+   "text": "TXT_KEY_EVENT_NSLCHAMP",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NSLCHAMP",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_NSLCHAMP_1", "happiness": { "city": { "flat": 1 } }, "fires": "EVENT_NSL_CHAMP_2" }
+    ]
+   }
+  }
+ ]
+}

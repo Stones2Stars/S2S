@@ -21,6 +21,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 3
     }
    ]
   },
@@ -30,11 +35,6 @@
      "type": "BONUS_FINE_CLAY",
      "scope": "city",
      "connection": "onSite"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 3
     }
    ]
   }

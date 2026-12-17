@@ -205,9 +205,9 @@
   }
  },
  "grants": {
-  "startingGold": 24,
-  "startingDefenseUnits": 2,
-  "startingExploreUnits": 1
+  "startingGold": { "empire": { "flat": 24 } },
+  "startingDefenseUnits": { "empire": { "flat": 2 } },
+  "startingExploreUnits": { "empire": { "flat": 1 } }
  },
  "identity": {
   "description": "TXT_KEY_HANDICAP_WARLORD",

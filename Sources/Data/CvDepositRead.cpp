@@ -34,6 +34,14 @@ static int mmk_seg(const char* s, int& cache)
 }
 static int s_segmentSelf = -1;
 static int s_segmentCityLimit = -1;
+static int s_segmentWorldSizeMultiplier = -1;
+
+///<summary>A value scaled by the map's size (json §3.1, `per: WORLD_SIZE_MULTIPLIER`): the multiplier is a scale,
+/// not a count, so it multiplies the value as it stands rather than going through the count division.</summary>
+static int64_t mmk_worldSizeScaled(int64_t value)
+{
+	return value * GC.getWorldInfo(GC.getMap().getWorldSize()).getWorldSizeMultiplier() / 100;
+}
 
 // ⛔ THE TARGET SEGMENTS RESOLVE THROUGH `modSegmentLookup`, NOT `DepositIndex::lookupSegment`, AND THE TWO ARE
 // NOT INTERCHANGEABLE. They are independent interners with independently-assigned ids (`s_modSegments` vs
@@ -293,6 +301,7 @@ int64_t MMKernel::perScale(const CascadeDeposit& dep, const CvCascadeEvalCtx& ec
 	}
 	if (!dep.hasPer) return value;
 	if (dep.perTokenSeg >= 0 && dep.perTokenSeg == mmk_seg("SELF", s_segmentSelf)) return value;   // unresolved SELF
+	if (dep.perTokenSeg >= 0 && dep.perTokenSeg == mmk_seg("WORLD_SIZE_MULTIPLIER", s_segmentWorldSizeMultiplier)) return mmk_worldSizeScaled(value);
 	const CvCascScope eScope = (CvCascScope)dep.perScope;   // push-resolved: authored, else the deposit's own scope
 	int64_t iCount = 0;
 	if (dep.perAnyOf != NULL && dep.perAnyOfTypes != NULL)   // per.anyOf: the SUMMED count of every listed type (json §3.7)
@@ -326,6 +335,7 @@ int64_t MMKernel::perScale(const CvModEntry& entry, const CvCascadeEvalCtx& eval
 	}
 	if (!entry.hasPer) return value;
 	if (entry.perTypeId < 0 && entry.perType == "SELF") return value;   // unresolved SELF (json §3.1)
+	if (entry.perTypeId < 0 && entry.perType == "WORLD_SIZE_MULTIPLIER") return mmk_worldSizeScaled(value);
 	const CvCascScope eScope = (entry.perScope >= 0) ? (CvCascScope)entry.perScope : entry.scope;   // json §3.7 default
 	int64_t iCount = 0;
 	if (!entry.perAnyOf.empty() && !entry.perAnyOfTypes.empty())

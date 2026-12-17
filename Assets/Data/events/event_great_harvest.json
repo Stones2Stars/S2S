@@ -1,0 +1,47 @@
+{
+ "type": "EVENT_GREAT_HARVEST",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/appleseedevent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_FARM" ] },
+     {
+      "any": [
+       { "HAS_BONUS": "BONUS_WHEAT" },
+       { "HAS_BONUS": "BONUS_RICE" },
+       { "HAS_BONUS": "BONUS_CORN" },
+       { "HAS_BONUS": "BONUS_POTATOES" },
+       { "HAS_BONUS": "BONUS_BARLEY" },
+       { "HAS_BONUS": "BONUS_MELONS" },
+       { "HAS_BONUS": "BONUS_PUMPKIN" },
+       { "HAS_BONUS": "BONUS_SQUASH" }
+      ]
+     },
+     {
+      "any": [
+       { "type": "ROUTE_TRAIL", "scope": "plot" },
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" }
+      ]
+     }
+    ]
+   },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_TRIGGER_GREAT_HARVEST_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GREAT_HARVEST",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GREAT_HARVEST_1", "grant": { "food": { "city": { "flat": 200 } } } },
+     { "text": "TXT_KEY_EVENT_GREAT_HARVEST_2", "grant": { "gold": { "empire": { "flat": 25 } } } }
+    ]
+   }
+  }
+ ]
+}

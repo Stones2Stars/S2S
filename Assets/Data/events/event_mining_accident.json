@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_MINING_ACCIDENT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/MiningAccidentEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_BRONZE_WORKING", "VICINITY", { "improvement": [ "IMPROVEMENT_MINE" ] } ] },
+   "weight": 3,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_MINING_ACCIDENT_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_MINING_ACCIDENT_2" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_MINING_ACCIDENT_3" }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_MINING_ACCIDENT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_MINING_ACCIDENT_1", "grant": { "gold": { "empire": { "flat": -150 } } } },
+     {
+      "text": "TXT_KEY_EVENT_MINING_ACCIDENT_2",
+      "grant": { "gold": { "empire": { "flat": -75 } } },
+      "destroy": { "improvement": "IMPROVEMENT_MINE" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MINING_ACCIDENT_3",
+      "hurryAnger": { "city": { "duration": 30 } },
+      "destroy": { "improvement": "IMPROVEMENT_MINE" }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -244,10 +244,11 @@ private:
 	VictoryTypes m_eVictory;
 };
 
-class CvNetEventTriggered : public CvMessageData
+// Sets an event off for a player by hand (the debug page, WorldBuilder): the engine finds where it happens.
+class CvNetSetOffEvent : public CvMessageData
 {
 public:
-	CvNetEventTriggered(PlayerTypes ePlayer = NO_PLAYER, EventTypes eEvent = NO_EVENT, int iEventTriggeredId = -1);
+	CvNetSetOffEvent(PlayerTypes ePlayer = NO_PLAYER, EventTypes eEvent = NO_EVENT);
 	virtual void Debug(char* szAddendum);
 	virtual void Execute();
 	virtual void PutInBuffer(FDataStreamBase* pStream);
@@ -255,7 +256,21 @@ public:
 private:
 	PlayerTypes m_ePlayer;
 	EventTypes m_eEvent;
-	int m_iEventTriggeredId;
+};
+
+// A player's pick among a fired event's choices: the record the event left and the choice's INDEX in its list.
+class CvNetEventChoice : public CvMessageData
+{
+public:
+	CvNetEventChoice(PlayerTypes ePlayer = NO_PLAYER, int iRecord = -1, int iChoice = -1);
+	virtual void Debug(char* szAddendum);
+	virtual void Execute();
+	virtual void PutInBuffer(FDataStreamBase* pStream);
+	virtual void SetFromBuffer(FDataStreamBase* pStream);
+private:
+	PlayerTypes m_ePlayer;
+	int m_iRecord;
+	int m_iChoice;
 };
 
 class CvNetJoinGroup : public CvMessageData

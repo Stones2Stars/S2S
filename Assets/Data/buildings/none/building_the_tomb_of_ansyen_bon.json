@@ -70,6 +70,9 @@
  "sound": {
   "construct": "AS2D_BUILD_VOODOO"
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_THE_TOMB_OF_ANSYEN_BON",
   "civilopedia": "TXT_KEY_BUILDING_THE_TOMB_OF_ANSYEN_BON_PEDIA",

@@ -41,6 +41,7 @@ enum ClsDomain
 	CLSD_POLICY,        // empire `policies`
 	CLSD_CANTRADE,      // empire `canTrade` -- what may appear on the trade table (capabilities.md)
 	CLSD_CANWORKON,     // empire `canWorkOn` -- which coarse plot classes citizens may work (capabilities.md)
+	CLSD_CATEGORY,      // event `categories` -- the loops an event is a candidate of (json.md §8)
 	NUM_CLS_DOMAINS
 };
 

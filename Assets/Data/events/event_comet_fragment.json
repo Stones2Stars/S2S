@@ -1,0 +1,29 @@
+{
+ "type": "EVENT_COMET_FRAGMENT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/CometFragmentEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ROCKETRY",
+     "VICINITY",
+     { "feature": [ "FEATURE_FOREST" ] },
+     { "noneOf": [ { "type": "EVENT_COMET_FRAGMENT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_COMET_FRAGMENT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COMET_FRAGMENT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_COMET_FRAGMENT_1",
+      "research": { "empire": { "buildings": { "BUILDING_LABORATORY": { "flat": 5 } } } },
+      "destroy": { "feature": "FEATURE_FOREST" }
+     }
+    ]
+   }
+  }
+ ]
+}

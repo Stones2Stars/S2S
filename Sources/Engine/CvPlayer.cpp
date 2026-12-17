@@ -3,6 +3,7 @@
 
 #include "Tools/FProfiler.h"
 #include "Infos/CvClassificationIds.h"   // the generated SKILL_/TAG_/CAPABILITY_ id table
+#include "Infos/CvClassificationRegistry.h"   // keyId / keyOf -- the policies set on a player are saved by name
 
 #include "CvGameCoreDLL.h"
 #include "CvYieldInfo.h"                        // the base trade modifier identity
@@ -185,7 +186,6 @@ m_cachedBonusCount(NULL)
 	m_aiYieldRateModifier = new int[NUM_YIELD_TYPES];
 	m_aiExtraYieldThreshold = new int[NUM_YIELD_TYPES];
 	m_aiCommercePercent = new int[NUM_COMMERCE_TYPES];
-	m_aiCommerceRateModifierfromEvents = new int[NUM_COMMERCE_TYPES];
 	m_aiGoldPerTurnByPlayer = new int[MAX_PLAYERS];
 	m_aiEspionageSpendingWeightAgainstTeam = new int[MAX_TEAMS];
 
@@ -194,10 +194,9 @@ m_cachedBonusCount(NULL)
 
 	m_paiImprovementCount = NULL;
 	m_paiBuildingCount = NULL;
-	m_paiBuildingGroupCount = NULL;
-	m_paiBuildingGroupMaking = NULL;
 	m_paiHurryCount = NULL;
-	m_paiSpecialBuildingNotRequiredCount = NULL;
+	m_paiUnitCompletedCount = NULL;
+	m_paiBuildingGroupNotRequiredCount = NULL;
 	m_paiHasReligionCount = NULL;
 	m_paiHasCorporationCount = NULL;
 	m_paiSpecialistValidCount = NULL;
@@ -277,7 +276,6 @@ CvPlayer::~CvPlayer()
 	SAFE_DELETE_ARRAY(m_aiYieldRateModifier);
 	SAFE_DELETE_ARRAY(m_aiExtraYieldThreshold);
 	SAFE_DELETE_ARRAY(m_aiCommercePercent);
-	SAFE_DELETE_ARRAY(m_aiCommerceRateModifierfromEvents);
 	SAFE_DELETE_ARRAY(m_aiGoldPerTurnByPlayer);
 	SAFE_DELETE_ARRAY(m_aiEspionageSpendingWeightAgainstTeam);
 	SAFE_DELETE_ARRAY(m_abFeatAccomplished);
@@ -435,15 +433,8 @@ void CvPlayer::init(PlayerTypes eID)
 			updateLessYieldThreshold((YieldTypes)iI);
 		}
 
-		for (int iI = 0; iI < GC.getNumEventInfos(); iI++)
-		{
-			resetEventOccured((EventTypes)iI, false);
-		}
-
-		for (int iI = 0; iI < GC.getNumEventTriggerInfos(); iI++)
-		{
-			resetTriggerFired((EventTriggerTypes)iI);
-		}
+		m_eventOccurrences.clear();
+		m_quests.clear();
 	}
 
 	if (GC.getGame().isOption(GAMEOPTION_LEADER_DEVELOPING))
@@ -533,39 +524,8 @@ void CvPlayer::initInGame(PlayerTypes eID, bool bSetAlive)
 			updateLessYieldThreshold((YieldTypes)iI);
 		}
 
-		// Reset all triggers at first, set those whose events have fired in next block
-		for (int iI = 0; iI < GC.getNumEventTriggerInfos(); iI++)
-		{
-			resetTriggerFired((EventTriggerTypes)iI);
-		}
-
-		for (int iI = 0; iI < GC.getNumEventInfos(); iI++)
-		{
-			// Has global trigger fired already?
-			const EventTriggeredData* pEvent = NULL;
-			for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
-			{
-				if (iJ != getID())
-				{
-					pEvent = GET_PLAYER((PlayerTypes)iJ).getEventOccured((EventTypes)iI, true);
-					if (pEvent && pEvent->m_eTrigger > NO_EVENTTRIGGER)
-					{
-						const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(pEvent->m_eTrigger);
-						if (kTrigger.isGlobal())
-						{
-							setTriggerFired( *pEvent, false, false );
-							break;
-						}
-						else if (kTrigger.isTeam() && GET_PLAYER((PlayerTypes)iJ).getTeam() == getTeam())
-						{
-							setTriggerFired( *pEvent, false, false );
-							break;
-						}
-					}
-				}
-			}
-			resetEventOccured((EventTypes)iI, false);
-		}
+		m_eventOccurrences.clear();
+		m_quests.clear();
 	}
 	resetPlotAndCityData();
 	m_contractBroker.init(eID);
@@ -605,10 +565,9 @@ void CvPlayer::uninit()
 	PROFILE_EXTRA_FUNC();
 	SAFE_DELETE_ARRAY(m_paiImprovementCount);
 	SAFE_DELETE_ARRAY(m_paiBuildingCount);
-	SAFE_DELETE_ARRAY(m_paiBuildingGroupCount);
-	SAFE_DELETE_ARRAY(m_paiBuildingGroupMaking);
 	SAFE_DELETE_ARRAY(m_paiHurryCount);
-	SAFE_DELETE_ARRAY(m_paiSpecialBuildingNotRequiredCount);
+	SAFE_DELETE_ARRAY(m_paiUnitCompletedCount);
+	SAFE_DELETE_ARRAY(m_paiBuildingGroupNotRequiredCount);
 	SAFE_DELETE_ARRAY(m_paiHasReligionCount);
 	SAFE_DELETE_ARRAY(m_paiHasCorporationCount);
 	SAFE_DELETE_ARRAY(m_paiSpecialistValidCount);
@@ -633,13 +592,13 @@ void CvPlayer::uninit()
 	SAFE_DELETE_ARRAY2(m_ppiBuildingCommerceChange, GC.getNumBuildingInfos());
 
 
-	m_triggersFired.clear();
 	m_mapScoreHistory.clear();
 	m_bonusExport.clear();
 	m_bonusImport.clear();
 	m_bonusMintedPercent.clear();
 	m_unitCount.clear();
 	m_unitCountSM.clear();
+	m_unitCombatCount.clear();
 	m_unitMaking.clear();
 	m_greatGeneralPointsType.clear();
 	m_goldenAgeOnBirthOfGreatPersonCount.clear();
@@ -1025,6 +984,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	// The policy dictionary, bound and ZEROED: a delta store is correct only from a known zero.
 	m_policies.bind(this);
 	m_policies.clear();
+	m_setPolicies.clear();
 	// The ability union, bound and ZEROED for the same reason -- a delta store fed by the grantor facts.
 	m_capabilities.bind(this);
 	m_capabilities.clear();
@@ -1053,10 +1013,9 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_iGold = 0;
 	m_iGoldPerTurn = 0;
 	m_iAdvancedStartPoints = -1;
-	m_iGoldenAgeTurns = 0;
+	m_statuses.clear();
 	m_iNumUnitGoldenAges = 0;
 	m_iStrikeTurns = 0;
-	m_iAnarchyTurns = 0;
 	m_iMaxAnarchyTurns = 0;
 	m_iMinAnarchyTurns = 0;
 	m_iGreatPeopleCreated = 0;
@@ -1086,8 +1045,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	m_iExtraHappiness = 0;
 	m_iExtraHappinessUnattributed = 0;
 	m_iWarWearinessPercentAnger = 0;
-	m_iRevolutionTimer = 0;
-	m_iConversionTimer = 0;
 	m_iStateReligionUnitProductionModifier = 0;
 	m_iStateReligionBuildingProductionModifier = 0;
 	m_iCapitalCityID = FFreeList::INVALID_INDEX;
@@ -1209,7 +1166,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 	for (iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 	{
 		m_aiCommercePercent[iI] = 0;
-		m_aiCommerceRateModifierfromEvents[iI] = 0;
 	}
 
 	for (iI = 0; iI < MAX_PLAYERS; iI++)
@@ -1276,16 +1232,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		// The empire-level OPERATE verdicts empty with the count they gate (derived, never serialized).
 		m_abEmpireBuildingActive.assign(GC.getNumBuildingInfos(), false);
 
-		FAssertMsg(m_paiBuildingGroupCount==NULL, "about to leak memory, CvPlayer::m_paiBuildingGroupCount");
-		m_paiBuildingGroupCount = new int [GC.getNumSpecialBuildingInfos()];
-		FAssertMsg(m_paiBuildingGroupMaking==NULL, "about to leak memory, CvPlayer::m_paiBuildingGroupMaking");
-		m_paiBuildingGroupMaking = new int [GC.getNumSpecialBuildingInfos()];
-		for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
-		{
-			m_paiBuildingGroupCount[iI] = 0;
-			m_paiBuildingGroupMaking[iI] = 0;
-		}
-
 		FAssertMsg(m_paiHurryCount==NULL, "about to leak memory, CvPlayer::m_paiHurryCount");
 		m_paiHurryCount = new int [GC.getNumHurryInfos()];
 		for (iI = 0; iI < GC.getNumHurryInfos(); iI++)
@@ -1293,11 +1239,14 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 			m_paiHurryCount[iI] = 0;
 		}
 
-		FAssertMsg(m_paiSpecialBuildingNotRequiredCount==NULL, "about to leak memory, CvPlayer::m_paiSpecialBuildingNotRequiredCount");
-		m_paiSpecialBuildingNotRequiredCount = new int [GC.getNumSpecialBuildingInfos()];
-		for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+		FAssertMsg(m_paiUnitCompletedCount==NULL, "about to leak memory, CvPlayer::m_paiUnitCompletedCount");
+		m_paiUnitCompletedCount = new int [GC.getNumUnitInfos()]();
+
+		FAssertMsg(m_paiBuildingGroupNotRequiredCount==NULL, "about to leak memory, CvPlayer::m_paiBuildingGroupNotRequiredCount");
+		m_paiBuildingGroupNotRequiredCount = new int [GC.getNumBuildingGroupInfos()];
+		for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 		{
-			m_paiSpecialBuildingNotRequiredCount[iI] = 0;
+			m_paiBuildingGroupNotRequiredCount[iI] = 0;
 		}
 
 		FAssertMsg(m_paeCivics==NULL, "about to leak memory, CvPlayer::m_paeCivics");
@@ -1435,12 +1384,10 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		m_aiModderOptions[MODDEROPTION_BASE_WEIGHT_HAMMER] = 8;
 		m_aiModderOptions[MODDEROPTION_BASE_WEIGHT_COMMERCE] = 6;
 		m_aiModderOptions[MODDEROPTION_UPDATE_UNIT_NAME_ON_UPGRADE] = 1;
-		m_mapEventsOccured.clear();
-		m_mapEventCountdown.clear();
-		m_aFreeUnitCombatPromotions.clear();
-		m_aFreeUnitPromotions.clear();
+		m_eventOccurrences.clear();
+		m_quests.clear();
+		m_attitudeRecords.clear();
 		m_aVote.clear();
-		m_triggersFired.clear();
 	}
 	for (int i = 0; i < NUM_MAPS; i++)
 	{
@@ -1541,18 +1488,8 @@ void CvPlayer::resetCivTypeEffects()
 			setCivics((CivicOptionTypes)iI, GC.getCivilizationInfo(getCivilizationType()).getInitialCivic((CivicOptionTypes)iI));
 		}
 
-		for (int iI = 0; iI < GC.getNumEventInfos(); iI++)
-		{
-			resetEventOccured((EventTypes)iI, false);
-		}
-
-		for (int iI = 0; iI < GC.getNumEventTriggerInfos(); iI++)
-		{
-			if( (!GC.getEventTriggerInfo((EventTriggerTypes)iI).isGlobal()) && (!GC.getEventTriggerInfo((EventTriggerTypes)iI).isTeam() || GET_TEAM(getTeam()).getNumMembers() == 1) )
-			{
-				resetTriggerFired((EventTriggerTypes)iI);
-			}
-		}
+		m_eventOccurrences.clear();
+		m_quests.clear();
 	}
 }
 
@@ -2069,6 +2006,30 @@ UnitTypes CvPlayer::getBestUnitType(UnitAITypes eUnitAI) const
 	return eBestUnit;
 }
 
+UnitTypes CvPlayer::getBestUnitTypeDescribedBy(const CvCondition* pTags) const
+{
+	UnitTypes eBestUnit = NO_UNIT;
+	int iBestValue = 0;
+	std::vector<int> vecTrainable;
+	getTrainableAnywhere(vecTrainable);
+	for (std::vector<int>::const_iterator it = vecTrainable.begin(), itEnd = vecTrainable.end(); it != itEnd; ++it)
+	{
+		const CvUnitInfo& kUnit = GC.getUnitInfo((UnitTypes)*it);
+		if (!cascadeTypeHolds(pTags, *kUnit.getTags(), kUnit.getDomain()))
+		{
+			continue;
+		}
+		// valued as the unit it will be: in its own default role
+		const int iValue = AI_unitValue((UnitTypes)*it, (UnitAITypes)kUnit.getDefaultUnitAI(), NULL);
+		if (iValue > iBestValue)
+		{
+			eBestUnit = (UnitTypes)*it;
+			iBestValue = iValue;
+		}
+	}
+	return eBestUnit;
+}
+
 int CvPlayer::getBestUnitTypeCargoVolume(UnitAITypes eUnitAI) const
 {
 	UnitTypes eBestUnitType = getBestUnitType(eUnitAI);
@@ -2372,8 +2333,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 	CvPlot* pCityPlot = pOldCity->plot();
 	CvCity* pNewCity = NULL;
 
-	const int iOldCityId = pOldCity->getID();
-
 	algo::for_each(pCityPlot->units_safe()
 		| filtered(bind(CvUnit::getTeam, _1) != getTeam() && bind(CvUnit::getDomainType, _1) == DOMAIN_IMMOBILE)
 		, bind(CvUnit::kill, _1, false, eNewOwner, true)
@@ -2567,7 +2526,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		const int iHurryAngerTimer = pOldCity->getHurryAngerTimer();
 		const int iConscriptAngerTimer = pOldCity->getConscriptAngerTimer();
 		const int iDefyResolutionAngerTimer = pOldCity->getDefyResolutionAngerTimer();
-		const int iOccupationTimer = pOldCity->getOccupationTimer();
+		const int iOccupationTimer = pOldCity->getStatus(CITYSTATUS_UNREST);
 
 		std::string scriptData = pOldCity->getScriptData();
 		const int iRevIdx = pOldCity->getRevolutionIndex();
@@ -2759,7 +2718,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 
 			if (!bRecapture)
 			{
-				pNewCity->changeOccupationTimer(iOccupationTimer);
+				pNewCity->changeStatus(CITYSTATUS_UNREST, iOccupationTimer);
 			}
 		}
 
@@ -2782,7 +2741,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 
 				iOccupationTime /= 100000; // 100*1000
 
-				pNewCity->changeOccupationTimer(iOccupationTime);
+				pNewCity->changeStatus(CITYSTATUS_UNREST, iOccupationTime);
 			}
 			GC.getMap().verifyUnitValidPlot();
 
@@ -2896,16 +2855,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 			}
 		}
 		else AI_conquerCity(eOldOwner, pNewCity, bConquest, bTrade); // could delete the pNewCity pointer...
-	}
-
-	// Forcing events that deal with the old city not to expire just because we conquered that city
-	for (CvEventMap::iterator it = m_mapEventsOccured.begin(); it != m_mapEventsOccured.end(); ++it)
-	{
-		EventTriggeredData &triggerData = it->second;
-		if((triggerData.m_eOtherPlayer == eOldOwner) && (triggerData.m_iOtherPlayerCityId == iOldCityId))
-		{
-			triggerData.m_iOtherPlayerCityId = -1;
-		}
 	}
 }
 
@@ -3774,8 +3723,9 @@ void CvPlayer::doTurn()
 	PROFILE_FUNC();
 	PERF_SCOPE("CvPlayer::doTurn", getID());
 
-	// Only decrement the GA counter at the end of this function if GA started before this point, i.e last turn.
-	const bool bWasGoldenAgeLastTurn = getGoldenAgeTurns() > 0; 
+	emitTurnStep(SEVT_EMPIRE_TURN_STARTED, GC.getGame().getGameTurn(), getID());
+
+	tickAttitudeRecords();
 
 #ifdef VALIDATION_FOR_PLOT_GROUPS
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
@@ -3863,16 +3813,6 @@ void CvPlayer::doTurn()
 
 	{ PERF_SCOPE("doTurn.AI_doTurnPre", getID()); AI_doTurnPre(); }
 
-	if (getRevolutionTimer() > 0)
-	{
-		changeRevolutionTimer(-1);
-	}
-
-	if (getConversionTimer() > 0)
-	{
-		changeConversionTimer(-1);
-	}
-
 	setConscriptCount(0);
 
 	resetUpgradeRoundCount();
@@ -3906,27 +3846,14 @@ void CvPlayer::doTurn()
 		PROFILE("CvPlayer::doTurn.DoCityTurn");
 		PERF_SCOPE("doTurn.cities", getID());
 
+		emitTurnStep(SEVT_CITIES_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 		algo::for_each(cities_safe(), CvCity::fn::doTurn());
+		emitTurnStep(SEVT_CITIES_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 	}
 
 	if (GC.isDCM_ACTIVE_DEFENSE())
 	{
 		algo::for_each(units(), CvUnit::fn::doActiveDefense());
-	}
-
-	if (getGoldenAgeTurns() > 0)
-	{
-		FAssert(getAnarchyTurns() < 1);
-
-		if (bWasGoldenAgeLastTurn)
-		{
-			changeGoldenAgeTurns(-1);
-		}
-	}
-	else if (getAnarchyTurns() > 0)
-	{
-		m_iNumAnarchyTurns++; // Increment stat counter for turns we have spent in anarchy
-		changeAnarchyTurns(-1);
 	}
 
 	verifyCivics();
@@ -3937,8 +3864,6 @@ void CvPlayer::doTurn()
 
 	if (!isNPC())
 	{
-		doEvents();
-
 #ifdef ENABLE_FOGWAR_DECAY
 		//Calvitix, Modmod FOGWAR PlotDecay
 		if (isHumanPlayer() || GC.getGame().getAIAutoPlay(getID()) > 0 || gDLL->GetAutorun())
@@ -3969,6 +3894,8 @@ void CvPlayer::doTurn()
 		GC.getGame().updateColoredPlots();
 	}
 	CvEventReporter::getInstance().endPlayerTurn( GC.getGame().getGameTurn(),  getID());
+
+	emitTurnStep(SEVT_EMPIRE_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 }
 
 void CvPlayer::doMultiMapTurn()
@@ -4004,7 +3931,9 @@ void CvPlayer::doMultiMapTurn()
 	{
 		PROFILE("CvPlayer::doTurn.DoCityTurn");
 
+		emitTurnStep(SEVT_CITIES_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 		algo::for_each(cities_safe(), CvCity::fn::doTurn());
+		emitTurnStep(SEVT_CITIES_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 	}
 
 	if (GC.isDCM_ACTIVE_DEFENSE())
@@ -4044,6 +3973,8 @@ void CvPlayer::doTurnUnits()
 {
 	PROFILE_FUNC();
 	PERF_SCOPE("CvPlayer::doTurnUnits", getID());
+
+	emitTurnStep(SEVT_UNITS_TURN_STARTED, GC.getGame().getGameTurn(), getID());
 
 	AI_doTurnUnitsPre();
 
@@ -4130,6 +4061,8 @@ void CvPlayer::doTurnUnits()
 	gDLL->getInterfaceIFace()->setDirty(UnitInfo_DIRTY_BIT, true);
 
 	AI_doTurnUnitsPost();
+
+	emitTurnStep(SEVT_UNITS_TURN_ENDED, GC.getGame().getGameTurn(), getID());
 }
 
 
@@ -4137,7 +4070,7 @@ void CvPlayer::verifyCivics()
 {
 	PROFILE_FUNC();
 
-	if (!isAnarchy())
+	if (!hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 		{
@@ -6832,8 +6765,8 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding) const
 	int iMultiplier = 0;
 	// Resolved ONCE per call (see the UnitTypes overload above).
 	const int iBuildingsSegment = InfoValuation::keyedTargetSegment("buildings");
-	const int iSpecialBuildingsSegment = InfoValuation::keyedTargetSegment("specialBuildings");
-	const SpecialBuildingTypes eSpecialBuilding = (SpecialBuildingTypes)GC.getBuildingInfo(eBuilding).getSpecialBuildingType();
+	const int iBuildingGroupsSegment = InfoValuation::keyedTargetSegment("buildingGroups");
+	const std::vector<int>& buildingGroups = GC.getBuildingInfo(eBuilding).getGroups();
 
 	for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 	{
@@ -6842,15 +6775,15 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding) const
 		{
 			const CvTraitInfo& kTrait = GC.getTraitInfo(eTrait);
 
-			// `buildRate.<scope>.buildings.{BUILDING_X}` + the SpecialBuilding group key beside it.
+			// `buildRate.<scope>.buildings.{BUILDING_X}` + the building group key beside it.
 			iMultiplier += InfoValuation::keyedTarget(
 				kTrait.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingsSegment, (int)eBuilding);
 
-			if (eSpecialBuilding != NO_SPECIALBUILDING)
+			for (size_t iGroupIndex = 0; iGroupIndex < buildingGroups.size(); ++iGroupIndex)
 			{
 				iMultiplier += InfoValuation::keyedTarget(
-					kTrait.getModifiers(), MODFAM_BUILD_RATE, -1, iSpecialBuildingsSegment,
-					(int)eSpecialBuilding);
+					kTrait.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingGroupsSegment,
+					buildingGroups[iGroupIndex]);
 			}
 		}
 	}
@@ -6866,11 +6799,11 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding) const
 				kCivic.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingsSegment, (int)eBuilding,
 				(int)CASC_SCOPE_EMPIRE);
 
-			if (eSpecialBuilding != NO_SPECIALBUILDING)
+			for (size_t iGroupIndex = 0; iGroupIndex < buildingGroups.size(); ++iGroupIndex)
 			{
 				iMultiplier += InfoValuation::keyedTarget(
-					kCivic.getModifiers(), MODFAM_BUILD_RATE, -1, iSpecialBuildingsSegment,
-					(int)eSpecialBuilding, (int)CASC_SCOPE_EMPIRE);
+					kCivic.getModifiers(), MODFAM_BUILD_RATE, -1, iBuildingGroupsSegment,
+					buildingGroups[iGroupIndex], (int)CASC_SCOPE_EMPIRE);
 			}
 		}
 	}
@@ -7394,7 +7327,7 @@ int CvPlayer::calculateUnitSupply() const
 
 int CvPlayer::calculateUnitSupply(int& iPaidUnits, int& iBaseSupplyCost, int& iDifficultyCost) const
 {
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		iPaidUnits = 0;
 		iBaseSupplyCost = 0;
@@ -7440,7 +7373,7 @@ int CvPlayer::calculateUnitSupply(int& iPaidUnits, int& iBaseSupplyCost, int& iD
 
 int64_t CvPlayer::calculatePreInflatedCosts(CvCityBreakdown* pBreakdown) const
 {
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return 0;
 	}
@@ -7511,7 +7444,7 @@ int CvPlayer::getInflationMod10000() const
 int64_t CvPlayer::getInflationCost() const
 {
 	const int64_t iPreInflatedCost = calculatePreInflatedCosts();
-	return isAnarchy() ? 0 : iPreInflatedCost * getInflationMod10000() / 10000 - iPreInflatedCost;
+	return hasStatus(PLAYERSTATUS_ANARCHY) ? 0 : iPreInflatedCost * getInflationMod10000() / 10000 - iPreInflatedCost;
 }
 
 int CvPlayer::getInflationPercent() const
@@ -7521,7 +7454,7 @@ int CvPlayer::getInflationPercent() const
 
 int64_t CvPlayer::getFinalExpense(CvCityBreakdown* pBreakdown) const
 {
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return 0;
 	}
@@ -7574,7 +7507,7 @@ short CvPlayer::getProfitMargin(int64_t &iNetExpenses, int iExtraExpense, int iE
 {
 	PROFILE_FUNC();
 
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		return 100;
 	}
@@ -8007,12 +7940,12 @@ bool CvPlayer::canDoCivics(CivicTypes eCivic) const
 bool CvPlayer::canRevolution(CivicTypes* paeNewCivics) const
 {
 	PROFILE_EXTRA_FUNC();
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		return false;
 	}
 
-	if (getRevolutionTimer() > 0)
+	if (getStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN) > 0)
 	{
 		return false;
 	}
@@ -8090,7 +8023,7 @@ void CvPlayer::revolution(CivicTypes* paeNewCivics, bool bForce)
 
 	NoteCivicsSwitched(iCivicChanges);
 
-	setRevolutionTimer(std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100) + iAnarchyLength);
+	setStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN, std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100) + iAnarchyLength);
 
 	if (getID() == GC.getGame().getActivePlayer())
 	{
@@ -8126,12 +8059,12 @@ bool CvPlayer::canConvert(ReligionTypes eReligion) const
 		return false;
 	}
 
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return false;
 	}
 
-	if (getConversionTimer() > 0)
+	if (getStatus(PLAYERSTATUS_CONVERSION_COOLDOWN) > 0)
 	{
 		return false;
 	}
@@ -8174,7 +8107,7 @@ void CvPlayer::convert(ReligionTypes eReligion)
 	//TB set religion - this will work even after Ideas project is implemented which will add the religion unitcombat to the unit trained in a city that has a primary faith.  If a Religion defining unitcombat is on the unit, giving the unit the state religion will be overridden.  (The discord between state religion and unit religion may also be programmed to later impact the unit morale when morale is implemented)
 	algo::for_each(units(), CvUnit::fn::defineReligion());
 
-	setConversionTimer(std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100) + iAnarchyLength);
+	setStatus(PLAYERSTATUS_CONVERSION_COOLDOWN, std::max(1, ((100 + anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100) + iAnarchyLength);
 }
 
 
@@ -8416,7 +8349,7 @@ void CvPlayer::foundCorporation(CorporationTypes eCorporation)
 int CvPlayer::getCivicAnarchyLength(CivicTypes* paeNewCivics) const
 {
 	PROFILE_EXTRA_FUNC();
-	if (isGoldenAge())
+	if (hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
 		return 0;
 	}
@@ -8483,7 +8416,7 @@ int CvPlayer::getCivicAnarchyLength(CivicTypes* paeNewCivics) const
 
 int CvPlayer::getReligionAnarchyLength() const
 {
-	if (isGoldenAge())
+	if (hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 	{
 		return 0;
 	}
@@ -8857,15 +8790,75 @@ void CvPlayer::changeAdvancedStartPoints(int iChange)
 }
 
 
-int CvPlayer::getGoldenAgeTurns() const
+int CvPlayer::getStatus(PlayerStatus eStatus) const
 {
-	return m_iGoldenAgeTurns;
+	FASSERT_BOUNDS(0, NUM_PLAYER_STATUSES, eStatus);
+	return m_statuses.turns(eStatus);
 }
 
-
-bool CvPlayer::isGoldenAge() const
+bool CvPlayer::hasStatus(PlayerStatus eStatus) const
 {
-	return m_iGoldenAgeTurns > 0;
+	return getStatus(eStatus) > 0;
+}
+
+void CvPlayer::setStatus(PlayerStatus eStatus, int iTurns)
+{
+	FASSERT_BOUNDS(0, NUM_PLAYER_STATUSES, eStatus);
+	if (getStatus(eStatus) == std::max(0, iTurns))
+	{
+		return;
+	}
+	std::vector<CvStatusCrossing> crossings;
+	m_statuses.set(eStatus, iTurns, crossings);
+	// the cooldowns' "wait N more turns" reads the count itself, so every change repaints it
+	if (getID() == GC.getGame().getActivePlayer())
+	{
+		gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
+	}
+	for (size_t i = 0; i < crossings.size(); ++i)
+	{
+		const CvStatusCrossing& kCrossing = crossings[i];
+		if (kCrossing.bAdded)
+		{
+			emitEmpireStatusAdded(getID(), kCrossing.iStatus, kCrossing.iSize, kCrossing.iTurns);
+		}
+		else
+		{
+			emitEmpireStatusRemoved(getID(), kCrossing.iStatus, kCrossing.iSize, 0);
+		}
+	}
+}
+
+void CvPlayer::changeStatus(PlayerStatus eStatus, int iChange)
+{
+	setStatus(eStatus, getStatus(eStatus) + iChange);
+}
+
+void CvPlayer::doStatusTurn(PlayerStatusTick eStep, const bool (&abHeldAtStepStart)[NUM_PLAYER_STATUSES])
+{
+	for (int iStatus = 0; iStatus < NUM_PLAYER_STATUSES; ++iStatus)
+	{
+		const PlayerStatus eStatus = (PlayerStatus)iStatus;
+		if (PLAYER_STATUS_TICKS[iStatus] != eStep || !hasStatus(eStatus)
+		|| (PLAYER_STATUS_ONLY_IF_HELD_AT_STEP_START[iStatus] && !abHeldAtStepStart[iStatus]))
+		{
+			continue;
+		}
+		// through each status's own changer, so its end runs the effects its start ran
+		switch (eStatus)
+		{
+		case PLAYERSTATUS_GOLDEN_AGE:
+			changeGoldenAgeTurns(-1);
+			break;
+		case PLAYERSTATUS_ANARCHY:
+			m_iNumAnarchyTurns++;   // the statistic of turns spent in anarchy
+			changeAnarchyTurns(-1);
+			break;
+		default:
+			changeStatus(eStatus, -1);
+			break;
+		}
+	}
 }
 
 // ══════════════════════ THE INTERNAL SLOT SETTERS (#430) ══════════════════════
@@ -8910,55 +8903,6 @@ void CvPlayer::setLastStateReligionInternal(ReligionTypes eNewReligion)
 	}
 }
 
-// The turn counter ticks down every turn, so only the on<->off FLIP is a fact -- the IS_GOLDEN_AGE-conditioned
-// deposits ride it, and a non-flip must not announce.
-void CvPlayer::changeGoldenAgeTurnsInternal(int iChange)
-{
-	if (iChange == 0)
-	{
-		return;
-	}
-	const bool bWasGoldenAge = m_iGoldenAgeTurns > 0;
-	m_iGoldenAgeTurns += iChange;
-	FASSERT_NOT_NEGATIVE(m_iGoldenAgeTurns);
-	if (bWasGoldenAge == isGoldenAge())
-	{
-		return;
-	}
-	if (isGoldenAge())
-	{
-		emitEmpireGoldenAgeAdded(getID());
-	}
-	else
-	{
-		emitEmpireGoldenAgeRemoved(getID());
-	}
-}
-
-// The IS_ANARCHY verdict crossing, same shape: the counter ticks, only the crossing is the fact.
-void CvPlayer::changeAnarchyTurnsInternal(int iChange)
-{
-	if (iChange == 0)
-	{
-		return;
-	}
-	const bool bOldAnarchy = isAnarchy();
-	m_iAnarchyTurns += iChange;
-	FASSERT_NOT_NEGATIVE(getAnarchyTurns());
-	if (bOldAnarchy == isAnarchy())
-	{
-		return;
-	}
-	if (isAnarchy())
-	{
-		emitEmpireAnarchyAdded(getID());
-	}
-	else
-	{
-		emitEmpireAnarchyRemoved(getID());
-	}
-}
-
 // The slider is synced player state every city's realized per-commerce rate is built on (modifier.md par.2a).
 // ⚠ It does NOT rebalance -- that is the public setter's effect, and it lands each channel it moves back
 // through HERE, so every moved channel announces its own fact from one body.
@@ -8986,16 +8930,16 @@ void CvPlayer::changeGoldenAgeTurns(int iChange)
 	PROFILE_EXTRA_FUNC();
 	if (iChange != 0)
 	{
-		const bool bWasGoldenAge = m_iGoldenAgeTurns > 0;
+		const bool bWasGoldenAge = hasStatus(PLAYERSTATUS_GOLDEN_AGE);
 
-		// The commit and the flip fact; then this setter's own EFFECTS below.
-		changeGoldenAgeTurnsInternal(iChange);
+		// The commit and the crossing fact; then this setter's own EFFECTS below.
+		changeStatus(PLAYERSTATUS_GOLDEN_AGE, iChange);
 
-		if (bWasGoldenAge != isGoldenAge())
+		if (bWasGoldenAge != hasStatus(PLAYERSTATUS_GOLDEN_AGE))
 		{
 			if (!bWasGoldenAge)
 			{
-				changeAnarchyTurns(-getAnarchyTurns());
+				changeAnarchyTurns(-getStatus(PLAYERSTATUS_ANARCHY));
 				((CvPlayerAI*)this)->AI_startGoldenAge();
 			}
 
@@ -9078,35 +9022,28 @@ void CvPlayer::changeStrikeTurns(int iChange)
 }
 
 
-int CvPlayer::getAnarchyTurns() const
-{
-	return m_iAnarchyTurns;
-}
-
-
-bool CvPlayer::isAnarchy() const
-{
-	return (getAnarchyTurns() > 0);
-}
-
-
 void CvPlayer::changeAnarchyTurns(int iChange, bool bHideMessages)
 {
+	// a golden age and anarchy never coexist (state.md): a golden age starting ends anarchy, and none lands during one
+	if (iChange > 0 && hasStatus(PLAYERSTATUS_GOLDEN_AGE))
+	{
+		return;
+	}
 	if (iChange != 0)
 	{
-		const bool bOldAnarchy = isAnarchy();
+		const bool bOldAnarchy = hasStatus(PLAYERSTATUS_ANARCHY);
 
 		// The commit and the crossing fact; then this setter's own EFFECTS below.
-		changeAnarchyTurnsInternal(iChange);
+		changeStatus(PLAYERSTATUS_ANARCHY, iChange);
 
-		if (bOldAnarchy != isAnarchy())
+		if (bOldAnarchy != hasStatus(PLAYERSTATUS_ANARCHY))
 		{
 			updateTradeRoutes();
 			updateCorporation();
 
 			AI_makeAssignWorkDirty();
 
-			if (isAnarchy() && !bHideMessages)
+			if (hasStatus(PLAYERSTATUS_ANARCHY) && !bHideMessages)
 			{
 				AddDLLMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MISC_REVOLUTION_HAS_BEGUN").GetCString(), "AS2D_REVOLTSTART", MESSAGE_TYPE_MAJOR_EVENT, NULL, (ColorTypes)GC.getInfoTypeForString("COLOR_WARNING_TEXT"));
 			}
@@ -9506,6 +9443,16 @@ int CvPlayer::getFreeUnitUpkeepMilitary() const
 		InfoValuation::realizedAtEmpire(*this,
 			CascadeChannelRegistry::channelLookup(MODFAM_UPKEEP, (int)UPKEEP_FREE_MILITARY, -1)));
 	return static_cast<int>(iFloored / 100);
+}
+
+void CvPlayer::changeFreeUnitUpkeepCivilianEvents(int iChange)
+{
+	m_iFreeUnitUpkeepCivilianEvents += iChange;
+}
+
+void CvPlayer::changeInflationModifier(int iChange)
+{
+	m_iInflationModifier += iChange;
 }
 
 // PERCENT kinds -- an additive stack, never x100 scaled (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)).
@@ -10047,59 +9994,6 @@ int CvPlayer::getTradeRoutes() const
 
 
 
-
-int CvPlayer::getRevolutionTimer() const
-{
-	return m_iRevolutionTimer;
-}
-
-
-void CvPlayer::setRevolutionTimer(int iNewValue)
-{
-	if (getRevolutionTimer() != iNewValue)
-	{
-		m_iRevolutionTimer = iNewValue;
-		FASSERT_NOT_NEGATIVE(getRevolutionTimer());
-
-		if (getID() == GC.getGame().getActivePlayer())
-		{
-			gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
-		}
-	}
-}
-
-
-void CvPlayer::changeRevolutionTimer(int iChange)
-{
-	setRevolutionTimer(getRevolutionTimer() + iChange);
-}
-
-
-int CvPlayer::getConversionTimer() const
-{
-	return m_iConversionTimer;
-}
-
-
-void CvPlayer::setConversionTimer(int iNewValue)
-{
-	if (getConversionTimer() != iNewValue)
-	{
-		m_iConversionTimer = iNewValue;
-		FASSERT_NOT_NEGATIVE(getConversionTimer());
-
-		if (getID() == GC.getGame().getActivePlayer())
-		{
-			gDLL->getInterfaceIFace()->setDirty(MiscButtons_DIRTY_BIT, true);
-		}
-	}
-}
-
-
-void CvPlayer::changeConversionTimer(int iChange)
-{
-	setConversionTimer(getConversionTimer() + iChange);
-}
 
 
 bool CvPlayer::isStateReligion() const
@@ -11997,19 +11891,6 @@ void CvPlayer::changeCommerceRate(CommerceTypes eIndex, int iChange)
 }
 
 
-void CvPlayer::changeCommerceRateModifierfromEvents(CommerceTypes eIndex, int iChange)
-{
-	FASSERT_BOUNDS(0, NUM_COMMERCE_TYPES, eIndex);
-
-	if (iChange != 0)
-	{
-		//Totals into Events to split for display
-		m_aiCommerceRateModifierfromEvents[eIndex] = std::min(m_aiCommerceRateModifierfromEvents[eIndex] + iChange, MAX_COMMERCE_RATE_MODIFIER_VALUE);
-	}
-}
-
-
-
 //	The empire-wide state-religion building commerce. Its accumulator is CUT: the value is an ordinary
 //	cascade deposit (a building's `stateReligionCommerce` rolling down the scope chain), so the push that
 //	maintained this is gone with its feeders. The read answers 0 rather than a legacy-correct number, so
@@ -12315,10 +12196,56 @@ bool CvPlayer::isUnitMaxedOut(const UnitTypes eIndex, const int iExtra) const
 
 
 
+// A unit type's primary combat class and every sub class, each once.
+static void pl_changeCombatClasses(CvPlayer& kPlayer, const UnitTypes eUnit, const int iChange)
+{
+	const CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
+	const int iPrimary = kUnitInfo.getCombatClass();
+	if (iPrimary >= 0)
+	{
+		kPlayer.changeUnitCombatCount((UnitCombatTypes)iPrimary, iChange);
+	}
+	const std::vector<int>& subClasses = kUnitInfo.getCombatClasses();
+	for (size_t iSub = 0; iSub < subClasses.size(); ++iSub)
+	{
+		if (subClasses[iSub] >= 0 && subClasses[iSub] != iPrimary)
+		{
+			kPlayer.changeUnitCombatCount((UnitCombatTypes)subClasses[iSub], iChange);
+		}
+	}
+}
+
+void CvPlayer::changeUnitCombatCount(const UnitCombatTypes eUnitCombat, const int iChange)
+{
+	std::map<short, uint32_t>::iterator itr = m_unitCombatCount.find((short)eUnitCombat);
+	if (itr == m_unitCombatCount.end())
+	{
+		if (iChange > 0)
+		{
+			m_unitCombatCount.insert(std::make_pair((short)eUnitCombat, (uint32_t)iChange));
+		}
+	}
+	else if (iChange < 0 && (int)itr->second <= -iChange)
+	{
+		m_unitCombatCount.erase(itr);
+	}
+	else
+	{
+		itr->second += iChange;
+	}
+}
+
+int CvPlayer::getUnitCombatCount(const UnitCombatTypes eUnitCombat) const
+{
+	std::map<short, uint32_t>::const_iterator itr = m_unitCombatCount.find((short)eUnitCombat);
+	return itr != m_unitCombatCount.end() ? (int)itr->second : 0;
+}
+
 void CvPlayer::changeUnitCount(const UnitTypes eUnit, const int iChange)
 {
 	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
 	FAssertMsg(iChange != 0, "This is not a change!");
+	pl_changeCombatClasses(*this, eUnit, iChange);
 
 	std::map<short, uint32_t>::const_iterator itr = m_unitCount.find((short)eUnit);
 
@@ -12349,6 +12276,18 @@ void CvPlayer::changeUnitCount(const UnitTypes eUnit, const int iChange)
 	{
 		emitEmpireUnitCountRemoved((int)getID(), (int)eUnit, -iChange);
 	}
+}
+
+int CvPlayer::getUnitCompletedCount(const UnitTypes eUnit) const
+{
+	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
+	return m_paiUnitCompletedCount[eUnit];
+}
+
+void CvPlayer::incrementUnitCompletedCount(const UnitTypes eUnit)
+{
+	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
+	++m_paiUnitCompletedCount[eUnit];
 }
 
 int CvPlayer::getUnitCount(const UnitTypes eUnit) const
@@ -12658,25 +12597,6 @@ int CvPlayer::getBuildingCountPlusMaking(BuildingTypes eIndex) const
 }
 
 
-void CvPlayer::changeBuildingGroupCount(SpecialBuildingTypes eIndex, int iChange)
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	m_paiBuildingGroupCount[eIndex] += iChange;
-	FASSERT_NOT_NEGATIVE(getBuildingGroupCount(eIndex));
-
-	invalidateBuildingLists();
-}
-
-int CvPlayer::getBuildingGroupCount(SpecialBuildingTypes eIndex) const
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-
-	if (m_paiBuildingGroupCount[eIndex] < 0)
-		return 0;
-
-	return m_paiBuildingGroupCount[eIndex];
-}
-
 bool CvPlayer::isBuildingMaxedOut(BuildingTypes eIndex, int iExtra) const
 {
 	PROFILE_FUNC();
@@ -12698,30 +12618,6 @@ bool CvPlayer::isBuildingMaxedOut(BuildingTypes eIndex, int iExtra) const
 	);
 
 	return ((getBuildingCount(eIndex) + iExtra) >= (GC.getBuildingInfo(eIndex).getAllowed()->cap(ALLOWEDCAP_EMPIRE) + GC.getBuildingInfo(eIndex).getMaxPlayerInstancesExtra()));
-}
-
-void CvPlayer::changeBuildingGroupMaking(SpecialBuildingTypes eIndex, int iChange)
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-
-	if (iChange != 0)
-	{
-		m_paiBuildingGroupMaking[eIndex] += iChange;
-		FASSERT_NOT_NEGATIVE(getBuildingGroupMaking(eIndex));
-
-		if (getID() == GC.getGame().getActivePlayer())
-		{
-			gDLL->getInterfaceIFace()->setDirty(Help_DIRTY_BIT, true);
-		}
-
-		invalidateBuildingLists();
-	}
-}
-
-int CvPlayer::getBuildingGroupMaking(SpecialBuildingTypes eIndex) const
-{
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	return m_paiBuildingGroupMaking[eIndex];
 }
 
 
@@ -12763,19 +12659,19 @@ void CvPlayer::changeHurryCount(HurryTypes eIndex, int iChange)
 	}
 }
 
-int CvPlayer::getSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex) const
+int CvPlayer::getBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex) const
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	return m_paiSpecialBuildingNotRequiredCount[eIndex];
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
+	return m_paiBuildingGroupNotRequiredCount[eIndex];
 }
 
 
 
-void CvPlayer::changeSpecialBuildingNotRequiredCount(SpecialBuildingTypes eIndex, int iChange)
+void CvPlayer::changeBuildingGroupNotRequiredCount(BuildingGroupTypes eIndex, int iChange)
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	m_paiSpecialBuildingNotRequiredCount[eIndex] += iChange;
-	FASSERT_NOT_NEGATIVE(getSpecialBuildingNotRequiredCount(eIndex));
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
+	m_paiBuildingGroupNotRequiredCount[eIndex] += iChange;
+	FASSERT_NOT_NEGATIVE(getBuildingGroupNotRequiredCount(eIndex));
 }
 
 
@@ -12987,7 +12883,7 @@ int CvPlayer::getSingleCivicUpkeep(CivicTypes eCivic, bool bIgnoreAnarchy) const
 	{
 		return 0;
 	}
-	if (!bIgnoreAnarchy && isAnarchy())
+	if (!bIgnoreAnarchy && hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return 0;
 	}
@@ -13691,6 +13587,18 @@ void CvPlayer::deletePlotGroup(int iID)
 	m_plotGroups[CURRENT_MAP]->removeAt(iID);
 }
 
+
+void CvPlayer::getCitiesOnEveryMap(std::vector<CvCity*>& cities) const
+{
+	for (size_t iMap = 0; iMap < m_cities.size(); ++iMap)
+	{
+		int iIterIdx = 0;
+		for (CvCity* pCity = m_cities[iMap]->beginIter(&iIterIdx); pCity != NULL; pCity = m_cities[iMap]->nextIter(&iIterIdx))
+		{
+			cities.push_back(pCity);
+		}
+	}
+}
 
 CvCity* CvPlayer::firstCity(int *pIterIdx, bool bRev) const
 {
@@ -14811,7 +14719,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 	{
 		FAssert(pCity);
 		// Cannot make a city revolt if it's already revolting
-		if (pCity && pCity->getOccupationTimer() == 0)
+		if (pCity && pCity->getStatus(CITYSTATUS_UNREST) == 0)
 		{
 			iMissionCost = iBaseMissionCost;
 		}
@@ -14826,7 +14734,7 @@ int64_t CvPlayer::getEspionageMissionBaseCost(EspionageMissionTypes eMission, Pl
 	else if (kMission.getPlayerAnarchyCounter() > 0)
 	{
 		// Player anarchy timer: can't add more turns of anarchy to player already in the midst of it
-		if (!GET_PLAYER(eTargetPlayer).isAnarchy())
+		if (!GET_PLAYER(eTargetPlayer).hasStatus(PLAYERSTATUS_ANARCHY))
 		{
 			iMissionCost = iBaseMissionCost * CvGameSpeedScale::speedPercent() / 100;
 		}
@@ -15195,7 +15103,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 					iTurns *= CvGameSpeedScale::speedPercent();
 					iTurns /= 100;
 				pCity->changeCultureUpdateTimer(iTurns);
-				pCity->changeOccupationTimer(iTurns);
+				pCity->changeStatus(CITYSTATUS_UNREST, iTurns);
 				bSomethingHappened = true;
 				bShowExplosion = true;
 				strcpy(szSound, "AS2D_REVOLTSTART");
@@ -15205,7 +15113,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 			if (kMission.isRevolt())
 			{
 				pCity->changeRevolutionIndex(1000 + GC.getGame().getSorenRandNum(1000, "City Revolt"));
-				pCity->changeOccupationTimer(kMission.getCityRevoltCounter());
+				pCity->changeStatus(CITYSTATUS_UNREST, kMission.getCityRevoltCounter());
 				bSomethingHappened = true;
 				strcpy(szSound, "AS2D_REVOLTSTART");
 				szBuffer = bCaught ?
@@ -15403,7 +15311,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 	if (NO_PLAYER != eTargetPlayer && kMission.getSwitchCivicCostFactor() > 0)
 	{
 		GET_PLAYER(eTargetPlayer).setCivics((CivicOptionTypes) GC.getCivicInfo((CivicTypes)iExtraData).getCivicOption(), (CivicTypes)iExtraData);
-		GET_PLAYER(eTargetPlayer).setRevolutionTimer(std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100));
+		GET_PLAYER(eTargetPlayer).setStatus(PLAYERSTATUS_REVOLUTION_COOLDOWN, std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_REVOLUTION_TURNS")) / 100));
 		bSomethingHappened = true;
 		szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_SWITCH_CIVIC", GC.getCivicInfo((CivicTypes)iExtraData).getDescription()).GetCString();
 	}
@@ -15414,7 +15322,7 @@ bool CvPlayer::doEspionageMission(EspionageMissionTypes eMission, PlayerTypes eT
 		szBuffer = gDLL->getText("TXT_KEY_ESPIONAGE_TARGET_SWITCH_RELIGION", GC.getReligionInfo((ReligionTypes)iExtraData).getDescription()).GetCString();
 
 		GET_PLAYER(eTargetPlayer).setLastStateReligion((ReligionTypes)iExtraData);
-		GET_PLAYER(eTargetPlayer).setConversionTimer(std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100));
+		GET_PLAYER(eTargetPlayer).setStatus(PLAYERSTATUS_CONVERSION_COOLDOWN, std::max(1, ((100 + GET_PLAYER(eTargetPlayer).anarchyModifierScalar()) * GC.getDefineINT("MIN_CONVERSION_TURNS")) / 100));
 		bSomethingHappened = true;
 	}
 	// Player Anarchy
@@ -16816,12 +16724,12 @@ void CvPlayer::processCivics(const CivicTypes eCivic, const int iChange, const b
 			changeHurryCount((HurryTypes)(*pHurries)[iHurry], iChange);
 		}
 	}
-	const std::vector<int>* pWaived = kCivic.getEdges()->find(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED);
+	const std::vector<int>* pWaived = kCivic.getEdges()->find(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED);
 	if (pWaived != NULL)
 	{
 		for (size_t iWaived = 0; iWaived < pWaived->size(); ++iWaived)
 		{
-			changeSpecialBuildingNotRequiredCount((SpecialBuildingTypes)(*pWaived)[iWaived], iChange);
+			changeBuildingGroupNotRequiredCount((BuildingGroupTypes)(*pWaived)[iWaived], iChange);
 		}
 	}
 }
@@ -16883,10 +16791,10 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iTotalLandScored);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGoldPerTurn);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iAdvancedStartPoints);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iGoldenAgeTurns);
+		// The statuses deserialize WHOLESALE here and LAND through setStatus below, once the team is known.
+		STATUS_STORE_READ(wrapper, "CvPlayer", m_statuses);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iNumUnitGoldenAges);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStrikeTurns);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iAnarchyTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iMaxAnarchyTurns);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGreatPeopleCreated);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iGreatGeneralsCreated);
@@ -16907,8 +16815,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iExtraHealth);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iExtraHappiness);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iExtraHappinessUnattributed);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iRevolutionTimer);
-		WRAPPER_READ(wrapper, "CvPlayer", &m_iConversionTimer);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStateReligionUnitProductionModifier);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStateReligionBuildingProductionModifier);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iCapitalCityID);
@@ -16929,6 +16835,15 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bFoundedFirstCity);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bStrike);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bNukesValid);
+		// the policies set on this player directly, by NAME: a POLICY_ id is minted per load and can move with the data
+		int iNumSetPolicies = 0;
+		WRAPPER_READ(wrapper, "CvPlayer", &iNumSetPolicies);
+		std::vector<std::string> setPolicyNames(iNumSetPolicies);
+		if (iNumSetPolicies > 0)
+		{
+			std::string* pSetPolicyNames = &setPolicyNames[0];
+			WRAPPER_READ_STRING_ARRAY(wrapper, "CvPlayer", iNumSetPolicies, pSetPolicyNames);
+		}
 		WRAPPER_READ(wrapper, "CvPlayer", &m_bDisableHuman); // AI_AUTO_PLAY - 07/09/08 - jdog5000
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStabilityIndex);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iStabilityIndexAverage);
@@ -16996,22 +16911,31 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_eCurrentEra = NO_ERA;
 		setCurrentEraInternal((EraTypes)iLoadedCurrentEra);
 		setLastStateReligionInternal((ReligionTypes)iLoadedLastStateReligion);
-		// A save can be taken mid-golden-age or mid-revolution, and both counters deserialized WHOLESALE earlier
-		// in this read -- so take the loaded turns, zero the counter, and hand it back for the on/off crossing.
-		const int iLoadedGoldenAgeTurns = m_iGoldenAgeTurns;
-		m_iGoldenAgeTurns = 0;
-		changeGoldenAgeTurnsInternal(iLoadedGoldenAgeTurns);
-		const int iLoadedAnarchyTurns = m_iAnarchyTurns;
-		m_iAnarchyTurns = 0;
-		changeAnarchyTurnsInternal(iLoadedAnarchyTurns);
+		// A save can be taken mid-golden-age or mid-revolution: each status deserialized WHOLESALE earlier in this
+		// read, so take the loaded instances out and hand each back to setStatus for its on/off crossing.
+		{
+			std::vector<CvStatusInstance> loadedStatuses;
+			m_statuses.takeInstances(loadedStatuses);
+			for (size_t iStatus = 0; iStatus < loadedStatuses.size(); ++iStatus)
+			{
+				const CvStatusInstance& kStatus = loadedStatuses[iStatus];
+				if (kStatus.iStatus >= 0 && kStatus.iStatus < NUM_PLAYER_STATUSES)
+				{
+					setStatus((PlayerStatus)kStatus.iStatus, kStatus.iTurns);
+				}
+			}
+		}
 		// makeNukesValid is already commit + announce with no effects of its own, so the load calls it directly.
-		// ⚠ It guards on the RAW member while the old in-read emit tested isNukesValid(), which folds in the
-		// GAMEOPTION_NO_NUKES ban -- so a loaded empire that HAS nuke availability under a world ban now
-		// announces its availability, correctly: the ban is CvGame's own independent fact, and a consumer
-		// wanting "can this empire nuke" reads both.
+		// It guards on the RAW member, so an empire that HAS nuke availability under the no-nukes policy
+		// announces it: the policy is its own fact, and a consumer wanting "can this empire nuke" reads both.
 		const bool bLoadedNukesValid = m_bNukesValid;
 		m_bNukesValid = false;
 		makeNukesValid(bLoadedNukesValid);
+		// a name the data no longer mints is dropped
+		for (size_t iName = 0; iName < setPolicyNames.size(); ++iName)
+		{
+			setPolicy(ClassificationRegistry::keyId(CLSD_POLICY, setPolicyNames[iName]), true);
+		}
 		// The HANDICAP is CvInitCore state (deserialized before the players) with no internal setter on this
 		// object, so no slot landing above announces it -- the reseed does, here. The modifier folds the
 		// handicap's families into this player's packages off this fact (event-spine.md: a genuine cascade
@@ -17109,7 +17033,8 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		}
 
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_HURRIES, GC.getNumHurryInfos(), m_paiHurryCount);
-		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiSpecialBuildingNotRequiredCount);
+		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_UNITS, GC.getNumUnitInfos(), m_paiUnitCompletedCount);
+		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_paiBuildingGroupNotRequiredCount);
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiHasReligionCount);
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_paiHasCorporationCount);
 		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistValidCount);
@@ -17390,19 +17315,24 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		}
 		ReadStreamableFFreeListTrashArray(m_eventsTriggered, pStream);
 
-		// The DROP half of the allow-missing identity read (save.md §7). A record whose EVENTTRIGGER Type no
-		// longer exists resolves to NO_EVENTTRIGGER, and keeping it would register a live object pointing at
-		// nothing -- so the OWNER removes it here, which is the sweep the per-object read() structurally cannot
-		// do for itself. This is what makes an EVENTTRIGGER Type deletable at all: without it, removing one
-		// refuses the entire save ("not compatible due to missing class ..."), which is how a content ruling
-		// ended up unloadable rather than merely lossy.
+		// The DROP half of the allow-missing identity read (save.md §7). A record whose EVENT Type no longer
+		// exists resolves to NO_EVENT, and keeping it would register a live object pointing at nothing -- so the
+		// OWNER removes it here, which is the sweep the per-object read() structurally cannot do for itself. This
+		// is what makes an EVENT Type deletable at all: without it, removing one refuses the entire save ("not
+		// compatible due to missing class ..."), which is how a content ruling ended up unloadable rather than
+		// merely lossy.
 		// ⚠ Collect first, erase second: removeAt() mutates the free list the iterator is walking.
 		{
 			std::vector<int> aOrphaned;
 			int iIter = 0;
-			for (const EventTriggeredData* pData = firstEventTriggered(&iIter); pData != NULL; pData = nextEventTriggered(&iIter))
+			for (EventTriggeredData* pData = firstEventTriggered(&iIter); pData != NULL; pData = nextEventTriggered(&iIter))
 			{
-				if (pData->m_eTrigger == NO_EVENTTRIGGER)
+				// a record saved before records named their carrier is its event's
+				if (pData->m_szCarrier.empty() && pData->m_eEvent != NO_EVENT)
+				{
+					pData->m_szCarrier = GC.getEventInfo(pData->m_eEvent).getType();
+				}
+				if (pData->m_szCarrier.empty() || GC.getInfoTypeForString(pData->m_szCarrier.c_str(), true) < 0)
 				{
 					aOrphaned.push_back(pData->getID());
 				}
@@ -17570,9 +17500,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		// RevolutionDCM end
 
 		{
-			m_mapEventsOccured.clear();
-			uint iSize;
-			iSize = 0;
+			m_eventOccurrences.clear();
+			// An old save's record of each event that occurred loads as one occurrence of it (event-port.md).
+			uint iSize = 0;
 			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numEventsOcurred");
 			for (uint i = 0; i < iSize; i++)
 			{
@@ -17583,13 +17513,67 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				kData.read(pStream);
 				if (eEvent != NO_EVENT)
 				{
-					m_mapEventsOccured[eEvent] = kData;
+					m_eventOccurrences[eEvent] = 1;
+				}
+			}
+
+			uint iOccurrenceCount = 0;
+			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iOccurrenceCount, "numEventOccurrences");
+			for (uint i = 0; i < iOccurrenceCount; i++)
+			{
+				EventTypes eEvent = NO_EVENT;
+				int iOccurrences = 0;
+				WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_EVENTS, (int*)&eEvent);
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iOccurrences, "eventOccurrences");
+				if (eEvent != NO_EVENT && iOccurrences > 0)
+				{
+					m_eventOccurrences[eEvent] = iOccurrences;
 				}
 			}
 		}
 
 		{
-			m_mapEventCountdown.clear();
+			// the open quests (triggers.md); one whose carrier is no longer in the data drops, as an orphaned
+			// fired-event record does
+			m_quests.clear();
+			uint iQuestCount = 0;
+			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iQuestCount, "numQuests");
+			for (uint i = 0; i < iQuestCount; i++)
+			{
+				QuestData kQuest;
+				kQuest.read(pStream);
+				if (!kQuest.m_szCarrier.empty() && GC.getInfoTypeForString(kQuest.m_szCarrier.c_str(), true) >= 0)
+				{
+					m_quests.push_back(kQuest);
+				}
+			}
+		}
+
+		{
+			m_attitudeRecords.clear();
+			uint iCount = 0;
+			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iCount, "numAttitudeRecords");
+			for (uint i = 0; i < iCount; ++i)
+			{
+				AttitudeRecord kRecord;
+				int iToward = -1;
+				kRecord.iAmount = 0;
+				kRecord.iTurnsLeft = 0;
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iToward, "attitudeRecordToward");
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &kRecord.iAmount, "attitudeRecordAmount");
+				WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &kRecord.iTurnsLeft, "attitudeRecordTurnsLeft");
+				WRAPPER_READ_STRING_DECORATED(wrapper, "CvPlayer", kRecord.szReasonKey, "attitudeRecordReason");
+				kRecord.eToward = (PlayerTypes)iToward;
+				if (iToward >= 0 && iToward < MAX_PLAYERS)
+				{
+					m_attitudeRecords.push_back(kRecord);
+				}
+			}
+		}
+
+		// Drains: the event countdowns and the event free-promotion registry are retired (event-port.md). An old
+		// save's entries are read into locals and discarded; a new save writes no count, so each count reads 0.
+		{
 			uint iSize;
 			iSize = 0;
 			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numCountdownEvents");
@@ -17599,12 +17583,10 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				EventTypes eEvent;
 				WRAPPER_READ(wrapper, "CvPlayer", (int*)&eEvent);
 				kData.read(pStream);
-				m_mapEventCountdown[eEvent] = kData;
 			}
 		}
 
 		{
-			m_aFreeUnitCombatPromotions.clear();
 			uint iSize;
 			iSize = 0;
 			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numFreeCombatPromotions");
@@ -17614,16 +17596,10 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				int iPromotion = NO_PROMOTION;
 				WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_COMBATINFOS, &iUnitCombat);
 				WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_PROMOTIONS, &iPromotion);
-
-				if (iUnitCombat != NO_UNITCOMBAT && iPromotion != NO_PROMOTION)
-				{
-					m_aFreeUnitCombatPromotions.push_back(std::make_pair((UnitCombatTypes)iUnitCombat, (PromotionTypes)iPromotion));
-				}
 			}
 		}
 
 		{
-			m_aFreeUnitPromotions.clear();
 			uint iSize;
 			iSize = 0;
 			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numFreeUnitPromotions");
@@ -17633,11 +17609,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				int iPromotion = NO_PROMOTION;
 				WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_UNITS, &iUnit);
 				WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_PROMOTIONS, &iPromotion);
-
-				if (iUnit != NO_UNIT && iPromotion != NO_PROMOTION)
-				{
-					m_aFreeUnitPromotions.push_back(std::make_pair((UnitTypes)iUnit, (PromotionTypes)iPromotion));
-				}
 			}
 		}
 
@@ -17656,8 +17627,8 @@ void CvPlayer::read(FDataStreamBase* pStream)
 			}
 		}
 
+		// Drain: the fired-trigger list is retired; an event's occurrence count replaces it (event-port.md).
 		{
-			m_triggersFired.clear();
 			uint iSize;
 			iSize = 0;
 			WRAPPER_READ_DECORATED(wrapper, "CvPlayer", &iSize, "numEventTriggers");
@@ -17672,10 +17643,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
 					//	Consume the value for older formats since the information cannot be
 					//	believed anyway
 					WRAPPER_READ(wrapper, "CvPlayer", &iTrigger);
-				}
-				else if ( iTrigger != -1 )
-				{
-					m_triggersFired.push_back((EventTriggerTypes)iTrigger);
 				}
 			}
 		}
@@ -17794,16 +17761,12 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iSecondMergeSelection);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iSplittingUnit);
 
-		WRAPPER_READ_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommerceRateModifierfromEvents);
-
 		WRAPPER_READ(wrapper, "CvPlayer", (int*)&m_eGreatGeneralTypetoAssign);
 
 
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iFocusPlotX);
 		WRAPPER_READ(wrapper, "CvPlayer", &m_iFocusPlotY);
 
-		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupCount);
-		WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupMaking);
 
 		// @SAVEBREAK - remove
 		WRAPPER_SKIP_ELEMENT(wrapper, "CvPlayer", m_iArrestingUnit, SAVE_VALUE_ANY);
@@ -17901,6 +17864,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 				if (iType > -1)
 				{
 					m_unitCount.insert(std::make_pair(iType, iCountU));
+					pl_changeCombatClasses(*this, (UnitTypes)iType, (int)iCountU);
+					// An older save carries no completed count: every unit living now was completed, so seed from it.
+					m_paiUnitCompletedCount[iType] = std::max(m_paiUnitCompletedCount[iType], (int)iCountU);
 				}
 			}
 
@@ -18112,10 +18078,9 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iTotalLandScored);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGoldPerTurn);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iAdvancedStartPoints);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGoldenAgeTurns);
+		STATUS_STORE_WRITE(wrapper, "CvPlayer", m_statuses);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iNumUnitGoldenAges);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStrikeTurns);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iAnarchyTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iMaxAnarchyTurns);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGreatPeopleCreated);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iGreatGeneralsCreated);
@@ -18135,8 +18100,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iExtraHealth);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iExtraHappiness);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iExtraHappinessUnattributed);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iRevolutionTimer);
-		WRAPPER_WRITE(wrapper, "CvPlayer", m_iConversionTimer);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStateReligionUnitProductionModifier);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStateReligionBuildingProductionModifier);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iCapitalCityID);
@@ -18159,6 +18122,20 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bFoundedFirstCity);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bStrike);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bNukesValid);
+		{
+			int iNumSetPolicies = (int)m_setPolicies.size();
+			WRAPPER_WRITE(wrapper, "CvPlayer", iNumSetPolicies);
+			std::vector<std::string> setPolicyNames;
+			for (size_t iPolicy = 0; iPolicy < m_setPolicies.size(); ++iPolicy)
+			{
+				setPolicyNames.push_back(ClassificationRegistry::keyOf(CLSD_POLICY, m_setPolicies[iPolicy]));
+			}
+			if (iNumSetPolicies > 0)
+			{
+				std::string* pSetPolicyNames = &setPolicyNames[0];
+				WRAPPER_WRITE_STRING_ARRAY(wrapper, "CvPlayer", iNumSetPolicies, pSetPolicyNames);
+			}
+		}
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_bDisableHuman); // AI_AUTO_PLAY - 07/09/08 - jdog5000
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStabilityIndex);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iStabilityIndexAverage);
@@ -18193,7 +18170,8 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDINGS, GC.getNumBuildingInfos(), m_paiBuildingCount);
 
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_HURRIES, GC.getNumHurryInfos(), m_paiHurryCount);
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiSpecialBuildingNotRequiredCount);
+		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_UNITS, GC.getNumUnitInfos(), m_paiUnitCompletedCount);
+		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_paiBuildingGroupNotRequiredCount);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_paiHasReligionCount);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_CORPORATIONS, GC.getNumCorporationInfos(), m_paiHasCorporationCount);
 		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIALISTS, GC.getNumSpecialistInfos(), m_paiSpecialistValidCount);
@@ -18425,46 +18403,34 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		// RevolutionDCM - end
 
 		{
-			uint iSize = m_mapEventsOccured.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numEventsOcurred");
-			CvEventMap::iterator it;
-			for (it = m_mapEventsOccured.begin(); it != m_mapEventsOccured.end(); ++it)
+			const uint iOccurrenceCount = m_eventOccurrences.size();
+			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iOccurrenceCount, "numEventOccurrences");
+			for (std::map<EventTypes, int>::const_iterator it = m_eventOccurrences.begin(); it != m_eventOccurrences.end(); ++it)
 			{
 				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_EVENTS, it->first, "eEvent");
-				it->second.write(pStream);
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->second, "eventOccurrences");
 			}
 		}
 
 		{
-			uint iSize = m_mapEventCountdown.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numCountdownEvents");
-			CvEventMap::iterator it;
-			for (it = m_mapEventCountdown.begin(); it != m_mapEventCountdown.end(); ++it)
+			const uint iQuestCount = m_quests.size();
+			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iQuestCount, "numQuests");
+			for (uint i = 0; i < iQuestCount; i++)
 			{
-				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", it->first, "eEvent");
-				it->second.write(pStream);
+				m_quests[i].write(pStream);
 			}
 		}
 
 		{
-			uint iSize = m_aFreeUnitCombatPromotions.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numFreeCombatPromotions");
-			UnitCombatPromotionArray::iterator it;
-			for (it = m_aFreeUnitCombatPromotions.begin(); it != m_aFreeUnitCombatPromotions.end(); ++it)
+			const uint iCount = m_attitudeRecords.size();
+			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iCount, "numAttitudeRecords");
+			for (size_t i = 0; i < m_attitudeRecords.size(); ++i)
 			{
-				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_COMBATINFOS, (*it).first, "iUnitCombat");
-				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_PROMOTIONS, (*it).second, "iPromotion");
-			}
-		}
-
-		{
-			uint iSize = m_aFreeUnitPromotions.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numFreeUnitPromotions");
-			UnitPromotionArray::iterator it;
-			for (it = m_aFreeUnitPromotions.begin(); it != m_aFreeUnitPromotions.end(); ++it)
-			{
-				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_UNITS, (*it).first, "iUnit");
-				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_PROMOTIONS, (*it).second, "iPromotion");
+				const AttitudeRecord& kRecord = m_attitudeRecords[i];
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", (int)kRecord.eToward, "attitudeRecordToward");
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", kRecord.iAmount, "attitudeRecordAmount");
+				WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", kRecord.iTurnsLeft, "attitudeRecordTurnsLeft");
+				WRAPPER_WRITE_STRING_DECORATED(wrapper, "CvPlayer", kRecord.szReasonKey, "attitudeRecordReason");
 			}
 		}
 
@@ -18479,14 +18445,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 			}
 		}
 
-		{
-			uint iSize = m_triggersFired.size();
-			WRAPPER_WRITE_DECORATED(wrapper, "CvPlayer", iSize, "numEventTriggers");
-			foreach_(const EventTriggerTypes eTrigger, m_triggersFired)
-			{
-				WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, eTrigger, "iTrigger");
-			}
-		}
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iPopRushHurryCount);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iInflationModifier);
@@ -18515,13 +18473,10 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iSecondMergeSelection);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iSplittingUnit);
 
-		WRAPPER_WRITE_ARRAY(wrapper, "CvPlayer", NUM_COMMERCE_TYPES, m_aiCommerceRateModifierfromEvents);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_eGreatGeneralTypetoAssign);
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iFocusPlotX);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iFocusPlotY);
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupCount);
-		WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvPlayer", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_paiBuildingGroupMaking);
 
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iUpgradeRoundCount);
 		WRAPPER_WRITE(wrapper, "CvPlayer", m_iSelectionRegroup);
@@ -18716,2489 +18671,63 @@ void CvPlayer::createGreatPeople(UnitTypes eGreatPersonUnit, bool bIncrementThre
 }
 
 
-const EventTriggeredData* CvPlayer::getEventOccured(EventTypes eEvent, bool bIncludeExpiredEvents) const
+void CvPlayer::addAttitudeRecord(PlayerTypes eToward, int iAmount, int iTurns, const std::string& szReasonKey)
 {
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	CvEventMap::const_iterator it = m_mapEventsOccured.find(eEvent);
-
-	if (it == m_mapEventsOccured.end() || ((it->second).m_bExpired && !bIncludeExpiredEvents) )
-	{
-		return NULL;
-	}
-
-	return &(it->second);
-}
-
-bool CvPlayer::isTriggerFired(EventTriggerTypes eEventTrigger) const
-{
-	return algo::any_of_equal(m_triggersFired, eEventTrigger);
-}
-
-void CvPlayer::resetEventOccured(EventTypes eEvent, bool bAnnounce)
-{
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	CvEventMap::iterator it = m_mapEventsOccured.find(eEvent);
-
-	if (it != m_mapEventsOccured.end())
-	{
-		expireEvent(it->first, it->second, bAnnounce);
-		m_mapEventsOccured.erase(it);
-	}
-}
-
-void CvPlayer::setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered, bool bOthers)
-{
-	PROFILE_EXTRA_FUNC();
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	m_mapEventsOccured[eEvent] = kEventTriggered;
-
-	if (GC.getEventInfo(eEvent).isQuest())
-	{
-		CvWStringBuffer szMessageBuffer;
-		szMessageBuffer.append(GC.getEventInfo(eEvent).getDescription());
-		GAMETEXT.setEventHelp(szMessageBuffer, eEvent, kEventTriggered.getID(), getID());
-		gDLL->getInterfaceIFace()->addQuestMessage(getID(), szMessageBuffer.getCString(), kEventTriggered.getID());
-	}
-
-	if (bOthers)
-	{
-		if (GC.getEventInfo(eEvent).isGlobal())
-		{
-			for (int i = 0; i < MAX_PC_PLAYERS; i++)
-			{
-				if (i != getID())
-				{
-					GET_PLAYER((PlayerTypes)i).setEventOccured(eEvent, kEventTriggered, false);
-				}
-			}
-		}
-		else if (GC.getEventInfo(eEvent).isTeam())
-		{
-			for (int i = 0; i < MAX_PC_PLAYERS; i++)
-			{
-				if (i != getID() && getTeam() == GET_PLAYER((PlayerTypes)i).getTeam())
-				{
-					GET_PLAYER((PlayerTypes)i).setEventOccured(eEvent, kEventTriggered, false);
-				}
-			}
-		}
-	}
-}
-
-
-const EventTriggeredData* CvPlayer::getEventCountdown(EventTypes eEvent) const
-{
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	CvEventMap::const_iterator it = m_mapEventCountdown.find(eEvent);
-
-	if (it == m_mapEventCountdown.end())
-	{
-		return NULL;
-	}
-
-	return &(it->second);
-}
-
-void CvPlayer::setEventCountdown(EventTypes eEvent, const EventTriggeredData& kEventTriggered)
-{
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	m_mapEventCountdown[eEvent] = kEventTriggered;
-}
-
-void CvPlayer::resetEventCountdown(EventTypes eEvent)
-{
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	CvEventMap::iterator it = m_mapEventCountdown.find(eEvent);
-
-	if (it != m_mapEventCountdown.end())
-	{
-		m_mapEventCountdown.erase(it);
-	}
-}
-
-
-void CvPlayer::resetTriggerFired(EventTriggerTypes eTrigger)
-{
-	std::vector<EventTriggerTypes>::iterator it = std::find(m_triggersFired.begin(), m_triggersFired.end(), eTrigger);
-
-	if (it != m_triggersFired.end())
-	{
-		m_triggersFired.erase(it);
-	}
-}
-
-void CvPlayer::setTriggerFired(const EventTriggeredData& kTriggeredData, bool bOthers, bool bAnnounce)
-{
-	PROFILE_EXTRA_FUNC();
-	FASSERT_BOUNDS(0, GC.getNumEventTriggerInfos(), kTriggeredData.m_eTrigger);
-
-	if (kTriggeredData.m_eTrigger == NO_EVENTTRIGGER)
+	if (eToward == NO_PLAYER || eToward == getID() || iAmount == 0 || iTurns <= 0)
 	{
 		return;
 	}
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(kTriggeredData.m_eTrigger);
-	const TeamTypes eTeam = getTeam();
-
-	if (!isTriggerFired(kTriggeredData.m_eTrigger))
-	{
-		m_triggersFired.push_back(kTriggeredData.m_eTrigger);
-
-		if (bOthers)
-		{
-			if (kTrigger.isGlobal())
-			{
-				for (int i = 0; i < MAX_PC_PLAYERS; i++)
-				{
-					if (i != getID())
-					{
-						GET_PLAYER((PlayerTypes)i).setTriggerFired(kTriggeredData, false, false);
-					}
-				}
-			}
-			else if (kTrigger.isTeam())
-			{
-				for (int i = 0; i < MAX_PC_PLAYERS; i++)
-				{
-					if (i != getID() && eTeam == GET_PLAYER((PlayerTypes)i).getTeam())
-					{
-						GET_PLAYER((PlayerTypes)i).setTriggerFired(kTriggeredData, false, false);
-					}
-				}
-			}
-		}
-	}
-
-	if (!CvString(kTrigger.getPythonCallback()).empty())
-	{
-		Cy::call(PYRandomEventModule, kTrigger.getPythonCallback(), Cy::Args() << &kTriggeredData);
-	}
-
-	if (bAnnounce)
-	{
-		CvPlot* pPlot = GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY);
-
-		if (!kTriggeredData.m_szGlobalText.empty())
-		{
-			CvTeam& team = GET_TEAM(eTeam);
-
-			for (int i = 0; i < MAX_PC_PLAYERS; ++i)
-			{
-				const CvPlayer& playerX = GET_PLAYER((PlayerTypes)i);
-
-				if (
-					playerX.isAlive()
-					&&
-					(
-						team.isHasMet(playerX.getTeam())
-						&&
-						(
-							NO_PLAYER == kTriggeredData.m_eOtherPlayer
-							||
-							team.isHasMet(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam())
-						)
-					)
-				)
-				{
-					if (
-						kTrigger.isShowPlot()
-						&&
-						(
-							playerX.getTeam() == eTeam
-							||
-							pPlot
-							&&
-							pPlot->isRevealed(playerX.getTeam(), false)
-							&&
-							pPlot->isInViewport()
-						)
-					)
-					{
-						AddDLLMessage(
-							(PlayerTypes)i, false, GC.getEVENT_MESSAGE_TIME(),
-							kTriggeredData.m_szGlobalText, "AS2D_CIVIC_ADOPT",
-							MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE(),
-							kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY, true, true
-						);
-					}
-					else
-					{
-						AddDLLMessage(
-							(PlayerTypes)i, false, GC.getEVENT_MESSAGE_TIME(),
-							kTriggeredData.m_szGlobalText, "AS2D_CIVIC_ADOPT",
-							MESSAGE_TYPE_MINOR_EVENT
-						);
-					}
-				}
-			}
-		}
-		else if (!kTriggeredData.m_szText.empty())
-		{
-			if (kTrigger.isShowPlot() && pPlot && pPlot->isRevealed(eTeam, false))
-			{
-				AddDLLMessage(
-					getID(), false, GC.getEVENT_MESSAGE_TIME(),
-					kTriggeredData.m_szText, "AS2D_CIVIC_ADOPT",
-					MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE(),
-					kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY, true, true
-				);
-			}
-			else
-			{
-				AddDLLMessage(
-					getID(), false, GC.getEVENT_MESSAGE_TIME(),
-					kTriggeredData.m_szText, "AS2D_CIVIC_ADOPT",
-					MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE()
-				);
-			}
-		}
-	}
+	AttitudeRecord kRecord;
+	kRecord.eToward = eToward;
+	kRecord.iAmount = iAmount;
+	kRecord.iTurnsLeft = iTurns;
+	kRecord.szReasonKey = szReasonKey;
+	m_attitudeRecords.push_back(kRecord);
+	GET_PLAYER(getID()).AI_changeAttitudeCache(eToward, iAmount);
 }
 
-EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger, bool bFire, int iCityId, int iPlotX, int iPlotY, PlayerTypes eOtherPlayer, int iOtherPlayerCityId, ReligionTypes eReligion, CorporationTypes eCorporation, int iUnitId, BuildingTypes eBuilding)
+int CvPlayer::getAttitudeRecordTotal(PlayerTypes eToward) const
 {
-	PROFILE_EXTRA_FUNC();
-
-	if (NO_EVENTTRIGGER == eEventTrigger)
+	int iTotal = 0;
+	for (size_t i = 0; i < m_attitudeRecords.size(); ++i)
 	{
-		FErrorMsg("unexpected!");
-		return NULL;
-	}
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eEventTrigger);
-
-	CvCity* pCity = getCity(iCityId);
-	CvCity* pOtherPlayerCity = NULL;
-	if (NO_PLAYER != eOtherPlayer)
-	{
-		pOtherPlayerCity = GET_PLAYER(eOtherPlayer).getCity(iOtherPlayerCityId);
-	}
-	CvPlot* pPlot = GC.getMap().plot(iPlotX, iPlotY);
-	CvUnit* pUnit = getUnit(iUnitId);
-
-	std::vector<CvPlot*> apPlots;
-	bool bPickPlot = kTrigger.getNumPlotsRequired() > 0;
-
-	if (kTrigger.getNumOnGameOptions() > 0)
-	{
-		for (int iI = 0; iI < kTrigger.getNumOnGameOptions(); iI++)
+		if (m_attitudeRecords[i].eToward == eToward)
 		{
-			if (!GC.getGame().isOption((GameOptionTypes)kTrigger.getOnGameOption(iI)))
-			{
-				return NULL;
-			}
+			iTotal += m_attitudeRecords[i].iAmount;
 		}
 	}
+	return iTotal;
+}
 
-	if (kTrigger.getNumNotOnGameOptions() > 0)
+void CvPlayer::tickAttitudeRecords()
+{
+	std::vector<AttitudeRecord> kept;
+	for (size_t i = 0; i < m_attitudeRecords.size(); ++i)
 	{
-		for (int iI = 0; iI < kTrigger.getNumNotOnGameOptions(); iI++)
+		AttitudeRecord kRecord = m_attitudeRecords[i];
+		--kRecord.iTurnsLeft;
+		if (kRecord.iTurnsLeft > 0)
 		{
-			if (GC.getGame().isOption((GameOptionTypes)kTrigger.getNotOnGameOption(iI)))
-			{
-				return NULL;
-			}
-		}
-	}
-
-	if (kTrigger.isPickCity())
-	{
-		if (!pCity)
-		{
-			pCity = pickTriggerCity(eEventTrigger);
-
-			if (!pCity)
-			{
-				return NULL;
-			}
-		}
-		if (bPickPlot)
-		{
-			foreach_(CvPlot* pLoopPlot, pCity->plots(NUM_CITY_PLOTS, true))
-			{
-				if (pLoopPlot->canTrigger(eEventTrigger, getID()))
-				{
-					apPlots.push_back(pLoopPlot);
-				}
-			}
-		}
-	}
-	else
-	{
-		if (kTrigger.getNumBuildings() > 0 && kTrigger.getNumBuildingsRequired() > 0)
-		{
-			int iFoundValid = 0;
-
-			for (int i = 0; i < kTrigger.getNumBuildingsRequired(); ++i)
-			{
-				if (kTrigger.getBuildingRequired(i) != NO_BUILDING)
-				{
-					iFoundValid += getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
-				}
-			}
-
-			if (iFoundValid < kTrigger.getNumBuildings())
-			{
-				return NULL;
-			}
-		}
-
-		if (kTrigger.getNumReligions() > 0)
-		{
-			int iFoundValid = 0;
-
-			if (kTrigger.getNumReligionsRequired() > 0)
-			{
-				for (int i = 0; i < kTrigger.getNumReligionsRequired(); ++i)
-				{
-					if (kTrigger.getReligionRequired(i) != NO_RELIGION)
-					{
-						if (getHasReligionCount((ReligionTypes)kTrigger.getReligionRequired(i)) > 0)
-						{
-							++iFoundValid;
-						}
-					}
-				}
-			}
-			else
-			{
-				for (int i = 0; i < GC.getNumReligionInfos(); ++i)
-				{
-					if (getHasReligionCount((ReligionTypes)i) > 0)
-					{
-						++iFoundValid;
-					}
-				}
-			}
-
-			if (iFoundValid < kTrigger.getNumReligions())
-			{
-				return NULL;
-			}
-		}
-
-		if (kTrigger.getNumCorporations() > 0)
-		{
-			int iFoundValid = 0;
-
-			if (kTrigger.getNumCorporationsRequired() > 0)
-			{
-				for (int i = 0; i < kTrigger.getNumCorporationsRequired(); ++i)
-				{
-					if (kTrigger.getCorporationRequired(i) != NO_CORPORATION)
-					{
-						if (getHasCorporationCount((CorporationTypes)kTrigger.getCorporationRequired(i)) > 0)
-						{
-							++iFoundValid;
-						}
-					}
-				}
-			}
-			else
-			{
-				for (int i = 0; i < GC.getNumCorporationInfos(); ++i)
-				{
-					if (getHasCorporationCount((CorporationTypes)i) > 0)
-					{
-						++iFoundValid;
-					}
-				}
-			}
-
-			if (iFoundValid < kTrigger.getNumCorporations())
-			{
-				return NULL;
-			}
-		}
-
-		if (kTrigger.getMinPopulation() > 0)
-		{
-			if (getTotalPopulation() < kTrigger.getMinPopulation())
-			{
-				return NULL;
-			}
-		}
-
-		if (kTrigger.getMaxPopulation() > 0)
-		{
-			if (getTotalPopulation() > kTrigger.getMaxPopulation())
-			{
-				return NULL;
-			}
-		}
-
-		if (bPickPlot)
-		{
-			for (int iPlot = 0; iPlot < GC.getMap().numPlots(); ++iPlot)
-			{
-				CvPlot* pLoopPlot = GC.getMap().plotByIndex(iPlot);
-
-				if (pLoopPlot->canTrigger(eEventTrigger, getID()))
-				{
-					apPlots.push_back(pLoopPlot);
-				}
-			}
-		}
-	}
-
-	if (!pPlot)
-	{
-		if (!apPlots.empty())
-		{
-			if (static_cast<int>(apPlots.size()) < kTrigger.getNumPlotsRequired())
-			{
-				return NULL;
-			}
-			pPlot = apPlots[GC.getGame().getSorenRandNum(apPlots.size(), "Event pick plot")];
-
-			if (!pCity)
-			{
-				pCity = GC.getMap().findCity(pPlot->getX(), pPlot->getY(), getID(), NO_TEAM, false);
-			}
+			kept.push_back(kRecord);
 		}
 		else
 		{
-			if (bPickPlot)
-			{
-				return NULL;
-			}
-
-			if (pCity)
-			{
-				pPlot = pCity->plot();
-			}
+			GET_PLAYER(getID()).AI_changeAttitudeCache(kRecord.eToward, -kRecord.iAmount);
 		}
 	}
-
-	if (!pUnit && kTrigger.getNumUnits() > 0)
-	{
-		pUnit = pickTriggerUnit(eEventTrigger, pPlot, kTrigger.isUnitsOnPlot());
-
-		if (!pUnit)
-		{
-			return NULL;
-		}
-	}
-
-
-	if (!pPlot && pUnit)
-	{
-		pPlot = pUnit->plot();
-	}
-
-	if (!pPlot && (pCity || pUnit))
-	{
-		return NULL;
-	}
-
-	if (kTrigger.isPickReligion())
-	{
-		if (NO_RELIGION == eReligion)
-		{
-			if (kTrigger.isStateReligion())
-			{
-				ReligionTypes eStateReligion = getStateReligion();
-				if (NO_RELIGION != eStateReligion && isValidTriggerReligion(kTrigger, pCity, eStateReligion))
-				{
-					eReligion = getStateReligion();
-				}
-			}
-			else
-			{
-				int iOffset = GC.getGame().getSorenRandNum(GC.getNumReligionInfos(), "Event pick religion");
-
-				for (int i = 0; i < GC.getNumReligionInfos(); ++i)
-				{
-					int iReligion = (i + iOffset) % GC.getNumReligionInfos();
-
-					if (isValidTriggerReligion(kTrigger, pCity, (ReligionTypes)iReligion))
-					{
-						eReligion = (ReligionTypes)iReligion;
-						break;
-					}
-				}
-			}
-		}
-
-		if (NO_RELIGION == eReligion)
-		{
-			return NULL;
-		}
-	}
-
-	if (kTrigger.isPickCorporation())
-	{
-		if (NO_CORPORATION == eCorporation)
-		{
-			int iOffset = GC.getGame().getSorenRandNum(GC.getNumCorporationInfos(), "Event pick corporation");
-
-			for (int i = 0; i < GC.getNumCorporationInfos(); ++i)
-			{
-				int iCorporation = (i + iOffset) % GC.getNumCorporationInfos();
-
-				if (isValidTriggerCorporation(kTrigger, pCity, (CorporationTypes)iCorporation))
-				{
-					eCorporation = (CorporationTypes)iCorporation;
-					break;
-				}
-			}
-		}
-
-		if (NO_CORPORATION == eCorporation)
-		{
-			return NULL;
-		}
-	}
-
-	if (kTrigger.getNumBuildings() > 0)
-	{
-		if (pCity && NO_BUILDING == eBuilding)
-		{
-			std::vector<BuildingTypes> aeBuildings;
-			for (int i = 0; i < kTrigger.getNumBuildingsRequired(); ++i)
-			{
-				const BuildingTypes eTestBuilding = static_cast<BuildingTypes>(kTrigger.getBuildingRequired(i));
-				if (eTestBuilding != NO_BUILDING && pCity->isActiveBuilding(eTestBuilding))
-				{
-					aeBuildings.push_back(eTestBuilding);
-				}
-			}
-
-			if (aeBuildings.empty())
-			{
-				return NULL;
-			}
-			eBuilding = aeBuildings[GC.getGame().getSorenRandNum(aeBuildings.size(), "Event pick building")];
-		}
-	}
-
-	if (kTrigger.getNumUnitsGlobal() > 0)
-	{
-		int iNumUnits = 0;
-		for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; ++iPlayer)
-		{
-			const CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-
-			if (kLoopPlayer.isAlive())
-			{
-				iNumUnits += algo::count_if(kLoopPlayer.units(),
-					CvUnit::fn::getTriggerValue(eEventTrigger, pPlot, true) != MIN_INT);
-			}
-		}
-
-		if (iNumUnits < kTrigger.getNumUnitsGlobal())
-		{
-			return NULL;
-		}
-	}
-
-	if (kTrigger.getNumBuildingsGlobal() > 0)
-	{
-		int iNumBuildings = 0;
-		for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; ++iPlayer)
-		{
-			CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-
-			if (kLoopPlayer.isAlive())
-			{
-				for (int i = 0; i < kTrigger.getNumBuildingsRequired(); ++i)
-				{
-					if (kTrigger.getBuildingRequired(i) != NO_BUILDING)
-					{
-						iNumBuildings += getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
-					}
-				}
-			}
-		}
-
-		if (iNumBuildings < kTrigger.getNumBuildingsGlobal())
-		{
-			return NULL;
-		}
-	}
-
-	if (kTrigger.isPickPlayer())
-	{
-		std::vector<PlayerTypes> aePlayers;
-		std::vector<CvCity*> apCities;
-
-		if (NO_PLAYER == eOtherPlayer)
-		{
-			for (int i = 0; i < MAX_PC_PLAYERS; i++)
-			{
-				if (GET_PLAYER((PlayerTypes)i).canTrigger(eEventTrigger, getID(), eReligion))
-				{
-					if (kTrigger.isPickOtherPlayerCity())
-					{
-						CvCity* pBestCity = NULL;
-
-						if (pCity)
-						{
-							pBestCity = GC.getMap().findCity(pCity->getX(), pCity->getY(), (PlayerTypes)i);
-						}
-						else
-						{
-							pBestCity = GET_PLAYER((PlayerTypes)i).pickTriggerCity(eEventTrigger);
-						}
-
-						if (pBestCity)
-						{
-							apCities.push_back(pBestCity);
-							aePlayers.push_back((PlayerTypes)i);
-						}
-					}
-					else
-					{
-						apCities.push_back(NULL);
-						aePlayers.push_back((PlayerTypes)i);
-					}
-				}
-			}
-
-			if (aePlayers.empty())
-			{
-				return NULL;
-			}
-			const int iChosen = GC.getGame().getSorenRandNum(aePlayers.size(), "Event pick player");
-			eOtherPlayer = aePlayers[iChosen];
-			pOtherPlayerCity = apCities[iChosen];
-		}
-	}
-
-	EventTriggeredData* pTriggerData = addEventTriggered();
-
-	pTriggerData->m_eTrigger = eEventTrigger;
-	pTriggerData->m_ePlayer = getID();
-	pTriggerData->m_iTurn = GC.getGame().getGameTurn();
-	pTriggerData->m_iCityId = pCity ? pCity->getID() : -1;
-	pTriggerData->m_iPlotX = pPlot ? pPlot->getX() : INVALID_PLOT_COORD;
-	pTriggerData->m_iPlotY = pPlot ? pPlot->getY() : INVALID_PLOT_COORD;
-	pTriggerData->m_eOtherPlayer = eOtherPlayer;
-	pTriggerData->m_iOtherPlayerCityId = pOtherPlayerCity ? pOtherPlayerCity->getID() : -1;
-	pTriggerData->m_eReligion = eReligion;
-	pTriggerData->m_eCorporation = eCorporation;
-	pTriggerData->m_iUnitId = pUnit ? pUnit->getID() : -1;
-	pTriggerData->m_eBuilding = eBuilding;
-	pTriggerData->m_bExpired = false;
-
-
-	if (!CvString(kTrigger.getPythonCanDo()).empty())
-	{
-		if (!Cy::call<bool>(PYRandomEventModule, kTrigger.getPythonCanDo(), Cy::Args() << pTriggerData))
-		{
-			deleteEventTriggered(pTriggerData->getID());
-			return NULL;
-		}
-
-		// python may change pTriggerData
-		pCity = getCity(pTriggerData->m_iCityId);
-		pPlot = GC.getMap().plot(pTriggerData->m_iPlotX, pTriggerData->m_iPlotY);
-		pUnit = getUnit(pTriggerData->m_iUnitId);
-		eOtherPlayer = pTriggerData->m_eOtherPlayer;
-		if (NO_PLAYER != eOtherPlayer)
-		{
-			pOtherPlayerCity = GET_PLAYER(eOtherPlayer).getCity(pTriggerData->m_iOtherPlayerCityId);
-		}
-		eReligion = pTriggerData->m_eReligion;
-		eCorporation = pTriggerData->m_eCorporation;
-		eBuilding = pTriggerData->m_eBuilding;
-	}
-
-	std::vector<CvWString> aszTexts;
-	for (int i = 0; i < kTrigger.getNumTexts(); ++i)
-	{
-		if (NO_ERA == kTrigger.getTextEra(i) || kTrigger.getTextEra(i) == getCurrentEra())
-		{
-			aszTexts.push_back(kTrigger.getText(i));
-		}
-	}
-
-	if (!aszTexts.empty())
-	{
-		int iText = GC.getGame().getSorenRandNum(aszTexts.size(), "Event Text choice");
-
-		pTriggerData->m_szText = gDLL->getText(aszTexts[iText].GetCString(),
-			eOtherPlayer != NO_PLAYER ? GET_PLAYER(eOtherPlayer).getCivilizationAdjectiveKey() : L"",
-			pCity ? pCity->getNameKey() : L"",
-			pUnit ? pUnit->getNameKey() : L"",
-			NO_RELIGION != eReligion ? GC.getReligionInfo(eReligion).getAdjectiveKey() : L"",
-			NO_BUILDING != eBuilding ? GC.getBuildingInfo(eBuilding).getTextKeyWide() : L"",
-			pOtherPlayerCity ? pOtherPlayerCity->getNameKey() : L"",
-			pPlot && NO_TERRAIN != pPlot->getTerrainType() ? GC.getTerrainInfo(pPlot->getTerrainType()).getTextKeyWide() : L"",
-			pPlot && NO_IMPROVEMENT != pPlot->getImprovementType() ? GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide() : L"",
-			pPlot && NO_BONUS != pPlot->getBonusType() ? GC.getBonusInfo(pPlot->getBonusType()).getTextKeyWide() : L"",
-			pPlot && NO_ROUTE != pPlot->getRouteType() ? GC.getRouteInfo(pPlot->getRouteType()).getTextKeyWide() : L"",
-			NO_CORPORATION != eCorporation ? GC.getCorporationInfo(eCorporation).getTextKeyWide() : L""
-			);
-	}
-	else
-	{
-		pTriggerData->m_szText = L"";
-	}
-
-	if (kTrigger.getNumWorldNews() > 0)
-	{
-		pTriggerData->m_szGlobalText = (
-			gDLL->getText(
-				kTrigger.getWorldNews(GC.getGame().getSorenRandNum(kTrigger.getNumWorldNews(), "Trigger World News choice")).GetCString(),
-				getCivilizationAdjectiveKey(),
-				pCity ? pCity->getNameKey() : L"",
-				pTriggerData->m_eReligion != NO_RELIGION ? GC.getReligionInfo(pTriggerData->m_eReligion).getAdjectiveKey() : L"",
-				eOtherPlayer != NO_PLAYER ? GET_PLAYER(eOtherPlayer).getCivilizationAdjectiveKey() : L"",
-				pOtherPlayerCity ? pOtherPlayerCity->getNameKey() : L"",
-				pTriggerData->m_eCorporation != NO_CORPORATION ? GC.getCorporationInfo(pTriggerData->m_eCorporation).getTextKeyWide() : L""
-			)
-		);
-	}
-	else
-	{
-		pTriggerData->m_szGlobalText.clear();
-	}
-
-	if (bFire)
-	{
-		trigger(*pTriggerData);
-	}
-
-	return pTriggerData;
+	m_attitudeRecords.swap(kept);
 }
 
-
-bool CvPlayer::canDoEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const
+int CvPlayer::getEventOccurrences(EventTypes eEvent) const
 {
-	PROFILE_EXTRA_FUNC();
-	if (eEvent == NO_EVENT || kTriggeredData.m_eTrigger == NO_EVENTTRIGGER)
-	{
-		FErrorMsg("error");
-		return false;
-	}
-
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (kEvent.getPrereqGameOption() != NO_GAMEOPTION)
-	{
-		if (!(GC.getGame().isOption((GameOptionTypes)kEvent.getPrereqGameOption())))
-		{
-			return false;
-		}
-	}
-
-	int iGold = std::min(getEventCost(eEvent, kTriggeredData.m_eOtherPlayer, false), getEventCost(eEvent, kTriggeredData.m_eOtherPlayer, true));
-
-	if (iGold != 0)
-	{
-		if (iGold > 0 && NO_PLAYER != kTriggeredData.m_eOtherPlayer && kEvent.isGoldToPlayer())
-		{
-			if (GET_PLAYER(kTriggeredData.m_eOtherPlayer).getGold() < iGold)
-			{
-				return false;
-			}
-		}
-		else if (iGold < 0 && getGold() < -iGold)
-		{
-			return false;
-		}
-	}
-
-	if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
-	{
-		if (kEvent.getEspionagePoints() + GET_TEAM(getTeam()).getEspionagePointsAgainstTeam(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()) < 0)
-		{
-			return false;
-		}
-	}
-
-	if (0 != kEvent.getTechPercent() || 0 != kEvent.getTechCostPercent())
-	{
-		if (NO_TECH == getBestEventTech(eEvent, kTriggeredData.m_eOtherPlayer))
-		{
-			return false;
-		}
-	}
-
-	if (NO_TECH != kEvent.getPrereqTech())
-	{
-		if (!GET_TEAM(getTeam()).isHasTech(kEvent.getPrereqTech()))
-		{
-			return false;
-		}
-	}
-
-	const BonusTypes eBonus = (BonusTypes)kEvent.getBonusGift();
-	if (NO_BONUS != eBonus)
-	{
-		if (NO_PLAYER == kTriggeredData.m_eOtherPlayer)
-		{
-			return false;
-		}
-
-		if (!canTradeNetworkWith(kTriggeredData.m_eOtherPlayer))
-		{
-			return false;
-		}
-
-		if (GET_PLAYER(kTriggeredData.m_eOtherPlayer).getNumAvailableBonuses(eBonus) > 0)
-		{
-			return false;
-		}
-
-		if (getNumTradeableBonuses(eBonus) <= 1)
-		{
-			return false;
-		}
-	}
-
-	if (kEvent.isCityEffect())
-	{
-		const CvCity* pCity = getCity(kTriggeredData.m_iCityId);
-		if (!pCity || !pCity->canApplyEvent(eEvent, kTriggeredData))
-		{
-			return false;
-		}
-	}
-	else if (kEvent.isOtherPlayerCityEffect())
-	{
-		if (NO_PLAYER == kTriggeredData.m_eOtherPlayer)
-		{
-			return false;
-		}
-
-		const CvCity* pCity = GET_PLAYER(kTriggeredData.m_eOtherPlayer).getCity(kTriggeredData.m_iOtherPlayerCityId);
-		if (!pCity || !pCity->canApplyEvent(eEvent, kTriggeredData))
-		{
-			return false;
-		}
-	}
-
-	if (kTriggeredData.m_iPlotX > -1 && kTriggeredData.m_iPlotY > -1)
-	{
-		const CvPlot* pPlot = GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY);
-		if (pPlot && !pPlot->canApplyEvent(eEvent))
-		{
-			return false;
-		}
-	}
-
-	const CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
-	if (pUnit && !pUnit->canApplyEvent(eEvent))
-	{
-		return false;
-	}
-
-	if (NO_BONUS != kEvent.getBonusRevealed())
-	{
-		if (GET_TEAM(getTeam()).isHasTech((TechTypes)GC.getBonusInfo((BonusTypes)kEvent.getBonusRevealed()).getTechReveal()))
-		{
-			return false;
-		}
-
-		if (GET_TEAM(getTeam()).isForceRevealedBonus((BonusTypes)kEvent.getBonusRevealed()))
-		{
-			return false;
-		}
-	}
-
-	if (kEvent.getConvertOwnCities() > 0)
-	{
-		bool bFoundValid = false;
-
-		if (NO_RELIGION != kTriggeredData.m_eReligion)
-		{
-			foreach_(const CvCity* pLoopCity, cities())
-			{
-				if (!pLoopCity->isHasReligion(kTriggeredData.m_eReligion))
-				{
-					if (-1 == kEvent.getMaxNumReligions() || pLoopCity->getReligionCount() <= kEvent.getMaxNumReligions())
-					{
-						bFoundValid = true;
-						break;
-					}
-				}
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kEvent.getConvertOtherCities() > 0)
-	{
-		bool bFoundValid = false;
-
-		if (NO_RELIGION != kTriggeredData.m_eReligion)
-		{
-			if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
-			{
-				foreach_(const CvCity* pLoopCity, GET_PLAYER(kTriggeredData.m_eOtherPlayer).cities())
-				{
-					if (!pLoopCity->isHasReligion(kTriggeredData.m_eReligion))
-					{
-						if (-1 == kEvent.getMaxNumReligions() || pLoopCity->getReligionCount() <= kEvent.getMaxNumReligions())
-						{
-							bFoundValid = true;
-							break;
-						}
-					}
-				}
-			}
-		}
-
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (0 != kEvent.getAttitudeModifier())
-	{
-		if (NO_PLAYER == kTriggeredData.m_eOtherPlayer)
-		{
-			return false;
-		}
-
-		if (GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam() == getTeam())
-		{
-			return false;
-		}
-
-		if (GET_PLAYER(kTriggeredData.m_eOtherPlayer).isHumanPlayer())
-		{
-			if (0 == kEvent.getOurAttitudeModifier())
-			{
-				return false;
-			}
-		}
-	}
-
-	if (0 != kEvent.getTheirEnemyAttitudeModifier())
-	{
-		if (NO_PLAYER == kTriggeredData.m_eOtherPlayer)
-		{
-			return false;
-		}
-
-		TeamTypes eWorstEnemy = GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).AI_getWorstEnemy();
-		if (NO_TEAM == eWorstEnemy || eWorstEnemy == getTeam())
-		{
-			return false;
-		}
-
-		if (!GET_TEAM(eWorstEnemy).isAlive())
-		{
-			return false;
-		}
-
-		if (eWorstEnemy == getTeam())
-		{
-			return false;
-		}
-	}
-
-	if (kEvent.isDeclareWar())
-	{
-		if (NO_PLAYER == kTriggeredData.m_eOtherPlayer)
-		{
-			return false;
-		}
-
-		if (!GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).canDeclareWar(getTeam()) || !GET_TEAM(getTeam()).canDeclareWar(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()))
-		{
-			return false;
-		}
-	}
-
-	if (kEvent.isQuest())
-	{
-		for (int iTrigger = 0; iTrigger < GC.getNumEventTriggerInfos(); ++iTrigger)
-		{
-			const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo((EventTriggerTypes)iTrigger);
-			if (!kTrigger.isRecurring())
-			{
-				for (int i = 0; i < kTrigger.getNumPrereqEvents(); ++i)
-				{
-					if (kTrigger.getPrereqEvent(i) == eEvent)
-					{
-						if (isTriggerFired((EventTriggerTypes)iTrigger))
-						{
-							return false;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	if (!CvString(kEvent.getPythonCanDo()).empty())
-	{
-		if (!Cy::call<bool>(PYRandomEventModule, kEvent.getPythonCanDo(), Cy::Args() << eEvent << &kTriggeredData))
-		{
-			return false;
-		}
-	}
-
-	return true;
+	const std::map<EventTypes, int>::const_iterator it = m_eventOccurrences.find(eEvent);
+	return (it != m_eventOccurrences.end()) ? it->second : 0;
 }
 
-
-void CvPlayer::applyEvent(EventTypes eEvent, int iEventTriggeredId, bool bUpdateTrigger)
+void CvPlayer::addEventOccurrence(EventTypes eEvent)
 {
-	PROFILE_FUNC();
-
-	EventTriggeredData* pTriggeredData = NULL;
-
-	FASSERT_BOUNDS(0, GC.getNumEventInfos(), eEvent);
-
-	// -1 iEventTriggeredId implies a replay after a reset of modifiers and only modifier effects should be applied
-	const bool adjustModifiersOnly = (iEventTriggeredId == -1);
-
-	if ( !adjustModifiersOnly )
-	{
-		pTriggeredData = getEventTriggered(iEventTriggeredId);
-
-		if (!pTriggeredData)
-		{
-			deleteEventTriggered(iEventTriggeredId);
-			return;
-		}
-
-		if (bUpdateTrigger)
-		{
-			setTriggerFired(*pTriggeredData, true);
-		}
-
-		if (!canDoEvent(eEvent, *pTriggeredData))
-		{
-			if (bUpdateTrigger)
-			{
-				deleteEventTriggered(iEventTriggeredId);
-			}
-			return;
-		}
-
-		setEventOccured(eEvent, *pTriggeredData);
-	}
-
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-	CvCity* pCity =	(pTriggeredData == NULL ? NULL : getCity(pTriggeredData->m_iCityId));
-	CvCity* pOtherPlayerCity = NULL;
-
-	if (pTriggeredData && NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-	{
-		pOtherPlayerCity = GET_PLAYER(pTriggeredData->m_eOtherPlayer).getCity(pTriggeredData->m_iOtherPlayerCityId);
-	}
-
-	if ( !adjustModifiersOnly )
-	{
-		int iGold = getEventCost(eEvent, pTriggeredData->m_eOtherPlayer, false);
-		int iRandomGold = getEventCost(eEvent, pTriggeredData->m_eOtherPlayer, true);
-
-		if (iGold > 0)
-			iGold += GC.getGame().getSorenRandNum(iRandomGold - iGold + 1, "Event random gold");
-		else if (iGold < 0)
-			iGold -= GC.getGame().getSorenRandNum(abs(iRandomGold - iGold - 1), "Event random gold");
-
-		if (iGold != 0)
-		{
-			changeGold(iGold);
-
-			if (NO_PLAYER != pTriggeredData->m_eOtherPlayer && kEvent.isGoldToPlayer())
-			{
-				GET_PLAYER(pTriggeredData->m_eOtherPlayer).changeGold(-iGold);
-			}
-		}
-
-		if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-		{
-			int iValue = kEvent.getEspionagePoints();
-			if (iValue != 0)
-			{
-				if (kEvent.isGameSpeedScale())
-				{
-					iValue = iValue * CvGameSpeedScale::speedPercent() / 100;
-				}
-				GET_TEAM(getTeam()).changeEspionagePointsAgainstTeam(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam(), iValue);
-			}
-		}
-
-		if (0 != kEvent.getTechPercent())
-		{
-			const TechTypes eBestTech = getBestEventTech(eEvent, pTriggeredData->m_eOtherPlayer);
-
-			if (eBestTech != NO_TECH)
-			{
-				const int iBeakers  = GET_TEAM(getTeam()).changeResearchProgressPercent(eBestTech, kEvent.getTechPercent(), getID());
-
-				if (iBeakers > 0)
-				{
-					for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
-					{
-						if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getTeam()))
-						{
-							AddDLLMessage(
-								(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
-								gDLL->getText(
-									"TXT_KEY_MISC_PROGRESS_TOWARDS_TECH",
-									iBeakers, GC.getTechInfo(eBestTech).getTextKeyWide()
-								),
-								NULL, MESSAGE_TYPE_MINOR_EVENT, NULL,
-								(ColorTypes)GC.getInfoTypeForString("COLOR_TECH_TEXT")
-							);
-						}
-					}
-				}
-			}
-		}
-
-		if (kEvent.isGoldenAge())
-		{
-			changeGoldenAgeTurns(getGoldenAgeLength());
-		}
-
-		if (kEvent.isDeclareWar() && NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-		{
-			GET_TEAM(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam()).declareWar(getTeam(), false, WARPLAN_LIMITED);
-		}
-
-		if (NO_BONUS != kEvent.getBonusGift() && NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-		{
-			CLinkList<TradeData> ourList;
-			CLinkList<TradeData> theirList;
-			TradeData kTradeData;
-			setTradeItem(&kTradeData, TRADE_RESOURCES, kEvent.getBonusGift());
-			ourList.insertAtEnd(kTradeData);
-			GC.getGame().implementDeal(getID(), pTriggeredData->m_eOtherPlayer, &ourList, &theirList);
-		}
-
-		for (int iEvent = 0; iEvent < GC.getNumEventInfos(); ++iEvent)
-		{
-			if (kEvent.getClearEventChance(iEvent) > 0)
-			{
-				bool bClear = GC.getGame().getSorenRandNum(100, "Event Clear") < kEvent.getClearEventChance(iEvent);
-				if (bClear)
-				{
-					if (kEvent.isGlobal())
-					{
-						for (int j = 0; j < MAX_PC_PLAYERS; j++)
-						{
-							GET_PLAYER((PlayerTypes)j).resetEventOccured((EventTypes)iEvent, j != getID());
-						}
-					}
-					else if (kEvent.isTeam())
-					{
-						for (int j = 0; j < MAX_PC_PLAYERS; j++)
-						{
-							if (getTeam() == GET_PLAYER((PlayerTypes)j).getTeam())
-							{
-								GET_PLAYER((PlayerTypes)j).resetEventOccured((EventTypes)iEvent, j != getID());
-							}
-						}
-					}
-					else
-					{
-						resetEventOccured((EventTypes)iEvent, false);
-					}
-
-					if (pCity && kEvent.isCityEffect())
-					{
-						pCity->setEventOccured((EventTypes)iEvent, false);
-					}
-					else if (pOtherPlayerCity && kEvent.isOtherPlayerCityEffect())
-					{
-						pOtherPlayerCity->setEventOccured((EventTypes)iEvent, false);
-					}
-				}
-			}
-		}
-
-		CvPlot* pPlot = GC.getMap().plot(pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY);
-		if (pPlot && pTriggeredData->m_eTrigger > NO_EVENTTRIGGER)
-		{
-			FAssert(pPlot->canApplyEvent(eEvent));
-			pPlot->applyEvent(eEvent);
-		}
-
-		CvUnit* pUnit = getUnit(pTriggeredData->m_iUnitId);
-		if (pUnit)
-		{
-			FAssert(pUnit->canApplyEvent(eEvent));
-			pUnit->applyEvent(eEvent);   // might kill the unit
-		}
-		if (NO_BONUS != kEvent.getBonusRevealed())
-		{
-			GET_TEAM(getTeam()).setForceRevealedBonus((BonusTypes)kEvent.getBonusRevealed(), true);
-		}
-
-		std::vector<CvCity*> apSpreadReligionCities;
-
-		if (kEvent.getConvertOwnCities() > 0 && NO_RELIGION != pTriggeredData->m_eReligion)
-		{
-			foreach_(CvCity* pLoopCity, cities())
-			{
-				if (!pLoopCity->isHasReligion(pTriggeredData->m_eReligion)
-				&& (-1 == kEvent.getMaxNumReligions() || pLoopCity->getReligionCount() <= kEvent.getMaxNumReligions()))
-				{
-					apSpreadReligionCities.push_back(pLoopCity);
-				}
-			}
-		}
-
-		while ((int)apSpreadReligionCities.size() > kEvent.getConvertOwnCities())
-		{
-			const int iChosen = GC.getGame().getSorenRandNum(apSpreadReligionCities.size(), "Even Spread Religion (own)");
-			int i = 0;
-			for (std::vector<CvCity*>::iterator it = apSpreadReligionCities.begin(); it != apSpreadReligionCities.end(); ++it)
-			{
-				if (i == iChosen)
-				{
-					apSpreadReligionCities.erase(it);
-					break;
-				}
-				i++;
-			}
-		}
-
-		foreach_(CvCity* city, apSpreadReligionCities)
-		{
-			city->setHasReligion(pTriggeredData->m_eReligion, true, true, false);
-		}
-
-		if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-		{
-			apSpreadReligionCities.clear();
-
-			if (kEvent.getConvertOtherCities() > 0 && NO_RELIGION != pTriggeredData->m_eReligion)
-			{
-				foreach_(CvCity* pLoopCity, GET_PLAYER(pTriggeredData->m_eOtherPlayer).cities())
-				{
-					if (
-						!pLoopCity->isHasReligion(pTriggeredData->m_eReligion)
-					&&
-						(
-							-1 == kEvent.getMaxNumReligions()
-							||
-							pLoopCity->getReligionCount() <= kEvent.getMaxNumReligions()
-						)
-					) apSpreadReligionCities.push_back(pLoopCity);
-				}
-			}
-			if (!apSpreadReligionCities.empty())
-			{
-				while (static_cast<int>(apSpreadReligionCities.size()) > kEvent.getConvertOtherCities())
-				{
-					const int iChosen = GC.getGame().getSorenRandNum(apSpreadReligionCities.size(), "Even Spread Religion (other)");
-					int i = 0;
-					for (std::vector<CvCity*>::iterator it = apSpreadReligionCities.begin(); it != apSpreadReligionCities.end(); ++it)
-					{
-						if (i == iChosen)
-						{
-							apSpreadReligionCities.erase(it);
-							break;
-						}
-						i++;
-					}
-				}
-				foreach_(CvCity* city, apSpreadReligionCities)
-				{
-					city->setHasReligion(pTriggeredData->m_eReligion, true, true, false);
-				}
-			}
-
-			if (0 != kEvent.getOurAttitudeModifier())
-			{
-				if (kEvent.getOurAttitudeModifier() > 0)
-				{
-					AI_changeMemoryCount(pTriggeredData->m_eOtherPlayer, MEMORY_EVENT_GOOD_TO_US, kEvent.getOurAttitudeModifier());
-				}
-				else AI_changeMemoryCount(pTriggeredData->m_eOtherPlayer, MEMORY_EVENT_BAD_TO_US, -kEvent.getOurAttitudeModifier());
-			}
-
-			if (0 != kEvent.getAttitudeModifier())
-			{
-				if (kEvent.getAttitudeModifier() > 0)
-				{
-					GET_PLAYER(pTriggeredData->m_eOtherPlayer).AI_changeMemoryCount(getID(), MEMORY_EVENT_GOOD_TO_US, kEvent.getAttitudeModifier());
-				}
-				else GET_PLAYER(pTriggeredData->m_eOtherPlayer).AI_changeMemoryCount(getID(), MEMORY_EVENT_BAD_TO_US, -kEvent.getAttitudeModifier());
-			}
-
-			if (0 != kEvent.getTheirEnemyAttitudeModifier())
-			{
-				const TeamTypes eWorstEnemy = GET_TEAM(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam()).AI_getWorstEnemy();
-				if (NO_TEAM != eWorstEnemy)
-				{
-					for (int i = 0; i < MAX_PC_PLAYERS; ++i)
-					{
-						if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(eWorstEnemy))
-						{
-							if (kEvent.getTheirEnemyAttitudeModifier() > 0)
-							{
-								GET_PLAYER((PlayerTypes)i).AI_changeMemoryCount(getID(), MEMORY_EVENT_GOOD_TO_US, kEvent.getTheirEnemyAttitudeModifier());
-								AI_changeMemoryCount((PlayerTypes)i, MEMORY_EVENT_GOOD_TO_US, kEvent.getTheirEnemyAttitudeModifier());
-							}
-							else
-							{
-								GET_PLAYER((PlayerTypes)i).AI_changeMemoryCount(getID(), MEMORY_EVENT_BAD_TO_US, -kEvent.getTheirEnemyAttitudeModifier());
-								AI_changeMemoryCount((PlayerTypes)i, MEMORY_EVENT_BAD_TO_US, -kEvent.getTheirEnemyAttitudeModifier());
-							}
-						}
-					}
-				}
-			}
-		}
-
-		if (pCity && kEvent.isCityEffect())
-		{
-			pCity->applyEvent(eEvent, pTriggeredData);
-		}
-		else if (pOtherPlayerCity && kEvent.isOtherPlayerCityEffect())
-		{
-			pOtherPlayerCity->applyEvent(eEvent, pTriggeredData);
-		}
-
-		if (!CvString(kEvent.getPythonCallback()).empty())
-		{
-			Cy::call(PYRandomEventModule, kEvent.getPythonCallback(), Cy::Args() << eEvent << pTriggeredData);
-		}
-
-		if (kEvent.getNumWorldNews() > 0)
-		{
-			int iText = GC.getGame().getSorenRandNum(kEvent.getNumWorldNews(), "Event World News choice");
-
-			CvWString szGlobalText;
-
-			TeamTypes eTheirWorstEnemy = NO_TEAM;
-			if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-			{
-				eTheirWorstEnemy = GET_TEAM(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam()).AI_getWorstEnemy();
-			}
-
-			szGlobalText = gDLL->getText(kEvent.getWorldNews(iText).GetCString(),
-				getCivilizationAdjectiveKey(),
-				pCity ? pCity->getNameKey() : L"",
-				pTriggeredData->m_eOtherPlayer != NO_PLAYER ? GET_PLAYER(pTriggeredData->m_eOtherPlayer).getCivilizationAdjectiveKey() : L"",
-				pOtherPlayerCity ? pOtherPlayerCity->getNameKey() : L"",
-				NO_RELIGION != pTriggeredData->m_eReligion ? GC.getReligionInfo(pTriggeredData->m_eReligion).getAdjectiveKey() : L"",
-				NO_TEAM != eTheirWorstEnemy ? GET_TEAM(eTheirWorstEnemy).getName().GetCString() : L"",
-				NO_CORPORATION != pTriggeredData->m_eCorporation ? GC.getCorporationInfo(pTriggeredData->m_eCorporation).getTextKeyWide() : L""
-				);
-
-			for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; ++iPlayer)
-			{
-				CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-
-				if (kLoopPlayer.isAlive())
-				{
-					if (GET_TEAM(kLoopPlayer.getTeam()).isHasMet(getTeam()) && (NO_PLAYER == pTriggeredData->m_eOtherPlayer || GET_TEAM(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam()).isHasMet(getTeam())))
-					{
-						bool bShowPlot = (pTriggeredData->m_eTrigger > NO_EVENTTRIGGER && GC.getEventTriggerInfo(pTriggeredData->m_eTrigger).isShowPlot());
-
-						if (bShowPlot)
-						{
-							if (kLoopPlayer.getTeam() != getTeam())
-							{
-								if (!pPlot || !pPlot->isRevealed(kLoopPlayer.getTeam(), false))
-								{
-									bShowPlot = false;
-								}
-							}
-						}
-
-
-						if (bShowPlot)
-						{
-							AddDLLMessage((PlayerTypes)iPlayer, false, GC.getEVENT_MESSAGE_TIME(), szGlobalText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE(), pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY, true, true);
-						}
-						else
-						{
-							AddDLLMessage((PlayerTypes)iPlayer, false, GC.getEVENT_MESSAGE_TIME(), szGlobalText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT);
-						}
-					}
-				}
-			}
-
-	/************************************************************************************************/
-	/* REVOLUTION_MOD						 02/01/08								jdog5000	  */
-	/*																							  */
-	/* Silence replay messages for events ... too crowded by late game							  */
-	/************************************************************************************************/
-	/*
-			GC.getGame().addReplayMessage(REPLAY_MESSAGE_MAJOR_EVENT, getID(), szGlobalText, pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY, GC.getCOLOR_HIGHLIGHT_TEXT());
-	*/
-	/************************************************************************************************/
-	/* REVOLUTION_MOD						  END												  */
-	/************************************************************************************************/
-		}
-
-		if (!CvWString(kEvent.getLocalInfoTextKey()).empty())
-		{
-			CvWString szLocalText;
-
-			TeamTypes eTheirWorstEnemy = NO_TEAM;
-			if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-			{
-				eTheirWorstEnemy = GET_TEAM(GET_PLAYER(pTriggeredData->m_eOtherPlayer).getTeam()).AI_getWorstEnemy();
-			}
-
-			szLocalText = gDLL->getText(kEvent.getLocalInfoTextKey(),
-			getCivilizationAdjectiveKey(),
-			pCity ? pCity->getNameKey() : L"",
-			pTriggeredData->m_eOtherPlayer != NO_PLAYER ? GET_PLAYER(pTriggeredData->m_eOtherPlayer).getCivilizationAdjectiveKey() : L"",
-			pOtherPlayerCity ? pOtherPlayerCity->getNameKey() : L"",
-			NO_RELIGION != pTriggeredData->m_eReligion ? GC.getReligionInfo(pTriggeredData->m_eReligion).getAdjectiveKey() : L"",
-			NO_TEAM != eTheirWorstEnemy ? GET_TEAM(eTheirWorstEnemy).getName().GetCString() : L"",
-			NO_CORPORATION != pTriggeredData->m_eCorporation ? GC.getCorporationInfo(pTriggeredData->m_eCorporation).getTextKeyWide() : L""
-			);
-
-
-			if (pTriggeredData->m_eTrigger > NO_EVENTTRIGGER && GC.getEventTriggerInfo(pTriggeredData->m_eTrigger).isShowPlot())
-			{
-				AddDLLMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szLocalText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE(), pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY, true, true);
-			}
-			else
-			{
-				AddDLLMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szLocalText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_WHITE());
-			}
-		}
-
-		if (!CvWString(kEvent.getOtherPlayerPopup()).empty())
-		{
-			if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-			{
-				CvWString szText = gDLL->getText(kEvent.getOtherPlayerPopup(),
-					getCivilizationAdjectiveKey(),
-					pCity ? pCity->getNameKey() : L"",
-					pTriggeredData->m_eOtherPlayer != NO_PLAYER ? GET_PLAYER(pTriggeredData->m_eOtherPlayer).getCivilizationAdjectiveKey() : L"",
-					pOtherPlayerCity ? pOtherPlayerCity->getNameKey() : L"",
-					NO_RELIGION != pTriggeredData->m_eReligion ? GC.getReligionInfo(pTriggeredData->m_eReligion).getAdjectiveKey() : L"",
-					NO_CORPORATION != pTriggeredData->m_eCorporation ? GC.getCorporationInfo(pTriggeredData->m_eCorporation).getTextKeyWide() : L""
-					);
-
-				CvPopupInfo* pInfo = new CvPopupInfo();
-
-				if (pInfo)
-				{
-					pInfo->setText(szText);
-
-					GET_PLAYER(pTriggeredData->m_eOtherPlayer).addPopup(pInfo);
-				}
-			}
-		}
-
-		bool bDeleteTrigger = bUpdateTrigger;
-
-		for (int iEvent = 0; iEvent < GC.getNumEventInfos(); ++iEvent)
-		{
-			const int iFollowupChance = kEvent.getAdditionalEventChance(iEvent);
-
-			if (0 == kEvent.getAdditionalEventTime(iEvent))
-			{
-				if (iFollowupChance > 0 && canDoEvent((EventTypes)iEvent, *pTriggeredData)
-				&& GC.getGame().getSorenRandNum(100, "Additional Event") < iFollowupChance)
-				{
-					applyEvent((EventTypes)iEvent, iEventTriggeredId, false);
-				}
-			}
-			else if (iFollowupChance < 1 || GC.getGame().getSorenRandNum(100, "Additional Event 2") < iFollowupChance)
-			{
-				EventTriggeredData kTriggered = *pTriggeredData;
-				kTriggered.m_iTurn =
-				(
-					GC.getGame().getGameTurn()
-					+
-					kEvent.getAdditionalEventTime((EventTypes)iEvent)
-					*
-					CvGameSpeedScale::speedPercent() / 100
-				);
-				const EventTriggeredData* pExistingTriggered = getEventCountdown((EventTypes)iEvent);
-
-				if (pExistingTriggered)
-				{
-					kTriggered.m_iTurn = std::min(kTriggered.m_iTurn, pExistingTriggered->m_iTurn);
-				}
-				setEventCountdown((EventTypes)iEvent, kTriggered);
-				bDeleteTrigger = false;
-			}
-		}
-
-		if (bDeleteTrigger)
-		{
-			deleteEventTriggered(iEventTriggeredId);
-		}
-	}
-
-	if (!kEvent.isCityEffect() && !kEvent.isOtherPlayerCityEffect())
-	{
-		for (int i = 0; i < NUM_COMMERCE_TYPES; ++i)
-		{
-			if (kEvent.getCommerceModifier(i) != 0)
-			{
-				changeCommerceRateModifierfromEvents((CommerceTypes)i, kEvent.getCommerceModifier(i));
-			}
-			if (kEvent.getNumBuildingCommerceModifiers() > 0)
-			{
-				for (int j = 0; j < GC.getNumBuildingInfos(); j++)
-				{
-					if (kEvent.getBuildingCommerceModifier((BuildingTypes)j, i) != 0)
-					{
-						changeBuildingCommerceModifier((BuildingTypes)j, (CommerceTypes)i, kEvent.getBuildingCommerceModifier((BuildingTypes)j, i));
-					}
-				}
-			}
-		}
-		for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-		{
-			if (kEvent.getYieldModifier(i) != 0)
-			{
-				changeYieldRateModifier((YieldTypes)i, kEvent.getYieldModifier(i));
-			}
-		}
-	}
-
-	if (0 != kEvent.getInflationModifier())
-	{
-		m_iInflationModifier += kEvent.getInflationModifier();
-	}
-
-	if (0 != kEvent.getFreeUnitSupport())
-	{
-		m_iFreeUnitUpkeepCivilianEvents += kEvent.getFreeUnitSupport();
-		setUnitUpkeepDirty();
-	}
-
-	const CvProperties* pProp = kEvent.getPropertiesAllCities();
-	if (!pProp->isEmpty())
-	{
-		addPropertiesAllCities(pProp);
-	}
-
-	if (!kEvent.isCityEffect() && !kEvent.isOtherPlayerCityEffect())
-	{
-		if (kEvent.getHappy() != 0)
-		{
-			changeExtraHappiness(kEvent.getHappy());
-		}
-
-		if (kEvent.getHealth() != 0)
-		{
-			changeExtraHealth(kEvent.getHealth());
-		}
-
-		foreach_(const BuildingYieldChange& yc, kEvent.getBuildingYieldChanges())
-		{
-			foreach_(CvCity* pLoopCity, cities())
-			{
-				pLoopCity->changeBuildingYieldChange(yc.eBuilding, yc.eYield, yc.iChange);
-			}
-		}
-
-		foreach_(const BuildingCommerceChange& cc, kEvent.getBuildingCommerceChanges())
-		{
-			foreach_(CvCity* pLoopCity, cities())
-			{
-				pLoopCity->recordBuildingCommerceGrant(eEvent, cc.eBuilding, cc.eCommerce, cc.iChange);
-			}
-		}
-
-		typedef std::pair<BuildingTypes, int> BuildingChange;
-		foreach_(const BuildingChange& bc, kEvent.getBuildingHappyChanges())
-		{
-			changeExtraBuildingHappiness(bc.first, bc.second);
-		}
-
-		foreach_(const BuildingChange& bc, kEvent.getBuildingHealthChanges())
-		{
-			changeExtraBuildingHealth(bc.first, bc.second);
-		}
-
-		if (!adjustModifiersOnly)
-		{
-			if (kEvent.getHurryAnger() != 0)
-			{
-				foreach_(CvCity* pLoopCity, cities())
-				{
-					pLoopCity->changeHurryAngerTimer(kEvent.getHurryAnger() * pLoopCity->flatHurryAngerLength());
-				}
-			}
-
-			if (kEvent.getHappyTurns() > 0)
-			{
-				foreach_(CvCity* pLoopCity, cities())
-				{
-					pLoopCity->changeHappinessTimer(kEvent.getHappyTurns());
-				}
-			}
-
-			/* Toffer - commented out, something is wrong here.
-
-			if (kEvent.getMaxPillage() > 0)
-			{
-				FAssert(kEvent.getMaxPillage() >= kEvent.getMinPillage());
-				int iNumPillage = kEvent.getMinPillage() + GC.getGame().getSorenRandNum(kEvent.getMaxPillage() - kEvent.getMinPillage(), "Pick number of event pillaged plots");
-
-				int iNumPillaged = 0;
-				for (int i = 0; i < iNumPillage; ++i)
-				{
-					const int iRandOffset = GC.getGame().getSorenRandNum(GC.getMap().numPlots(), "Pick event pillage plot (any city)");
-
-					for (int j = 0; j < GC.getMap().numPlots(); ++j)
-					{
-						CvPlot* pPlot = GC.getMap().plotByIndex((j + iRandOffset) % GC.getMap().numPlots());
-
-						// Toffer - Something is wrong here... pPlot->isCity() && pPlot->isImprovementDestructible() doesn't make much sense
-						//	I think it's looking for a plot that belong to a city rather than a plot with a city on it.
-						if (pPlot && pPlot->getOwner() == getID() && pPlot->isCity() && pPlot->isImprovementDestructible())
-						{
-							AddDLLMessage(
-								getID(), false, GC.getEVENT_MESSAGE_TIME(),
-								gDLL->getText("TXT_KEY_EVENT_CITY_IMPROVEMENT_DESTROYED", GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide()),
-								"AS2D_PILLAGED", MESSAGE_TYPE_INFO, GC.getImprovementInfo(pPlot->getImprovementType()).getButton(), GC.getCOLOR_RED(), pPlot->getX(), pPlot->getY(), true, true
-							);
-							pPlot->setImprovementType(NO_IMPROVEMENT);
-							++iNumPillaged;
-							break;
-						}
-					}
-				}
-
-				if (NO_PLAYER != pTriggeredData->m_eOtherPlayer)
-				{
-
-					const CvWString szBuffer = gDLL->getText("TXT_KEY_EVENT_NUM_CITY_IMPROVEMENTS_DESTROYED", iNumPillaged, getCivilizationAdjectiveKey());
-					AddDLLMessage(pTriggeredData->m_eOtherPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_PILLAGED", MESSAGE_TYPE_INFO);
-				}
-			}
-			*/
-
-			if (kEvent.getFood() != 0)
-			{
-				algo::for_each(cities(), CvCity::fn::changeFood(kEvent.getFood()));
-			}
-
-			if (kEvent.getFoodPercent() != 0)
-			{
-				foreach_(CvCity* pLoopCity, cities())
-				{
-					pLoopCity->changeFood(pLoopCity->getFood() * kEvent.getFoodPercent() / 100);
-				}
-			}
-
-			if (kEvent.getPopulationChange() != 0)
-			{
-				foreach_(CvCity* pLoopCity, cities())
-				{
-					if (pLoopCity->getPopulation() + kEvent.getPopulationChange() > 0)
-					{
-						pLoopCity->changePopulation(kEvent.getPopulationChange());
-					}
-				}
-			}
-
-			if (kEvent.getCulture() != 0)
-			{
-				int iCulture = 100 * kEvent.getCulture();
-
-				if (kEvent.isGameSpeedScale())
-				{
-					iCulture = iCulture * CvGameSpeedScale::speedPercent() / 100;
-				}
-
-				foreach_(CvCity* cityX, cities())
-				{
-					cityX->changeCultureTimes100(cityX->getOwner(), iCulture, true, true);
-				}
-			}
-
-			if (kEvent.getRevolutionIndexChange() != 0)
-			{
-				foreach_(CvCity* pLoopCity, cities())
-				{
-					if (kEvent.getRevolutionIndexChange() > 0)
-					{
-						pLoopCity->changeLocalRevIndex(kEvent.getRevolutionIndexChange());
-					}
-					else if (kEvent.getRevolutionIndexChange() < 0)
-					{
-						pLoopCity->changeLocalRevIndex(std::max(-(pLoopCity->getLocalRevIndex()), kEvent.getRevolutionIndexChange()));
-					}
-				}
-			}
-
-			if (kEvent.getFreeUnit() != NO_UNIT)
-			{
-				CvCity* pUnitCity = pCity;
-
-				if (!pUnitCity)
-				{
-					pUnitCity = getCapitalCity();
-				}
-
-				if (pUnitCity)
-				{
-					for (int i = 0; i < kEvent.getNumUnits(); ++i)
-					{
-						createUnit((UnitTypes)kEvent.getFreeUnit(), pUnitCity->getX(), pUnitCity->getY());
-					}
-				}
-			}
-		}
-	}
-
-	for (int i = 0; i < GC.getNumUnitCombatInfos(); ++i)
-	{
-		if (NO_PROMOTION != kEvent.getUnitCombatPromotion(i))
-		{
-			foreach_(CvUnit* pLoopUnit, units())
-			{
-				//TB SubCombat Mod Begin
-				if (pLoopUnit->isHasUnitCombat((UnitCombatTypes)i))
-				{
-					pLoopUnit->setHasPromotion((PromotionTypes)kEvent.getUnitCombatPromotion(i), true, true);
-				}
-				//TB SubCombat Mod End
-			}
-			setFreePromotion((UnitCombatTypes)i, (PromotionTypes)kEvent.getUnitCombatPromotion(i), true);
-		}
-	}
-
-	for (int i = 0; i < GC.getNumUnitInfos(); ++i)
-	{
-		if (NO_PROMOTION != kEvent.getUnitPromotion(i))
-		{
-			foreach_(CvUnit* pLoopUnit, units())
-			{
-				if (pLoopUnit->getUnitType() == i)
-				{
-					pLoopUnit->setHasPromotion((PromotionTypes)kEvent.getUnitPromotion(i), true, true);
-				}
-			}
-			setFreePromotion((UnitTypes)i, (PromotionTypes)kEvent.getUnitPromotion(i), true);
-		}
-	}
-
+	++m_eventOccurrences[eEvent];
 }
-
-bool CvPlayer::isValidEventTech(TechTypes eTech, EventTypes eEvent, PlayerTypes eOtherPlayer) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (0 == kEvent.getTechPercent() && 0 == kEvent.getTechCostPercent())
-	{
-		return false;
-	}
-
-	if (kEvent.getTechPercent() < 0 && GET_TEAM(getTeam()).getResearchProgress(eTech) <= 0)
-	{
-		return false;
-	}
-
-	if (!(getTechAvailability(eTech) == EnablerDomain::STATE_LISTED))
-	{
-		return false;
-	}
-
-	if (getResearchTurnsLeft(eTech, true) < kEvent.getTechMinTurnsLeft())
-	{
-		return false;
-	}
-
-	if (NO_PLAYER != eOtherPlayer && !GET_TEAM(GET_PLAYER(eOtherPlayer).getTeam()).isHasTech(eTech))
-	{
-		return false;
-	}
-
-	return true;
-}
-
-
-TechTypes CvPlayer::getBestEventTech(EventTypes eEvent, PlayerTypes eOtherPlayer) const
-{
-	PROFILE_EXTRA_FUNC();
-	TechTypes eBestTech = NO_TECH;
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	if (0 == kEvent.getTechPercent() && 0 == kEvent.getTechCostPercent())
-	{
-		return NO_TECH;
-	}
-
-	if (NO_TECH != kEvent.getTech())
-	{
-		eBestTech = (TechTypes)kEvent.getTech();
-	}
-	else
-	{
-		bool bFoundFlavor = false;
-		for (int i = 0; i < GC.getNumFlavorTypes(); ++i)
-		{
-			if (0 != kEvent.getTechFlavorValue(i))
-			{
-				bFoundFlavor = true;
-				break;
-			}
-		}
-
-		if (!bFoundFlavor)
-		{
-			eBestTech = getCurrentResearch();
-		}
-	}
-
-	if (NO_TECH != eBestTech)
-	{
-		if (!isValidEventTech(eBestTech, eEvent, eOtherPlayer))
-		{
-			eBestTech = NO_TECH;
-		}
-	}
-	else
-	{
-		int iBestValue = 0;
-		for (int iTech = 0; iTech < GC.getNumTechInfos(); ++iTech)
-		{
-			if (isValidEventTech((TechTypes)iTech, eEvent, eOtherPlayer))
-			{
-				int iValue = 0;
-				for (int i = 0; i < GC.getNumFlavorTypes(); ++i)
-				{
-					iValue += kEvent.getTechFlavorValue(i) * GC.getTechInfo((TechTypes)iTech).getFlavorValue(i);
-				}
-
-				if (iValue > iBestValue)
-				{
-					eBestTech = (TechTypes)iTech;
-					iBestValue = iValue;
-				}
-			}
-		}
-	}
-
-	return eBestTech;
-}
-
-int CvPlayer::getEventCost(EventTypes eEvent, PlayerTypes eOtherPlayer, bool bRandom) const
-{
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	int iGold = kEvent.getGold();
-	if (bRandom)
-	{
-		iGold += kEvent.getRandomGold();
-	}
-
-	if (kEvent.isGameSpeedScale())
-	{
-		iGold = iGold * CvGameSpeedScale::speedPercent() / 100;
-	}
-
-	const TechTypes eBestTech = getBestEventTech(eEvent, eOtherPlayer);
-
-	if (NO_TECH != eBestTech)
-	{
-		iGold -= kEvent.getTechCostPercent() * GET_TEAM(getTeam()).getResearchCost(eBestTech) / 100;
-	}
-
-	return iGold;
-}
-
-
-void CvPlayer::doEvents()
-{
-	PROFILE_EXTRA_FUNC();
-	if (GC.getGame().isOption(GAMEOPTION_NO_EVENTS))
-	{
-		return;
-	}
-
-	CvEventMap::iterator it = m_mapEventsOccured.begin();
-	while (it != m_mapEventsOccured.end())
-	{
-		if (checkExpireEvent(it->first, it->second))
-		{
-			expireEvent(it->first, it->second, true);
-		}
-		++it;
-	}
-
-	// eventChance is a FLAT kind, so the era serves it ×100 and the roll -- a whole number of sides -- reduces
-	// here at the point of use (docs/specs/curators/fixed-point-and-scales.md §1 (the x100 fixed-point model)); its `growth` sibling below is a PERCENT and reduces nowhere.
-	const bool bNewEventEligible =
-	(
-		GC.getGame().getElapsedGameTurns() > 0
-		&&
-		GC.getGame().getSorenRandNum(GC.getDefineINT("EVENT_PROBABILITY_ROLL_SIDES"), "Global event check")
-			< GC.getEraInfo(getCurrentEra()).getScalar(SCALAR_EVENT_CHANCE, CASC_SCOPE_WORLD, CASC_UNIT_FLAT) / 100
-	);
-
-	std::vector< std::pair<EventTriggeredData*, int> > aePossibleEventTriggerWeights;
-	int iTotalWeight = 0;
-	for (int i = 0; i < GC.getNumEventTriggerInfos(); ++i)
-	{
-		const int iWeight = getEventTriggerWeight((EventTriggerTypes)i);
-		if (iWeight == -1)
-		{
-			trigger((EventTriggerTypes)i);
-		}
-		else if (bNewEventEligible && iWeight > 0)
-		{
-			EventTriggeredData* pTriggerData = initTriggeredData((EventTriggerTypes)i);
-			if (pTriggerData)
-			{
-				iTotalWeight += iWeight;
-				aePossibleEventTriggerWeights.push_back(std::make_pair(pTriggerData, iTotalWeight));
-			}
-		}
-	}
-
-	if (iTotalWeight > 0)
-	{
-		bool bFired = false;
-		const int iValue = GC.getGame().getSorenRandNum(iTotalWeight, "Event trigger");
-		for (std::vector< std::pair<EventTriggeredData*, int> >::iterator it = aePossibleEventTriggerWeights.begin(); it != aePossibleEventTriggerWeights.end(); ++it)
-		{
-			EventTriggeredData* pTriggerData = (*it).first;
-			if (pTriggerData)
-			{
-				if (iValue < (*it).second && !bFired)
-				{
-					trigger(*pTriggerData);
-					bFired = true;
-				}
-				else deleteEventTriggered(pTriggerData->getID());
-			}
-		}
-	}
-
-	const int iTurn = GC.getGame().getGameTurn();
-	std::vector<int> aCleanup;
-	for (int i = 0; i < GC.getNumEventInfos(); ++i)
-	{
-		const EventTriggeredData* pTriggeredData = getEventCountdown((EventTypes)i);
-
-		if (pTriggeredData && iTurn >= pTriggeredData->m_iTurn)
-		{
-			applyEvent((EventTypes)i, pTriggeredData->m_iId);
-			resetEventCountdown((EventTypes)i);
-			aCleanup.push_back(pTriggeredData->m_iId);
-		}
-	}
-
-	foreach_(const int& it, aCleanup)
-	{
-		bool bDelete = true;
-
-		for (int i = 0; i < GC.getNumEventInfos(); ++i)
-		{
-			const EventTriggeredData* pTriggeredData = getEventCountdown((EventTypes)i);
-			if (pTriggeredData && pTriggeredData->m_iId == it)
-			{
-				bDelete = false;
-				break;
-			}
-		}
-		if (bDelete)
-		{
-			deleteEventTriggered(it);
-		}
-	}
-}
-
-
-void CvPlayer::expireEvent(EventTypes eEvent, EventTriggeredData& kTriggeredData, bool bFail)
-{
-	PROFILE_EXTRA_FUNC();
-	if (kTriggeredData.m_iTurn <= 0)
-	{
-		kTriggeredData.m_bExpired = true;
-		return;
-	}
-	FAssert(getEventOccured(eEvent) == &kTriggeredData);
-	FAssert(GC.getEventInfo(eEvent).isQuest() || GC.getGame().getGameTurn() - kTriggeredData.m_iTurn <= 4);
-
-	if (GC.getEventInfo(eEvent).isQuest())
-	{
-		for (CvMessageQueue::iterator it = m_listGameMessages.begin(); it != m_listGameMessages.end(); ++it)
-		{
-			// the trigger ID is stored in the otherwise unused length field
-			if ((*it).getLength() == kTriggeredData.getID())
-			{
-				m_listGameMessages.erase(it);
-				gDLL->getInterfaceIFace()->dirtyTurnLog(getID());
-				break;
-			}
-		}
-
-		if (bFail)
-		{
-			AddDLLMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText(GC.getEventInfo(eEvent).getQuestFailTextKey()), "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, GC.getCOLOR_RED());
-		}
-	}
-
-	kTriggeredData.m_bExpired = true;
-}
-
-bool CvPlayer::checkExpireEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const
-{
-	PROFILE_EXTRA_FUNC();
-	if ( !kTriggeredData.m_bExpired )
-	{
-		const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-		if (!CvString(kEvent.getPythonExpireCheck()).empty())
-		{
-			FAssertMsg(kTriggeredData.m_ePlayer != NO_PLAYER, "Event player is expected to be valid on call to python exire check");
-			if (Cy::call<bool>(PYRandomEventModule, kEvent.getPythonExpireCheck(), Cy::Args() << eEvent << &kTriggeredData))
-			{
-				return true;
-			}
-		}
-
-		if (!kEvent.isQuest())
-		{
-			if (GC.getGame().getGameTurn() - kTriggeredData.m_iTurn > 2)
-			{
-				return true;
-			}
-
-			return false;
-		}
-
-		if (kTriggeredData.m_eTrigger == NO_EVENTTRIGGER)
-		{
-			return false;
-		}
-
-		const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(kTriggeredData.m_eTrigger);
-
-		FAssert(kTriggeredData.m_ePlayer != NO_PLAYER);
-
-		const CvPlayer& kPlayer = GET_PLAYER(kTriggeredData.m_ePlayer);
-
-		if (kTrigger.isStateReligion() && kTrigger.isPickReligion())
-		{
-			if (kPlayer.getStateReligion() != kTriggeredData.m_eReligion)
-			{
-				return true;
-			}
-		}
-
-		if (NO_CIVIC != kTrigger.getCivic())
-		{
-			if (!kPlayer.isCivic((CivicTypes)kTrigger.getCivic()))
-			{
-				return true;
-			}
-		}
-
-		if (kTriggeredData.m_iCityId != -1)
-		{
-			if (!kPlayer.getCity(kTriggeredData.m_iCityId))
-			{
-				return true;
-			}
-		}
-
-		if (kTriggeredData.m_iUnitId != -1)
-		{
-			if (!kPlayer.getUnit(kTriggeredData.m_iUnitId))
-			{
-				return true;
-			}
-		}
-
-		if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
-		{
-			if (!GET_PLAYER(kTriggeredData.m_eOtherPlayer).isAlive())
-			{
-				return true;
-			}
-
-			if (kTriggeredData.m_iOtherPlayerCityId != -1)
-			{
-				if (!GET_PLAYER(kTriggeredData.m_eOtherPlayer).getCity(kTriggeredData.m_iOtherPlayerCityId))
-				{
-					return true;
-				}
-			}
-		}
-
-		if (kTrigger.getNumObsoleteTechs() > 0)
-		{
-			for (int iI = 0; iI < kTrigger.getNumObsoleteTechs(); iI++)
-			{
-				if (GET_TEAM(getTeam()).isHasTech((TechTypes)(kTrigger.getObsoleteTech(iI))))
-				{
-					return true;
-				}
-			}
-		}
-	}
-
-	return false;
-}
-
-
-void CvPlayer::trigger(EventTriggerTypes eTrigger)
-{
-	initTriggeredData(eTrigger, true);
-}
-
-void CvPlayer::trigger(const EventTriggeredData& kData)
-{
-	if (isHumanPlayer())
-	{
-		CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_EVENT, kData.getID());
-		addPopup(pInfo);
-	}
-	else
-	{
-		EventTypes eEvent = AI_chooseEvent(kData.getID());
-		if (NO_EVENT != eEvent)
-		{
-			applyEvent(eEvent, kData.getID());
-		}
-	}
-}
-
-bool CvPlayer::canTrigger(EventTriggerTypes eTrigger, PlayerTypes ePlayer, ReligionTypes eReligion) const
-{
-	PROFILE_EXTRA_FUNC();
-	if (!isAlive())
-	{
-		return false;
-	}
-
-	if (getID() == ePlayer)
-	{
-		return false;
-	}
-
-	const CvPlayer& kPlayer = GET_PLAYER(ePlayer);
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-
-	if (getTeam() == kPlayer.getTeam())
-	{
-		return false;
-	}
-
-	if (!kTrigger.isPickPlayer())
-	{
-		return false;
-	}
-
-	if (!GET_TEAM(getTeam()).isHasMet(kPlayer.getTeam()))
-	{
-		return false;
-	}
-
-	if (isHumanPlayer() && kTrigger.isOtherPlayerAI())
-	{
-		return false;
-	}
-
-	if (GET_TEAM(getTeam()).isAtWar(kPlayer.getTeam()) != kTrigger.isOtherPlayerWar())
-	{
-		return false;
-	}
-
-	if (NO_TECH != kTrigger.getOtherPlayerHasTech())
-	{
-		if (!GET_TEAM(getTeam()).isHasTech((TechTypes)kTrigger.getOtherPlayerHasTech()))
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getOtherPlayerShareBorders() > 0)
-	{
-		int iCount = 0;
-
-		for (int iI = 0; iI < GC.getMap().numPlots(); ++iI)
-		{
-			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
-
-			if (!pLoopPlot->isWater())
-			{
-				if ((pLoopPlot->getOwner() == getID()) && pLoopPlot->isAdjacentPlayer(ePlayer, true))
-				{
-					++iCount;
-				}
-			}
-		}
-
-		if (iCount < kTrigger.getOtherPlayerShareBorders())
-		{
-			return false;
-		}
-	}
-
-	if (NO_RELIGION != eReligion)
-	{
-		bool bHasReligion = kTrigger.isStateReligion() ? (getStateReligion() == eReligion) : (getHasReligionCount(eReligion) > 0);
-
-		if (kTrigger.isOtherPlayerHasReligion())
-		{
-			if (!bHasReligion)
-			{
-				return false;
-			}
-		}
-
-		if (kTrigger.isOtherPlayerHasOtherReligion())
-		{
-			if (bHasReligion)
-			{
-				return false;
-			}
-
-			if (kTrigger.isStateReligion() && getStateReligion() == NO_RELIGION)
-			{
-				return false;
-			}
-
-		}
-	}
-
-	return true;
-}
-
-CvCity* CvPlayer::pickTriggerCity(EventTriggerTypes eTrigger) const
-{
-	PROFILE_EXTRA_FUNC();
-
-	std::vector<CvCity*> apCities;
-	int iBestValue = MIN_INT;
-
-	foreach_(CvCity* pLoopCity, cities())
-	{
-		const int iValue = pLoopCity->getTriggerValue(eTrigger);
-
-		if (iValue >= iBestValue && iValue != MIN_INT)
-		{
-			if (iValue > iBestValue)
-			{
-				apCities.clear();
-				iBestValue = iValue;
-			}
-
-			apCities.push_back(pLoopCity);
-		}
-	}
-
-	if (!apCities.empty())
-	{
-		return apCities[GC.getGame().getSorenRandNum(apCities.size(), "Event pick city")];
-	}
-	return NULL;
-}
-
-CvUnit* CvPlayer::pickTriggerUnit(EventTriggerTypes eTrigger, const CvPlot* pPlot, bool bCheckPlot) const
-{
-	PROFILE_EXTRA_FUNC();
-
-	std::vector<CvUnit*> apUnits;
-	int iBestValue = MIN_INT;
-
-	foreach_(CvUnit* pLoopUnit, units())
-	{
-		const int iValue = pLoopUnit->getTriggerValue(eTrigger, pPlot, bCheckPlot);
-
-		if (iValue >= iBestValue && iValue != MIN_INT)
-		{
-			if (iValue > iBestValue)
-			{
-				apUnits.clear();
-				iBestValue = iValue;
-			}
-			apUnits.push_back(pLoopUnit);
-		}
-	}
-
-	if (!apUnits.empty())
-	{
-		return apUnits[GC.getGame().getSorenRandNum(apUnits.size(), "Event pick unit")];
-	}
-	return NULL;
-}
-
-bool CvPlayer::isEventTriggerPossible(EventTriggerTypes eTrigger, bool bIgnoreActive) const
-{
-	PROFILE_EXTRA_FUNC();
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-
-	if (kTrigger.getProbability() == 0)
-	{
-		return false;
-	}
-
-	if (NO_HANDICAP != kTrigger.getMinDifficulty() && GC.getGame().getHandicapType() < kTrigger.getMinDifficulty())
-	{
-		return false;
-	}
-
-	if (kTrigger.isSinglePlayer() && GC.getGame().isGameMultiPlayer())
-	{
-		return false;
-	}
-
-	if (!bIgnoreActive && !GC.getGame().isEventActive(eTrigger))
-	{
-		return false;
-	}
-
-	if (kTrigger.getNumObsoleteTechs() > 0)
-	{
-		for (int iI = 0; iI < kTrigger.getNumObsoleteTechs(); iI++)
-		{
-			if (GET_TEAM(getTeam()).isHasTech((TechTypes)(kTrigger.getObsoleteTech(iI))))
-			{
-				return false;
-			}
-		}
-	}
-
-	if (!kTrigger.isRecurring() && isTriggerFired(eTrigger))
-	{
-		return false;
-	}
-
-	if (kTrigger.getNumPrereqOrTechs() > 0)
-	{
-		bool bFoundValid = false;
-
-		for (int iI = 0; iI < kTrigger.getNumPrereqOrTechs(); iI++)
-		{
-			if (GET_TEAM(getTeam()).isHasTech((TechTypes)(kTrigger.getPrereqOrTechs(iI))))
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-
-	if (kTrigger.getNumPrereqAndTechs() > 0)
-	{
-		for (int iI = 0; iI < kTrigger.getNumPrereqAndTechs(); iI++)
-		{
-			if (!GET_TEAM(getTeam()).isHasTech((TechTypes)(kTrigger.getPrereqAndTechs(iI))))
-			{
-				return false;
-			}
-		}
-	}
-
-	if (kTrigger.getNumPrereqEvents() > 0)
-	{
-		for (int iI = 0; iI < kTrigger.getNumPrereqEvents(); iI++)
-		{
-			if (!getEventOccured((EventTypes)kTrigger.getPrereqEvent(iI)))
-			{
-				return false;
-			}
-		}
-	}
-
-	if (NO_CIVIC != kTrigger.getCivic())
-	{
-		bool bFoundValid = false;
-
-		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); ++iI)
-		{
-			if (getCivics((CivicOptionTypes)iI) == kTrigger.getCivic())
-			{
-				bFoundValid = true;
-				break;
-			}
-		}
-		if (!bFoundValid)
-		{
-			return false;
-		}
-	}
-
-	if (kTrigger.getMinTreasury() > 0 && getGold() < kTrigger.getMinTreasury())
-	{
-		return false;
-	}
-
-	if (!((*getPropertiesConst()) >= *kTrigger.getPrereqPlayerMinProperties()))
-	{
-		return false;
-	}
-
-	if (!((*getPropertiesConst()) <= *kTrigger.getPrereqPlayerMaxProperties()))
-	{
-		return false;
-	}
-
-	if (GC.getMap().getNumLandAreas() < kTrigger.getMinMapLandmass())
-	{
-		return false;
-	}
-
-	if (kTrigger.getMinOurLandmass() > 0 || kTrigger.getMaxOurLandmass() != -1)
-	{
-		const int iNumLandmass = algo::count_if(GC.getMap().areas(),
-			!CvArea::fn::isWater() && CvArea::fn::getCitiesPerPlayer(getID()) > 0
-		);
-
-		if (iNumLandmass < kTrigger.getMinOurLandmass())
-		{
-			return false;
-		}
-
-		if (kTrigger.getMaxOurLandmass() != -1 && iNumLandmass > kTrigger.getMaxOurLandmass())
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-int CvPlayer::getEventTriggerWeight(EventTriggerTypes eTrigger) const
-{
-	PROFILE_EXTRA_FUNC();
-
-	if (!isEventTriggerPossible(eTrigger))
-	{
-		return 0;
-	}
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(eTrigger);
-
-	int iProbability = kTrigger.getProbability();
-	if (iProbability < 0) return -1;
-
-	if (kTrigger.isProbabilityUnitMultiply() && kTrigger.getNumUnits() > 0)
-	{
-		const int iNumUnits = algo::count_if(units(), CvUnit::fn::getTriggerValue(eTrigger, NULL, true) != MIN_INT);
-		iProbability *= iNumUnits;
-	}
-
-	if (kTrigger.isProbabilityBuildingMultiply() && kTrigger.getNumBuildings() > 0)
-	{
-		int iNumBuildings = 0;
-		for (int i = 0; i < kTrigger.getNumBuildingsRequired(); ++i)
-		{
-			if (kTrigger.getBuildingRequired(i) != NO_BUILDING)
-			{
-				iNumBuildings += getBuildingCount((BuildingTypes)kTrigger.getBuildingRequired(i));
-			}
-		}
-		iProbability *= iNumBuildings;
-	}
-	return iProbability;
-}
-
 
 PlayerTypes CvPlayer::getSplitEmpirePlayer(int iAreaId) const
 {
@@ -21671,113 +19200,6 @@ bool CvPlayer::assimilatePlayer(PlayerTypes ePlayer)
 }
 
 
-bool CvPlayer::isValidTriggerReligion(const CvEventTriggerInfo& kTrigger, const CvCity* pCity, ReligionTypes eReligion) const
-{
-	PROFILE_EXTRA_FUNC();
-	if (kTrigger.getNumReligionsRequired() > 0)
-	{
-		bool bFound = false;
-
-		for (int i = 0; i < kTrigger.getNumReligionsRequired(); ++i)
-		{
-			if (eReligion == kTrigger.getReligionRequired(i))
-			{
-				bFound = true;
-				break;
-			}
-		}
-
-		if (!bFound)
-		{
-			return false;
-		}
-	}
-
-	if (pCity)
-	{
-		if (!pCity->isHasReligion(eReligion))
-		{
-			return false;
-		}
-
-		if (kTrigger.isHolyCity() && !pCity->isHolyCity(eReligion))
-		{
-			return false;
-		}
-	}
-	else
-	{
-		if (0 == getHasReligionCount(eReligion))
-		{
-			return false;
-		}
-
-		if (kTrigger.isHolyCity())
-		{
-			const CvCity* pHolyCity = GC.getGame().getHolyCity(eReligion);
-			if (!pHolyCity || pHolyCity->getOwner() != getID())
-			{
-				return false;
-			}
-		}
-	}
-	return true;
-}
-
-bool CvPlayer::isValidTriggerCorporation(const CvEventTriggerInfo& kTrigger, const CvCity* pCity, CorporationTypes eCorporation) const
-{
-	PROFILE_EXTRA_FUNC();
-	if (kTrigger.getNumCorporationsRequired() > 0)
-	{
-		bool bFound = false;
-
-		for (int i = 0; i < kTrigger.getNumCorporationsRequired(); ++i)
-		{
-			if (eCorporation == kTrigger.getCorporationRequired(i))
-			{
-				bFound = true;
-				break;
-			}
-		}
-
-		if (!bFound)
-		{
-			return false;
-		}
-	}
-
-	if (pCity)
-	{
-		if (!pCity->isHasCorporation(eCorporation))
-		{
-			return false;
-		}
-
-		if (kTrigger.isHeadquarters() && !pCity->isHeadquarters(eCorporation))
-		{
-			return false;
-		}
-	}
-	else
-	{
-		if (getHasCorporationCount(eCorporation) == 0)
-		{
-			return false;
-		}
-
-		if (kTrigger.isHeadquarters())
-		{
-			const CvCity* pHeadquarters = GC.getGame().getHeadquarters(eCorporation);
-			if (!pHeadquarters || pHeadquarters->getOwner() != getID())
-			{
-				return false;
-			}
-		}
-	}
-
-	return true;
-}
-
 void CvPlayer::launch(VictoryTypes eVictory)
 {
 	PROFILE_EXTRA_FUNC();
@@ -21823,74 +19245,6 @@ void CvPlayer::launch(VictoryTypes eVictory)
 
 			AddDLLMessage(((PlayerTypes)i), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_CULTURELEVEL", MESSAGE_TYPE_MAJOR_EVENT, ARTFILEMGR.getMiscArtInfo("SPACE_SHIP_BUTTON")->getPath(), GC.getCOLOR_HIGHLIGHT_TEXT(), plotX, plotY, true, true);
 		}
-	}
-}
-
-bool CvPlayer::isFreePromotion(UnitCombatTypes eUnitCombat, PromotionTypes ePromotion) const
-{
-	PROFILE_EXTRA_FUNC();
-	for (UnitCombatPromotionArray::const_iterator it = m_aFreeUnitCombatPromotions.begin(); it != m_aFreeUnitCombatPromotions.end(); ++it)
-	{
-		if ((*it).first == eUnitCombat && (*it).second == ePromotion)
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
-
-void CvPlayer::setFreePromotion(UnitCombatTypes eUnitCombat, PromotionTypes ePromotion, bool bFree)
-{
-	PROFILE_EXTRA_FUNC();
-	for (UnitCombatPromotionArray::iterator it = m_aFreeUnitCombatPromotions.begin(); it != m_aFreeUnitCombatPromotions.end(); ++it)
-	{
-		if ((*it).first == eUnitCombat && (*it).second == ePromotion)
-		{
-			if (!bFree)
-			{
-				m_aFreeUnitCombatPromotions.erase(it);
-			}
-			return;
-		}
-	}
-
-	if (bFree)
-	{
-		m_aFreeUnitCombatPromotions.push_back(std::make_pair(eUnitCombat, ePromotion));
-	}
-}
-
-bool CvPlayer::isFreePromotion(UnitTypes eUnit, PromotionTypes ePromotion) const
-{
-	PROFILE_EXTRA_FUNC();
-	for (UnitPromotionArray::const_iterator it = m_aFreeUnitPromotions.begin(); it != m_aFreeUnitPromotions.end(); ++it)
-	{
-		if ((*it).first == eUnit && (*it).second == ePromotion)
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-void CvPlayer::setFreePromotion(UnitTypes eUnit, PromotionTypes ePromotion, bool bFree)
-{
-	PROFILE_EXTRA_FUNC();
-	for (UnitPromotionArray::iterator it = m_aFreeUnitPromotions.begin(); it != m_aFreeUnitPromotions.end(); ++it)
-	{
-		if ((*it).first == eUnit && (*it).second == ePromotion)
-		{
-			if (!bFree)
-			{
-				m_aFreeUnitPromotions.erase(it);
-			}
-			return;
-		}
-	}
-	if (bFree)
-	{
-		m_aFreeUnitPromotions.push_back(std::make_pair(eUnit, ePromotion));
 	}
 }
 
@@ -25436,6 +22790,30 @@ bool CvPlayer::canHaveBuilder(BuildTypes eBuild) const
 }
 
 
+void CvPlayer::setPolicy(int iPolicy, bool bSet)
+{
+	if (iPolicy < 0)
+	{
+		return;
+	}
+	std::vector<int>::iterator it = std::lower_bound(m_setPolicies.begin(), m_setPolicies.end(), iPolicy);
+	const bool bWasSet = it != m_setPolicies.end() && *it == iPolicy;
+	if (bWasSet == bSet)
+	{
+		return;
+	}
+	if (bSet)
+	{
+		m_setPolicies.insert(it, iPolicy);
+		emitEmpirePolicyAdded(getID(), iPolicy);
+	}
+	else
+	{
+		m_setPolicies.erase(it);
+		emitEmpirePolicyRemoved(getID(), iPolicy);
+	}
+}
+
 //TB Nukefix
 bool CvPlayer::isNukesValid() const
 {
@@ -25452,9 +22830,8 @@ void CvPlayer::makeNukesValid(bool bValid)
 	const bool bWasValid = m_bNukesValid;
 	m_bNukesValid = bValid;
 	// This empire's nuke AVAILABILITY flipped (it built or lost the nuke-enabling building). The guard reads the RAW
-	// member, never the composed 3-state: availability and the world BAN are two independent facts now, so the ban
-	// being up must not mask a genuine availability change -- and testing the composed state would announce one
-	// where nothing moved. A consumer wanting "can this empire nuke" reads both facts.
+	// member: availability and the no-nukes policy are two independent facts, so the policy must not mask a genuine
+	// availability change. A consumer wanting "can this empire nuke" reads both facts.
 	if (bValid != bWasValid)
 	{
 		if (bValid)

@@ -1,0 +1,20 @@
+{
+ "type": "EVENT_HERETICAL_RESEARCH",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HereticalResearch.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_STATE_CHURCH", "VICINITY" ] },
+   "weight": 80,
+   "text": "TXT_KEY_EVENT_TRIGGER_HERETICAL_RESEARCH_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HERETICAL_RESEARCH_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_1", "grant": { "research": { "empire": { "percent": -15 } } } },
+     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_2", "hurryAnger": { "empire": { "cities": { "duration": 20 } } } },
+     { "text": "TXT_KEY_EVENT_HERETICAL_RESEARCH_3", "grant": { "gold": { "empire": { "flat": -500 } } } }
+    ]
+   }
+  }
+ ]
+}

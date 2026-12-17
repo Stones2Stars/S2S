@@ -64,10 +64,9 @@ DllExport void DLLPublishToPython()
 	registerAllowPyIntAsType<SpecialUnitTypes>();
 	registerAllowPyIntAsType<CivicOptionTypes>();
 	registerAllowPyIntAsType<CivicTypes>();
-	registerAllowPyIntAsType<SpecialBuildingTypes>();
+	registerAllowPyIntAsType<BuildingGroupTypes>();
 	registerAllowPyIntAsType<ControlTypes>();
 	registerAllowPyIntAsType<ForceControlTypes>();
-	registerAllowPyIntAsType<EventTriggerTypes>();
 	registerAllowPyIntAsType<LeaderHeadTypes>();
 	registerAllowPyIntAsType<CultureLevelTypes>();
 	registerAllowPyIntAsType<ReplayMessageTypes>();
@@ -278,7 +277,7 @@ DllExport void DLLPublishToPython()
 	//               (CyDeal::getFirstTrade / getSecondTrade), so the scoreboard's deal walk resolved the def and
 	//               then threw at CONVERSION -- "No Python class registered for C++ class struct TradeData",
 	//               a TypeError arriving inside forceScreenRedraw, once per frame. Python also CONSTRUCTS one
-	//               (TradeUtil / MoreCiv4lerts / CvRandomEventInterface / CvForeignAdvisor), which needs the
+	//               (TradeUtil / MoreCiv4lerts / CvForeignAdvisor), which needs the
 	//               default ctor. It is the marshalling VOCABULARY, not a getter contract, so the
 	//               docs/architecture/patterns.md §THE PYTHON READ BOUNDARY (Cy* is not a fixed contract) ban does not reach it.
 	//	⚠ The published FIELD NAMES are not the member names: script reads `trade.ItemType` and `trade.iData`.
@@ -344,36 +343,6 @@ DllExport void DLLPublishToPython()
 		.def_readwrite("eOwner",                         &CombatDetails::eOwner)
 		.def_readwrite("eVisualOwner",                   &CombatDetails::eVisualOwner)
 		.def_readwrite("sUnitName",                      &CombatDetails::sUnitName)
-		;
-
-	//   EventTriggeredData -- the RANDOM-EVENT payload. Five sites in CvPlayer push it
-	//               (`Cy::Args() << &kTriggeredData`) into the random-event module: a trigger's
-	//               `<PythonCallback>`, an event's `<PythonCanDo>` / `<PythonCallback>` /
-	//               `<PythonExpireCheck>`. Those are XML-declared callbacks, so nothing in the Python tree
-	//               names them and no grep of it finds the dependency.
-	//	⛔ Without the registration the conversion throws before the callback is entered, and `CvPlayer::doEvents`
-	//	runs PER PLAYER PER TURN -- so it is an end-of-turn crash, not an occasional one.
-	//	⚠ The published names drop the `m_` prefix, which is what the handlers already read (`ePlayer` alone at
-	//	~400 sites); renaming them to the member spellings would break every one.
-	//	⚑ The two CvWString members are deliberately NOT published: `CvWString` derives from `std::wstring` and
-	//	boost's built-in converter does not cover the derived type, so a `def_readwrite` on one would compile and
-	//	then throw the first time a script touched it. No handler reads either, so there is no demand to serve --
-	//	when one appears it wants an accessor returning `std::wstring`, never this shortcut.
-	python::class_<EventTriggeredData>("EventTriggeredData")
-		.def_readwrite("iId",                  &EventTriggeredData::m_iId)
-		.def_readwrite("eTrigger",             &EventTriggeredData::m_eTrigger)
-		.def_readwrite("iTurn",                &EventTriggeredData::m_iTurn)
-		.def_readwrite("ePlayer",              &EventTriggeredData::m_ePlayer)
-		.def_readwrite("iCityId",              &EventTriggeredData::m_iCityId)
-		.def_readwrite("iPlotX",               &EventTriggeredData::m_iPlotX)
-		.def_readwrite("iPlotY",               &EventTriggeredData::m_iPlotY)
-		.def_readwrite("iUnitId",              &EventTriggeredData::m_iUnitId)
-		.def_readwrite("eOtherPlayer",         &EventTriggeredData::m_eOtherPlayer)
-		.def_readwrite("iOtherPlayerCityId",   &EventTriggeredData::m_iOtherPlayerCityId)
-		.def_readwrite("eReligion",            &EventTriggeredData::m_eReligion)
-		.def_readwrite("eCorporation",         &EventTriggeredData::m_eCorporation)
-		.def_readwrite("eBuilding",            &EventTriggeredData::m_eBuilding)
-		.def_readwrite("bExpired",             &EventTriggeredData::m_bExpired)
 		;
 
 	//

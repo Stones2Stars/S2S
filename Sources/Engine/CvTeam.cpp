@@ -4262,16 +4262,16 @@ void CvTeam::processProjectChange(ProjectTypes eIndex, int iChange, int iOldProj
 		// specialUnit payload, so the term was applying nothing. Its sibling below is an availability EDGE and
 		// survives on that basis -- the split is triggers.md's grant-vs-edge line, not a pair that moves together.)
 
-		// Completion flips the game-wide SpecialBuilding validity: an UNLOCK, so it is the project's own
-		// `enables.specialBuildings` edge ([json.md §4.1]) rather than a payload. The edge is a LIST, so a
+		// Completion flips the game-wide BuildingGroup validity: an UNLOCK, so it is the project's own
+		// `enables.buildingGroups` edge ([json.md §4.1]) rather than a payload. The edge is a LIST, so a
 		// project may unlock several -- the single-id legacy shape was the narrower case of this one.
-		const std::vector<int>* pSpecialBuildings =
-			kProject.getEdges() ? kProject.getEdges()->find(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS) : NULL;
-		if (pSpecialBuildings != NULL)
+		const std::vector<int>* pBuildingGroups =
+			kProject.getEdges() ? kProject.getEdges()->find(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS) : NULL;
+		if (pBuildingGroups != NULL)
 		{
-			for (size_t iSpecial = 0; iSpecial < pSpecialBuildings->size(); ++iSpecial)
+			for (size_t iGroupIndex = 0; iGroupIndex < pBuildingGroups->size(); ++iGroupIndex)
 			{
-				GC.getGame().makeSpecialBuildingValid((SpecialBuildingTypes)(*pSpecialBuildings)[iSpecial]);
+				GC.getGame().makeBuildingGroupValid((BuildingGroupTypes)(*pBuildingGroups)[iGroupIndex]);
 			}
 		}
 
@@ -5059,7 +5059,7 @@ void CvTeam::setHasTech(TechTypes eTech, bool bNewValue, PlayerTypes ePlayer, bo
 			// `grants` compiles onto the trigger plane as the CONSIDERED-ACTION entry ([triggers.md]); a tech
 			// that grants nothing has no such entry.
 			const CvGrants* pGrants = kTech.getTriggers() ? kTech.getTriggers()->consideredGrant() : NULL;
-			const int iFreeTechs = pGrants ? pGrants->pulse("freeTechs") : 0;
+			const int iFreeTechs = pGrants ? pGrants->amount("freeTechs") : 0;
 			const bool bFreeUnit = pGrants && pGrants->firstListId("firstFreeUnit") != -1;
 			const bool bFreeProphet = pGrants && pGrants->firstListId("firstFreeProphet") != -1;
 			if (bFreeUnit || iFreeTechs > 0
@@ -5510,16 +5510,16 @@ void CvTeam::processTech(TechTypes eTech, int iChange, bool bAnnounce)
 
 	if (iChange > 0)
 	{
-		// The tech's own `enables.specialBuildings` edge names what it makes valid (docs/cascade.md §1 (reverse lookups are populated once, at load));
-		// the store inverts BOTH legacy special-building tech prereqs into it, so this is the whole set.
+		// The tech's own `enables.buildingGroups` edge names what it makes valid (docs/cascade.md §1 (reverse lookups are populated once, at load));
+		// the store inverts BOTH legacy building-group tech prereqs into it, so this is the whole set.
 		const CvTechInfo& kTech = GC.getTechInfo(eTech);
-		const std::vector<int>* pSpecialBuildings =
-			kTech.getEdges() ? kTech.getEdges()->find(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS) : NULL;
-		if (pSpecialBuildings != NULL)
+		const std::vector<int>* pBuildingGroups =
+			kTech.getEdges() ? kTech.getEdges()->find(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS) : NULL;
+		if (pBuildingGroups != NULL)
 		{
-			for (size_t iSpecial = 0; iSpecial < pSpecialBuildings->size(); ++iSpecial)
+			for (size_t iGroupIndex = 0; iGroupIndex < pBuildingGroups->size(); ++iGroupIndex)
 			{
-				GC.getGame().makeSpecialBuildingValid((SpecialBuildingTypes)(*pSpecialBuildings)[iSpecial], bAnnounce);
+				GC.getGame().makeBuildingGroupValid((BuildingGroupTypes)(*pBuildingGroups)[iGroupIndex], bAnnounce);
 			}
 		}
 	}

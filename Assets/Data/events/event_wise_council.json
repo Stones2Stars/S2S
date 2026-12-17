@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_WISE_COUNCIL",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_CULTURAL_IDENTITY",
+     "BUILDING_ELDER_COUNCIL",
+     { "noneOf": [ { "type": "EVENT_WISE_COUNCIL", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_ELDER_COUNCIL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_WISE_COUNCIL1_1",
+   "announcement": "TXT_KEY_CHILD_WISE_COUNCIL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WIZE_COUNCIL_1" },
+     {
+      "text": "TXT_KEY_EVENT_WIZE_COUNCIL_2",
+      "occupationTime": { "city": { "duration": 2 } },
+      "happiness": { "city": { "duration": 50, "flat": -1 } },
+      "culture": { "city": { "buildings": { "BUILDING_ELDER_COUNCIL": { "flat": 1 } } } },
+      "research": { "city": { "buildings": { "BUILDING_ELDER_COUNCIL": { "flat": 1 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 {
  "type": "UNIT_TACTICAL_NUKE",
+ "disabled": "GAMEOPTION_NO_NUKES",
  "requires": {
   "build": {
    "all": [

@@ -18,6 +18,16 @@ def handleBugHelpButtonInput(argsList):
 	import _misc
 	_misc.LaunchDefaultBrowser("http://civ4bug.sourceforge.net/BUGMod.html")
 
+# The events debug page: the dropdown picks an event, the button sets it off for the active player.
+def handleBugEventsSelect(argsList):
+	iIndex, szName = argsList
+	import BugEventsTab
+	BugEventsTab.selectEvent(iIndex)
+
+def handleBugEventsSetOff(argsList):
+	import BugEventsTab
+	BugEventsTab.setOffSelectedEvent()
+
 def handleBugCheckboxClicked(argsList):
 	bValue, szName = argsList
 	option = g_options.getOption(szName)

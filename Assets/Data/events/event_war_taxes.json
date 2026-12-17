@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_WAR_TAXES",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_WARFARE", { "IS_AT_WAR": "self" } ] },
+   "weight": 60,
+   "text": "TXT_KEY_EVENT_TRIGGER_WAR_TAXES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WAR_TAXES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WAR_TAXES_1" },
+     { "text": "TXT_KEY_EVENT_WAR_TAXES_2", "grant": { "gold": { "empire": { "flat": 50 } } } },
+     {
+      "text": "TXT_KEY_EVENT_WAR_TAXES_3",
+      "announcement": "TXT_KEY_EVENT_WAR_TAXES_2",
+      "grant": { "gold": { "empire": { "flat": { "value": 400, "per": { "type": "CITY", "scope": "empire" } } } } },
+      "happiness": { "empire": { "cities": { "flat": -1 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -95,11 +95,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_THUG"
-     ]
-    }
+    "spawns": { "unit": "UNIT_THUG", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

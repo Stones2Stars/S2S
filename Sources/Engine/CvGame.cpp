@@ -93,7 +93,7 @@ CvGame::CvGame()
 	m_aiVoteTimer = NULL;
 	m_aiDiploVote = NULL;
 	m_pabSpecialUnitValid = NULL;
-	m_pabSpecialBuildingValid = NULL;
+	m_pabBuildingGroupValid = NULL;
 	m_abReligionSlotTaken = NULL;
 	m_abTechCanFoundReligion = NULL;
 	m_paHolyCity = NULL;
@@ -316,11 +316,11 @@ void CvGame::init(HandicapTypes eHandicap)
 		}
 	}
 
-	for (int iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (int iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (GC.getSpecialBuildingInfo((SpecialBuildingTypes)iI).isValid())
+		if (GC.getBuildingGroupInfo((BuildingGroupTypes)iI).isValid())
 		{
-			makeSpecialBuildingValid((SpecialBuildingTypes)iI);
+			makeBuildingGroupValid((BuildingGroupTypes)iI);
 		}
 	}
 
@@ -951,7 +951,7 @@ void CvGame::uninit()
 	SAFE_DELETE_ARRAY(m_aiVoteTimer);
 	SAFE_DELETE_ARRAY(m_aiDiploVote);
 	SAFE_DELETE_ARRAY(m_pabSpecialUnitValid);
-	SAFE_DELETE_ARRAY(m_pabSpecialBuildingValid);
+	SAFE_DELETE_ARRAY(m_pabBuildingGroupValid);
 	SAFE_DELETE_ARRAY(m_abReligionSlotTaken);
 	SAFE_DELETE_ARRAY(m_abTechCanFoundReligion);
 	SAFE_DELETE_ARRAY(m_paHolyCity);
@@ -972,7 +972,6 @@ void CvGame::uninit()
 
 	m_aPlotExtraYields.clear();
 	m_mapVoteSourceReligions.clear();
-	m_aeInactiveTriggers.clear();
 
 
 	if ( CvPlayerAI::areStaticsInitialized() )
@@ -1058,7 +1057,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_iTotalPopulation = 0;
 	m_iTradeRoutes = 0;
 	m_iFreeTradeCount = 0;
-	m_iNoNukesCount = 0;
 	m_iNukesExploded = 0;
 	m_iMaxPopulation = 0;
 	m_iMaxLand = 0;
@@ -1146,7 +1144,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 		FAssertMsg(!m_paiForceCivicCount, "about to leak memory, CvGame::m_paiForceCivicCount");
 		FAssertMsg(!m_aiDiploVote, "about to leak memory, CvGame::m_aiDiploVote");
 		FAssertMsg(!m_pabSpecialUnitValid, "about to leak memory, CvGame::m_pabSpecialUnitValid");
-		FAssertMsg(!m_pabSpecialBuildingValid, "about to leak memory, CvGame::m_pabSpecialBuildingValid");
+		FAssertMsg(!m_pabBuildingGroupValid, "about to leak memory, CvGame::m_pabBuildingGroupValid");
 
 		m_paiImprovementCount = new int[GC.getNumImprovementInfos()]();
 		m_paiUnitCreatedCount = new int[GC.getNumUnitInfos()]();
@@ -1154,7 +1152,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 		m_paiProjectCreatedCount = new int[GC.getNumProjectInfos()]();
 		m_paiForceCivicCount = new int[GC.getNumCivicInfos()]();
 		m_pabSpecialUnitValid = new bool[GC.getNumSpecialUnitInfos()]();
-		m_pabSpecialBuildingValid = new bool[GC.getNumSpecialBuildingInfos()]();
+		m_pabBuildingGroupValid = new bool[GC.getNumBuildingGroupInfos()]();
 
 		FAssertMsg(0 < GC.getNumVoteInfos(), "GC.getNumVoteInfos() is not greater than zero in CvGame::reset");
 		FAssertMsg(!m_paiVoteOutcome, "about to leak memory, CvGame::m_paiVoteOutcome");
@@ -4045,41 +4043,6 @@ void CvGame::changeFreeTradeCount(int iChange)
 }
 
 
-int CvGame::getNoNukesCount() const
-{
-	return m_iNoNukesCount;
-}
-
-bool CvGame::isNoNukes() const
-{
-	return isOption(GAMEOPTION_NO_NUKES) || getNoNukesCount() > 0;
-}
-
-void CvGame::changeNoNukesCount(int iChange)
-{
-	const bool bWasNoNukes = isNoNukes();
-	m_iNoNukesCount += iChange;
-	FASSERT_NOT_NEGATIVE(m_iNoNukesCount);
-	// #430 event spine: the AP-UN no-nukes BAN is WORLD (isNoNukes = option || count>0) and flips EVERY player's nuke
-	// state to/from BANNED at once -- announce each alive player's new 3-state. (The cascade NO_NUKES predicate reads
-	// this ban half; the per-player ENABLED/DISABLED half is makeNukesValid.)
-	if (bWasNoNukes != isNoNukes())
-	{
-		// ONE fact: the ban is WORLD-scope and flips every player at once, so it announces once rather than
-		// fanning a per-player state. A consumer that needs the per-empire verdict reads that empire's own
-		// availability fact beside this one.
-		if (isNoNukes())
-		{
-			emitWorldNukesBannedAdded();
-		}
-		else
-		{
-			emitWorldNukesBannedRemoved();
-		}
-	}
-}
-
-
 int CvGame::getSecretaryGeneralTimer(VoteSourceTypes eVoteSource) const
 {
 	FASSERT_BOUNDS(0, GC.getNumVoteSourceInfos(), eVoteSource);
@@ -5720,21 +5683,21 @@ void CvGame::makeSpecialUnitValid(SpecialUnitTypes eIndex)
 }
 
 
-bool CvGame::isSpecialBuildingValid(SpecialBuildingTypes eIndex) const
+bool CvGame::isBuildingGroupValid(BuildingGroupTypes eIndex) const
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
-	return m_pabSpecialBuildingValid[eIndex];
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
+	return m_pabBuildingGroupValid[eIndex];
 }
 
 
-void CvGame::makeSpecialBuildingValid(SpecialBuildingTypes eIndex, bool bAnnounce)
+void CvGame::makeBuildingGroupValid(BuildingGroupTypes eIndex, bool bAnnounce)
 {
 	PROFILE_EXTRA_FUNC();
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eIndex);
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eIndex);
 
-	if (!m_pabSpecialBuildingValid[eIndex])
+	if (!m_pabBuildingGroupValid[eIndex])
 	{
-		m_pabSpecialBuildingValid[eIndex] = true;
+		m_pabBuildingGroupValid[eIndex] = true;
 
 		if (bAnnounce)
 		{
@@ -5744,7 +5707,7 @@ void CvGame::makeSpecialBuildingValid(SpecialBuildingTypes eIndex, bool bAnnounc
 				{
 					AddDLLMessage(
 						(PlayerTypes)iI, false, GC.getEVENT_MESSAGE_TIME(),
-						gDLL->getText("TXT_KEY_SPECIAL_BUILDING_VALID", GC.getSpecialBuildingInfo(eIndex).getTextKeyWide()),
+						gDLL->getText("TXT_KEY_SPECIAL_BUILDING_VALID", GC.getBuildingGroupInfo(eIndex).getTextKeyWide()),
 						"AS2D_PROJECT_COMPLETED", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_HIGHLIGHT_TEXT()
 					);
 				}
@@ -7985,7 +7948,23 @@ void CvGame::processVote(const VoteTriggeredData& kData, int iChange)
 
 	changeTradeRoutes(kVote.getTradeRoutes() * iChange);
 	changeFreeTradeCount(kVote.effectApplies(VOTE_EFFECT_FREE_TRADE) ? iChange : 0);
-	changeNoNukesCount(kVote.effectApplies(VOTE_EFFECT_NO_NUKES) ? iChange : 0);
+	// the policies a resolution enacts are set on every empire while it stands, and its repeal ends them on every
+	// empire, whatever else set them there (json §9)
+	const std::vector<char>& kEnacted = kVote.getPolicies()->grantedById();
+	for (int iPolicy = 0; iPolicy < (int)kEnacted.size(); ++iPolicy)
+	{
+		if (kEnacted[iPolicy] == 0)
+		{
+			continue;
+		}
+		for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+		{
+			if (GET_PLAYER((PlayerTypes)iPlayer).isAlive())
+			{
+				GET_PLAYER((PlayerTypes)iPlayer).setPolicy(iPolicy, iChange > 0);
+			}
+		}
+	}
 
 	for (int iI = 0; iI < GC.getNumCivicInfos(); iI++)
 	{
@@ -8252,12 +8231,9 @@ int CvGame::calculateSyncChecksum()
 					}
 				}
 
-				foreach_(const CvCity* pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
+				for (int iJ = 0; iJ < GC.getNumEventInfos(); iJ++)
 				{
-					for (int iJ = 0; iJ < GC.getNumEventInfos(); iJ++)
-					{
-						iMultiplier += (iJ + 1) * pLoopCity->isEventOccured((EventTypes)iJ);
-					}
+					iMultiplier += (iJ + 1) * GET_PLAYER((PlayerTypes)iI).getEventOccurrences((EventTypes)iJ);
 				}
 
 				foreach_(const CvCity* pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
@@ -8581,7 +8557,6 @@ void CvGame::read(FDataStreamBase* pStream)
 	WRAPPER_READ(wrapper,"CvGame",&m_iTotalPopulation);
 	WRAPPER_READ(wrapper,"CvGame",&m_iTradeRoutes);
 	WRAPPER_READ(wrapper,"CvGame",&m_iFreeTradeCount);
-	WRAPPER_READ(wrapper,"CvGame",&m_iNoNukesCount);
 	WRAPPER_READ(wrapper,"CvGame",&m_iNukesExploded);
 	WRAPPER_READ(wrapper,"CvGame",&m_iMaxPopulation);
 	WRAPPER_READ(wrapper,"CvGame",&m_iMaxLand);
@@ -8662,7 +8637,7 @@ void CvGame::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiDiploVote);
 
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_SPECIAL_UNITS, GC.getNumSpecialUnitInfos(), m_pabSpecialUnitValid);
-	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_pabSpecialBuildingValid);
+	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_pabBuildingGroupValid);
 	WRAPPER_READ_CLASS_ARRAY_ALLOW_MISSING(wrapper,"CvGame", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_abReligionSlotTaken);
 
 	WRAPPER_READ(wrapper,"CvGame",&m_bGameStart);
@@ -8817,20 +8792,15 @@ void CvGame::read(FDataStreamBase* pStream)
 		}
 	}
 
+	// Drain: the per-game event switch is not ported (event-port.md). An old save's list is read and discarded;
+	// a new save writes no count, so it reads 0.
 	{
 		unsigned int iSize = 0;
-		m_aeInactiveTriggers.clear();
-		iSize = 0;
 		WRAPPER_READ_DECORATED(wrapper,"CvGame",&iSize,"InactiveTriggersCount");
 		for (unsigned int i = 0; i < iSize; ++i)
 		{
 			int iTrigger = -1;
 			WRAPPER_READ_CLASS_ENUM_DECORATED_ALLOW_MISSING(wrapper, "CvGame", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, &iTrigger, "InactiveTrigger");
-
-			if (iTrigger > -1)
-			{
-				m_aeInactiveTriggers.push_back((EventTriggerTypes)iTrigger);
-			}
 		}
 	}
 
@@ -8902,7 +8872,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE(wrapper, "CvGame", m_iTotalPopulation);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iTradeRoutes);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iFreeTradeCount);
-	WRAPPER_WRITE(wrapper, "CvGame", m_iNoNukesCount);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iNukesExploded);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMaxPopulation);
 	WRAPPER_WRITE(wrapper, "CvGame", m_iMaxLand);
@@ -8973,7 +8942,7 @@ void CvGame::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_VOTE_SOURCES, GC.getNumVoteSourceInfos(), m_aiDiploVote);
 
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_SPECIAL_UNITS, GC.getNumSpecialUnitInfos(), m_pabSpecialUnitValid);
-	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS, GC.getNumSpecialBuildingInfos(), m_pabSpecialBuildingValid);
+	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_BUILDING_GROUPS, GC.getNumBuildingGroupInfos(), m_pabBuildingGroupValid);
 	WRAPPER_WRITE_CLASS_ARRAY(wrapper, "CvGame", REMAPPED_CLASS_TYPE_RELIGIONS, GC.getNumReligionInfos(), m_abReligionSlotTaken);
 
 	WRAPPER_WRITE(wrapper, "CvGame", m_bGameStart);
@@ -9037,12 +9006,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	{
 		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_VOTE_SOURCES, it->first, "VoteSourceReligionMapSource");
 		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_RELIGIONS, it->second, "VoteSourceReligionMapReligion");
-	}
-
-	WRAPPER_WRITE_DECORATED(wrapper, "CvGame", m_aeInactiveTriggers.size(), "InactiveTriggersCount");
-	foreach_(const EventTriggerTypes eTrigger, m_aeInactiveTriggers)
-	{
-		WRAPPER_WRITE_CLASS_ENUM_DECORATED(wrapper, "CvGame", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, eTrigger, "InactiveTrigger");
 	}
 
 	m_Properties.writeWrapper(pStream);
@@ -9905,21 +9868,9 @@ void CvGame::doVoteSelection()
 	}
 }
 
-bool CvGame::isEventActive(EventTriggerTypes eTrigger) const
-{
-	return algo::none_of_equal(m_aeInactiveTriggers, eTrigger);
-}
-
+// The EXE calls this at game start; the per-game event switch it ran is not ported (event-port.md), so it does nothing.
 void CvGame::initEvents()
 {
-	PROFILE_EXTRA_FUNC();
-	for (int iTrigger = 0; iTrigger < GC.getNumEventTriggerInfos(); ++iTrigger)
-	{
-		if (isOption(GAMEOPTION_NO_EVENTS) || getSorenRandNum(100, "Event Active?") >= GC.getEventTriggerInfo((EventTriggerTypes)iTrigger).getPercentGamesActive())
-		{
-			m_aeInactiveTriggers.push_back((EventTriggerTypes)iTrigger);
-		}
-	}
 }
 
 bool CvGame::isCivEverActive(CivilizationTypes eCivilization) const

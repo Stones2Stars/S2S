@@ -69,20 +69,20 @@
      "percent": 20
     }
    },
-   "specialBuildings": {
-    "SPECIALBUILDING_TEMPLE": {
+   "buildingGroups": {
+    "BUILDINGGROUP_TEMPLE": {
      "percent": 100
     },
-    "SPECIALBUILDING_MONASTERY": {
+    "BUILDINGGROUP_MONASTERY": {
      "percent": 25
     },
-    "SPECIALBUILDING_MONASTERY_II": {
+    "BUILDINGGROUP_MONASTERY_II": {
      "percent": 25
     },
-    "SPECIALBUILDING_CATHEDRAL": {
+    "BUILDINGGROUP_CATHEDRAL": {
      "percent": 10
     },
-    "SPECIALBUILDING_PANTHEON": {
+    "BUILDINGGROUP_PANTHEON": {
      "percent": 10
     }
    }

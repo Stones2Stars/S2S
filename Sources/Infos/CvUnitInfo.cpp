@@ -18,6 +18,7 @@
 #include "CvUnitCombatInfo.h"       // the combat classes' sizeMatters bases + flat-combat sums (derived ranks)
 #include "CvModifiers.h"            // getModifiers() walk -> the unit's PROPERTY_* emission sources
 #include "CvCondition.h"            // the cargo.space `unit:` qualifier tree (admitsCargo evaluates it)
+#include "Conditions/CvConditionEval.h"   // cascadeTypeHolds -- a cargo candidate answers the qualifier off its own info
 #include "Property/CvPropertyBridge.h" // the JSON->manipulator translator (the ONE shared walk)
 
 namespace
@@ -478,8 +479,47 @@ void CvUnitInfo::mapFrom(const picojson::value& entity)
 	jsonReadIdList(entityObj, "builds", m_aiBuilds);
 
 	// --- the root combat-class FKs (json par.8) ---
-	m_iCombatClass = jsonIdFk(entityObj, "combatClass");
-	jsonReadIdList(entityObj, "combatClasses", m_aiCombatClasses);
+	// An id of any other kind is reported through the load census (never used, never dropped silently).
+	{
+		static const std::string szUnitCombatPrefix = "UNITCOMBAT_";
+		m_iCombatClass = -1;
+		std::string szPrimaryId;
+		if (jsonIdStr(entityObj, "combatClass", szPrimaryId))
+		{
+			if (szPrimaryId.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) == 0)
+			{
+				m_iCombatClass = jsonResolveId(szPrimaryId);
+			}
+			else
+			{
+				jsonNoteUnconsumed(getType(), "combatClass/notAUnitCombat:" + szPrimaryId);
+			}
+		}
+		picojson::object::const_iterator subClassesIter = entityObj.find("combatClasses");
+		if (subClassesIter != entityObj.end() && subClassesIter->second.is<picojson::array>())
+		{
+			const picojson::array& subClassEntries = subClassesIter->second.get<picojson::array>();
+			for (size_t iEntry = 0; iEntry < subClassEntries.size(); ++iEntry)
+			{
+				if (!subClassEntries[iEntry].is<std::string>())
+				{
+					jsonNoteUnconsumed(getType(), "combatClasses/entryNotAString");
+					continue;
+				}
+				const std::string& szSubClassId = subClassEntries[iEntry].get<std::string>();
+				if (szSubClassId.compare(0, szUnitCombatPrefix.size(), szUnitCombatPrefix) != 0)
+				{
+					jsonNoteUnconsumed(getType(), "combatClasses/notAUnitCombat:" + szSubClassId);
+					continue;
+				}
+				const int iSubClass = jsonResolveId(szSubClassId);
+				if (iSubClass >= 0)
+				{
+					m_aiCombatClasses.push_back(iSubClass);
+				}
+			}
+		}
+	}
 
 	// --- identity (scalars + base + lists) ---
 	if (const picojson::object* pIdentity = jsonChildObj(entityObj, "identity"))
@@ -679,79 +719,6 @@ void CvUnitInfo::mapFrom(const picojson::value& entity)
 
 namespace
 {
-	//	One node of a carrier's `unit:` cargo qualifier, answered against the CANDIDATE'S OWN INFO. The
-	//	qualifier rides the compiled entry (CvModEntry::unitQual) and is evaluated HERE, at the consumer,
-	//	against each cargo candidate -- which is the contract getCargo() states and the reason the point sum
-	//	deliberately excludes qualified entries.
-	//	⚠ In a `unit:` qualifier IS_LAND/IS_AIR/IS_WATER are the candidate's DOMAIN, not a plot's substrate:
-	//	`cargo.space.{unit: IS_AIR}` is the aircraft carrier, and it is the direct heir of legacy DomainCargo
-	//	([cascade/20-unit-plane.md]). Everything else authored on this plane is an IS_<TAG> membership test.
-	bool un_cargoQualifierHolds(const CvCondition* pNode, const CvUnitInfo& kCandidate)
-	{
-		if (pNode == NULL)
-		{
-			return true;   // an unqualified hold admits everything
-		}
-		if (pNode->kind == CASC_COND_GROUP)
-		{
-			for (size_t iChild = 0; iChild < pNode->all.size(); ++iChild)
-			{
-				if (!un_cargoQualifierHolds(pNode->all[iChild], kCandidate))
-				{
-					return false;
-				}
-			}
-			//	A bare `!IS_X` parses to a GROUP carrying it in noneOf, so negation arrives here and nowhere else.
-			for (size_t iChild = 0; iChild < pNode->noneOf.size(); ++iChild)
-			{
-				if (un_cargoQualifierHolds(pNode->noneOf[iChild], kCandidate))
-				{
-					return false;
-				}
-			}
-			if (!pNode->anyOf.empty())
-			{
-				bool bAnyHolds = false;
-				for (size_t iChild = 0; iChild < pNode->anyOf.size() && !bAnyHolds; ++iChild)
-				{
-					bAnyHolds = un_cargoQualifierHolds(pNode->anyOf[iChild], kCandidate);
-				}
-				if (!bAnyHolds)
-				{
-					return false;
-				}
-			}
-			return true;
-		}
-		if (pNode->kind != CASC_COND_PREDICATE)
-		{
-			//	A PRESENCE atom asks about world state a candidate-only read has none of. json par.3.5's rule for
-			//	anything this evaluator cannot answer is IGNORED (true) -- not second-guessed here.
-			return true;
-		}
-		switch (pNode->predKind)
-		{
-		case CASC_PRED_IS_LAND:
-			return kCandidate.getDomain() == DOMAIN_LAND;
-		case CASC_PRED_IS_AIR:
-			return kCandidate.getDomain() == DOMAIN_AIR;
-		case CASC_PRED_IS_WATER:
-			return kCandidate.getDomain() == DOMAIN_SEA;
-		case CASC_PRED_IS_TAG:
-			{
-				//	The tag id resolves LAZILY: the TAG_* infotypes mint AFTER condition parse, so the node's own
-				//	id is -1 and `param` carries the TAG_<SUFFIX> name.
-				const int iTagId = pNode->id >= 0
-					? pNode->id
-					: GC.getInfoTypeForString(pNode->param.c_str(), /*bHideAssert*/ true);
-				//	An UNMINTED tag is an unknown predicate and is IGNORED -- true, json par.3.5.
-				return iTagId < 0 || kCandidate.hasTag(iTagId);
-			}
-		default:
-			return true;   // json par.3.5: an unknown predicate is IGNORED
-		}
-	}
-
 	//	Is this entry the carrier's own authored hold? The cargo capacity plane is CARGO_SPACE at unit scope on
 	//	the flat side; anything else in the family (cargo.size, the SM members) is a different question.
 	bool un_isCargoSpaceEntry(const CvModEntry* pEntry)
@@ -835,7 +802,7 @@ bool CvUnitInfo::admitsCargo(const CvUnitInfo& kCandidate) const
 			continue;
 		}
 		bHasRestriction = true;
-		if (un_cargoQualifierHolds(pEntry->unitQual, kCandidate))
+		if (cascadeTypeHolds(pEntry->unitQual, *kCandidate.getTags(), kCandidate.getDomain()))
 		{
 			return true;
 		}

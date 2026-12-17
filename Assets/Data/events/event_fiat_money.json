@@ -1,0 +1,54 @@
+{
+ "type": "EVENT_FIAT_MONEY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FiatMoney.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_FIAT_MONEY",
+     "TECH_ECONOMICS",
+     { "type": "BUILDING_BANK", "scope": "world", "min": 1 },
+     { "noneOf": [ "CIVIC_BARTER", { "type": "TREASURY", "scope": "empire", "min": 5001 } ] }
+    ]
+   },
+   "weight": {
+    "value": [
+     15,
+     { "value": 30, "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 } }
+    ],
+    "per": { "type": "BUILDING_BANK", "scope": "empire" }
+   },
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_FIAT_MONEY", "disabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 } },
+    { "value": "TXT_KEY_EVENT_TRIGGER_MORE_FIAT_MONEY", "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 } }
+   ],
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_FIAT_MONEY_1",
+      "disabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 },
+      "announcement": "TXT_KEY_EVENT_WORLD_FIAT_MONEY_1",
+      "inflation": { "empire": { "percent": 8 } },
+      "grant": { "gold": { "empire": { "flat": 6250 } } }
+     },
+     { "text": "TXT_KEY_EVENT_FIAT_MONEY_2", "disabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 }, "announcement": "TXT_KEY_EVENT_WORLD_FIAT_MONEY_2" },
+     {
+      "text": "TXT_KEY_EVENT_MORE_FIAT_MONEY_1",
+      "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 },
+      "announcement": "TXT_KEY_EVENT_WORLD_MORE_FIAT_MONEY_1",
+      "inflation": { "empire": { "percent": 15 } },
+      "grant": { "gold": { "empire": { "flat": 10000 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MORE_FIAT_MONEY_2",
+      "enabled": { "type": "EVENT_FIAT_MONEY", "scope": "empire", "min": 1 },
+      "announcement": "TXT_KEY_EVENT_WORLD_MORE_FIAT_MONEY_2",
+      "hurryAnger": { "empire": { "cities": { "duration": 100 } } },
+      "inflation": { "empire": { "percent": -15 } }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -31,7 +31,7 @@ namespace
 		{ "PROMOTIONLINE_",   EDGEB_PROMOTION_LINES },   // before PROMOTION_ -- it is the longer prefix
 		{ "PROMOTION_",       EDGEB_PROMOTIONS },
 		{ "HERITAGE_",        EDGEB_HERITAGES },
-		{ "SPECIALBUILDING_", EDGEB_SPECIAL_BUILDINGS },
+		{ "BUILDINGGROUP_", EDGEB_BUILDING_GROUPS },
 		{ "IMPROVEMENT_",     EDGEB_IMPROVEMENTS },
 		{ "BONUS_",           EDGEB_BONUSES },
 		{ "ROUTE_",           EDGEB_ROUTES },

@@ -77,9 +77,7 @@
  "policies": {
   "noCorporations": true
  },
- "grants": {
-  "revolution": -25
- },
+ "grants": { "revolution": { "empire": { "flat": -25 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/society_immaterial.dds"

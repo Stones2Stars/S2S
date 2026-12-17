@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_SUGAR",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_GRASSLAND" ] },
+     { "feature": [ "FEATURE_FOREST", "FEATURE_JUNGLE", "FEATURE_FLOOD_PLAINS" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_SUGAR_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SUGAR",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SUGAR_1", "places": "BONUS_SUGAR" }
+    ]
+   }
+  }
+ ]
+}

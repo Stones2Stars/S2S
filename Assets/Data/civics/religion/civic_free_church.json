@@ -9,8 +9,8 @@
    "BUILDING_SEMINARY",
    "BUILDING_TELEVANGELIST_STUDIO"
   ],
-  "specialBuildingsWaived": [
-   "SPECIALBUILDING_MONASTERY"
+  "buildingGroupsWaived": [
+   "BUILDINGGROUP_MONASTERY"
   ]
  },
  "gold": {
@@ -111,9 +111,7 @@
  "policies": {
   "stateReligion": true
  },
- "grants": {
-  "revolution": -10
- },
+ "grants": { "revolution": { "empire": { "flat": -10 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/religion_free_religion.dds"

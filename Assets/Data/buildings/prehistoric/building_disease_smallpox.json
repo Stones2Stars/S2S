@@ -64,6 +64,33 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     {
+      "type": "POPULATION",
+      "scope": "city",
+      "min": 4
+     },
+     {
+      "noneOf": [
+       "TECH_MEDICINE"
+      ]
+     }
+    ]
+   },
+   "chance": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_SMALLPOX_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SMALLPOX",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SMALLPOX_1", "grant": { "gold": { "empire": { "flat": -500 } }, "population": { "city": { "flat": -1 } } } },
+     { "text": "TXT_KEY_EVENT_SMALLPOX_3", "grant": { "population": { "city": { "flat": -3 } } }, "occupationTime": { "city": { "duration": 10 } } }
+    ]
+   }
+  }
+ ],
  "world": {
   "art": {
    "define": "ART_DEF_BUILDING_PROPERTYDISEASE",

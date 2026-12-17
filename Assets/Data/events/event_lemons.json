@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_LEMONS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "feature": [
+       "FEATURE_JUNGLE",
+       "FEATURE_FOREST"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_LEMONS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LEMONS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LEMONS_1",
+      "places": "BONUS_LEMONS"
+     }
+    ]
+   }
+  }
+ ]
+}

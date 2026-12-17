@@ -41,7 +41,7 @@
 #include "Infos/CvUnitInfo.h"             // getGrantedBuildings -- the unit's MISSION_CONSTRUCT repertoire
 #include "Infos/CvAllowed.h"
 #include "Infos/CvHandicapInfo.h"         // HANDICAP_ -- the civic-upkeep difficulty scaler
-#include "Infos/CvSpecialBuildingInfo.h"   // the GROUP that may hold the cap for its members
+#include "Infos/CvBuildingGroupInfo.h"   // the GROUP that may hold the cap for its members
 #include "Infos/CvBonusInfo.h"
 #include "Infos/CvImprovementInfo.h"      // IMPROVEMENT_ -- the pillage-gold intrinsic
 #include "Infos/CvSpecialistInfo.h"
@@ -84,8 +84,6 @@
 #include "Infos/CvVoteInfo.h"
 #include "Infos/CvVoteSourceInfo.h"
 #include "Infos/CvInvisibleInfo.h"
-#include "Infos/CvEventInfo.h"
-#include "Infos/CvEventTriggerInfo.h"
 // Both reach the identity plane by the derived->base conversion, which the compiler can only check against a
 // COMPLETE type -- a forward declaration compiles everywhere else and fails exactly at that return.
 #include "Infos/CvEffectInfo.h"
@@ -169,8 +167,6 @@ namespace
 		if (szTypePrefix == "VOTESOURCE_")       return iId < GC.getNumVoteSourceInfos()       ? &GC.getVoteSourceInfo((VoteSourceTypes)iId) : NULL;
 		if (szTypePrefix == "INVISIBLE_")        return iId < GC.getNumInvisibleInfos()        ? &GC.getInvisibleInfo((InvisibleTypes)iId) : NULL;
 		if (szTypePrefix == "CONCEPT_")          return iId < GC.getNumConceptInfos()          ? &GC.getConceptInfo((ConceptTypes)iId) : NULL;
-		if (szTypePrefix == "EVENT_")            return iId < GC.getNumEventInfos()            ? &GC.getEventInfo((EventTypes)iId) : NULL;
-		if (szTypePrefix == "EVENTTRIGGER_")     return iId < GC.getNumEventTriggerInfos()     ? &GC.getEventTriggerInfo((EventTriggerTypes)iId) : NULL;
 		if (szTypePrefix == "EFFECT_")           return iId < GC.getNumEffectInfos()           ? &GC.getEffectInfo(iId) : NULL;
 		//	The MULTIMAP registry -- the maps a game may hold, not a map SCRIPT (those are their own boundary and
 		//	are not served here, [python-read-map.md] par.7).
@@ -698,25 +694,6 @@ int CyInfo::getFeatureDisappearanceProbability(int iFeatureId) const
 	return pFeature ? pFeature->getDisappearanceProbability() : 0;
 }
 
-int CyInfo::getEventPlotExtraYield(int iEventId, int iYield) const
-{
-	if (iYield < 0 || iYield >= NUM_YIELD_TYPES)
-	{
-		return 0;
-	}
-	//	EVENT_ is XML-only, so it resolves through the xml-only half of the prefix plane -- cyi_info serves the
-	//	JSON repos and returns a CvInfo, which an event is not ([python-read-map.md]: the prefix plane has two
-	//	halves, and checking only one under-reports).
-	const CvEventInfo* pEvent = static_cast<const CvEventInfo*>(cyi_xmlOnlyInfo("EVENT_", iEventId));
-	return pEvent ? pEvent->getPlotExtraYield(iYield) : 0;
-}
-
-int CyInfo::getEventFood(int iEventId) const
-{
-	const CvEventInfo* pEvent = static_cast<const CvEventInfo*>(cyi_xmlOnlyInfo("EVENT_", iEventId));
-	return pEvent ? pEvent->getFood() : 0;
-}
-
 python::list CyInfo::getCivilizationLeaders(int iCivilizationId) const
 {
 	python::list lIds;
@@ -1123,13 +1100,6 @@ python::list CyInfo::getIdList(const std::string& szTypePrefix, int iId, int iSl
 			if (szTypePrefix != "PROMOTION_" || iId >= GC.getNumPromotionInfos()) break;
 			const std::vector<int>& combats = GC.getPromotionInfo((PromotionTypes)iId).getDisqualifiedUnitCombats();
 			for (size_t i = 0; i < combats.size(); ++i) ids.append(combats[i]);
-		}
-		break;
-	case PYLIST_PREREQ_EVENTS:
-		{
-			if (szTypePrefix != "EVENTTRIGGER_" || iId >= GC.getNumEventTriggerInfos()) break;
-			const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo((EventTriggerTypes)iId);
-			for (int i = 0; i < kTrigger.getNumPrereqEvents(); ++i) ids.append(kTrigger.getPrereqEvent(i));
 		}
 		break;
 	default:
@@ -1741,8 +1711,6 @@ void CyInfo::pythonPublish()
 		.def("getCivicUpkeep", &CyInfo::getCivicUpkeep)
 		.def("getAllowedCap", &CyInfo::getAllowedCap)
 		.def("getFeatureGrowthProbability", &CyInfo::getFeatureGrowthProbability)
-		.def("getEventPlotExtraYield", &CyInfo::getEventPlotExtraYield)
-		.def("getEventFood", &CyInfo::getEventFood)
 		.def("getFeatureDisappearanceProbability", &CyInfo::getFeatureDisappearanceProbability)
 		.def("getCivilizationLeaders", &CyInfo::getCivilizationLeaders)
 		.def("isCivilizationAIPlayable", &CyInfo::isCivilizationAIPlayable)

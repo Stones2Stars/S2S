@@ -274,7 +274,6 @@ ID_SCALAR = {
     "iExtraPlayerInstances": "maxPlayerInstancesExtra",
     "ExtendsBuilding": "extends", "ProductionContinueBuilding": "productionContinue",
     "GreatPeopleUnitType": "greatPeopleUnitType", "DiploVoteType": "diploVoteType",
-    "SpecialBuildingType": "specialBuildingType",  # FK to the per-player-capped SpecialBuilding GROUP (#31)
     "ReligionType": "religion", "Advisor": "advisor", "fVisibilityPriority": "visibilityPriority",
     "FreeStartEra": "freeStartEra", "MaxStartEra": "maxStartEra", "PromotionLineType": "promotionLineType",
     "iLinePriority": "linePriority",
@@ -1428,7 +1427,7 @@ def pedia_category_building(rec, allowed):
         return "space"
     sbt = _txt(rec, "SpecialBuildingType")
     if sbt and sbt != "NONE":
-        if sbt == "SPECIALBUILDING_C2C_CULTURE":
+        if sbt == "BUILDINGGROUP_C2C_CULTURE":
             return "culture"
         if "_GROUP_" in sbt:
             return "groupWonder"
@@ -1784,6 +1783,10 @@ def curate(typ, rec, store):
     # bApplyFreePromotionOnMove -> a grants pulse (folded with FreePromoTypes), authored in pass2.
     # bDamageAllAttackers + MayDamageAttackingUnitCombatTypes -> the defense counter-damage target, authored in pass2.
     # --- identity scalars / lists ---
+    group_ids = []
+    group_id = _txt(rec, "SpecialBuildingType")   # the legacy single FK becomes a one-entry `groups` list
+    if group_id and group_id != "NONE":
+        group_ids.append(group_id)
     for tag, key in ID_SCALAR.items():
         iv = _int(rec, tag)
         sv = _txt(rec, tag)
@@ -1853,6 +1856,8 @@ def curate(typ, rec, store):
     if capabilities:
         out["capabilities"] = capabilities        # PROVIDED to the empire (commerce sliders, json §8)
     emit_art(out, art_blocks)
+    if group_ids:
+        out["groups"] = group_ids                # building-group membership: a top-level list
     if identity:
         out["identity"] = identity
     fold_text_to_identity(out)   # TEXT -> identity (json.md §7)
@@ -1861,9 +1866,9 @@ def curate(typ, rec, store):
 
 
 def curate_special(typ, rec, store):
-    """SpecialBuilding (#31) — a per-player-capped building GROUP (getMaxPlayerInstances, enforced by
-    isBuildingGroupMaxedOut/getBuildingGroupCount). Buildings join it via their SpecialBuildingType FK
-    (identity.specialBuildingType). TechPrereq/TechPrereqAnyone -> store (tech.enables.specialBuildings), dropped here.
+    """SpecialBuilding (#31) — a building GROUP whose optional `allowed` cap the building enabler's group cap
+    enforces over its members. Buildings join it via their SpecialBuildingType FK
+    (the top-level `groups` list). TechPrereq/TechPrereqAnyone -> store (tech.enables.buildingGroups), dropped here.
     ObsoleteTech -> `obsoletedBy.techs` (the target-side edge, json.md §4.2 — the same shape a BUILDING authors, read
     off the generic edge dispatch). It is ALSO inherited onto the member buildings by store._inherit_group_obsoletes,
     which is what drives the gameplay retire (CvTeam::setHasTech); this group-level edge is what the GROUP's own
@@ -1909,7 +1914,7 @@ def _generic_list(rec, tag):
 
 
 HANDLED = (set(SCALAR_FAMILIES) | set(YIELD_FAMILIES) | set(CAP_ATTRIBUTES) | set(CAP_IDENTITY) | set(ID_SCALAR)
-           | set(ID_LIST) | set(COST) | set(TEXT) | set(ART) | REQUIRES_TAGS | STORE_TAGS | DROP_DEAD | DROP_MODULE
+           | {"SpecialBuildingType"} | set(ID_LIST) | set(COST) | set(TEXT) | set(ART) | REQUIRES_TAGS | STORE_TAGS | DROP_DEAD | DROP_MODULE
            | PASS2_TAGS | {"Type", "Flavors", "iAIWeight"}
            # consciously routed/dropped, not in a bool table: noHolyCity -> requires.build.disabled;
            # damageAllAttackers -> defense.counterDamage; applyFreePromotionOnMove -> DROPPED (redundant, all
@@ -2345,7 +2350,7 @@ def main():
             os.makedirs(folder, exist_ok=True)
             with open(os.path.join(folder, typ.lower() + ".json"), "w") as fp:
                 json.dump(obj, fp, indent=1, ensure_ascii=False)
-        sbdir = os.path.join(REPO, "Assets", "Data", "specialbuildings")
+        sbdir = os.path.join(REPO, "Assets", "Data", "buildinggroups")
         os.makedirs(sbdir, exist_ok=True)
         wipe_entity_json(sbdir, recurse=False, expected=len(sb_results))
         for typ, obj in sb_results.items():

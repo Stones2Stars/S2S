@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_CRYSTALPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_CRYSTAL"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_CRYSTAL"
   ]
  },
  "requires": {

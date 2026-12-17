@@ -55,7 +55,7 @@
      5,
      {
       "value": 5,
-      "enabled": "IS_FOREIGN"
+      "enabled": { "IS_FOREIGN": "team" }
      }
     ]
    }

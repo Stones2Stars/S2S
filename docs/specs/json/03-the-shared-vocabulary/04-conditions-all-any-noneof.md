@@ -11,16 +11,22 @@ each holds a list of **children**, and a child is **either a leaf** (a count/pre
   "OR-groups AND-ed together".
 - **`noneOf`** = **NONE** — no child may hold.
 - **`!` prefix** = **NOT** on a single leaf-string — `"!IS_STATE_RELIGION"` negates the
-  predicate inline, so `all: ["IS_HOLY_CITY", "!IS_STATE_RELIGION"]` reads naturally ("a holy city that is NOT the
-  state religion"). It is pure **shorthand for `noneOf:[X]`** on one leaf (the parser rewrites `"!X"` → `noneOf:[X]`),
+  predicate inline, so `all: [{ "IS_HOLY_CITY": "religion" }, "!IS_STATE_RELIGION"]` reads naturally ("the holy
+  city of a religion that is NOT the state religion"). It is pure **shorthand for `noneOf:[X]`** on one leaf (the parser rewrites `"!X"` → `noneOf:[X]`),
   reusing the boolean tree — for negating a *group*, use `noneOf` with a nested node. (Less obvious at a glance than
   `noneOf`, but the standardized terse form; documented here.)
 
 ```jsonc
 { "all": [ leafA, { "any": [ leafB, leafC ] }, { "noneOf": [ leafD ] } ] }
 //  ≡  leafA && (leafB || leafC) && !leafD
-{ "all": [ "IS_HOLY_CITY", "!IS_STATE_RELIGION" ] }   // ≡ all:[ "IS_HOLY_CITY", {noneOf:["IS_STATE_RELIGION"]} ]
+{ "all": [ { "IS_HOLY_CITY": "religion" }, "!IS_STATE_RELIGION" ] }   // ≡ all:[ { "IS_HOLY_CITY": "religion" }, {noneOf:["IS_STATE_RELIGION"]} ]
 ```
+
+- **`counterpart`** = the condition it holds is asked of the **counterpart** ([§3.5](05-predicates-a-systems-runtime-state.md)),
+  the other empire in context, as if it were the empire in context: `{ "counterpart": "TECH_ASTRONOMY" }` holds when
+  the other player has Astronomy, `{ "counterpart": "!IS_HUMAN" }` when it is an AI. It answers FALSE with no
+  counterpart in hand. Where the engine picks the counterpart (an event's), it picks one for which the whole
+  condition holds.
 
 So `any` is exactly `||` on what is directly below it:
 
@@ -46,7 +52,7 @@ So a **plain default-scope presence collapses to a bare type-string** — author
 array: `"all": ["BUILDING_FORGE", "TECH_ASTRONOMY"]` ≡ `[{type:"BUILDING_FORGE"},{type:"TECH_ASTRONOMY",scope:"team"}]`.
 Keep the object form only when a special case forces it: a `connection`, a count (`min`/`max`), or a non-default
 scope. **Forcing a redundant `{type, scope}` only invites authoring bugs.** *(Plot-substrate
-`{type:"TERRAIN_…"/"FEATURE_…"/"IMPROVEMENT_…"}` and `{type:"MAPCATEGORY_…"}` stay object-form — they are plot predicates, §3.5.)*
+`{type:"TERRAIN_…"/"FEATURE_…"/"IMPROVEMENT_…"/"ROUTE_…"}` and `{type:"MAPCATEGORY_…"}` stay object-form — they are plot predicates, §3.5.)*
 
 ⛔ **A bare `BUILDING_X` prerequisite means "in THIS city", so X must be able to stand on the same tile.** A
 building gated to one `MAPCATEGORY_` that names, bare, a prerequisite gated to a category no terrain shares with
@@ -102,7 +108,37 @@ never whether the two category lists differ.
 
 - **`PROPERTY_*` band atom** `{type:PROPERTY_X, scope, min?, max?}` — its "count" is the city's property value;
   **absent `min` = no lower bound** (a max-only band), the one exception to the presence=`min:1` convention.
-  Authored in `requires.operate`.
+  Authored in `requires.operate`. The signed `NET_HAPPINESS` / `NET_HEALTH` counts ([§3.1](01-types-tokens-self.md))
+  read their bounds the same way: a bound applies because it is authored, whatever its sign.
+
+- **`BUILDINGGROUP_X` and `UNITCOMBAT_X` count atoms** — a group counts what it contains, at `empire` (the implied
+  scope), `team` or `world`. A building group counts the member buildings **held** at the scope (a member in
+  production is not held), and also at `city`: the city's own held buildings in the group. A unitcombat counts the
+  units whose type authors it as primary or sub class — a unit in several unitcombats counts once in each; a
+  class granted at runtime does not count. A `UNITCOMBAT_X` count is `empire`/`team`/`world` only; authored at
+  `city` it is reported at load. A bare atom with no `min` is presence (count ≥ 1).
+  Both read maintained counts, never a registry walk.
+
+  ```jsonc
+  { "type": "BUILDINGGROUP_CATHEDRAL", "scope": "empire", "min": 2 }   // at least two cathedral-group buildings held
+  { "type": "UNITCOMBAT_SIEGE",        "scope": "empire", "min": 3 }   // at least three units with the siege class
+  ```
+
+- **`TAG_X` count atom** — the units carrying a classification tag ([tags.md](../../tags.md)), counted at `empire`
+  (the implied scope), `team` or `world` through the per-tag tally. A set of unit types is counted by the tag they
+  share, never as a list of `UNIT_` atoms: `{ "type": "TAG_NAVAL", "scope": "empire", "max": 3 }` is "at most three
+  naval units".
+
+- **`CIVILIZATION_X` atom** — the empire is this civilization; the implied scope is `empire`. ⛔ **Only an NPC
+  civilization may be named** (`CIVILIZATION_NPC_BARBARIAN`, `CIVILIZATION_NPC_BEAST`, …): those are static data
+  present in every game, while a playable civilization is in a game only if someone picked it. An atom naming a
+  civilization whose `identity.isNpc` is not set reads false. A trigger meant for one playable civilization is
+  authored in that civilization's own `triggers`, so it exists exactly when the civilization is in the game
+  ([triggers.md](../../triggers.md#-the-scope-rule--what-the-machine-is-for)). A deposit or
+  an action for the barbarians addresses the plural empire target filtered to that civilization
+  (`{ "world": { "empires": { "enabled": "CIVILIZATION_NPC_BARBARIAN", … } } }`,
+  [§6.1](../07-effects-modifier-families.md#61-two-ways-a-deposit-picks-what-it-lands-on)), with no
+  barbarian-specific key.
 
 > **Counts vs caps.** `min`/`max` express what you **need** (a count of *some other* type, e.g. "≥12 Barracks").
 > "How many of THIS may exist" is **not** a condition — it is the [`allowed`](../04-availability.md#44-allowed--caps) cap.

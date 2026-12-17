@@ -84,22 +84,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_BISON",
-    "food": {
-     "base": 180,
-     "random": 270
-    },
-    "production": {
-     "base": 22,
-     "random": 33
-    },
-    "commerce": {
-     "base": 16,
-     "random": 12
+    "grant": {
+     "food": { "city": { "flat": { "min": 180, "max": 449 } } },
+     "production": { "city": { "flat": { "min": 22, "max": 54 } } },
+     "commerce": { "city": { "flat": { "min": 16, "max": 27 } } }
     }
    },
    {
@@ -113,21 +104,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 95,
-    "food": {
-     "base": 180,
-     "random": 270
-    },
-    "production": {
-     "base": 22,
-     "random": 33
-    },
-    "commerce": {
-     "base": 16,
-     "random": 12
+    "grant": {
+     "food": { "city": { "flat": { "min": 180, "max": 449 } } },
+     "production": { "city": { "flat": { "min": 22, "max": 54 } } },
+     "commerce": { "city": { "flat": { "min": 16, "max": 27 } } }
     }
    }
   ]

@@ -107,7 +107,7 @@ multiply.
 The owner cannot eyeball thousands of JSONs, so a mis-scaled field is found by the MATH: the effective value the
 authored JSON produces is observed live on the `/computed` decomposition censuses, on a real save
 ([done = observable in the running game](../../validation.md)). **Residual divergence localises
-the next mis-scaled field** → fix the curator → regenerate → re-check. Exact parity is the bar — 0 in-scope mismatches; a residual divergence is a data-collection gap (a still-mis-scaled field), never a formula difference ([the completeness+attribution bar](../../validation.md#the-observation-surface)).
+the next mis-scaled field** → fix the field in the JSON → re-check. Exact parity is the bar — 0 in-scope mismatches; a residual divergence is a data-collection gap (a still-mis-scaled field), never a formula difference ([the completeness+attribution bar](../../validation.md#the-observation-surface)).
 
 ⚖ **CALIBRATION — a scale error BREAKS BALANCE AND BEHAVIOUR, NOT THE GAME.** *"It's obvious when numbers
 are out of whack in a new game, and it does not actually break the game — it just breaks balance."* A wrong scale

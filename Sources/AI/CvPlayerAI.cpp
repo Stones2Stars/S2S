@@ -1709,7 +1709,7 @@ void CvPlayerAI::AI_makeAssignWorkDirty()
 
 void CvPlayerAI::AI_assignWorkingPlots()
 {
-	if (isAnarchy())
+	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return; // No point
 	}
@@ -3997,7 +3997,7 @@ short CvPlayerAI::AI_fundingHealth(int iExtraExpense, int iExtraExpenseMod) cons
 short CvPlayerAI::AI_fundingHealthUncached(int iExtraExpense, int iExtraExpenseMod) const
 {
 	PROFILE_FUNC();
-	if (isAnarchy() || isNPC())
+	if (hasStatus(PLAYERSTATUS_ANARCHY) || isNPC())
 	{
 		return 100;
 	}
@@ -5622,7 +5622,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 			// The first-discoverer provisions the grants machine hands over: `grants` compiles onto the trigger
 			// plane as the CONSIDERED-ACTION entry ([triggers.md]).
 			const CvGrants* pTechGrants = kTech.getTriggers() ? kTech.getTriggers()->consideredGrant() : NULL;
-			const int iFirstFreeTechs = pTechGrants ? pTechGrants->pulse("freeTechs") : 0;
+			const int iFirstFreeTechs = pTechGrants ? pTechGrants->amount("freeTechs") : 0;
 
 			if (pTechGrants && pTechGrants->firstListId("firstFreeUnit") != -1)
 			{
@@ -6875,6 +6875,7 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 
 	iAttitude += AI_getColonyAttitude(ePlayer);
 	iAttitude += AI_getAttitudeExtra(ePlayer);
+	iAttitude += getAttitudeRecordTotal(ePlayer);   // what actions left (json §5 `attitude`), while their turns run
 
 	if (GET_TEAM(GET_PLAYER(ePlayer).getTeam()).isRebelAgainst(getTeam()))
 	{
@@ -7535,7 +7536,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 		}
 	}
 
-	if (bValid && GC.getVoteInfo(eVote).effectApplies(VOTE_EFFECT_NO_NUKES))
+	if (bValid && GC.getVoteInfo(eVote).providesPolicy(CLS_POLICY_NO_NUKES))
 	{
 		// The SDI term is gone with the team's nuke-interception accumulator (ruling-16 trigger-plane data --
 		// see Assets/savemigration.txt). The threshold now rests on the leader's own personality alone.
@@ -14921,21 +14922,21 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	}
 
 	iTempValue = 0;
-	for (int iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (int iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
-			int iTempSpecialBuildingNotRequiredCount = 0;
-			iTempSpecialBuildingNotRequiredCount += getSpecialBuildingNotRequiredCount((SpecialBuildingTypes)iI);
+			int iTempBuildingGroupNotRequiredCount = 0;
+			iTempBuildingGroupNotRequiredCount += getBuildingGroupNotRequiredCount((BuildingGroupTypes)iI);
 			if (!bCivicOptionVacuum)
 			{
-				if (eCivicOptionCivic != NO_CIVIC && cvEdgesHas(GC.getCivicInfo(eCivicOptionCivic).getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+				if (eCivicOptionCivic != NO_CIVIC && cvEdgesHas(GC.getCivicInfo(eCivicOptionCivic).getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 				{
-					iTempSpecialBuildingNotRequiredCount--;
+					iTempBuildingGroupNotRequiredCount--;
 				}
 			}
-			iTempSpecialBuildingNotRequiredCount = std::max(0, iTempSpecialBuildingNotRequiredCount);
-			iTempValue += ((getNumCities() / 2) + 1) / (1 + iTempSpecialBuildingNotRequiredCount); // XXX
+			iTempBuildingGroupNotRequiredCount = std::max(0, iTempBuildingGroupNotRequiredCount);
+			iTempValue += ((getNumCities() / 2) + 1) / (1 + iTempBuildingGroupNotRequiredCount); // XXX
 		}
 
 	}
@@ -16663,7 +16664,7 @@ void CvPlayerAI::AI_doCommerce()
 
 	FAssertMsg(!isHumanPlayer(), "isHuman did not return false as expected");
 
-	if (isNPC() || getAnarchyTurns() > 0)
+	if (isNPC() || getStatus(PLAYERSTATUS_ANARCHY) > 0)
 	{
 		return;
 	}
@@ -17298,7 +17299,7 @@ void CvPlayerAI::AI_doCivics()
 		// If we have no anarchy or if we're in a golden age that will still be going
 		//	next time we get an opportunity to change civs just do it (it's costless)
 		if (getMaxAnarchyTurns() != 0
-		&& (!isGoldenAge() || GC.getDefineINT("MIN_REVOLUTION_TURNS") >= getGoldenAgeTurns()))
+		&& (!hasStatus(PLAYERSTATUS_GOLDEN_AGE) || GC.getDefineINT("MIN_REVOLUTION_TURNS") >= getStatus(PLAYERSTATUS_GOLDEN_AGE)))
 		{
 			if (iBestCivicsValue - iCurCivicsValue < m_iCivicSwitchMinDeltaThreshold)
 			{
@@ -17473,7 +17474,7 @@ void CvPlayerAI::AI_doCivics()
 		}
 		m_iCivicSwitchMinDeltaThreshold = (iBestCivicsValue - iCurCivicsValue) * 2;
 		revolution(paeBestCivic);
-		AI_setCivicTimer((getMaxAnarchyTurns() == 0 || isGoldenAge()) ? GC.getDefineINT("MIN_REVOLUTION_TURNS") : CIVIC_CHANGE_DELAY);
+		AI_setCivicTimer((getMaxAnarchyTurns() == 0 || hasStatus(PLAYERSTATUS_GOLDEN_AGE)) ? GC.getDefineINT("MIN_REVOLUTION_TURNS") : CIVIC_CHANGE_DELAY);
 	}
 	else
 	{
@@ -20450,577 +20451,6 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 }
 
 
-int CvPlayerAI::AI_eventValue(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const
-{
-	PROFILE_EXTRA_FUNC();
-	if (kTriggeredData.m_eTrigger == NO_EVENTTRIGGER)
-	{
-		return 0;
-	}
-	const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
-
-	int iNumCities = getNumCities();
-	CvCity* pCity = getCity(kTriggeredData.m_iCityId);
-	CvPlot* pPlot = GC.getMap().plot(kTriggeredData.m_iPlotX, kTriggeredData.m_iPlotY);
-	CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
-
-	int iHappy = 0;
-	int iHealth = 0;
-	int aiYields[NUM_YIELD_TYPES];
-	int aiCommerceYields[NUM_COMMERCE_TYPES];
-
-	for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
-	{
-		aiYields[iI] = 0;
-	}
-	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
-	{
-		aiCommerceYields[iI] = 0;
-	}
-
-	if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
-	{
-		if (kEvent.isDeclareWar())
-		{
-			switch (AI_getAttitude(kTriggeredData.m_eOtherPlayer))
-			{
-			case ATTITUDE_FURIOUS:
-			case ATTITUDE_ANNOYED:
-			case ATTITUDE_CAUTIOUS:
-				if (GET_TEAM(getTeam()).getDefensivePower() < GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true))
-				{
-					return -MAX_INT + 1;
-				}
-				break;
-			case ATTITUDE_PLEASED:
-			case ATTITUDE_FRIENDLY:
-				return -MAX_INT + 1;
-				break;
-			}
-		}
-	}
-
-	//Proportional to #turns in the game...
-	//(AI evaluation will generally assume proper game speed scaling!)
-	const int iGameSpeedPercent = CvGameSpeedScale::speedPercent();
-
-	int iValue = GC.getGame().getSorenRandNum(kEvent.getAIValue(), "AI Event choice");
-	iValue += (getEventCost(eEvent, kTriggeredData.m_eOtherPlayer, false) + getEventCost(eEvent, kTriggeredData.m_eOtherPlayer, true)) / 2;
-
-	iValue += kEvent.getEspionagePoints();
-
-	if (kEvent.getTech() != NO_TECH)
-	{
-		iValue += (GET_TEAM(getTeam()).getResearchCost((TechTypes)kEvent.getTech()) * kEvent.getTechPercent()) / 100;
-	}
-
-	if (kEvent.getFreeUnit() != NO_UNIT)
-	{
-		//Altough AI_unitValue compares well within units, the value is somewhat independent of cost
-		int iUnitValue = GC.getUnitInfo((UnitTypes)kEvent.getFreeUnit()).getProductionCost();
-		if (iUnitValue > 0)
-		{
-			iUnitValue *= 2;
-		}
-		else if (iUnitValue == -1)
-		{
-			iUnitValue = 200; //Great Person?
-		}
-
-		iUnitValue *= CvGameSpeedScale::hammerCostPercent();
-		iValue += kEvent.getNumUnits() * iUnitValue;
-	}
-
-	if (kEvent.isDisbandUnit())
-	{
-		CvUnit* pUnit = getUnit(kTriggeredData.m_iUnitId);
-		if (NULL != pUnit)
-		{
-			int iUnitValue = pUnit->getUnitInfo().getProductionCost();
-			if (iUnitValue > 0)
-			{
-				iUnitValue *= 2;
-			}
-			else if (iUnitValue == -1)
-			{
-				iUnitValue = 200; //Great Person?
-			}
-
-			iUnitValue *= CvGameSpeedScale::hammerCostPercent();
-			iValue -= iUnitValue;
-		}
-	}
-
-	const BuildingTypes eBuilding = static_cast<BuildingTypes>(kEvent.getBuilding());
-	if (eBuilding != NO_BUILDING && pCity)
-	{
-		int iBuildingValue = GC.getBuildingInfo(eBuilding).getCost();
-		if (iBuildingValue > 0)
-		{
-			iBuildingValue *= 2;
-		}
-		else if (iBuildingValue == -1)
-		{
-			iBuildingValue = 300; //Shrine?
-		}
-
-		iBuildingValue *= CvGameSpeedScale::hammerCostPercent();
-		iValue += kEvent.getBuildingChange() * iBuildingValue;
-	}
-
-	TechTypes eBestTech = NO_TECH;
-	int iBestValue = 0;
-	// #430 F2b (enabler.md): iterate the enabler's LISTED tech frontier instead of scanning every tech info and
-	// probing each id -- getAvailableTechs fills the player's LISTED tech frontier. The
-	// whole loop body sits inside the gate; the best pick uses strict '>', so ascending (forward) order keeps the
-	// original lowest-id-wins result.
-	std::vector<int> vecResearchable;
-	m_enabler.techs.listedIds(vecResearchable);
-	for (std::vector<int>::const_iterator it = vecResearchable.begin(), itEnd = vecResearchable.end(); it != itEnd; ++it)
-	{
-		const TechTypes eTechX = static_cast<TechTypes>(*it);
-		if (NO_PLAYER == kTriggeredData.m_eOtherPlayer || GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).isHasTech(eTechX))
-		{
-			int iValue = 0;
-			for (int i = 0; i < GC.getNumFlavorTypes(); ++i)
-			{
-				iValue += kEvent.getTechFlavorValue(i) * GC.getTechInfo(eTechX).getFlavorValue(i);
-			}
-
-			if (iValue > iBestValue)
-			{
-				eBestTech = eTechX;
-				iBestValue = iValue;
-			}
-		}
-	}
-
-	if (eBestTech != NO_TECH)
-	{
-		iValue += (GET_TEAM(getTeam()).getResearchCost(eBestTech) * kEvent.getTechPercent()) / 100;
-	}
-
-	if (kEvent.isGoldenAge())
-	{
-		iValue += AI_calculateGoldenAgeValue();
-	}
-
-	{	//Yield and other changes
-		// Iterate the event's OWN authored entries, which is the idiom CvEventInfo.h documents on the
-		// container accessors themselves. Each of these summed over EVERY building id to reach a handful of
-		// entries -- and the per-id getters LINEAR-SCAN the same vector per call, so the yield one alone cost
-		// ~5,200 x NUM_YIELD_TYPES scans per event evaluated. Summing all ids of a keyed change is
-		// arithmetically the same as summing the container once, so the totals are identical.
-		// (The events system itself is untouched here -- this is only how the AI READS its data.)
-		foreach_(const BuildingYieldChange& kChange, kEvent.getBuildingYieldChanges())
-		{
-			aiYields[kChange.eYield] += kChange.iChange;
-		}
-
-		foreach_(const BuildingCommerceChange& kChange, kEvent.getBuildingCommerceChanges())
-		{
-			aiCommerceYields[kChange.eCommerce] += kChange.iChange;
-		}
-
-		foreach_(const BuildingChangeArray::value_type& kChange, kEvent.getBuildingHappyChanges())
-		{
-			iHappy += kChange.second;
-		}
-
-		foreach_(const BuildingChangeArray::value_type& kChange, kEvent.getBuildingHealthChanges())
-		{
-			iHealth += kChange.second;
-		}
-	}
-
-	if (kEvent.isCityEffect())
-	{
-		int iCityPopulation = -1;
-		int iCityTurnValue = 0;
-		if (NULL != pCity)
-		{
-			iCityPopulation = pCity->getPopulation();
-			for (int iSpecialist = 0; iSpecialist < GC.getNumSpecialistInfos(); ++iSpecialist)
-			{
-				if (kEvent.getFreeSpecialistCount(iSpecialist) > 0)
-				{
-					iCityTurnValue += (pCity->AI_specialistValue((SpecialistTypes)iSpecialist, false, false) / 300);
-				}
-			}
-		}
-
-		if (-1 == iCityPopulation)
-		{
-			//What is going on here?
-			iCityPopulation = 5;
-		}
-
-		iCityTurnValue += ((iHappy + kEvent.getHappy()) * 8);
-		iCityTurnValue += ((iHealth + kEvent.getHealth()) * 6);
-
-		iCityTurnValue += aiYields[YIELD_FOOD] * 5;
-		iCityTurnValue += aiYields[YIELD_PRODUCTION] * 5;
-		iCityTurnValue += aiYields[YIELD_COMMERCE] * 3;
-
-		iCityTurnValue += aiCommerceYields[COMMERCE_RESEARCH] * 3;
-		iCityTurnValue += aiCommerceYields[COMMERCE_GOLD] * 3;
-		iCityTurnValue += aiCommerceYields[COMMERCE_CULTURE] * 1;
-		iCityTurnValue += aiCommerceYields[COMMERCE_ESPIONAGE] * 2;
-
-		iValue += iCityTurnValue * 20 * iGameSpeedPercent / 100;
-
-		iValue += kEvent.getFood();
-		iValue += kEvent.getFoodPercent() / 4;
-		iValue += kEvent.getPopulationChange() * 30;
-		iValue -= kEvent.getRevoltTurns() * (12 + iCityPopulation * 16);
-		iValue -= kEvent.getHurryAnger() * 6 * GC.getHURRY_ANGER_DIVISOR() * CvGameSpeedScale::speedPercent() / 100;
-		iValue += kEvent.getHappyTurns() * 10;
-		iValue += kEvent.getCulture() / 2;
-	}
-	else if (!kEvent.isOtherPlayerCityEffect())
-	{
-		const int iPerTurnValue = iNumCities * (iHappy * 4 + kEvent.getHappy() * 8 + iHealth * 3 + kEvent.getHealth() * 6);
-
-		iValue += iPerTurnValue * 20 * iGameSpeedPercent / 100;
-
-		iValue += (kEvent.getFood() * iNumCities);
-		iValue += (kEvent.getFoodPercent() * iNumCities) / 4;
-		iValue += (kEvent.getPopulationChange() * iNumCities * 40);
-		iValue -= iNumCities * kEvent.getHurryAnger() * 6 * GC.getHURRY_ANGER_DIVISOR() * CvGameSpeedScale::speedPercent() / 100;
-		iValue += iNumCities * kEvent.getHappyTurns() * 10;
-		iValue += iNumCities * kEvent.getCulture() / 2;
-	}
-
-	int iBonusValue = 0;
-	if (NO_BONUS != kEvent.getBonus())
-	{
-		iBonusValue = AI_bonusVal((BonusTypes)kEvent.getBonus());
-	}
-
-	if (NULL != pPlot)
-	{
-		if (kEvent.getFeatureChange() != 0)
-		{
-			int iOldFeatureValue = 0;
-			int iNewFeatureValue = 0;
-			if (pPlot->getFeatureType() != NO_FEATURE)
-			{
-				//*grumble* who tied feature production to builds rather than the feature...
-				iOldFeatureValue = GC.getFeatureInfo(pPlot->getFeatureType()).getWellbeingModifier(WELLBEING_HEALTH, CASC_SCOPE_PLOT);
-
-				if (kEvent.getFeatureChange() > 0)
-				{
-					FeatureTypes eFeature = (FeatureTypes)kEvent.getFeature();
-					FAssert(eFeature != NO_FEATURE);
-					if (eFeature != NO_FEATURE)
-					{
-						iNewFeatureValue = GC.getFeatureInfo(eFeature).getWellbeingModifier(WELLBEING_HEALTH, CASC_SCOPE_PLOT);
-					}
-				}
-
-				iValue += ((iNewFeatureValue - iOldFeatureValue) * iGameSpeedPercent) / 100;
-			}
-		}
-
-		if (kEvent.getImprovementChange() > 0)
-		{
-			iValue += (30 * iGameSpeedPercent) / 100;
-		}
-		else if (kEvent.getImprovementChange() < 0)
-		{
-			iValue -= (30 * iGameSpeedPercent) / 100;
-		}
-
-		if (kEvent.getRouteChange() > 0)
-		{
-			iValue += (10 * iGameSpeedPercent) / 100;
-		}
-		else if (kEvent.getRouteChange() < 0)
-		{
-			iValue -= (10 * iGameSpeedPercent) / 100;
-		}
-
-		if (kEvent.getBonusChange() > 0)
-		{
-			iValue += (iBonusValue * 15 * iGameSpeedPercent) / 100;
-		}
-		else if (kEvent.getBonusChange() < 0)
-		{
-			iValue -= (iBonusValue * 15 * iGameSpeedPercent) / 100;
-		}
-
-		for (int i = 0; i < NUM_YIELD_TYPES; ++i)
-		{
-			if (0 != kEvent.getPlotExtraYield(i))
-			{
-				if (pPlot->getWorkingCity() != NULL)
-				{
-					FAssertMsg(pPlot->getWorkingCity()->getOwner() == getID(), "Event creates a boni for another player?");
-					aiYields[i] += kEvent.getPlotExtraYield(i);
-				}
-				else
-				{
-					iValue += (20 * 8 * kEvent.getPlotExtraYield(i) * iGameSpeedPercent) / 100;
-				}
-			}
-		}
-	}
-
-	if (NO_BONUS != kEvent.getBonusRevealed())
-	{
-		iValue += (iBonusValue * 10 * iGameSpeedPercent) / 100;
-	}
-
-	if (NULL != pUnit)
-	{
-		iValue += (2 * pUnit->baseCombatStrHuman() * kEvent.getUnitExperience() * CvGameSpeedScale::hammerCostPercent()) / 100;
-
-		iValue -= 10 * kEvent.getUnitImmobileTurns();
-	}
-
-	{
-		int iPromotionValue = 0;
-
-		for (int i = 0; i < GC.getNumUnitCombatInfos(); ++i)
-		{
-			if (NO_PROMOTION != kEvent.getUnitCombatPromotion(i))
-			{
-				foreach_(const CvUnit * pLoopUnit, units())
-				{
-					//if (pLoopUnit->getUnitCombatType() == i)
-					//{
-					//	if (!pLoopUnit->isHasPromotion((PromotionTypes)kEvent.getUnitCombatPromotion(i)))
-					//	{
-					//		iPromotionValue += 5 * pLoopUnit->baseCombatStr();
-					//	}
-					//}
-					//TB SubCombat Mod Begin
-					if (pLoopUnit->isHasUnitCombat((UnitCombatTypes)i))
-					{
-						if (!pLoopUnit->isHasPromotion((PromotionTypes)kEvent.getUnitCombatPromotion(i)))
-						{
-							iPromotionValue += 5 * pLoopUnit->baseCombatStrHuman();
-						}
-					}
-					//TB SubCombat Mod End
-				}
-
-				iPromotionValue += iNumCities * 50;
-			}
-		}
-
-		iValue += (iPromotionValue * iGameSpeedPercent) / 100;
-	}
-
-	if (kEvent.getFreeUnitSupport() != 0)
-	{
-		iValue += (20 * kEvent.getFreeUnitSupport() * iGameSpeedPercent) / 100;
-	}
-
-	if (kEvent.getInflationModifier() != 0)
-	{
-		iValue -= static_cast<int>(20 * kEvent.getInflationModifier() * calculatePreInflatedCosts() * iGameSpeedPercent / 100);
-	}
-
-	int iOtherPlayerAttitudeWeight = 0;
-	if (kTriggeredData.m_eOtherPlayer != NO_PLAYER)
-	{
-		iOtherPlayerAttitudeWeight = AI_getAttitudeWeight(kTriggeredData.m_eOtherPlayer);
-		iOtherPlayerAttitudeWeight += 10 - GC.getGame().getSorenRandNum(20, "AI event value attitude");
-	}
-
-	//Religion
-	if (kTriggeredData.m_eReligion != NO_RELIGION)
-	{
-		ReligionTypes eReligion = kTriggeredData.m_eReligion;
-
-		int iReligionValue = 15;
-
-		if (getStateReligion() == eReligion)
-		{
-			iReligionValue += 15;
-		}
-		if (hasHolyCity(eReligion))
-		{
-			iReligionValue += 15;
-		}
-
-		iValue += (kEvent.getConvertOwnCities() * iReligionValue * iGameSpeedPercent) / 100;
-
-		if (kEvent.getConvertOtherCities() > 0)
-		{
-			//Don't like them much = fairly indifferent, hate them = negative.
-			iValue += (kEvent.getConvertOtherCities() * (iOtherPlayerAttitudeWeight + 50) * iReligionValue * iGameSpeedPercent) / 15000;
-		}
-	}
-
-	if (NO_PLAYER != kTriggeredData.m_eOtherPlayer)
-	{
-		CvPlayerAI& kOtherPlayer = GET_PLAYER(kTriggeredData.m_eOtherPlayer);
-
-		int iDiploValue = 0;
-		//if we like this player then value positive attitude, if however we really hate them then
-		//actually value negative attitude.
-		iDiploValue += static_cast<int>((int64_t)(iOtherPlayerAttitudeWeight + 50) * kEvent.getAttitudeModifier() * GET_PLAYER(kTriggeredData.m_eOtherPlayer).getPower() / std::max<int64_t>(1, getPower()));
-
-		if (kEvent.getTheirEnemyAttitudeModifier() != 0)
-		{
-			//Oh wow this sure is mildly complicated.
-			TeamTypes eWorstEnemy = GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).AI_getWorstEnemy();
-
-			if (NO_TEAM != eWorstEnemy && eWorstEnemy != getTeam())
-			{
-				int iThirdPartyAttitudeWeight = GET_TEAM(getTeam()).AI_getAttitudeWeight(eWorstEnemy);
-
-				//If we like both teams, we want them to get along.
-				//If we like otherPlayer but not enemy (or vice-verca), we don't want them to get along.
-				//If we don't like either, we don't want them to get along.
-				//Also just value stirring up trouble in general.
-
-				int iThirdPartyDiploValue = 50 * kEvent.getTheirEnemyAttitudeModifier();
-				iThirdPartyDiploValue *= (iThirdPartyAttitudeWeight - 10);
-				iThirdPartyDiploValue *= (iOtherPlayerAttitudeWeight - 10);
-				iThirdPartyDiploValue /= 10000;
-
-				if ((iOtherPlayerAttitudeWeight) < 0 && (iThirdPartyAttitudeWeight < 0))
-				{
-					iThirdPartyDiploValue *= -1;
-				}
-
-				iThirdPartyDiploValue /= 2;
-
-				iDiploValue += iThirdPartyDiploValue;
-			}
-		}
-
-		iDiploValue *= iGameSpeedPercent;
-		iDiploValue /= 100;
-
-		if (NO_BONUS != kEvent.getBonusGift())
-		{
-			int iBonusValue = -AI_bonusVal((BonusTypes)kEvent.getBonusGift(), -1);
-			iBonusValue += (iOtherPlayerAttitudeWeight - 40) * kOtherPlayer.AI_bonusVal((BonusTypes)kEvent.getBonusGift(), +1);
-			//Positive for friends, negative for enemies.
-			iDiploValue += (iBonusValue * getTreatyLength()) / 60;
-		}
-
-		if (GC.getGame().isOption(GAMEOPTION_AI_AGGRESSIVE))
-		{
-			//What is this "relationships" thing?
-			iDiploValue /= 2;
-		}
-
-		if (kEvent.isGoldToPlayer())
-		{
-			//If the gold goes to another player instead of the void, then this is a positive
-			//thing if we like the player, otherwise it's a negative thing.
-			int iGiftValue = (getEventCost(eEvent, kTriggeredData.m_eOtherPlayer, false) + getEventCost(eEvent, kTriggeredData.m_eOtherPlayer, true)) / 2;
-			iGiftValue *= -iOtherPlayerAttitudeWeight;
-			iGiftValue /= 110;
-
-			iValue += iGiftValue;
-		}
-
-		if (kEvent.isDeclareWar())
-		{
-			int iWarValue = static_cast<int>((GET_TEAM(getTeam()).getDefensivePower() - GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).getPower(true)) / 100);
-			iWarValue -= 30 * AI_getAttitudeVal(kTriggeredData.m_eOtherPlayer);
-			iValue += iWarValue;
-		}
-
-		if (kEvent.getMaxPillage() > 0)
-		{
-			int iPillageValue = (40 * (kEvent.getMinPillage() + kEvent.getMaxPillage())) / 2;
-			//If we hate them, this is good to do.
-			iPillageValue *= 25 - iOtherPlayerAttitudeWeight;
-			iPillageValue *= iGameSpeedPercent;
-			iPillageValue /= 12500;
-			iValue += iPillageValue;
-		}
-
-		iValue += (iDiploValue * iGameSpeedPercent) / 100;
-	}
-
-	int iThisEventValue = iValue;
-	//XXX THIS IS VULNERABLE TO NON-TRIVIAL RECURSIONS!
-	//Event A effects Event B, Event B effects Event A
-	for (int iEvent = 0; iEvent < GC.getNumEventInfos(); ++iEvent)
-	{
-		if (kEvent.getAdditionalEventChance(iEvent) > 0)
-		{
-			if (iEvent == eEvent)
-			{
-				//Infinite recursion is not our friend.
-				//Fortunately we have the event value for this event - sans values of other events
-				//disabled or cleared. Hopefully no events will be that complicated...
-				//Double the value since it's recursive.
-				iValue += (kEvent.getAdditionalEventChance(iEvent) * iThisEventValue) / 50;
-			}
-			else
-			{
-				iValue += (kEvent.getAdditionalEventChance(iEvent) * AI_eventValue((EventTypes)iEvent, kTriggeredData)) / 100;
-			}
-		}
-
-		if (kEvent.getClearEventChance(iEvent) > 0)
-		{
-			if (iEvent == eEvent)
-			{
-				iValue -= (kEvent.getClearEventChance(iEvent) * iThisEventValue) / 50;
-			}
-			else
-			{
-				iValue -= (kEvent.getClearEventChance(iEvent) * AI_eventValue((EventTypes)iEvent, kTriggeredData)) / 100;
-			}
-		}
-	}
-
-	iValue *= 100 + GC.getGame().getSorenRandNum(20, "AI Event choice");
-	iValue /= 100;
-
-	return iValue;
-}
-
-EventTypes CvPlayerAI::AI_chooseEvent(int iTriggeredId, int* pValue) const
-{
-	PROFILE_EXTRA_FUNC();
-	const EventTriggeredData* pTriggeredData = getEventTriggered(iTriggeredId);
-	if (NULL == pTriggeredData || pTriggeredData->m_eTrigger == NO_EVENTTRIGGER)
-	{
-		return NO_EVENT;
-	}
-
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(pTriggeredData->m_eTrigger);
-
-	int iBestValue = -MAX_INT;
-	EventTypes eBestEvent = NO_EVENT;
-
-	for (int i = 0; i < kTrigger.getNumEvents(); i++)
-	{
-		int iValue = -MAX_INT;
-		if (kTrigger.getEvent(i) != NO_EVENT)
-		{
-			if (canDoEvent((EventTypes)kTrigger.getEvent(i), *pTriggeredData))
-			{
-				iValue = AI_eventValue((EventTypes)kTrigger.getEvent(i), *pTriggeredData);
-			}
-		}
-
-		if (iValue > iBestValue)
-		{
-			iBestValue = iValue;
-			eBestEvent = (EventTypes)kTrigger.getEvent(i);
-		}
-	}
-
-	if (pValue != NULL)
-	{
-		*pValue = iBestValue;
-	}
-
-	return eBestEvent;
-}
-
 void CvPlayerAI::AI_doSplit()
 {
 	PROFILE_FUNC();
@@ -23804,17 +23234,8 @@ UnitTypes CvPlayerAI::AI_bestAdvancedStartUnitAI(const CvPlot* pPlot, UnitAIType
 					{
 						iPromotionValue += 15;
 					}
-					else if (isFreePromotion((UnitTypes)iI, (PromotionTypes)iJ))
-					{
-						iPromotionValue += 15;
-					}
 					else if (eUnitCombat != NO_UNITCOMBAT)
 					{
-						if (isFreePromotion(eUnitCombat, (PromotionTypes)iJ))
-						{
-							iPromotionValue += 15;
-							continue;
-						}
 						for (int iK = 0; iK < GC.getNumTraitInfos(); iK++)
 						{
 							if (hasTrait((TraitTypes)iK)
@@ -25525,9 +24946,9 @@ bool CvPlayerAI::AI_isCivicCanChangeOtherValues(CivicTypes eCivicSelected, Relig
 			return true;
 		}
 	}
-	for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+		if (cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			return true;
 		}
@@ -25644,9 +25065,9 @@ bool CvPlayerAI::AI_isCivicValueRecalculationRequired(CivicTypes eCivic, CivicTy
 			return true;
 		}
 	}
-	for (iI = 0; iI < GC.getNumSpecialBuildingInfos(); iI++)
+	for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
-		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI) && cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED, (int)iI))
+		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI) && cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			return true;
 		}
@@ -25833,7 +25254,7 @@ bool CvPlayerAI::AI_isFirstTech(TechTypes eTech) const
 	&& (GC.getTechInfo(eTech).getTriggers() != NULL
 		&& GC.getTechInfo(eTech).getTriggers()->consideredGrant() != NULL
 		&& (GC.getTechInfo(eTech).getTriggers()->consideredGrant()->firstListId("firstFreeUnit") != -1
-			|| GC.getTechInfo(eTech).getTriggers()->consideredGrant()->pulse("freeTechs") > 0)))
+			|| GC.getTechInfo(eTech).getTriggers()->consideredGrant()->amount("freeTechs") > 0)))
 	{
 		return true;
 	}

@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_CARNATION_REVOLUTION_OTHER_2",
+ "triggers": [
+  {
+   "trigger": "IS_SET_OFF_BY_COUNTERPART",
+   "text": "TXT_KEY_EVENT_CARNATION_REVOLUTION_OTHER_2",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_POPUP_YES",
+      "forcePeace": true,
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }
+     },
+     { "text": "TXT_KEY_POPUP_NO" }
+    ]
+   }
+  }
+ ]
+}

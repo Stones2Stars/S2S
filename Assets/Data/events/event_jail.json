@@ -1,0 +1,38 @@
+{
+ "type": "EVENT_JAIL",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Jail.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_JAIL",
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_JAIL",
+        "scope": "empire",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": {
+    "value": 35,
+    "per": {
+     "type": "BUILDING_JAIL",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_JAIL",
+   "announcement": "TXT_KEY_EVENTTRIGGER_JAIL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_JAIL_1", "happiness": { "city": { "flat": -1 } } },
+     { "text": "TXT_KEY_EVENT_JAIL_2", "grant": { "gold": { "empire": { "flat": -500 } } } }
+    ]
+   }
+  }
+ ]
+}

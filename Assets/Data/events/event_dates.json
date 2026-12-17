@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_DATES",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_DUNES", "TERRAIN_DESERT" ] },
+     "!HAS_FEATURE"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_DATES_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DATES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_DATES_1", "places": "BONUS_DATES" }
+    ]
+   }
+  }
+ ]
+}

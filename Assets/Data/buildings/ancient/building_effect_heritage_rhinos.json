@@ -26,6 +26,9 @@
  "sound": {
   "construct": "AS2D_BUILD_BARRACKS"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_EFFECT_HERITAGE_RHINOS",
   "civilopedia": "TXT_KEY_BUILDING_ANIMAL_TRAINER_RHINOCEROS_PEDIA",
@@ -33,7 +36,6 @@
   "notConstructible": true,
   "worth": 2,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_MILITARY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

@@ -1,0 +1,22 @@
+{
+ "type": "EVENT_COOKING",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_FIRE_PIT",
+     { "noneOf": [ "TECH_COOKING", { "type": "EVENT_COOKING", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 50, "per": { "type": "BUILDING_FIRE_PIT", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_COOKING_TRIGGER",
+   "announcement": "TXT_KEY_EVENT_COOKING_WN",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COOKING", "grant": { "research": { "empire": { "techs": { "TECH_COOKING": { "percent": 70 } } } } } }
+    ]
+   }
+  }
+ ]
+}

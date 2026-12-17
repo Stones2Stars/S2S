@@ -1,5 +1,10 @@
 {
  "type": "BUILDING_POLLUTION_MAJOR_GLOBAL_WARMING",
+ "ui": {
+  "art": {
+   "image": "Art/Event_Images/globalwarming.dds"
+  }
+ },
  "requires": {
   "operate": {
    "dormant": [
@@ -52,6 +57,26 @@
  "amenities": {
   "nukeImmune": true
  },
+ "triggers": [
+  {
+   "disabled": true,
+   "trigger": "onTurn",
+   "chance": 1,
+   "text": "TXT_KEY_EVENT_GLOBALWARMING",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GLOBALWARMING",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_GLOBAL_WARMING"
+     },
+     {
+      "text": "TXT_KEY_EVENT_GLOBAL_WARMING_2",
+      "grant": { "gold": { "empire": { "flat": -5000 } } }
+     }
+    ]
+   }
+  }
+ ],
  "world": {
   "art": {
    "define": "ART_DEF_BUILDING_PROPERTYPOLLUTION",

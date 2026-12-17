@@ -98,12 +98,14 @@
  "sound": {
   "construct": "AS2D_BUILD_BANK"
  },
+ "groups": [
+  "BUILDINGGROUP_CORPORATION"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ULTIMATE_SOLDIERS_TRAINER",
   "civilopedia": "TXT_KEY_BUILDING_ULTIMATE_SOLDIERS_TRAINER_PEDIA",
   "worth": 8,
   "conquestProbability": 100,
-  "specialBuildingType": "SPECIALBUILDING_CORPORATION",
   "advisor": "ADVISOR_MILITARY",
   "visibilityPriority": 1,
   "mapCategories": [

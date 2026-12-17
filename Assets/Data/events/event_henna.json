@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_HENNA",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS", "!HAS_FEATURE" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_HENNA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_HENNA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HENNA_1", "places": "BONUS_HENNA" }
+    ]
+   }
+  }
+ ]
+}

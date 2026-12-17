@@ -38,12 +38,10 @@
   "actions": [
    {
     "mission": "MISSION_JOIN_CITY_POPULATION",
-    "requires": {
-     "outcome": "OUTCOME_JOIN_CITY_POPULATION"
-    },
+    "requires": { "outcome": "OUTCOME_JOIN_CITY_POPULATION" },
     "chance": 100,
     "consumes": true,
-    "population": 1
+    "grant": { "population": { "city": { "flat": 1 } } }
    },
    {
     "mission": "MISSION_CAPTIVE_UPGRADE_TO_IMMIGRANT",
@@ -79,40 +77,24 @@
     "mission": "MISSION_BUTCHER_HUMAN",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 40,
-      "production": 10
+      "grant": { "food": { "city": { "flat": 40 } }, "production": { "city": { "flat": 10 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 50,
-      "production": 15
+      "grant": { "food": { "city": { "flat": 50 } }, "production": { "city": { "flat": 15 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT1",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT1", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 50,
-      "production": 15
+      "grant": { "food": { "city": { "flat": 50 } }, "production": { "city": { "flat": 15 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT2",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT2", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 50,
-      "production": 15
+      "grant": { "food": { "city": { "flat": 50 } }, "production": { "city": { "flat": 15 } } }
      }
     ]
    }

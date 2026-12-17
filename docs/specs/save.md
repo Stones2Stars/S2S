@@ -145,7 +145,7 @@ An apply-site audit alone misses non-obvious riders. Legacy changers carry them:
 > ⚠ **The obligation this creates.** Allow-missing turns a LOUD failure into a silent `-1`. That is correct
 > wherever `NO_<X>` is a valid state (features, bonuses, improvements, routes, civics — the engine's normal
 > sentinels). It is NOT sufficient where the enum is a **record's IDENTITY** (e.g.
-> `EventTriggeredData::m_eTrigger`): there the read loop must DROP the orphaned record, never keep one pointing
+> `EventTriggeredData::m_eEvent`): there the read loop must DROP the orphaned record, never keep one pointing
 > at nothing. Apply that same test to every class read you add.
 >
 > ### The THREE classes of Type removal — the decision procedure
@@ -219,11 +219,18 @@ save-breaks that remain:
 2. a legacy raw enum-indexed int array that **shrinks**;
 3. a **NARROWING** type-code change under a reused name (widening is soft — §8);
 4. a deleted field with **no** `savemigration.txt` entry (the §3 stale-tag desync);
-5. removing an **`EVENT_TRIGGER` / `VOTE_SOURCE` / `VOTE`** Type — the four `FFreeListTrashArray` identity reads
-   above, hard until the drop mechanism exists. **This one is a REAL `@SAVEBREAK`** (so the `EVENTTRIGGER_*`
-   entries in the `@SAVEBREAK - Delete` block are correctly labelled — verify, don't assume, in both directions).
+5. removing a **`VOTE_SOURCE` / `VOTE`** Type — the `FFreeListTrashArray` identity reads above, hard until the
+   drop mechanism exists. **This one is a REAL `@SAVEBREAK`.** An **`EVENT_`** Type is NOT: a fired event's
+   record reads its identity allow-missing (`EventTriggeredData::read`) and `CvPlayer::read` drops the orphaned
+   record after loading the free list, which is the drop the vote reads still lack.
 
 Everything else — field add, field remove, rename, reorder, and **every other** Type removal — is soft.
+
+⛔ **A `RemappedClassTypes` MEMBER IS NEVER REMOVED OR REORDERED.** Every save carries one name table per class
+type, filed under the member's NUMBER (`m_enumMaps[entry.classType]`), so removing a member shifts every later
+class type and an old save's tables land under the wrong types. A retired class type keeps its slot and writes an
+EMPTY table (`REMAPPED_CLASS_TYPE_EVENT_TRIGGERS`, whose trigger infos no longer exist); a new one is added at the
+end.
 
 ## 8. WIDENING a serialized field is SOFT — the READER absorbs the narrower form ⭐
 

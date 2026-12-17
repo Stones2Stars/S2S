@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_LOOTERS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/LootersEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "SHARES_BORDER": "self" },
+     { "counterpart": { "type": "NET_HAPPINESS", "scope": "city", "max": -1 } }
+    ]
+   },
+   "weight": 25,
+   "text": [ { "value": "TXT_KEY_EVENT_TRIGGER_LOOTERS_1" }, { "value": "TXT_KEY_EVENT_TRIGGER_LOOTERS_2" } ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_LOOTERS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LOOTERS_1", "fires": "EVENT_LOOTERS_OTHER_1" },
+     { "text": "TXT_KEY_EVENT_LOOTERS_2", "grant": { "gold": { "empire": { "flat": -50 } } }, "fires": "EVENT_LOOTERS_OTHER_2" },
+     {
+      "text": "TXT_KEY_EVENT_LOOTERS_3",
+      "grant": { "espionage": { "empire": { "flat": -150 } } },
+      "fires": [
+       "EVENT_LOOTERS_OTHER_3",
+       "EVENT_LOOTERS_OTHER_3_BUILDINGS",
+       { "value": "EVENT_LOOTERS_4", "chance": 55 }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

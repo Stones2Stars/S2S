@@ -106,12 +106,15 @@
  "sound": {
   "construct": "AS2D_BUILD_RODNOVERY"
  },
+ "groups": [
+  "BUILDINGGROUP_CATHEDRAL",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CHRAM",
   "civilopedia": "TXT_KEY_BUILDING_CHRAM_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_CATHEDRAL",
   "religion": "RELIGION_RODNOVERA",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

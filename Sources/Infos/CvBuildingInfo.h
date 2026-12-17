@@ -34,7 +34,7 @@ public:
 	// obsoletedBy.techs -- authored TARGET-side (enabler.md §2: nothing authors tech.obsoletes.buildings), so
 	// the obsoleting tech IS this edge rather than a member. Reads [0]: an AUTHORED edge list keeps its data
 	// order, which `CvEdges::sortUnique` deliberately leaves alone for exactly these first-element getters.
-	// Same shape as the sibling `CvSpecialBuildingInfo::getObsoleteTech`, which names this read as its twin.
+	// Same shape as the sibling `CvBuildingGroupInfo::getObsoleteTech`, which names this read as its twin.
 	TechTypes getObsoleteTech() const
 	{
 		const std::vector<int>* pTechs = edge(EDGEF_OBSOLETED_BY, EDGEB_TECHS);
@@ -56,6 +56,13 @@ public:
 	virtual const CvClassificationBlock* getAttributes()   const { return &m_attributes; }
 	virtual const CvClassificationBlock* getAmenities()    const { return &m_amenities; }
 	virtual const CvClassificationBlock* getCapabilities() const { return &m_capabilities; }
+	// The union of this building's groups' tags, folded by deriveAtRegistryComplete. An empty block (never NULL)
+	// for a building in no group.
+	virtual const CvClassificationBlock* getTags()         const { return &m_tags; }
+	///<summary>The buildings that carry any tag (their groups', tags.md), ascending: the candidates a grant that
+	/// names buildings by a combination of tags picks among. Built once, on the first ask after the registry is
+	/// complete.</summary>
+	static const std::vector<int>& taggedBuildings();
 	// The entity-level applicability gate (docs/specs/json.md §2 (Applicability row) + docs/specs/enabler.md §WHAT THE ENABLER IS NOT, json.md §2). A building composing NONE meant the
 	// base returned NULL and cascadeGateOk answered "never barred" (enabler.md §8), so the 23 corporate-HQ
 	// buildings that author `disabled` were silently ungated -- the authored clause reported unconsumed on every
@@ -225,7 +232,14 @@ public:
 	// resolving the tag is ARTFILEMGR's job at the moment the movie screen opens.
 	bool hasMovie() const                   { return !m_szMovieDefineTag.empty(); }
 	const char* getMovieDefineTag() const   { return m_szMovieDefineTag.c_str(); }
-	int getSpecialBuildingType() const      { return m_iSpecialBuildingType; }      // SPECIALBUILDING_* FK (group cap, json §4.4)
+	// The top-level `groups` list: every BUILDINGGROUP_* the building belongs to, sorted and unique. Empty
+	// for a building in no group (membership is optional).
+	const std::vector<int>& getGroups() const   { return m_aiGroups; }
+	bool isInGroup(int iGroup) const;
+	/// <summary>The post-map load derivation: takes on the tags of every group this building belongs to. Runs
+	/// once every group's tag block is resolved, so it reads OTHER infos; clear-first via the full-registry
+	/// re-map of m_tags.</summary>
+	void deriveAtRegistryComplete();
 	int getFreeStartEra() const             { return m_iFreeStartEra; }             // ERA FK
 	int getDiploVoteType() const            { return m_iDiploVoteType; }            // DIPLOVOTE_* FK
 	int getReligion() const                 { return m_iReligion; }                 // RELIGION_* FK (the religious-building association)
@@ -256,6 +270,7 @@ protected:
 	virtual CvClassificationBlock* mutAttributes()   { return &m_attributes; }
 	virtual CvClassificationBlock* mutAmenities()    { return &m_amenities; }
 	virtual CvClassificationBlock* mutCapabilities() { return &m_capabilities; }
+	virtual CvClassificationBlock* mutTags()         { return &m_tags; }
 	virtual CvGate* mutGate()                        { return &m_gate; }
 
 private:
@@ -270,6 +285,7 @@ private:
 	CvClassificationBlock m_attributes;
 	CvClassificationBlock m_amenities;
 	CvClassificationBlock m_capabilities;
+	CvClassificationBlock m_tags;
 	CvGate m_gate;
 
 	// --- the intrinsic identity members (materialized once at mapFrom; getters are bare reads) ---
@@ -298,7 +314,7 @@ private:
 	std::string m_szArtDefineTag;
 	bool m_bNotShownInCity;   // world.art.notShownInCity (curator-derived from the art define)
 	std::string m_szMovieDefineTag;
-	int m_iSpecialBuildingType;
+	std::vector<int> m_aiGroups;
 	int m_iWhenObsoleteBecomes;   // whenObsolete.becomes -- BUILDING_* FK, NO_BUILDING when absent (json §4.2)
 	int m_iFreeStartEra;
 	int m_iDiploVoteType;

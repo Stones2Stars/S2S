@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_WATERS_OF_LIFE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/WatersOfLife.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "feature": [ "FEATURE_OASIS" ] },
+     { "noneOf": [ "TECH_MEDICINE", { "type": "EVENT_WATERS_OF_LIFE", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_WATERS_OF_LIFE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WATERS_OF_LIFE_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WATERS_OF_LIFE_1", "commerce": { "plot": { "flat": 2 } } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_INCENSE",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "feature": [
+       "FEATURE_FLOOD_PLAINS"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_INCENSE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_INCENSE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_INCENSE_1",
+      "places": "BONUS_INCENSE"
+     }
+    ]
+   }
+  }
+ ]
+}

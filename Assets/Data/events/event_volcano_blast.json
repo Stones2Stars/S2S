@@ -1,0 +1,53 @@
+{
+ "type": "EVENT_VOLCANO_BLAST",
+ "triggers": [
+  {
+   "action": {
+    "on": "plot",
+    "relation": "near",
+    "distance": 1,
+    "max": 3,
+    "destroy": [
+     {
+      "improvement": "random",
+      "enabled": {
+       "noneOf": [
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_SEED_CAMP" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_WOOD_GATHERER" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_STONE_TOOLS_WORKSHOP" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_SCAVENGING_CAMP" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_FRUIT_GATHERING_CAMP" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_PLANT_GATHERING_CAMP" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_FISHING_BOATS" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_WHALING_BOATS" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_WHALING_SHIPS" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_CITY_RUINS" }
+       ]
+      }
+     }
+    ],
+    "places": [
+     {
+      "value": "IMPROVEMENT_CITY_RUINS",
+      "enabled": {
+       "any": [
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_COTTAGE" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_HAMLET" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_VILLAGE" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_TOWN" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_SUBURBS" },
+        { "HAS_IMPROVEMENT": "IMPROVEMENT_GOODY_HUT" }
+       ]
+      }
+     }
+    ],
+    "collateral": { "damage": 50, "limit": 99 },
+    "terraform": [
+     { "terrain": "TERRAIN_COAST", "enabled": { "any": [ { "HAS_TERRAIN": "TERRAIN_OCEAN" }, { "HAS_TERRAIN": "TERRAIN_SEA" } ] } },
+     { "terrain": "TERRAIN_COAST_POLAR", "enabled": { "any": [ { "HAS_TERRAIN": "TERRAIN_OCEAN_POLAR" }, { "HAS_TERRAIN": "TERRAIN_SEA_POLAR" } ] } },
+     { "terrain": "TERRAIN_COAST_TROPICAL", "enabled": { "any": [ { "HAS_TERRAIN": "TERRAIN_OCEAN_TROPICAL" }, { "HAS_TERRAIN": "TERRAIN_SEA_TROPICAL" } ] } }
+    ]
+   }
+  }
+ ]
+}

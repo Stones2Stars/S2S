@@ -1,0 +1,8 @@
+{
+ "type": "EVENT_DESTROY_WALLS",
+ "triggers": [
+  {
+   "action": { "destroy": { "building": "BUILDING_WALLS" } }
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_CATTLE_RANCHERS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/CattleRanchers.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_RAILROAD",
+     "VICINITY",
+     { "terrain": [ "TERRAIN_PLAINS", "TERRAIN_GRASSLAND" ] },
+     { "improvement": [ "IMPROVEMENT_FARM" ] },
+     { "noneOf": [ { "type": "EVENT_CATTLE_RANCHERS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_CATTLE_RANCHERS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CATTLE_RANCHERS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CATTLE_RANCHERS_1", "places": "BONUS_COW" }
+    ]
+   }
+  }
+ ]
+}

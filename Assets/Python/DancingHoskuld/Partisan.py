@@ -67,7 +67,7 @@ def onCityAcquired(argsList):
 	CyCity = GC.getPlayer(iCityOwner).getCity(iCityID)
 
 	# Partizans doesn't make sense if this is reconquest (liberation) or not conquest at all.
-	if not bConquest or not CyCity.isOccupation():
+	if not bConquest or not CyCity.hasStatus(CityStatus.CITYSTATUS_UNREST):
 		return
 
 	CyPlayerOld = GC.getPlayer(iOwnerOld)

@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_STREAMLINED_GOVERNMENT_3",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_STREAMLINED_GOVERNMENT_3",
+   "action": { "inflation": { "empire": { "percent": -5 } } }
+  }
+ ]
+}

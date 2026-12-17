@@ -199,6 +199,15 @@ resolves to NULL and is skipped — which is correct, it is already dead.
 ⚖ The set walked is therefore the cargo manifest **at the moment of the killing blow**, which is the thing
 being resolved; the draws are unchanged, in the same order, over the same units.
 
+## Displacement — a unit pushed off a plot it can no longer hold
+
+`CvUnit::jumpToNearestValidPlot` moves a unit to the nearest plot it may stand on, whenever its own plot stops
+being one: the plot becomes impassable (a new volcano), or a created unit surfaces where it may not stay.
+⚠ **The bump code carries many defects, and it is the most common way two warring stacks end up on one plot.**
+Such a pair coexists until one moves off, which is accepted
+([json §8](../specs/json/09-classification-unit-skillstagsstate-building-a.md), `spawns`); the misplacement
+itself is the bump code's defect, not a rule.
+
 ## See also
 - [spine.md](../spine.md) — `SEVT_UNIT_KILLED` / `SEVT_UNIT_DEATH_SCHEDULE_ADDED / _REMOVED` and the reseed.
 - [engine.md](engine.md) — the save-load and pointer-lifetime constraints the toolchain imposes.

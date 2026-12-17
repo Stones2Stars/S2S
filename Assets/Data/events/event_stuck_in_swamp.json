@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_STUCK_IN_SWAMP",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/StuckInSwamp.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", "!HAS_ROUTE", { "feature": [ "FEATURE_FLOOD_PLAINS", "FEATURE_PEAT_BOG", "FEATURE_MANGROVE" ] } ] },
+   "weight": 20,
+   "text": "TXT_KEY_EVENT_TRIGGER_STUCK_IN_SWAMP_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_STUCK_IN_SWAMP_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_STUCK_IN_SWAMP_1", "grant": { "status": { "paralyze": 1 } } }
+    ]
+   }
+  }
+ ]
+}

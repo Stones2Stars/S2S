@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_VEGAS_JACKPOT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/event_images/jackpot.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_LAS_VEGAS_STRIP" ] },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_VEGAS_JACKPOT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_VEGAS_JACKPOT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_1", "grant": { "gold": { "empire": { "flat": { "min": 400, "max": 1900 } } } } },
+     { "text": "TXT_KEY_EVENT_VEGAS_JACKPOT_2", "happiness": { "city": { "duration": 20, "flat": 1 } } }
+    ]
+   }
+  }
+ ]
+}

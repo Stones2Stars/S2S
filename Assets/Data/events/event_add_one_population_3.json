@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_ADD_ONE_POPULATION_3",
+ "triggers": [
+  {
+   "announcement": "TXT_KEY_EVENT_ADD_ONE_POPULATION2",
+   "action": { "hurryAnger": { "empire": { "cities": { "duration": 30 } } } }
+  }
+ ]
+}

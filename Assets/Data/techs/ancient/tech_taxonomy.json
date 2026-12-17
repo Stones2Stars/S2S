@@ -24,8 +24,8 @@
    "HERITAGE_TAXON_TAPIRIDAE",
    "HERITAGE_TAXON_TESTUDINES"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_FOLKLORE_TAXONOMY"
+  "buildingGroups": [
+   "BUILDINGGROUP_FOLKLORE_TAXONOMY"
   ],
   "techs": [
    "TECH_APICULTURE",

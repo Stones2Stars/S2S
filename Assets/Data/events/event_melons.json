@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_MELONS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     "!HAS_FEATURE",
+     { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH", "TERRAIN_PLAINS", "TERRAIN_SCRUB" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_MELON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MELONS",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_MELONS_1", "places": "BONUS_MELONS" } ] }
+  }
+ ]
+}

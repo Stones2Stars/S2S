@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_WHEAT",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     "!HAS_FEATURE",
+     { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH", "TERRAIN_PLAINS" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_WHEAT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WHEAT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WHEAT_1", "places": "BONUS_WHEAT" }
+    ]
+   }
+  }
+ ]
+}

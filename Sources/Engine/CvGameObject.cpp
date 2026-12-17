@@ -819,7 +819,7 @@ bool CvGameObjectPlayer::isTag(TagTypes eTag) const
 	switch (eTag)
 	{
 		case TAG_ANARCHY:
-			return m_pPlayer->isAnarchy();
+			return m_pPlayer->hasStatus(PLAYERSTATUS_ANARCHY);
 	}
 	return false;
 }

@@ -1,0 +1,4 @@
+{
+ "type": "PREDICATE_MET_AT_PEACE",
+ "condition": { "all": [ { "IS_FOREIGN": "team" }, { "HAS_MET": "self" }, { "noneOf": [ { "IS_AT_WAR": "self" } ] } ] }
+}

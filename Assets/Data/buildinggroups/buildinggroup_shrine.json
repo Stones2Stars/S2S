@@ -1,0 +1,9 @@
+{
+ "type": "BUILDINGGROUP_SHRINE",
+ "identity": {
+  "description": "TXT_KEY_BUILDING_CANAANITE_SHRINE"
+ },
+ "tags": [
+  "shrine"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_KNOWLEDGE_INHERITANCE",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_ORAL_TRADITION",
+     "BUILDING_KNOWLEDGE_INHERITANCE",
+     {
+      "noneOf": [
+       "TECH_WRITING"
+      ]
+     }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_KNOWLEDGE_INHERITANCE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_KNOWLEDGE_INHERITANCE_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_KNOWLEDGE_INHERITANCE_1", "grant": { "research": { "empire": { "percent": 35 } } } },
+     {
+      "text": "TXT_KEY_EVENT_KNOWLEDGE_INHERITANCE_2",
+      "enabled": "TECH_TRIBALISM",
+      "research": { "city": { "buildings": { "BUILDING_KNOWLEDGE_INHERITANCE": { "flat": 1 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

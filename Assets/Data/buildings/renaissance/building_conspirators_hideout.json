@@ -90,11 +90,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_SCOUNDREL"
-     ]
-    }
+    "spawns": { "unit": "UNIT_SCOUNDREL", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

@@ -71,25 +71,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_DUGONG",
-     "toCity": true
-    },
-    "food": {
-     "base": 50,
-     "random": 50
-    },
-    "production": {
-     "base": 15,
-     "random": 15
-    },
-    "commerce": {
-     "base": 4,
-     "random": 4
+    "spawns": { "unit": "UNIT_TALESOF_DUGONG", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 50, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 15, "max": 29 } } },
+     "commerce": { "city": { "flat": { "min": 4, "max": 7 } } }
     }
    },
    {
@@ -102,21 +90,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 90,
-    "food": {
-     "base": 50,
-     "random": 50
-    },
-    "production": {
-     "base": 15,
-     "random": 15
-    },
-    "commerce": {
-     "base": 4,
-     "random": 4
+    "grant": {
+     "food": { "city": { "flat": { "min": 50, "max": 99 } } },
+     "production": { "city": { "flat": { "min": 15, "max": 29 } } },
+     "commerce": { "city": { "flat": { "min": 4, "max": 7 } } }
     }
    }
   ]

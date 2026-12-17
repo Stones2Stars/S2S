@@ -81,29 +81,16 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_FISH",
-    "food": {
-     "base": 5,
-     "random": 235
-    }
+    "grant": { "food": { "city": { "flat": { "min": 5, "max": 239 } } } }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 8,
-    "spawns": {
-     "unit": "UNIT_TALESOF_TUNA",
-     "toCity": true
-    },
-    "food": {
-     "base": 5,
-     "random": 235
-    }
+    "spawns": { "unit": "UNIT_TALESOF_TUNA", "toCity": true },
+    "grant": { "food": { "city": { "flat": { "min": 5, "max": 239 } } } }
    },
    {
     "requires": {
@@ -115,14 +102,9 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 85,
-    "food": {
-     "base": 5,
-     "random": 235
-    }
+    "grant": { "food": { "city": { "flat": { "min": 5, "max": 239 } } } }
    }
   ]
  },

@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_FARM_PLOWS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FarmPlow.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_FORGE",
+     "TECH_PLOUGH",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_IRON_WARES" },
+     { "noneOf": [ { "type": "EVENT_FARM_PLOWS", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_FORGE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FARM_PLOWS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FARM_PLOWS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TRIGGER_FARM_PLOWS_1", "grant": { "gold": { "empire": { "flat": { "min": 150, "max": 300 } } } } }
+    ]
+   }
+  }
+ ]
+}

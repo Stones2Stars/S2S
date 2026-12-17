@@ -1,0 +1,23 @@
+{
+ "type": "EVENT_FAVORITE_SON",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/FavoriteSon.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_COLOSSEUM", { "noneOf": [ "TECH_ARTILLERY" ] } ] },
+   "weight": { "value": 5, "per": { "type": "BUILDING_COLOSSEUM", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_FAVORITE_SON_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FAVORITE_SON",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FAVORITE_SON_1", "grant": { "gold": { "empire": { "flat": 400 } } } },
+     {
+      "text": "TXT_KEY_EVENT_FAVORITE_SON_2",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "culture": { "city": { "buildings": { "BUILDING_COLOSSEUM": { "flat": 4 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

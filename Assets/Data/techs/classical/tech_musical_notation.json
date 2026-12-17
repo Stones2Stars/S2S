@@ -11,8 +11,8 @@
   "promotions": [
    "PROMOTION_BARD1"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_CATHEDRAL"
+  "buildingGroups": [
+   "BUILDINGGROUP_CATHEDRAL"
   ],
   "techs": [
    "TECH_MEDIEVAL_LIFESTYLE"

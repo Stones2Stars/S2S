@@ -42,6 +42,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 30
     }
    ]
   },
@@ -51,11 +56,6 @@
      "type": "BONUS_FURNITURE",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 30
     },
     {
      "any": [

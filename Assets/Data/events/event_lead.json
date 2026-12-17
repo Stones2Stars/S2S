@@ -1,0 +1,38 @@
+{
+ "type": "EVENT_LEAD",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MINING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "improvement": [
+       "IMPROVEMENT_MINE",
+       "IMPROVEMENT_SHAFT_MINE",
+       "IMPROVEMENT_QUARRY",
+       "IMPROVEMENT_MODERN_MINE"
+      ]
+     },
+     {
+      "type": "ROUTE_ROAD",
+      "scope": "plot"
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_LEAD_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LEAD",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_LEAD_1",
+      "places": "BONUS_LEAD_ORE"
+     }
+    ]
+   }
+  }
+ ]
+}

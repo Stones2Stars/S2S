@@ -19,7 +19,7 @@
 	MACRO_FUNC(CvVoteInfo, VOTE_INFO, VoteTypes) \
 	MACRO_FUNC(CvVoteSourceInfo, VOTE_SOURCE_INFO, VoteSourceTypes) \
 	MACRO_FUNC(CvSpecialUnitInfo, SPECIAL_UNIT_INFO, SpecialUnitTypes) \
-	MACRO_FUNC(CvSpecialBuildingInfo, SPECIAL_BUILDING_INFO, SpecialBuildingTypes) \
+	MACRO_FUNC(CvBuildingGroupInfo, BUILDING_GROUP_INFO, BuildingGroupTypes) \
 	MACRO_FUNC(CvUpkeepInfo, UPKEEP_INFO, UpkeepTypes) \
 	MACRO_FUNC(CvHurryInfo, HURRY_INFO, HurryTypes) \
 	MACRO_FUNC(CvFeatureInfo, FEATURE_INFO, FeatureTypes) \
@@ -34,7 +34,6 @@
 	MACRO_FUNC(CvMPOptionInfo, MP_OPTION_INFO, MultiplayerOptionTypes) \
 	MACRO_FUNC(CvUnitAIInfo, UNIT_AI_INFO, UnitAITypes) \
 	MACRO_FUNC(CvEventInfo, EVENT_INFO, EventTypes) \
-	MACRO_FUNC(CvEventTriggerInfo, EVENT_TRIGGER_INFO, EventTriggerTypes) \
 	MACRO_FUNC(CvGameSpeedInfo, GAME_SPEED_INFO, GameSpeedTypes) \
 	MACRO_FUNC(CvPropertyInfo, PROPERTy_INFO, PropertyTypes) \
 	MACRO_FUNC(CvPromotionLineInfo, PROMOTION_LINE_INFO, PromotionLineTypes) \

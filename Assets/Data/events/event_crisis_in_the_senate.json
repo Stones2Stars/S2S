@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_CRISIS_IN_THE_SENATE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/CrisisInTheSenate.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EDUCATION",
+     "CIVIC_LEGISLATURE",
+     { "noneOf": [ { "type": "EVENT_CRISIS_IN_THE_SENATE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_CRISIS_IN_THE_SENATE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CRISIS_IN_THE_SENATE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_1",
+      "espionage": {
+       "empire": { "buildings": { "BUILDING_BARRACKS": { "flat": 3 }, "BUILDING_GARRISON": { "flat": 3 } } }
+      }
+     },
+     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_2", "grant": { "gold": { "empire": { "flat": { "min": 200, "max": 3200 } } } } },
+     { "text": "TXT_KEY_EVENT_CRISIS_IN_THE_SENATE_3", "happiness": { "empire": { "cities": { "flat": 1 } } } }
+    ]
+   }
+  }
+ ]
+}

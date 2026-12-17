@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_ELEPHANT_MIGRATION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/elephantmigration.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "feature": [ "FEATURE_JUNGLE", "FEATURE_SAVANNA" ] },
+     { "terrain": [ "TERRAIN_LUSH", "TERRAIN_GRASSLAND", "TERRAIN_PLAINS", "TERRAIN_SCRUB", "TERRAIN_DESERT" ] },
+     "!HAS_ROUTE",
+     { "noneOf": [ "TECH_INDUSTRIAL_LIFESTYLE" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_GAME_MIGRATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GAME_MIGRATION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GAME_MIGRATION_1", "places": "BONUS_ELEPHANT" }
+    ]
+   }
+  }
+ ]
+}

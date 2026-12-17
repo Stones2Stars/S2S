@@ -11,8 +11,8 @@
    "BUILDING_SEMINARY",
    "BUILDING_TELEVANGELIST_STUDIO"
   ],
-  "specialBuildingsWaived": [
-   "SPECIALBUILDING_MONASTERY"
+  "buildingGroupsWaived": [
+   "BUILDINGGROUP_MONASTERY"
   ],
   "specialists": [
    "SPECIALIST_PRIEST"
@@ -297,9 +297,7 @@
  "policies": {
   "stateReligion": true
  },
- "grants": {
-  "revolution": 15
- },
+ "grants": { "revolution": { "empire": { "flat": 15 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/religion_state_church.dds"

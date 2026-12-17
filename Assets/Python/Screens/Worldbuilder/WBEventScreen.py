@@ -14,14 +14,10 @@ INFO = CyInfo()
 ENABLER = CyEnabler()
 ENUMS = CyEnums()
 
+# The event screen lists the EVENT_ entities and sets the chosen one off for the chosen player. Where it happens
+# is the engine's to find, as for any event set off (docs/specs/triggers.md), so the screen picks no context.
 iSelectedEvent = -1
 iEventPlayer = -1
-iOtherPlayer = -1
-iOtherCity = -1
-iSelectedReligion = -1
-iSelectedCorporation = -1
-iSelectedUnit = -1
-iSelectedBuilding = -1
 
 class WBEventScreen:
 
@@ -57,47 +53,23 @@ class WBEventScreen:
 		screen.addPullDownString("CurrentPage", CyTranslator().getText("TXT_KEY_INFO_SCREEN", ()), 11, 11, False)
 
 		global lEvents
-		global lReligions
-		global lCorporations
-		global lBuildings
-
-		lCorporations = []
-		for i in xrange(GC.getNumCorporationInfos()):
-			lCorporations.append([INFO.getDescription("CORPORATION_", i), i])
-		lCorporations.sort()
-
-		lBuildings = []
-		for i in xrange(GC.getNumBuildingInfos()):
-			lBuildings.append([INFO.getDescription("BUILDING_", i), i])
-		lBuildings.sort()
 
 		lEvents = []
-		for i in xrange(GC.getNumEventTriggerInfos()):
-			sEvent = INFO.getType("EVENTTRIGGER_", i)[13:]
+		for i in xrange(INFO.getCount("EVENT_")):
+			sEvent = INFO.getType("EVENT_", i)[6:]
 			sEvent = sEvent.lower()
 			sEvent = sEvent.replace("_", " ")
 			sEvent = sEvent.capitalize()
 			lEvents.append([sEvent, i])
 		lEvents.sort()
 
-		lReligions = []
-		for i in xrange(GC.getNumReligionInfos()):
-			lReligions.append([INFO.getDescription("RELIGION_", i), i])
-		lReligions.sort()
-
 		self.placeEventPlayers()
 		self.placeEvents()
-		self.placeOtherPlayers()
-		self.placeOtherCities()
-		self.placeBuildings()
-		self.placeReligions()
-		self.placeCorporations()
-		self.placeUnits()
 
 	def placeEventPlayers(self):
 		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
 		global iEventPlayer
-		iHeight = (screen.getYResolution()/2 - self.iTable_Y - 2) / 24 * 24 + 2
+		iHeight = (screen.getYResolution() - self.iTable_Y - 42) / 24 * 24 + 2
 
 		sHeader = ""
 		screen.addTableControlGFC("WBEventPlayer", 2, screen.getXResolution()/5 + 10, self.iTable_Y, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
@@ -120,133 +92,6 @@ class WBEventScreen:
 				screen.setTableText("WBEventPlayer", 1, iRow, "<font=3>" + sColor + pPlayerX.getName() + "</font></color>", INFO.getButton("LEADER_", iLeader), WidgetTypes.WIDGET_PYTHON, 7876, iPlayerX * 10000 + iLeader, 1<<0 )
 
 		screen.setLabel("EventPlayerText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution() * 3/10, self.iTable_Y - 30, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-
-
-	def placeUnits(self):
-		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
-		iHeight = (screen.getYResolution() - self.iTable_Y - 42) / 24 * 24 + 2
-
-		sHeader = CyTranslator().getText("TXT_KEY_PEDIA_CATEGORY_UNIT", ())
-		nColumns = 3
-		screen.addTableControlGFC("WBEventUnit", nColumns, screen.getXResolution() * 4/5 + 10, self.iTable_Y, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setTableColumnHeader("WBEventUnit", 0, "", 24)
-		screen.setTableColumnHeader("WBEventUnit", 1, "", 24)
-		screen.setTableColumnHeader("WBEventUnit", 2, "", iWidth - 48)
-
-		for pUnitX in pPlot.units():
-			iRow = screen.appendTableRow("WBEventUnit")
-			sText = pUnitX.getName()
-			if len(pUnitX.getNameNoDesc()):
-				sText = pUnitX.getNameNoDesc()
-			iPlayerX = pUnitX.getOwner()
-			sColor = CyTranslator().getText("[COLOR_WARNING_TEXT]", ())
-			if pUnitX.getID() == iSelectedUnit:
-				sColor = CyTranslator().getText("[COLOR_POSITIVE_TEXT]", ())
-				sHeader = sText
-			screen.setTableText("WBEventUnit", 2, iRow, "<font=3>" + sColor + sText + "</font></color>", INFO.getButton("UNIT_", pUnitX.getRead()[UnitReadKind.UNIT_READ_TYPE]), WidgetTypes.WIDGET_PYTHON, 8300 + iPlayerX, pUnitX.getID(), 1<<0)
-			pPlayerX = GC.getPlayer(iPlayerX)
-			iLeader = pPlayerX.getLeaderType()
-			iCiv = GC.getPlayer(pUnitX.getOwner()).getCivilizationType()
-			screen.setTableText("WBEventUnit", 0, iRow, "", INFO.getButton("CIVILIZATION_", iCiv), WidgetTypes.WIDGET_PYTHON, 7872, iCiv, 1<<0 )
-			screen.setTableText("WBEventUnit", 1, iRow, "", INFO.getButton("LEADER_", iLeader), WidgetTypes.WIDGET_PYTHON, 7876, iLeader, 1<<0 )
-		screen.setLabel("EventUnitText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution() *9/10, self.iTable_Y - 30, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-
-	def placeCorporations(self):
-		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
-		iHeight = (screen.getYResolution()/2 - 72) / 24 * 24 + 2
-
-		sHeader = CyTranslator().getText("TXT_KEY_CONCEPT_CORPORATIONS", ())
-		screen.addTableControlGFC("WBEventCorporation", 1, screen.getXResolution() * 3/5 + 10, screen.getYResolution()/2 + 30, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setTableColumnHeader("WBEventCorporation", 0, "", iWidth)
-
-		for item in lCorporations:
-			iRow = screen.appendTableRow("WBEventCorporation")
-			sColor = CyTranslator().getText("[COLOR_WARNING_TEXT]", ())
-			if item[1] == iSelectedCorporation:
-				sColor = CyTranslator().getText("[COLOR_POSITIVE_TEXT]", ())
-				sHeader = item[0]
-			screen.setTableText("WBEventCorporation", 0, iRow, "<font=3>" + sColor + item[0] + "</font></color>", INFO.getButton("CORPORATION_", item[1]), WidgetTypes.WIDGET_PYTHON, 8201, item[1], 1<<0 )
-		screen.setLabel("EventCorporationText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution() *7/10, screen.getYResolution()/2, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-
-	def placeReligions(self):
-		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
-		iHeight = (screen.getYResolution()/2 - 72) / 24 * 24 + 2
-
-		sHeader = CyTranslator().getText("TXT_KEY_PEDIA_CATEGORY_RELIGION", ())
-		screen.addTableControlGFC("WBEventReligion", 1, screen.getXResolution() * 2/5 + 10, screen.getYResolution()/2 + 30, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setTableColumnHeader("WBEventReligion", 0, "", iWidth)
-
-		for item in lReligions:
-			iRow = screen.appendTableRow("WBEventReligion")
-			sColor = CyTranslator().getText("[COLOR_WARNING_TEXT]", ())
-			if item[1] == iSelectedReligion:
-				sColor = CyTranslator().getText("[COLOR_POSITIVE_TEXT]", ())
-				sHeader = item[0]
-			screen.setTableText("WBEventReligion", 0, iRow, "<font=3>" + sColor + item[0] + "</font></color>", INFO.getButton("RELIGION_", item[1]), WidgetTypes.WIDGET_HELP_RELIGION, item[1], -1, 1<<0 )
-		screen.setLabel("EventReligionText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution() /2, screen.getYResolution()/2, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-
-	def placeBuildings(self):
-		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
-		iHeight = (screen.getYResolution()/2 - 72) / 24 * 24 + 2
-
-		sHeader = CyTranslator().getText("TXT_KEY_WB_BUILDINGS", ())
-		screen.addTableControlGFC("WBEventBuilding", 1, screen.getXResolution()/5 + 10, screen.getYResolution()/2 + 30, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setTableColumnHeader("WBEventBuilding", 0, "", iWidth)
-
-		for item in lBuildings:
-			iRow = screen.appendTableRow("WBEventBuilding")
-			sColor = CyTranslator().getText("[COLOR_WARNING_TEXT]", ())
-			if item[1] == iSelectedBuilding:
-				sColor = CyTranslator().getText("[COLOR_POSITIVE_TEXT]", ())
-				sHeader = item[0]
-			screen.setTableText("WBEventBuilding", 0, iRow, "<font=3>" + sColor + item[0] + "</font></color>", INFO.getButton("BUILDING_", item[1]), WidgetTypes.WIDGET_HELP_BUILDING, item[1], -1, 1<<0 )
-		screen.setLabel("EventBuildingText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution() * 3/10, screen.getYResolution()/2, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-
-	def placeOtherCities(self):
-		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
-		screen.deleteWidget("WBOtherCity")
-		if iOtherPlayer == -1:
-			screen.hide("WBOtherCity")
-			return
-		iHeight = (screen.getYResolution()/2 - self.iTable_Y - 2) / 24 * 24 + 2
-
-		sHeader = CyTranslator().getText("TXT_WORD_CITY", ()) + " II"
-		screen.addTableControlGFC("WBOtherCity", 1, screen.getXResolution() * 3/5 + 10, self.iTable_Y, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setTableColumnHeader("WBOtherCity", 0, "", iWidth)
-
-		for loopCity in GC.getPlayer(iOtherPlayer).cities():
-			iRow = screen.appendTableRow("WBOtherCity")
-			sColor = CyTranslator().getText("[COLOR_WARNING_TEXT]", ())
-			if loopCity.getID() == iOtherCity:
-				sColor = CyTranslator().getText("[COLOR_POSITIVE_TEXT]", ())
-				sHeader = loopCity.getName()
-			screen.setTableText("WBOtherCity", 0, iRow, "<font=3>" + sColor + loopCity.getName() + "</font></color>", "", WidgetTypes.WIDGET_PYTHON, 7200 + iOtherPlayer, loopCity.getID(), 1<<0)
-		screen.setLabel("OtherCityText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution() *7/10, self.iTable_Y - 30, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-
-	def placeOtherPlayers(self):
-		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
-		iHeight = (screen.getYResolution()/2 - self.iTable_Y - 2) / 24 * 24 + 2
-
-		sHeader = CyTranslator().getText("TXT_KEY_MAIN_MENU_PLAYER", ()) + " II"
-		screen.addTableControlGFC("WBOtherPlayer", 2, screen.getXResolution() * 2/5 + 10, self.iTable_Y, iWidth, iHeight, False, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setTableColumnHeader("WBOtherPlayer", 0, "", 24)
-		screen.setTableColumnHeader("WBOtherPlayer", 1, "", iWidth - 24)
-
-		for iPlayerX in xrange(GC.getMAX_PC_PLAYERS()):
-			if iPlayerX == iEventPlayer: continue
-			pPlayerX = GC.getPlayer(iPlayerX)
-			if pPlayerX.isAlive():
-				iRow = screen.appendTableRow("WBOtherPlayer")
-				sColor = CyTranslator().getText("[COLOR_WARNING_TEXT]", ())
-				if iPlayerX == iOtherPlayer:
-					sColor = CyTranslator().getText("[COLOR_POSITIVE_TEXT]", ())
-					sHeader = pPlayerX.getName()
-				iCivilization = pPlayerX.getCivilizationType()
-				iLeader = pPlayerX.getLeaderType()
-				screen.setTableText("WBOtherPlayer", 0, iRow, "", INFO.getButton("CIVILIZATION_", iCivilization), WidgetTypes.WIDGET_PYTHON, 7872, iPlayerX * 10000 + iCivilization, 1<<0 )
-				screen.setTableText("WBOtherPlayer", 1, iRow, "<font=3>" + sColor + pPlayerX.getName() + "</font></color>", INFO.getButton("LEADER_", iLeader), WidgetTypes.WIDGET_PYTHON, 7876, iPlayerX * 10000 + iLeader, 1<<0 )
-
-		screen.setLabel("OtherPlayerText", "Background", "<font=3b>" + sHeader + "</font>", 1<<2, screen.getXResolution()/2, self.iTable_Y - 30, -0.1, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 
 	def placeEvents(self):
 		screen = CyGInterfaceScreen("WBEventScreen", CvScreenEnums.WB_EVENT)
@@ -274,12 +119,6 @@ class WBEventScreen:
 		screen = CyGInterfaceScreen( "WBEventScreen", CvScreenEnums.WB_EVENT)
 		global iSelectedEvent
 		global iEventPlayer
-		global iOtherPlayer
-		global iOtherCity
-		global iSelectedReligion
-		global iSelectedCorporation
-		global iSelectedUnit
-		global iSelectedBuilding
 
 		if inputClass.getFunctionName() == "CurrentPage":
 			iIndex = screen.getPullDownData("CurrentPage", screen.getSelectedPullDownID("CurrentPage"))
@@ -293,10 +132,7 @@ class WBEventScreen:
 				if pPlot.isCity():
 					WBCityEditScreen.WBCityEditScreen(self.WB).interfaceScreen(pPlot.getPlotCity())
 			elif iIndex == 5:
-				if iSelectedUnit > -1 and iEventPlayer > -1:
-					pUnit = GC.getPlayer(iEventPlayer).getUnit(iSelectedUnit)
-				else:
-					pUnit = pPlot.getUnit(0)
+				pUnit = pPlot.getUnit(0)
 				if pUnit:
 					self.WB.goToSubScreen("UnitScreen", [pUnit])
 			elif iIndex == 11:
@@ -312,81 +148,11 @@ class WBEventScreen:
 		elif inputClass.getFunctionName() == "WBEventPlayer":
 			if inputClass.getData1() == 7876 or inputClass.getData1() == 7872:
 				iEventPlayer = inputClass.getData2() //10000
-				iSelectedUnit = -1
-				if iEventPlayer == iOtherPlayer:
-					iOtherPlayer = -1
-					iOtherCity = -1
 				self.placeEventPlayers()
-				self.placeOtherPlayers()
-				self.placeOtherCities()
-				self.placeUnits()
-
-		elif inputClass.getFunctionName() == "WBOtherPlayer":
-			if inputClass.getData1() == 7876 or inputClass.getData1() == 7872:
-				iTemp = inputClass.getData2() //10000
-				if iOtherPlayer == iTemp:
-					iOtherPlayer = -1
-				else:
-					iOtherPlayer = iTemp
-				iOtherCity = -1
-				self.placeOtherPlayers()
-				self.placeOtherCities()
-
-		elif inputClass.getFunctionName() == "WBOtherCity":
-			iTemp = inputClass.getData2()
-			if iOtherCity == iTemp:
-				iOtherCity = -1
-			else:
-				iOtherCity = iTemp
-			self.placeOtherCities()
-
-		elif inputClass.getFunctionName() == "WBEventReligion":
-			iTemp = inputClass.getData1()
-			if iSelectedReligion == iTemp:
-				iSelectedReligion = -1
-			else:
-				iSelectedReligion = iTemp
-			self.placeReligions()
-
-		elif inputClass.getFunctionName() == "WBEventCorporation":
-			iTemp = inputClass.getData2()
-			if iSelectedCorporation == iTemp:
-				iSelectedCorporation = -1
-			else:
-				iSelectedCorporation = iTemp
-			self.placeCorporations()
-
-		elif inputClass.getFunctionName() == "WBEventBuilding":
-			iTemp = inputClass.getData1()
-			if iSelectedBuilding == iTemp:
-				iSelectedBuilding = -1
-			else:
-				iSelectedBuilding = iTemp
-			self.placeBuildings()
-
-		elif inputClass.getFunctionName() == "WBEventUnit":
-			if inputClass.getData1() > 8299 and inputClass.getData1() < 8400:
-				iUnit = inputClass.getData2()
-				if iSelectedUnit == iUnit:
-					iSelectedUnit = -1
-				else:
-					iSelectedUnit = iUnit
-				iEventPlayer = inputClass.getData1() - 8300
-				if iEventPlayer == iOtherPlayer:
-					iOtherPlayer = -1
-					iOtherCity = -1
-				self.placeEventPlayers()
-				self.placeOtherPlayers()
-				self.placeOtherCities()
-				self.placeUnits()
 
 		elif inputClass.getFunctionName() == "TriggerEvent":
-			if iEventPlayer == -1: return
-			pPlayer = GC.getPlayer(iEventPlayer)
-			iCity = -1
-			if pPlot.isCity():
-				iCity = pPlot.getPlotCity().getID()
-			pPlayer.initTriggeredData(iSelectedEvent, True, iCity, pPlot.getX(), pPlot.getY(), iOtherPlayer, iOtherCity, iSelectedReligion, iSelectedCorporation, iSelectedUnit, iSelectedBuilding)
+			if iEventPlayer == -1 or iSelectedEvent == -1: return
+			CyMessageControl().sendSetOffEvent(iEventPlayer, iSelectedEvent)
 			screen.hideScreen()
 		return 1
 

@@ -1,0 +1,15 @@
+{
+ "type": "EVENT_WOODLAND_FOREST_SPROUTS",
+ "categories": [
+  "woodlandCycle"
+ ],
+ "triggers": [
+  {
+   "trigger": "!HAS_FEATURE",
+   "weight": 9,
+   "action": {
+    "places": "FEATURE_FOREST_YOUNG"
+   }
+  }
+ ]
+}

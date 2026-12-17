@@ -170,49 +170,32 @@
    },
    {
     "mission": "MISSION_SELL_CAPTIVE",
-    "requires": {
-     "outcome": "OUTCOME_SLAVE_SALE_NOT_SLAVERY",
-     "plot": "IS_OWNED"
-    },
+    "requires": { "outcome": "OUTCOME_SLAVE_SALE_NOT_SLAVERY", "plot": "IS_OWNED" },
     "chance": 100,
-    "commerce": 2
+    "grant": { "commerce": { "city": { "flat": 2 } } }
    },
    {
     "mission": "MISSION_BUTCHER_HUMAN",
     "outcomes": [
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY" },
       "chance": 100,
-      "food": 8,
-      "production": 2
+      "grant": { "food": { "city": { "flat": 8 } }, "production": { "city": { "flat": 2 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST" },
       "chance": 100,
-      "food": 10,
-      "production": 4
+      "grant": { "food": { "city": { "flat": 10 } }, "production": { "city": { "flat": 4 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT1",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT1", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 10,
-      "production": 4
+      "grant": { "food": { "city": { "flat": 10 } }, "production": { "city": { "flat": 4 } } }
      },
      {
-      "requires": {
-       "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT2",
-       "plot": "IS_OWNED"
-      },
+      "requires": { "outcome": "OUTCOME_HUMAN_BUTCHERED_CITY_BEST_REPLACEMENT2", "plot": "IS_OWNED" },
       "chance": 100,
-      "food": 10,
-      "production": 4
+      "grant": { "food": { "city": { "flat": 10 } }, "production": { "city": { "flat": 4 } } }
      }
     ]
    }

@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_HYMNS_AND_SCULPTURES",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HymnsAndSculpturesEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "type": "BUILDINGGROUP_HOUSES_OF_WORSHIP", "scope": "city", "min": 1 },
+     { "type": "BUILDINGGROUP_HOUSES_OF_WORSHIP", "scope": "world", "min": 10 },
+     { "noneOf": [ { "type": "EVENT_HYMNS_AND_SCULPTURES", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "type": "BUILDINGGROUP_HOUSES_OF_WORSHIP", "scope": "empire" } },
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_HYMNS_AND_SCULPTURES_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_HYMNS_AND_SCULPTURES_2" }
+   ],
+   "announcement": "TXT_KEY_EVENTTRIGGER_HYMNS_AND_SCULPTURES",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_HYMNS_AND_SCULPTURES_1", "grant": { "units": [ { "unit": "UNIT_ARTIST", "count": 1 } ] } }
+    ]
+   }
+  }
+ ]
+}

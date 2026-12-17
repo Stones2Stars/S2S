@@ -31,6 +31,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -41,12 +46,7 @@
      "scope": "city",
      "connection": "trade"
     },
-    "HAS_POWER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
-    }
+    "HAS_POWER"
    ],
    "dormant": [
     "BUILDING_COMPUTER_NETWORK"
@@ -93,10 +93,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_VIDEOPHONE_NETWORK",
   "civilopedia": "TXT_KEY_BUILDING_VIDEOPHONE_NETWORK_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

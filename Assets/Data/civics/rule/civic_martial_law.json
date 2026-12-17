@@ -148,9 +148,7 @@
    }
   }
  },
- "grants": {
-  "revolution": 75
- },
+ "grants": { "revolution": { "empire": { "flat": 75 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/rule_martial_law.dds"

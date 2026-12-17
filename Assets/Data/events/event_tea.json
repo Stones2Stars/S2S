@@ -1,0 +1,18 @@
+{
+ "type": "EVENT_TEA",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Tea.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "HAS_HILLS" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_TEA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TEA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TEA_1", "places": "BONUS_TEA" }
+    ]
+   }
+  }
+ ]
+}

@@ -31,8 +31,8 @@
 
 // AugmentState's prereq-WAIVER set (StoneBase BuildingEnabler.AugmentState: ObsoleteBuildings ∪ PrereqWaivedBuildings):
 // a BUILDING is a waived prereq iff its obsoleting tech is held by the team (the JSON `obsoletedBy.techs` edge --
-// EnablerKernel::obsoletedByHeldTech, the ONE tech-obsolescence authority), OR its SpecialBuilding group is made
-// not-required by an adopted civic (enables.specialBuildingsWaived). Shared by the building + unit enablers (both gate
+// EnablerKernel::obsoletedByHeldTech, the ONE tech-obsolescence authority), OR its building group is made
+// not-required by an adopted civic (enables.buildingGroupsWaived). Shared by the building + unit enablers (both gate
 // requires.build through the SAME evaluator). The vicinity-supply + gov-center AugmentState operating buildings are read LIVE by the
 // evaluator (hasVicinityBonus / isGovernmentCenter), so only the waived set is materialized here.
 void BuildingEnabler::augmentWaived(const CvPlayer& kPlayer, const CvTeam& kTeam, std::set<int>& waived)
@@ -42,22 +42,30 @@ void BuildingEnabler::augmentWaived(const CvPlayer& kPlayer, const CvTeam& kTeam
 	{
 		if (EnablerKernel::obsoletedByHeldTech(InfoRepo<CvBuildingInfo>::get().get(b), kTeam)) waived.insert(b);
 	}
-	std::set<int> waivedSpecials;   // the SpecialBuilding groups the player's adopted civics make not-required
+	std::set<int> waivedGroups;   // the building groups the player's adopted civics make not-required
 	for (int co = 0; co < GC.getNumCivicOptionInfos(); ++co)
 	{
 		const CivicTypes c = kPlayer.getCivics((CivicOptionTypes)co);
 		if (c == NO_CIVIC) continue;
 		const CvInfo* j = InfoRepo<CvCivicInfo>::get().get((int)c);
 		if (j == NULL) continue;
-		const std::vector<int>* p = j->edge(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS_WAIVED);
+		const std::vector<int>* p = j->edge(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED);
 		if (p != NULL)
-			for (size_t i = 0; i < p->size(); ++i) waivedSpecials.insert((*p)[i]);
+			for (size_t i = 0; i < p->size(); ++i) waivedGroups.insert((*p)[i]);
 	}
-	if (!waivedSpecials.empty())
+	if (!waivedGroups.empty())
 		for (int b = 0; b < nB; ++b)
 		{
-			const SpecialBuildingTypes sb = (SpecialBuildingTypes)GC.getBuildingInfo((BuildingTypes)b).getSpecialBuildingType();
-			if (sb != NO_SPECIALBUILDING && waivedSpecials.count((int)sb) != 0) waived.insert(b);
+			// a member of ANY waived group is waived; a building with no group has nothing to waive through
+			const std::vector<int>& groups = GC.getBuildingInfo((BuildingTypes)b).getGroups();
+			for (size_t iGroup = 0; iGroup < groups.size(); ++iGroup)
+			{
+				if (waivedGroups.count(groups[iGroup]) != 0)
+				{
+					waived.insert(b);
+					break;
+				}
+			}
 		}
 }
 
@@ -141,25 +149,10 @@ void BuildingEnabler::onCityCreated(const CvCity& kCity)
 
 // ==================== THE REQUIRES GATE (enabler.md par.7.1 steps 2+3) ====================
 
-// The SpecialBuilding GROUP cap (json §4.4): the member authors identity.specialBuildingType (the engine
-// getSpecialBuilding FK); the GROUP entity holds the cap (allowed:{empire:N} -- the grouped wonders); the
-// count = Σ member buildings at the cap scope through the tally's buildings domain. Group->members is DERIVED
-// (json §4.4 "member->group is authored, group->members derived") -- load-compiled once, game-thread static.
-static std::map<int, std::vector<int> > s_specialBuildingMembers;
-static bool s_specialBuildingMembersBuilt = false;
-static const std::vector<int>& bd_sbMembers(int iSb)
-{
-	if (!s_specialBuildingMembersBuilt)
-	{
-		s_specialBuildingMembersBuilt = true;
-		for (int b = 0; b < GC.getNumBuildingInfos(); ++b)
-		{
-			const SpecialBuildingTypes sb = (SpecialBuildingTypes)GC.getBuildingInfo((BuildingTypes)b).getSpecialBuildingType();
-			if (sb != NO_SPECIALBUILDING) s_specialBuildingMembers[(int)sb].push_back(b);
-		}
-	}
-	return s_specialBuildingMembers[iSb];
-}
+// The building group cap (json §4.4): the member authors its `groups` list (BUILDINGGROUP_* ids); the GROUP
+// entity holds the cap (allowed:{empire:N} -- the grouped wonders); the
+// count = Σ member buildings at the cap scope through the tally's buildings domain (CvCascadeTally::buildingGroupCount;
+// the derived group->members list is CvCascadeTally::buildingGroupMembers).
 
 // The per-CITY wonder-CATEGORY cap (json.md §4.4, enabler.md §8): a CultureLevel caps how many of a CATEGORY one
 // city may hold -- distinct from the building's own self-cap, which limits how many of THAT building exist at a
@@ -171,7 +164,7 @@ static const std::vector<int>& bd_sbMembers(int iSb)
 // own isWorldWondersMaxed() answer is exactly the kind of computed output a gate must not ride in on,
 // docs/specs/validation.md §pollution guardrail (zero legacy ride-in)).
 // Every building carrying a self-cap, i.e. every building the per-city CATEGORY cap can gate. Built once from
-// static data (the bd_sbMembers precedent). This is the re-gate SET for the two facts that move a category
+// static data (the CvCascadeTally::buildingGroupMembers precedent). This is the re-gate SET for the two facts that move a category
 // verdict without referencing the building at all -- the city's culture level, and another wonder of the same
 // category appearing here.
 static std::vector<int> s_cappedBuildings;
@@ -235,45 +228,49 @@ static bool bd_categoryCapOk(int iB, const CvCity& kCity)
 	return true;   // uncapped building -- no category, so no category cap
 }
 
+// The members of a group HELD at one cap scope: the tally's building count summed over the members, as a self-cap reads it.
+static int bd_groupHeld(int iGroup, int iKind, const CvPlayer& kPlayer)
+{
+	CascadeCountScope eScope = CASCADE_COUNT_EMPIRE;
+	int iEntity = (int)kPlayer.getID();
+	if (iKind == ALLOWEDCAP_WORLD)
+	{
+		eScope = CASCADE_COUNT_WORLD;
+		iEntity = 0;
+	}
+	else if (iKind == ALLOWEDCAP_TEAM)
+	{
+		eScope = CASCADE_COUNT_TEAM;
+		iEntity = (int)kPlayer.getTeam();
+	}
+	return CvCascadeTally::buildingGroupCount(iEntity, iGroup, eScope);
+}
+
+// The member wins: a scope the building authors a cap at itself is governed by its own cap, not the group's.
+static bool bd_groupCapApplies(const CvAllowed* groupAllowed, const CvAllowed* ownAllowed, int iKind)
+{
+	if (iKind != ALLOWEDCAP_WORLD && iKind != ALLOWEDCAP_TEAM && iKind != ALLOWEDCAP_EMPIRE) return false;
+	if (groupAllowed->cap((EnAllowedCap)iKind) < 0) return false;
+	return ownAllowed == NULL || ownAllowed->cap((EnAllowedCap)iKind) < 0;
+}
+
+// The groups' cap on what is HELD (the gate reason). What is actively built joins the count in
+// bd_activeBuildsReachCap, as a self-cap's does.
 static bool bd_groupCapOk(int iB, const CvPlayer& kPlayer)
 {
-	const SpecialBuildingTypes sb = (SpecialBuildingTypes)GC.getBuildingInfo((BuildingTypes)iB).getSpecialBuildingType();
-	if (sb == NO_SPECIALBUILDING) return true;
-	const CvInfo* jg = InfoRepo<CvSpecialBuildingInfo>::get().get((int)sb);
-	const CvAllowed* a = (jg != NULL) ? jg->getAllowed() : NULL;
-	if (a == NULL) return true;
-	const std::vector<int>& mem = bd_sbMembers((int)sb);
-	for (int iKind = 0; iKind < NUM_ALLOWEDCAP; ++iKind)
+	const CvInfo* ownInfo = InfoRepo<CvBuildingInfo>::get().get(iB);
+	const CvAllowed* ownAllowed = (ownInfo != NULL) ? ownInfo->getAllowed() : NULL;
+	const std::vector<int>& groups = GC.getBuildingInfo((BuildingTypes)iB).getGroups();
+	for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
 	{
-		const int iCap = a->cap((EnAllowedCap)iKind);
-		if (iCap < 0) continue;
-		CascadeCountScope eScope;
-		int iEntity;
-		if (iKind == ALLOWEDCAP_WORLD)
+		const CvInfo* groupInfo = InfoRepo<CvBuildingGroupInfo>::get().get(groups[iGroupIndex]);
+		const CvAllowed* groupAllowed = (groupInfo != NULL) ? groupInfo->getAllowed() : NULL;
+		if (groupAllowed == NULL) continue;
+		for (int iKind = 0; iKind < NUM_ALLOWEDCAP; ++iKind)
 		{
-			eScope = CASCADE_COUNT_WORLD;
-			iEntity = 0;
+			if (!bd_groupCapApplies(groupAllowed, ownAllowed, iKind)) continue;
+			if (bd_groupHeld(groups[iGroupIndex], iKind, kPlayer) >= groupAllowed->cap((EnAllowedCap)iKind)) return false;
 		}
-		else if (iKind == ALLOWEDCAP_TEAM)
-		{
-			eScope = CASCADE_COUNT_TEAM;
-			iEntity = (int)kPlayer.getTeam();
-		}
-		else if (iKind == ALLOWEDCAP_EMPIRE)
-		{
-			eScope = CASCADE_COUNT_EMPIRE;
-			iEntity = (int)kPlayer.getID();
-		}
-		else
-		{
-			continue;
-		}
-		int iCount = 0;
-		for (size_t iMember = 0; iMember < mem.size(); ++iMember)
-		{
-			iCount += CvCascadeTally::buildingCount(iEntity, mem[iMember], eScope);
-		}
-		if (iCount >= iCap) return false;
 	}
 	return true;
 }
@@ -284,16 +281,18 @@ static bool bd_groupCapOk(int iB, const CvPlayer& kPlayer)
 // is PRESENT in the city would be born dormant, so it gates out; the successor's EDGEF_REQUIRED_BY reverse
 // edge re-gates it on the successor's flips), the allowed self-caps (world/team/empire, the tally's real
 // buildings domain), the per-CITY wonder-CATEGORY cap from the city's CultureLevel, AND the
-// SpecialBuilding GROUP cap above.
+// building group cap above.
 // The cities in a cap's ACTIVE scope -- the owner's team for a world or team cap, the owner alone for an empire
 // cap -- whose current production is iB, this city left out ([enabler.md] par.4). bRankedAheadOnly keeps only
 // the ones that build before this city does: more production invested, then the lower owner, then the lower id.
-static int bd_activeBuilders(int iB, const CvCity& kCity, bool bTeamScope, bool bRankedAheadOnly)
+// iAskedBuilding is what kCity itself is asking about: the ranking compares ITS progress on it with each rival's on
+// iB, so a group's members, each built by a different city, are ranked on one consistent footing.
+static int bd_activeBuilders(int iB, const CvCity& kCity, bool bTeamScope, bool bRankedAheadOnly, int iAskedBuilding)
 {
 	const BuildingTypes eBuilding = (BuildingTypes)iB;
 	const PlayerTypes eOwner = kCity.getOwner();
 	const TeamTypes eOwnerTeam = GET_PLAYER(eOwner).getTeam();
-	const int iOwnProgress = kCity.getProgressOnBuilding(eBuilding);
+	const int iOwnProgress = kCity.getProgressOnBuilding((BuildingTypes)iAskedBuilding);
 	int iCount = 0;
 	for (int iP = 0; iP < MAX_PLAYERS; iP++)
 	{
@@ -325,16 +324,15 @@ static bool bd_activeBuildsReachCap(int iB, const CvCity& kCity, bool bRankedAhe
 	// An empire-level building is held once by the empire ([enabler.md] par.2), so it is one per empire with no
 	// authored cap: the holding, or another of the owner's cities actively building it, fills it.
 	if (GC.getBuildingInfo((BuildingTypes)iB).isEmpireLevel()
-	&& (GET_PLAYER(eOwner).hasEmpireBuilding((BuildingTypes)iB) || bd_activeBuilders(iB, kCity, false, bRankedAheadOnly) > 0))
+	&& (GET_PLAYER(eOwner).hasEmpireBuilding((BuildingTypes)iB) || bd_activeBuilders(iB, kCity, false, bRankedAheadOnly, iB) > 0))
 	{
 		return true;
 	}
 	const CvInfo* j = InfoRepo<CvBuildingInfo>::get().get(iB);
 	const CvAllowed* a = (j != NULL) ? j->getAllowed() : NULL;
-	if (a == NULL) return false;
 	for (int iKind = 0; iKind < NUM_ALLOWEDCAP; ++iKind)
 	{
-		const int iCap = a->cap((EnAllowedCap)iKind);
+		const int iCap = (a != NULL) ? a->cap((EnAllowedCap)iKind) : -1;
 		if (iCap < 0) continue;
 		int iExisting;
 		bool bTeamScope;
@@ -358,7 +356,28 @@ static bool bd_activeBuildsReachCap(int iB, const CvCity& kCity, bool bRankedAhe
 		{
 			continue;
 		}
-		if (iExisting + bd_activeBuilders(iB, kCity, bTeamScope, bRankedAheadOnly) >= iCap) return true;
+		if (iExisting + bd_activeBuilders(iB, kCity, bTeamScope, bRankedAheadOnly, iB) >= iCap) return true;
+	}
+	// Every capped group the building is in: its members held at the scope plus its members actively built there,
+	// by the same arbitration (a scope the building authors itself is its own cap's, the member wins).
+	const std::vector<int>& groups = GC.getBuildingInfo((BuildingTypes)iB).getGroups();
+	for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
+	{
+		const CvInfo* groupInfo = InfoRepo<CvBuildingGroupInfo>::get().get(groups[iGroupIndex]);
+		const CvAllowed* groupAllowed = (groupInfo != NULL) ? groupInfo->getAllowed() : NULL;
+		if (groupAllowed == NULL) continue;
+		const std::vector<int>& members = CvCascadeTally::buildingGroupMembers(groups[iGroupIndex]);
+		for (int iKind = 0; iKind < NUM_ALLOWEDCAP; ++iKind)
+		{
+			if (!bd_groupCapApplies(groupAllowed, a, iKind)) continue;
+			const bool bTeamScope = (iKind != ALLOWEDCAP_EMPIRE);
+			int iCount = bd_groupHeld(groups[iGroupIndex], iKind, GET_PLAYER(eOwner));
+			for (size_t iMember = 0; iMember < members.size(); ++iMember)
+			{
+				iCount += bd_activeBuilders(members[iMember], kCity, bTeamScope, bRankedAheadOnly, iB);
+			}
+			if (iCount >= groupAllowed->cap((EnAllowedCap)iKind)) return true;
+		}
 	}
 	return false;
 }
@@ -510,8 +529,7 @@ void BuildingEnabler::clearCompiledIndexes()
 	s_gateClassBuilt = false;
 	for (int i = 0; i < BuildingEnabler::NUM_GATE_CLASSES; ++i) s_gateClass[i].clear();
 	s_gatePlotAtomConsumers.clear();
-	s_specialBuildingMembersBuilt = false;
-	s_specialBuildingMembers.clear();
+	CvCascadeTally::clearBuildingGroupMembers();
 	s_cappedBuildingsBuilt = false;
 	s_cappedBuildings.clear();
 }
@@ -753,24 +771,36 @@ void BuildingEnabler::onCityBuildingChanged(const CvCity& kCity, int iBuilding, 
 		}
 		// the CAP CROSSING (par.7.1 step 3): a capped building's count changed -- re-gate IT on every seeded
 		// city its cap scope reaches (a completed world wonder vanishes from every rival's list; the tally's
-		// buildings domain carries the counts). A GROUP-capped member's crossing re-gates ALL its group
+		// buildings domain carries the counts). A GROUP-capped member's crossing re-gates ALL its groups'
 		// siblings (the grouped wonders: one member built consumes the shared slot). The reach IS the cap's
 		// scope (json.md par.4.4): world -> every player, team -> the owner's team, empire -> the owner alone.
-		const SpecialBuildingTypes eSb = (SpecialBuildingTypes)GC.getBuildingInfo((BuildingTypes)iBuilding).getSpecialBuildingType();
-		const CvInfo* jg = (eSb != NO_SPECIALBUILDING) ? InfoRepo<CvSpecialBuildingInfo>::get().get((int)eSb) : NULL;
 		const CvAllowed* pOwnCap = (jb != NULL) ? jb->getAllowed() : NULL;
-		const CvAllowed* pGroupCap = (jg != NULL) ? jg->getAllowed() : NULL;
-		if (pOwnCap != NULL || pGroupCap != NULL)
+		bool bAnyGroupCap = false;
+		bool bGroupWorldReach = false;
+		bool bGroupTeamReach = false;
+		const std::vector<int>& groups = GC.getBuildingInfo((BuildingTypes)iBuilding).getGroups();
+		for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
 		{
+			const CvInfo* groupInfo = InfoRepo<CvBuildingGroupInfo>::get().get(groups[iGroupIndex]);
+			const CvAllowed* pGroupCap = (groupInfo != NULL) ? groupInfo->getAllowed() : NULL;
+			if (pGroupCap == NULL) continue;
+			bAnyGroupCap = true;
+			bGroupWorldReach = bGroupWorldReach || bd_capAuthored(pGroupCap, ALLOWEDCAP_WORLD);
+			bGroupTeamReach = bGroupTeamReach || bd_capAuthored(pGroupCap, ALLOWEDCAP_TEAM);
+		}
+		if (pOwnCap != NULL || bAnyGroupCap)
+		{
+			const bool bWorldReach = bd_capAuthored(pOwnCap, ALLOWEDCAP_WORLD) || bGroupWorldReach;
+			const bool bTeamReach = bWorldReach || bd_capAuthored(pOwnCap, ALLOWEDCAP_TEAM) || bGroupTeamReach;
 			std::set<int> capSet;
 			capSet.insert(iBuilding);
-			if (pGroupCap != NULL)
+			for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
 			{
-				const std::vector<int>& mem = bd_sbMembers((int)eSb);
+				const CvInfo* groupInfo = InfoRepo<CvBuildingGroupInfo>::get().get(groups[iGroupIndex]);
+				if (groupInfo == NULL || groupInfo->getAllowed() == NULL) continue;
+				const std::vector<int>& mem = CvCascadeTally::buildingGroupMembers(groups[iGroupIndex]);
 				capSet.insert(mem.begin(), mem.end());
 			}
-			const bool bWorldReach = bd_capAuthored(pOwnCap, ALLOWEDCAP_WORLD) || bd_capAuthored(pGroupCap, ALLOWEDCAP_WORLD);
-			const bool bTeamReach = bWorldReach || bd_capAuthored(pOwnCap, ALLOWEDCAP_TEAM) || bd_capAuthored(pGroupCap, ALLOWEDCAP_TEAM);
 			{
 				PerfAccumTimer timer(s_dBuildingChangedCapFanMs);
 				for (int iP = 0; iP < MAX_PLAYERS; iP++)
@@ -925,11 +955,31 @@ static void bd_gateActiveScope(int iB, PlayerTypes eOwner)
 {
 	const CvInfo* j = InfoRepo<CvBuildingInfo>::get().get(iB);
 	const CvAllowed* a = (j != NULL) ? j->getAllowed() : NULL;
-	const bool bTeamScope = a != NULL && (a->cap(ALLOWEDCAP_WORLD) >= 0 || a->cap(ALLOWEDCAP_TEAM) >= 0);
-	const bool bOwnerScope = GC.getBuildingInfo((BuildingTypes)iB).isEmpireLevel() || (a != NULL && a->cap(ALLOWEDCAP_EMPIRE) >= 0);
+	bool bTeamScope = a != NULL && (a->cap(ALLOWEDCAP_WORLD) >= 0 || a->cap(ALLOWEDCAP_TEAM) >= 0);
+	bool bOwnerScope = GC.getBuildingInfo((BuildingTypes)iB).isEmpireLevel() || (a != NULL && a->cap(ALLOWEDCAP_EMPIRE) >= 0);
+	// A capped group counts its members' production too, so every member of each capped group re-gates with it.
+	const std::vector<int>& groups = GC.getBuildingInfo((BuildingTypes)iB).getGroups();
+	std::vector<int> cappedGroups;
+	for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
+	{
+		const CvInfo* groupInfo = InfoRepo<CvBuildingGroupInfo>::get().get(groups[iGroupIndex]);
+		const CvAllowed* groupAllowed = (groupInfo != NULL) ? groupInfo->getAllowed() : NULL;
+		if (groupAllowed == NULL) continue;
+		const bool bGroupTeam = groupAllowed->cap(ALLOWEDCAP_WORLD) >= 0 || groupAllowed->cap(ALLOWEDCAP_TEAM) >= 0;
+		const bool bGroupOwner = groupAllowed->cap(ALLOWEDCAP_EMPIRE) >= 0;
+		if (!bGroupTeam && !bGroupOwner) continue;
+		bTeamScope = bTeamScope || bGroupTeam;
+		bOwnerScope = bOwnerScope || bGroupOwner;
+		cappedGroups.push_back(groups[iGroupIndex]);
+	}
 	if (!bTeamScope && !bOwnerScope) return;
 	std::set<int> one;
 	one.insert(iB);
+	for (size_t iCapped = 0; iCapped < cappedGroups.size(); ++iCapped)
+	{
+		const std::vector<int>& members = CvCascadeTally::buildingGroupMembers(cappedGroups[iCapped]);
+		one.insert(members.begin(), members.end());
+	}
 	const TeamTypes eOwnerTeam = GET_PLAYER(eOwner).getTeam();
 	for (int iP = 0; iP < MAX_PLAYERS; iP++)
 	{

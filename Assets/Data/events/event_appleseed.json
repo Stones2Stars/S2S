@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_APPLESEED",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/AppleSeedEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_GATHERING", "VICINITY", "IS_FLATLANDS", { "terrain": [ "TERRAIN_PLAINS" ] } ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_APPLESEED_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_APPLESEED",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_APPLESEED_1", "places": [ "FEATURE_FOREST", "BONUS_APPLE" ] } ] }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_ILLYRIAN_PIRATES",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ASTRONOMY", { "type": "EVENT_ILLYRIAN_PIRATES", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_METAL_CASTING", "scope": "world", "min": 1 },
+     { "type": "TECH_SAILING", "scope": "world", "min": 1 },
+     { "type": "TAG_NAVAL", "scope": "empire", "max": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" } },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "IS_WATER",
+     "!IS_IMPASSABLE",
+     { "noneOf": [ { "HAS_TERRAIN": "TERRAIN_LAKE" }, { "HAS_TERRAIN": "TERRAIN_LAKE_SHORE" } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_ILLYRIAN_PIRATES",
+   "announcement": "TXT_KEY_EVENT_WORLD_ILLYRIAN_PIRATES",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_ILLYRIAN_PIRATES_1",
+      "spawns": { "world": { "empires": { "unit": "UNIT_WARGALLEY", "count": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     },
+     { "text": "TXT_KEY_EVENT_ILLYRIAN_PIRATES_2", "grant": { "gold": { "empire": { "flat": -1500 } } } }
+    ]
+   }
+  }
+ ]
+}

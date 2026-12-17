@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_SHERIFF",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SHERIFF.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_SALOON",
+     { "type": "NET_HAPPINESS", "scope": "city", "max": -1 },
+     { "noneOf": [ "TECH_LEGALIZED_GAMBLING", { "type": "EVENT_SHERIFF", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_SHERIFF",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SHERIFF",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SHERIFF_1", "hurryAnger": { "city": { "duration": 10 } } },
+     {
+      "text": "TXT_KEY_EVENT_SHERIFF_2",
+      "grant": { "gold": { "empire": { "flat": -250 } } },
+      "happiness": { "city": { "duration": 5, "flat": 1 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SHERIFF_3",
+      "grant": { "gold": { "empire": { "flat": { "min": -1100, "max": -100 } } } },
+      "happiness": { "city": { "duration": 30, "flat": 1 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SHERIFF_4",
+      "grant": { "units": [ { "unit": "UNIT_SHERIFF", "count": 1 } ], "gold": { "empire": { "flat": -300 } } },
+      "hurryAnger": { "city": { "duration": 10 } }
+     }
+    ]
+   }
+  }
+ ]
+}

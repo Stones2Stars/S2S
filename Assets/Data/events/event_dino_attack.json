@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_DINO_ATTACK",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/event_images/DinoAttack.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_DINOSAUR_PARK" ] },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_DINO_ATTACK",
+   "announcement": "TXT_KEY_EVENTTRIGGER_DINO_ATTACK",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_DINO_ATTACK_1",
+      "grant": { "gold": { "empire": { "flat": { "min": -1800, "max": -300 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_DINO_ATTACK_2",
+      "hurryAnger": { "city": { "duration": 30 } },
+      "occupationTime": { "city": { "duration": 2 } }
+     }
+    ]
+   }
+  }
+ ]
+}

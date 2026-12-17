@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_COCA",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_GRASSLAND" ] },
+     { "feature": [ "FEATURE_FOREST", "FEATURE_JUNGLE" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_COCA_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COCA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_COCA_1", "places": "BONUS_COCA" }
+    ]
+   }
+  }
+ ]
+}

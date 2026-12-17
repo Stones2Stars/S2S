@@ -874,7 +874,8 @@ bool CvCityAI::AI_avoidGrowth()
 
 		if (getFoodTurnsLeft() == 1)
 		{
-			const int iHappyFacesLeft = netHappiness(getHappinessTimer() > 0 ? GC.getTEMP_HAPPY() : 0);
+			// the faces left once the city grows, not counting happiness that is only a status and will run out
+			const int iHappyFacesLeft = netHappiness(1) - getStatusSize(CITYSTATUS_HAPPINESS, false);
 
 			if (iHappyFacesLeft < 1)
 			{
@@ -1187,7 +1188,7 @@ void CvCityAI::AI_chooseProduction()
 	const PlayerTypes eOwner = getOwner();
 	CvPlayerAI& player = GET_PLAYER(eOwner);
 
-	if (player.isAnarchy())
+	if (hasStatus(CITYSTATUS_ANARCHY))
 	{
 		return;
 	}
@@ -1710,7 +1711,7 @@ void CvCityAI::AI_chooseProduction()
 		rebelOffenseTypes.push_back(std::make_pair(UNITAI_COUNTER, 100));
 		rebelOffenseTypes.push_back(std::make_pair(UNITAI_ATTACK_CITY, 75));
 
-		if (isOccupation())
+		if (hasStatus(CITYSTATUS_UNREST))
 		{
 			// Probably just captured ... may be getting defensive units,
 			// but need to build offense to keep rolling
@@ -1889,7 +1890,7 @@ void CvCityAI::AI_chooseProduction()
 	}
 
 	// #SPEC 3  ?)
-	if (isOccupation())
+	if (hasStatus(CITYSTATUS_UNREST))
 	{
 		// try picking forge, etc, any duration
 		if (AI_chooseBuilding(BUILDINGFOCUS_PRODUCTION))
@@ -6751,9 +6752,9 @@ ProjectTypes CvCityAI::AI_bestProject() const
 			int iValue = AI_projectValue((ProjectTypes)iI);
 
 			// A project that unlocks something for EVERY player is worth a nudge over one that does not, and
-			// the enables edge is what says so: a project opening a SpecialBuilding authors
-			// `enables.specialBuildings` ([json.md §5] -- it unlocks, it hands nothing out).
-			if (GC.getProjectInfo((ProjectTypes)iI).edge(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS) != NULL)
+			// the enables edge is what says so: a project opening a building group authors
+			// `enables.buildingGroups` ([json.md §5] -- it unlocks, it hands nothing out).
+			if (GC.getProjectInfo((ProjectTypes)iI).edge(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS) != NULL)
 			{
 				if (GC.getGame().getSorenRandNum(100, "Project Everyone") == 0)
 				{

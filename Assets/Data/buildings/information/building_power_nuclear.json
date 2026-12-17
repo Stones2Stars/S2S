@@ -31,11 +31,13 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_POWER_NUCLEAR",
   "civilopedia": "TXT_KEY_BUILDING_POWER_NUCLEAR_PEDIA",
   "notConstructible": true,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "mapCategories": [
    "MAPCATEGORY_EARTH"
   ],

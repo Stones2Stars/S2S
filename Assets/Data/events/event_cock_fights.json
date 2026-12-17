@@ -1,0 +1,40 @@
+{
+ "type": "EVENT_COCK_FIGHTS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/cockfights.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ECOLOGY",
+     "BUILDING_CHICKEN_COOP",
+     { "noneOf": [ { "type": "EVENT_COCK_FIGHTS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 50, "per": { "type": "BUILDING_CHICKEN_COOP", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_COCK_FIGHTS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_COCK_FIGHTS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_COCK_FIGHTS_1",
+      "culture": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": -2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 1 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_COCK_FIGHTS_2",
+      "culture": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 2 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": -1 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_COCK_FIGHTS_3",
+      "enabled": "TECH_LEGALIZED_GAMBLING",
+      "culture": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 1 } } } },
+      "gold": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": 3 } } } },
+      "happiness": { "city": { "buildings": { "BUILDING_CHICKEN_COOP": { "flat": -1 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

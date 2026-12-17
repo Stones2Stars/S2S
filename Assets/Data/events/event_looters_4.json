@@ -1,0 +1,12 @@
+{
+ "type": "EVENT_LOOTERS_4",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_LOOTERS_4",
+   "action": {
+    "attitude": { "value": -2, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_BAD" },
+    "fires": "EVENT_LOOTERS_OTHER_4"
+   }
+  }
+ ]
+}

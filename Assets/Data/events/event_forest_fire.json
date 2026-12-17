@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_FOREST_FIRE",
+ "categories": [ "woodlandCycle" ],
+ "ui": { "art": { "image": "Art/Event_Images/ForestFireEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "VICINITY", { "feature": [ "FEATURE_FOREST" ] } ] },
+   "weight": 15,
+   "text": "TXT_KEY_EVENT_TRIGGER_FOREST_FIRE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FOREST_FIRE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_FOREST_FIRE_1", "grant": { "gold": { "empire": { "flat": -15 } } } },
+     {
+      "text": "TXT_KEY_EVENT_FOREST_FIRE_2",
+      "grant": { "gold": { "empire": { "flat": -5 } } },
+      "destroy": { "improvement": "random" },
+      "places": "FEATURE_FOREST_BURNT"
+     },
+     {
+      "text": "TXT_KEY_EVENT_FOREST_FIRE_3",
+      "hurryAnger": { "city": { "duration": 30 } },
+      "destroy": { "improvement": "random" },
+      "places": "FEATURE_FOREST_BURNT"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_SUMMER_OF_LOVE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/event_images/summeroflove.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "BUILDING_WOODSTOCK", "scope": "world", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_SUMMER_OF_LOVE", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 200,
+   "text": "TXT_KEY_EVENT_SUMMER_OF_LOVE",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SUMMER_OF_LOVE",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SUMMER_OF_LOVE_1",
+      "grant": { "culture": { "empire": { "cities": { "flat": 1000 } } } },
+      "hurryAnger": { "empire": { "cities": { "duration": 30 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "type": "EVENT_SUPER_VIRUS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Super_Virus.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_MODERN_HEALTH_CARE",
+     "BUILDING_HOSPITAL",
+     { "type": "POPULATION", "scope": "city", "min": 10 },
+     { "noneOf": [ { "type": "EVENT_SUPER_VIRUS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "type": "BUILDING_HOSPITAL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_SUPER_VIRUS",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SUPER_VIRUS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_1",
+      "grant": {
+       "population": {
+        "city": { "percent": -75 },
+        "empire": {
+         "cities": {
+          "flat": { "value": -4, "enabled": { "type": "POPULATION", "scope": "city", "min": 5 } },
+          "min": 4,
+          "max": 8,
+          "orderedBy": "DISTANCE"
+         }
+        }
+       }
+      },
+      "happiness": { "empire": { "cities": { "flat": -3 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_2",
+      "grant": {
+       "gold": { "empire": { "flat": [ -100, { "value": -350, "per": { "type": "CITY", "scope": "empire" } } ] } },
+       "population": {
+        "city": { "percent": -45 },
+        "empire": {
+         "cities": {
+          "flat": { "value": -2, "enabled": { "type": "POPULATION", "scope": "city", "min": 5 } },
+          "min": 1,
+          "max": 3,
+          "orderedBy": "DISTANCE"
+         }
+        }
+       }
+      },
+      "happiness": { "empire": { "cities": { "flat": -1 } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_3",
+      "enabled": { "all": [ "TECH_SMART_DRUGS", "BONUS_SMART_MEDICINE" ] },
+      "grant": {
+       "specialists": [ { "specialist": "SPECIALIST_GREAT_SCIENTIST", "count": 2 } ],
+       "gold": { "empire": { "flat": [ -100, { "value": -650, "per": { "type": "CITY", "scope": "empire" } } ] } },
+       "population": { "city": { "percent": -25 } }
+      },
+      "health": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 2 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SUPER_VIRUS_4",
+      "occupationTime": { "city": { "duration": { "value": 0.75, "per": { "type": "POPULATION", "scope": "city" } } } },
+      "happiness": { "city": { "flat": { "value": -0.75, "per": { "type": "POPULATION", "scope": "city" } } } },
+      "grant": {
+       "specialists": [ "SPECIALIST_GREAT_MILITARY_INSTRUCTOR" ],
+       "population": { "city": { "percent": -75 } }
+      },
+      "destroy": { "building": "BUILDING_HOSPITAL" }
+     }
+    ]
+   }
+  }
+ ]
+}

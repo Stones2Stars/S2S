@@ -72,10 +72,8 @@ for the empire and team packages, whose source set is each package's own `applie
   **Celebrity happiness** is an INPUT; the `skills.celebrity` unit-scan port (the CvCity scan) finishes it.
 - **RAW-STATE INPUTS (folded, never derived)** — the runtime timers/counters no deposit produces: the **anger
   percents** (overcrowding = f(pop), noMilitary, foreign-culture, enemy-religion, hurry/conscript/defy/
-  revRequest timers, war-weariness, revIndex, civic anger%), the **happiness timer** (`getHappinessTimer` —
-  the same countdown shape as the anger timers above, folded on the happiness side: `GC.getTEMP_HAPPY()` while
-  the timer runs), the **espionage counters**, **event anger**
-  (one-shot event state), **foreign-culture anger**, **landmark anger** (option-gated —
+  revRequest timers, war-weariness, revIndex, civic anger%), the **espionage counters**, **foreign-culture
+  anger**, **landmark anger** (option-gated —
   ⚖ KEEP through the migration: the existing engine implementation stays, *"straight up state derived from the
   plot in question"*; the landmark data pass is a sanctioned separate data pass (#448); the engine impl KEEPS),
   **city-over-limit**, and **vassal** terms. These are saved/derived-from-saved state — legitimate inputs, since

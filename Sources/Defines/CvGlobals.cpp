@@ -1192,6 +1192,17 @@ CvFoldTargetInfo& cvInternalGlobals::getFoldTargetInfo(int iIndex) const
 	return infoArrayAt(m_paFoldTargetInfo, iIndex, "m_paFoldTargetInfo");
 }
 
+int cvInternalGlobals::getNumPredicateInfos() const
+{
+	return (int)m_paPredicateInfo.size();
+}
+
+CvPredicateInfo& cvInternalGlobals::getPredicateInfo(int iIndex) const
+{
+	FASSERT_BOUNDS(0, GC.getNumPredicateInfos(), iIndex);
+	return infoArrayAt(m_paPredicateInfo, iIndex, "m_paPredicateInfo");
+}
+
 CvBonusClassInfo& cvInternalGlobals::getBonusClassInfo(BonusClassTypes eBonusNum) const
 {
 	FASSERT_BOUNDS(0, GC.getNumBonusClassInfos(), eBonusNum);
@@ -2231,15 +2242,15 @@ CvBuildingInfo& cvInternalGlobals::getBuildingInfo(BuildingTypes eBuildingNum) c
 	return *static_cast<CvBuildingInfo*>(InfoRepo<CvBuildingInfo>::get().atPtr(eBuildingNum, "CvBuildingInfo"));
 }
 
-int cvInternalGlobals::getNumSpecialBuildingInfos() const
+int cvInternalGlobals::getNumBuildingGroupInfos() const
 {
-	return (int)m_paSpecialBuildingInfo.size();
+	return (int)m_paBuildingGroupInfo.size();
 }
 
-CvSpecialBuildingInfo& cvInternalGlobals::getSpecialBuildingInfo(SpecialBuildingTypes eSpecialBuildingNum) const
+CvBuildingGroupInfo& cvInternalGlobals::getBuildingGroupInfo(BuildingGroupTypes eBuildingGroupNum) const
 {
-	FASSERT_BOUNDS(0, GC.getNumSpecialBuildingInfos(), eSpecialBuildingNum);
-	return infoArrayAt(m_paSpecialBuildingInfo, eSpecialBuildingNum, "m_paSpecialBuildingInfo");
+	FASSERT_BOUNDS(0, GC.getNumBuildingGroupInfos(), eBuildingGroupNum);
+	return infoArrayAt(m_paBuildingGroupInfo, eBuildingGroupNum, "m_paBuildingGroupInfo");
 }
 
 int cvInternalGlobals::getNumActionInfos() const
@@ -2448,17 +2459,6 @@ CvVictoryInfo& cvInternalGlobals::getVictoryInfo(VictoryTypes eVictoryNum) const
 {
 	FASSERT_BOUNDS(0, GC.getNumVictoryInfos(), eVictoryNum);
 	return infoArrayAt(m_paVictoryInfo, eVictoryNum, "m_paVictoryInfo");
-}
-
-int cvInternalGlobals::getNumEventTriggerInfos() const
-{
-	return (int)m_paEventTriggerInfo.size();
-}
-
-CvEventTriggerInfo& cvInternalGlobals::getEventTriggerInfo(EventTriggerTypes eEventTrigger) const
-{
-	FASSERT_BOUNDS(0, GC.getNumEventTriggerInfos(), eEventTrigger);
-	return infoArrayAt(m_paEventTriggerInfo, eEventTrigger, "m_paEventTriggerInfo");
 }
 
 int cvInternalGlobals::getNumEventInfos() const

@@ -79,10 +79,10 @@ void EventTriggeredData::read(FDataStreamBase* pStream)
 
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iId);
 	// ⛔ ALLOW-MISSING, PAIRED WITH A DROP — neither half works alone (save.md §7). This enum is the record's
-	// IDENTITY, so a hard read makes an EVENTTRIGGER Type UNDELETABLE (removing one refused the whole save), while
+	// IDENTITY, so a hard read makes an EVENT Type UNDELETABLE (removing one refused the whole save), while
 	// allow-missing on its own would register a live object pointing at nothing. The record's own read() cannot
 	// drop itself, so the owner sweeps it after the array streams (CvPlayer::read).
-	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, (int*)&m_eTrigger);
+	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENTS, (int*)&m_eEvent);
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iTurn);
 	WRAPPER_READ(wrapper, "EventTriggeredData",(int*)&m_ePlayer);
 	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iCityId);
@@ -102,6 +102,10 @@ void EventTriggeredData::read(FDataStreamBase* pStream)
 	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "EventTriggeredData",REMAPPED_CLASS_TYPE_BUILDINGS,(int*)&m_eBuilding);
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData",m_szText);
 	WRAPPER_READ_STRING(wrapper, "EventTriggeredData",m_szGlobalText);
+	WRAPPER_READ(wrapper, "EventTriggeredData",&m_iEntry);
+	m_szCarrier.clear();
+	WRAPPER_READ_STRING(wrapper, "EventTriggeredData", m_szCarrier);
+	WRAPPER_READ(wrapper, "EventTriggeredData", (int*)&m_eCityOwner);
 
 	WRAPPER_READ_OBJECT_END(wrapper);
 }
@@ -115,7 +119,7 @@ void EventTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_OBJECT_START(wrapper);
 
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iId);
-	WRAPPER_WRITE_CLASS_ENUM(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENT_TRIGGERS, m_eTrigger);
+	WRAPPER_WRITE_CLASS_ENUM(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_EVENTS, m_eEvent);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iTurn);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_ePlayer);
 	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iCityId);
@@ -130,7 +134,48 @@ void EventTriggeredData::write(FDataStreamBase* pStream)
 	WRAPPER_WRITE_CLASS_ENUM(wrapper, "EventTriggeredData", REMAPPED_CLASS_TYPE_BUILDINGS, m_eBuilding);
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szText);
 	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szGlobalText);
+	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_iEntry);
+	WRAPPER_WRITE_STRING(wrapper, "EventTriggeredData", m_szCarrier);
+	WRAPPER_WRITE(wrapper, "EventTriggeredData", m_eCityOwner);
 
+	WRAPPER_WRITE_OBJECT_END(wrapper);
+}
+
+void QuestData::read(FDataStreamBase* pStream)
+{
+	CvTaggedSaveFormatWrapper& wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();
+	wrapper.AttachToStream(pStream);
+	WRAPPER_READ_OBJECT_START(wrapper);
+	WRAPPER_READ_STRING(wrapper, "QuestData", m_szCarrier);
+	WRAPPER_READ(wrapper, "QuestData", &m_iQuest);
+	WRAPPER_READ(wrapper, "QuestData", &m_iTurn);
+	WRAPPER_READ(wrapper, "QuestData", &m_iCityId);
+	WRAPPER_READ(wrapper, "QuestData", &m_iPlotX);
+	WRAPPER_READ(wrapper, "QuestData", &m_iPlotY);
+	WRAPPER_READ(wrapper, "QuestData", &m_iApplications);
+	WRAPPER_READ(wrapper, "QuestData", (int*)&m_eOtherPlayer);
+	WRAPPER_READ_CLASS_ENUM_ALLOW_MISSING(wrapper, "QuestData", REMAPPED_CLASS_TYPE_RELIGIONS, (int*)&m_eReligion);
+	WRAPPER_READ(wrapper, "QuestData", &m_iTargetX);
+	WRAPPER_READ(wrapper, "QuestData", &m_iTargetY);
+	WRAPPER_READ_OBJECT_END(wrapper);
+}
+
+void QuestData::write(FDataStreamBase* pStream)
+{
+	CvTaggedSaveFormatWrapper& wrapper = CvTaggedSaveFormatWrapper::getSaveFormatWrapper();
+	wrapper.AttachToStream(pStream);
+	WRAPPER_WRITE_OBJECT_START(wrapper);
+	WRAPPER_WRITE_STRING(wrapper, "QuestData", m_szCarrier);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iQuest);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iTurn);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iCityId);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iPlotX);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iPlotY);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iApplications);
+	WRAPPER_WRITE(wrapper, "QuestData", m_eOtherPlayer);
+	WRAPPER_WRITE_CLASS_ENUM(wrapper, "QuestData", REMAPPED_CLASS_TYPE_RELIGIONS, m_eReligion);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iTargetX);
+	WRAPPER_WRITE(wrapper, "QuestData", m_iTargetY);
 	WRAPPER_WRITE_OBJECT_END(wrapper);
 }
 

@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_BANANA_BLIGHT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BananaBlight.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_BIOLOGY",
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_PLANTATION" ] },
+     { "HAS_BONUS": "BONUS_BANANA" },
+     { "noneOf": [ { "type": "EVENT_BANANA_BLIGHT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_BANANA_BLIGHT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BANANA_BLIGHT",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BANANA_BLIGHT_1", "food": { "plot": { "flat": -1 } } },
+     { "text": "TXT_KEY_EVENT_BANANA_BLIGHT_2", "grant": { "gold": { "empire": { "flat": -1000 } } } }
+    ]
+   }
+  }
+ ]
+}

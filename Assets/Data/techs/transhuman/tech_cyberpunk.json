@@ -4,8 +4,8 @@
   "bonuses": [
    "BONUS_CYBERPUNK"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_PUNK_CYBER"
+  "buildingGroups": [
+   "BUILDINGGROUP_PUNK_CYBER"
   ]
  },
  "requires": {

@@ -84,23 +84,16 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_BONUS_SPAWNED"
-    },
+    "requires": { "outcome": "OUTCOME_BONUS_SPAWNED" },
     "chance": 2,
     "places": "BONUS_FISH",
-    "food": 1
+    "grant": { "food": { "city": { "flat": 1 } } }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 8,
-    "spawns": {
-     "unit": "UNIT_TALESOF_MACKEREL",
-     "toCity": true
-    },
-    "food": 1
+    "spawns": { "unit": "UNIT_TALESOF_MACKEREL", "toCity": true },
+    "grant": { "food": { "city": { "flat": 1 } } }
    },
    {
     "requires": {
@@ -111,13 +104,7 @@
      "unit": "UNIT_SUBDUED_MACKEREL"
     }
    },
-   {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
-    "chance": 85,
-    "food": 1
-   }
+   { "requires": { "outcome": "OUTCOME_HUNTING_KILL" }, "chance": 85, "grant": { "food": { "city": { "flat": 1 } } } }
   ]
  },
  "world": {

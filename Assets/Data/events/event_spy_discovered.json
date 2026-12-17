@@ -1,0 +1,33 @@
+{
+ "type": "EVENT_SPY_DISCOVERED",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SpyDiscovered.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_INDUSTRIALISM",
+     "PREDICATE_MET_AT_PEACE",
+     { "any": [ "UNIT_SPY", "UNIT_AGENT" ] },
+     { "noneOf": [ "TECH_ROBOTICS" ] }
+    ]
+   },
+   "weight": { "value": 15, "per": { "anyOf": [ "UNIT_SPY", "UNIT_AGENT" ], "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_SPY_DISCOVERED",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SPY_DISCOVERED",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SPY_DISCOVERED_1", "grant": { "espionage": { "empire": { "flat": 500 } } }, "attitude": { "value": 2, "duration": 50 } },
+     {
+      "text": "TXT_KEY_EVENT_SPY_DISCOVERED_2",
+      "grant": {
+       "espionage": { "empire": { "flat": 300 } },
+       "units": [ { "unit": "UNIT_GREAT_SPY", "count": 1 } ],
+       "gold": { "empire": { "flat": -150 } }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

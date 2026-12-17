@@ -1,0 +1,8 @@
+{
+ "type": "EVENT_CITY_RUINS_3",
+ "triggers": [
+  {
+   "action": { "grant": { "research": { "empire": { "percent": 15 } } } }
+  }
+ ]
+}

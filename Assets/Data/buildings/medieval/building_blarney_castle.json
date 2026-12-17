@@ -22,11 +22,7 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
-    }
-   ]
-  },
-  "operate": {
-   "all": [
+    },
     {
      "type": "POPULATION",
      "scope": "city",
@@ -103,6 +99,25 @@
      "units": "present"
     }
    }
+  },
+  {
+   "trigger": {
+    "all": [
+     { "counterpart": "!IS_HUMAN" },
+     { "noneOf": [ "TECH_TELEGRAPH" ] }
+    ]
+   },
+   "chance": 2,
+   "text": "TXT_KEY_EVENT_BLARNEYVISIT",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BLARNEYVISIT",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BLARNEYVISIT_1",
+      "fires": [ "EVENT_BLARNEYVISIT_OTHER_1", { "value": "EVENT_BLARNEYVISIT_2", "chance": 50 } ]
+     }
+    ]
+   }
   }
  ],
  "cost": {
@@ -119,7 +134,8 @@
   "art": {
    "movie": {
     "defineTag": "ART_DEF_MOVIE_BLARNEY"
-   }
+   },
+   "image": "Art/event_images/BlarneyVisit.dds"
   }
  },
  "world": {

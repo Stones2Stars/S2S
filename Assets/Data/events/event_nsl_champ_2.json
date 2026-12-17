@@ -1,0 +1,9 @@
+{
+ "type": "EVENT_NSL_CHAMP_2",
+ "triggers": [
+  {
+   "text": "TXT_KEY_EVENT_NSLCHAMP_2",
+   "action": { "commerce": { "empire": { "buildings": { "BUILDING_DISNEYLAND": { "flat": 5 } } } } }
+  }
+ ]
+}

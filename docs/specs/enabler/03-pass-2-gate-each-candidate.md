@@ -92,8 +92,8 @@ convention to remember.** `build` only ever greys a QUEUE candidate and is check
 dormancy gate reads `operate` alone. A queue-excluded entity is never a queue candidate, so its `build` clause has
 no consumer at all, and anything left there would silently never be
 evaluated again (a cliff dwelling placed in a flat city would come up ACTIVE, its `TERRAIN_PEAK` clause sitting in
-the half nothing reads). The curator therefore folds `build` into `operate` for the whole class
-([recurate on every decision](../../../AGENTS.md#git--delivery)).
+the half nothing reads). So the whole class authors that clause in `operate`, where the conversion folded it
+([the JSON is the authored source](../../../AGENTS.md#git--delivery)).
 ⚑ The folded position is strictly MORE correct than the one it leaves: `operate` is re-checked every recompute, so
 the entity correctly dorms if the ground it needed stops existing (terrain levelled to sea level — the WMD case),
 which a checked-once `build` clause could never do.
@@ -140,8 +140,9 @@ unit never goes dormant on resource loss, and on-map behaviour is out of the cas
 parity).** `canTrain` is the same generate-then-gate over unit inputs: frontier (every unit) → prune
 `obsoletedBy.techs` (the target-side obsoleting tech, mirroring buildings; an obsolete unit leaves the buildable set
 but persists on the map, upgradeable) → exclude `identity.spawnOnly` (never-trainable; building/farm-improvement/
-vassalage-granted only) → the `allowed` instance cap (`world` = lifetime-created, `empire` = live count *era-scaled
-for a base of 5*, each plus the units in production — [§4](04-the-allowed-cap.md); units have no `team` cap) → `requires.build` via the **same** condition evaluator. The two upgrade
+vassalage-granted only) → the `allowed` instance cap (`empire` = the player's living units *era-scaled for a base of
+5*; `world` = every player's living units; each plus the units in production, and plus every one ever completed when the
+cap is not `rebuildable` — a `world` cap's default — [§4](04-the-allowed-cap.md); units have no `team` cap) → `requires.build` via the **same** condition evaluator. The two upgrade
 relationships are **distinct gates, mirroring the engine** (`build`/`operate` share the conditional vocabulary):
 - **`UnitUpgrades` → `requires.build.dormant.all`** = the unit's *direct* upgrades **minus** any that are also
   superseders. The cascade recurses these engine-side: hide the unit only when

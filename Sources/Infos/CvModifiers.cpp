@@ -12,6 +12,7 @@
 #include "CvModifiers.h"
 #include "CvJsonConditionParse.h"   // cascadeParseCondition -- the ONE human->condition boundary
 #include "CvJsonParse.h"            // jsonClassifyKey / jsonParseScope / jsonIsScopeToken / jsonX100 / jsonResolveId
+#include "Engine/CvRankedSelection.h"   // hasMetric -- an ordering the one step can score
 #include <algorithm>
 
 namespace
@@ -312,27 +313,34 @@ void CvModifiers::conditionedRange(ModifierFamily eFamily, size_t& iBeginOut, si
 //
 //	The node-level §3.9 qualifier shorthand (json §3.9: "a qualifier written at the target-node level is
 //	shorthand applying to every entry that carries none of its own"): the counted-kind filters (`unit:` /
-//	`religion:`) + the ranked-selection pair (`max:` / `orderedBy(Descending):`, ruling 25). Gathered per walk
+//	`religion:`) + the ranked-selection qualifiers (`min:` / `max:` / `orderedBy(Descending):`). Gathered per walk
 //	node, consumed as qualifiers -- never address segments, never count-by-type leaves. Value-shape
 //	discriminated: an OBJECT-valued `max` stays a MEMBER segment (tradeRoutes.<scope>.max.{unit}); only a
-//	number/token `max` is the ranked qualifier.
+//	number/token `max` is the ranked qualifier, and only a number `min` beside a magnitude leaf.
 //
 struct ModNodeQuals
 {
 	const picojson::value* unitQual;       // string predicate
 	const picojson::value* religionQual;   // string predicate
+	const picojson::value* minQual;        // number
 	const picojson::value* maxQual;        // number, or a token string (TARGET_NUM_CITIES)
 	const picojson::value* orderedQual;    // string metric (CITY_SIZE)
 	bool orderedDescending;
-	ModNodeQuals() : unitQual(NULL), religionQual(NULL), maxQual(NULL), orderedQual(NULL), orderedDescending(false) {}
+	ModNodeQuals() : unitQual(NULL), religionQual(NULL), minQual(NULL), maxQual(NULL), orderedQual(NULL), orderedDescending(false) {}
 };
 
 namespace
 {
 	// Stamp the ranked-selection qualifiers onto an entry from raw picojson values (entry-form and node-form
-	// share this). CARRY-only: the ranked SELECTION evaluation is the parked ranked-target-selection plan.
-	void mod_stampRankQuals(CvModEntry* pEntry, const picojson::value* pMax, const picojson::value* pOrdered, bool bDescending)
+	// share this). An ordering the one step cannot score is reported, and the entry stays unordered.
+	void mod_stampRankQuals(CvModEntry* pEntry, const picojson::value* pMin, const picojson::value* pMax,
+	                        const picojson::value* pOrdered, bool bDescending)
 	{
+		if (pMin != NULL && pMin->is<double>())
+		{
+			pEntry->hasRankQual = true;
+			pEntry->rankMin = (int)pMin->get<double>();
+		}
 		if (pMax != NULL)
 		{
 			pEntry->hasRankQual = true;
@@ -347,8 +355,14 @@ namespace
 		}
 		if (pOrdered != NULL && pOrdered->is<std::string>())
 		{
+			const int iMetric = modSegmentIntern(pOrdered->get<std::string>());
+			if (!CvRankedSelection::hasMetric(iMetric))
+			{
+				jsonNoteUnconsumed("rankedSelection", pOrdered->get<std::string>());
+				return;
+			}
 			pEntry->hasRankQual = true;
-			pEntry->orderedBySeg = modSegmentIntern(pOrdered->get<std::string>());
+			pEntry->orderedBySeg = iMetric;
 			pEntry->orderedDescending = bDescending;
 		}
 	}
@@ -461,9 +475,8 @@ namespace
 		}
 	}
 
-	// One `{value, unit?, religion?, max?, orderedBy(Descending)?, per?, enabled?, disabled?}` entry object
-	// (§3.9; `unit:`/`religion:` = the §3.7 counted-kind filters; max/orderedBy* = the §3.3 ranked qualifiers,
-	// parse-CARRIED per ruling 25).
+	// One `{value, unit?, religion?, min?, max?, orderedBy(Descending)?, per?, enabled?, disabled?}` entry object
+	// (§3.9; `unit:`/`religion:` = the §3.7 counted-kind filters; min/max/orderedBy* = the §3.3 ranked qualifiers).
 	CvModEntry* mod_parseEntryObject(const picojson::object& o, CvCascUnit eUnit, CvCascScope eScope)
 	{
 		picojson::object::const_iterator valueIt = o.find("value");
@@ -485,6 +498,8 @@ namespace
 			pEntry->religionQual = cascadeParseCondition(it->second);
 		}
 		{
+			picojson::object::const_iterator minIt = o.find("min");
+			const picojson::value* pMin = (minIt != o.end()) ? &minIt->second : NULL;
 			picojson::object::const_iterator maxIt = o.find("max");
 			const picojson::value* pMax = (maxIt != o.end() && !maxIt->second.is<picojson::object>()) ? &maxIt->second : NULL;
 			picojson::object::const_iterator ordAscIt = o.find("orderedBy");
@@ -500,7 +515,7 @@ namespace
 			{
 				pOrdered = &ordAscIt->second;
 			}
-			mod_stampRankQuals(pEntry, pMax, pOrdered, bDescending);
+			mod_stampRankQuals(pEntry, pMin, pMax, pOrdered, bDescending);
 		}
 		if ((it = o.find("per")) != o.end())
 		{
@@ -530,6 +545,22 @@ namespace
 		pEntry->value = iValue;
 		pEntry->unit = eUnit;
 		pEntry->scope = eScope;
+		return pEntry;
+	}
+
+	// The §3.9 range `{ "min": N, "max": M }` -- told from an entry object by carrying no `value`.
+	CvModEntry* mod_parseRange(const picojson::object& o, CvCascUnit eUnit, CvCascScope eScope)
+	{
+		picojson::object::const_iterator minIt = o.find("min");
+		picojson::object::const_iterator maxIt = o.find("max");
+		if (o.find("value") != o.end() || minIt == o.end() || maxIt == o.end()
+		 || !minIt->second.is<double>() || !maxIt->second.is<double>())
+		{
+			return NULL;
+		}
+		CvModEntry* pEntry = mod_makeBareEntry(mod_valueForUnit(minIt->second.get<double>(), eUnit), eUnit, eScope);
+		pEntry->hasRange = true;
+		pEntry->rangeMax = mod_valueForUnit(maxIt->second.get<double>(), eUnit);
 		return pEntry;
 	}
 
@@ -567,6 +598,87 @@ namespace
 	}
 }
 
+CvModEntry* jsonParseCountBound(const picojson::value& bound, CvCascScope eScope, const char* szWhere, const char* szKey)
+{
+	if (bound.is<double>())
+	{
+		return NULL;
+	}
+	picojson::value kLeaf = bound;
+	if (bound.is<std::string>())
+	{
+		picojson::object kPerToken;
+		kPerToken["value"] = picojson::value(1.0);
+		kPerToken["per"] = bound;
+		kLeaf = picojson::value(kPerToken);
+	}
+	std::vector<CvModEntry*> aEntries;
+	jsonParseEntryLeaf(kLeaf, CASC_UNIT_FLAT, eScope, aEntries);
+	for (size_t i = 1; i < aEntries.size(); ++i)
+	{
+		delete aEntries[i];
+	}
+	if (aEntries.empty())
+	{
+		jsonNoteUnconsumed(szWhere, szKey);
+		return NULL;
+	}
+	return aEntries[0];
+}
+
+void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascScope eScope, std::vector<CvModEntry*>& out)
+{
+	if (leaf.is<double>())   // a bare, always-on value
+	{
+		out.push_back(mod_makeBareEntry(mod_valueForUnit(leaf.get<double>(), eUnit), eUnit, eScope));
+	}
+	else if (leaf.is<picojson::object>())   // a single `{value, unit?, per?, enabled?, disabled?, ai?}` entry (§3.9)
+	{
+		CvModEntry* pRange = mod_parseRange(leaf.get<picojson::object>(), eUnit, eScope);
+		if (pRange != NULL)
+		{
+			out.push_back(pRange);
+			return;
+		}
+		CvModEntry* pSingle = mod_parseEntryObject(leaf.get<picojson::object>(), eUnit, eScope);
+		if (pSingle != NULL)
+		{
+			out.push_back(pSingle);
+		}
+		CvModEntry* pAiSibling = mod_parseEntryAiSibling(leaf.get<picojson::object>(), eUnit, eScope);
+		if (pAiSibling != NULL)
+		{
+			out.push_back(pAiSibling);
+		}
+	}
+	else if (leaf.is<picojson::array>())
+	{
+		const picojson::array& entryList = leaf.get<picojson::array>();
+		for (size_t i = 0; i < entryList.size(); ++i)
+		{
+			if (entryList[i].is<double>())   // a bare number in a list = an always-on entry
+			{
+				out.push_back(mod_makeBareEntry(mod_valueForUnit(entryList[i].get<double>(), eUnit), eUnit, eScope));
+				continue;
+			}
+			if (!entryList[i].is<picojson::object>())
+			{
+				continue;
+			}
+			CvModEntry* pListed = mod_parseEntryObject(entryList[i].get<picojson::object>(), eUnit, eScope);
+			if (pListed != NULL)
+			{
+				out.push_back(pListed);
+			}
+			CvModEntry* pListedAiSibling = mod_parseEntryAiSibling(entryList[i].get<picojson::object>(), eUnit, eScope);
+			if (pListedAiSibling != NULL)
+			{
+				out.push_back(pListedAiSibling);
+			}
+		}
+	}
+}
+
 // Route a point-foldable entry into its AUDIENCE's slot table (json §3.9 `ai`: the aiOnly twin tables keep the
 // human point sums audience-clean; sum's explicit bIncludeAiOnly adds the twin back for an AI-player read).
 void CvModifiers::foldPointEntry(const CvModEntry* pEntry)
@@ -593,11 +705,7 @@ void CvModifiers::parseLeaf(const std::vector<std::string>& segments, const pico
 	mod_decodeLeaf(segments, decode);
 
 	const size_t iFirst = m_entries.size();
-	if (leaf.is<double>())   // a bare, always-on value
-	{
-		m_entries.push_back(mod_makeBareEntry(mod_valueForUnit(leaf.get<double>(), eUnit), eUnit, decode.scope));
-	}
-	else if (leaf.is<bool>())
+	if (leaf.is<bool>())
 	{
 		// a §8 keyed-container MEMBERSHIP flag (the combat targets/unitTargets/defenders {UNITCOMBAT_X: true}
 		// maps -- json §8: keyed targeting/immunity rides the combat family): compiles as a TARGETED entry
@@ -610,44 +718,9 @@ void CvModifiers::parseLeaf(const std::vector<std::string>& segments, const pico
 			m_entries.push_back(mod_makeBareEntry(mod_valueForUnit(1, eUnit), eUnit, decode.scope));
 		}
 	}
-	else if (leaf.is<picojson::object>())   // a single `{value, unit?, per?, enabled?, disabled?, ai?}` entry (§3.9)
+	else
 	{
-		CvModEntry* pSingle = mod_parseEntryObject(leaf.get<picojson::object>(), eUnit, decode.scope);
-		if (pSingle != NULL)
-		{
-			m_entries.push_back(pSingle);
-		}
-		CvModEntry* pAiSibling = mod_parseEntryAiSibling(leaf.get<picojson::object>(), eUnit, decode.scope);
-		if (pAiSibling != NULL)
-		{
-			m_entries.push_back(pAiSibling);
-		}
-	}
-	else if (leaf.is<picojson::array>())
-	{
-		const picojson::array& entryList = leaf.get<picojson::array>();
-		for (size_t i = 0; i < entryList.size(); ++i)
-		{
-			if (entryList[i].is<double>())   // a bare number in a list = an always-on entry
-			{
-				m_entries.push_back(mod_makeBareEntry(mod_valueForUnit(entryList[i].get<double>(), eUnit), eUnit, decode.scope));
-				continue;
-			}
-			if (!entryList[i].is<picojson::object>())
-			{
-				continue;
-			}
-			CvModEntry* pListed = mod_parseEntryObject(entryList[i].get<picojson::object>(), eUnit, decode.scope);
-			if (pListed != NULL)
-			{
-				m_entries.push_back(pListed);
-			}
-			CvModEntry* pListedAiSibling = mod_parseEntryAiSibling(entryList[i].get<picojson::object>(), eUnit, decode.scope);
-			if (pListedAiSibling != NULL)
-			{
-				m_entries.push_back(pListedAiSibling);
-			}
-		}
+		jsonParseEntryLeaf(leaf, eUnit, decode.scope, m_entries);
 	}
 	for (size_t i = iFirst; i < m_entries.size(); ++i)
 	{
@@ -668,9 +741,9 @@ void CvModifiers::parseLeaf(const std::vector<std::string>& segments, const pico
 		{
 			pEntry->religionQual = cascadeParseCondition(*nodeQuals.religionQual);
 		}
-		if (!pEntry->hasRankQual && (nodeQuals.maxQual != NULL || nodeQuals.orderedQual != NULL))
+		if (!pEntry->hasRankQual && (nodeQuals.minQual != NULL || nodeQuals.maxQual != NULL || nodeQuals.orderedQual != NULL))
 		{
-			mod_stampRankQuals(pEntry, nodeQuals.maxQual, nodeQuals.orderedQual, nodeQuals.orderedDescending);
+			mod_stampRankQuals(pEntry, nodeQuals.minQual, nodeQuals.maxQual, nodeQuals.orderedQual, nodeQuals.orderedDescending);
 		}
 		mod_stampDecode(pEntry, decode);
 		// the slot sums are NOT folded here: finalizeCompiled derives them from the retained entry list at
@@ -718,6 +791,10 @@ void CvModifiers::walk(std::vector<std::string>& segments, const picojson::value
 		{
 			nodeQuals.religionQual = &qualIt->second;
 		}
+		else if (qualIt->first == "min" && bHasMagnitudeLeaf && qualIt->second.is<double>())
+		{
+			nodeQuals.minQual = &qualIt->second;
+		}
 		else if (qualIt->first == "max" && !qualIt->second.is<picojson::object>())
 		{
 			nodeQuals.maxQual = &qualIt->second;
@@ -735,7 +812,7 @@ void CvModifiers::walk(std::vector<std::string>& segments, const picojson::value
 	}
 	for (picojson::object::const_iterator it = o.begin(); it != o.end(); ++it)
 	{
-		if (&it->second == nodeQuals.unitQual || &it->second == nodeQuals.religionQual
+		if (&it->second == nodeQuals.unitQual || &it->second == nodeQuals.religionQual || &it->second == nodeQuals.minQual
 		 || &it->second == nodeQuals.maxQual || &it->second == nodeQuals.orderedQual)
 		{
 			continue;   // a qualifier key itself
@@ -956,6 +1033,21 @@ void CvModifiers::parseEntity(const picojson::object& entity)
 		{
 			segments.push_back(it->first);
 			walk(segments, it->second, false);   // human audience until an `ai` hop flips it (json §3.9)
+			segments.pop_back();
+		}
+	}
+	finalizeCompiled();
+}
+
+void CvModifiers::parseChannels(const picojson::object& channels)
+{
+	std::vector<std::string> segments;
+	for (picojson::object::const_iterator it = channels.begin(); it != channels.end(); ++it)
+	{
+		if (it->second.is<picojson::object>())
+		{
+			segments.push_back(it->first);
+			walk(segments, it->second, false);
 			segments.pop_back();
 		}
 	}

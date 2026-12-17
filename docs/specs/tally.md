@@ -86,18 +86,24 @@ load-time seed, no incremental maintenance, no rebuild, and no shadow**:
 > "units of type X ever created") are *not* the tally's — they live on their owning object and are saved there; the
 > tally only reads/rolls them up.
 
-> **The `allowed`-cap exception — lifetime-created, not currently-alive.** A world-unique *unit* cap counts
-> **lifetime-created** (a hero "born once, does its thing, then poofs" still consumes its world slot), so that
-> one case reads the engine's persisted created-count; everything else (buildings, all other scopes) reads the
-> live count. The tally owns the *job* without duplicating the *state*. A unit cap also counts the units in
+> **A unit cap that is not `rebuildable` also reads the ever-completed count.** It counts every one ever completed
+> as well as the living (a hero "born once, does its thing, then poofs" keeps its slot spent), so it reads a
+> persisted completed count beside the live one: at `world` the game-wide created count (`CvGame::getUnitCreatedCount`),
+> at `empire` the player's own completed count (`CvPlayer::getUnitCompletedCount`). A `world` cap is not
+> `rebuildable` by default; a `rebuildable` cap, every other cap's default, reads the live count only. The tally owns the *job* without duplicating the *state*. A unit cap also counts the units in
 > production, which the gate adds from the owner's queues ([enabler.md §4](enabler/04-the-allowed-cap.md)).
 
 ---
 
 ## 5. Domain coverage
 
-The standardized accessor reads **buildings + units + techs + specialists + unit-tags** at **empire / team /
-world**. Buildings/units read the player's own O(1) aggregate at empire and sum over alive players above it.
+The standardized accessor reads **buildings + units + techs + specialists + unit-tags + building groups +
+unitcombats** at **empire / team / world**. Buildings/units read the player's own O(1) aggregate at empire and sum
+over alive players above it.
+
+**Building groups and unitcombats are the two count domains over a SET of types.** A building group's count is
+summed over its members through the buildings domain (`CvCascadeTally::buildingGroupCount`); a unitcombat's count is
+the player's maintained aggregate (`CvPlayer::getUnitCombatCount`), a unit in several classes counting once in each.
 
 **TECHS are the worked case for "give the OBJECT the aggregate, then READ it".** A tech is TEAM-held, so its
 count is over TEAMS, never players: **world** reads the engine's existing `CvGame::countKnownTechNumTeams`
@@ -116,6 +122,10 @@ it is **not** a licence to leave a count LOGIC bespoke — a bespoke engine coun
 needs (`CvPlayer::countNumBuildings`'s cities-having ≤1/city semantic, `CvTeam::getHasReligionCount`/
 `getHasCorporationCount`) is an **unwired tally domain, not a keep**: it routes through the tally the same way
 ([north-star.md](../architecture/north-star.md) EACH IS ITS OWN SYSTEM).
+
+**EVENTS count occurrences, at empire.** `EVENT_<NAME>` reads how many times that event has happened to the
+player — a historical counter the player owns and saves, so "has it ever happened" is its `min: 1` case and needs
+no separate fired-flag ([an event that comes back](triggers.md#an-event--event_namejson)).
 
 ⚠ **Civic / religion / bonus / project have no domain of their own yet** — a `requires`/`per` atom naming one
 reads 0 until it is added. *(Cross-scope `RELIGION_X` already answers from `countReligionLevels` at the

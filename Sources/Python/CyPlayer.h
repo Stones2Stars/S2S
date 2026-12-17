@@ -174,13 +174,16 @@ public:
 	void setEspionageSpendingWeightAgainstTeam(int /*TeamTypes*/ eIndex, int iValue);
 	void changeEspionageSpendingWeightAgainstTeam(int /*TeamTypes*/ eIndex, int iChange);
 
-	int getGoldenAgeTurns() const;
+	///<summary>The turns a player status (PlayerStatus) has left; 0 when it is not held.</summary>
+	int getStatus(int /*PlayerStatus*/ eStatus) const;
+	///<summary>Whether a player status (PlayerStatus) is held.</summary>
+	bool hasStatus(int /*PlayerStatus*/ eStatus) const;
+	///<summary>Changes a player status's turns through the store's write path (a cooldown; golden age and anarchy
+	/// change through their own verbs, which run their start and end effects).</summary>
+	void changeStatus(int /*PlayerStatus*/ eStatus, int iChange);
 	int getGoldenAgeLength() const;
-	bool isGoldenAge() const;
 	void changeGoldenAgeTurns(int iChange);
 	void changeNumUnitGoldenAges(int iChange);
-	int getAnarchyTurns() const;
-	bool isAnarchy() const;
 	void changeAnarchyTurns(int iChange);
 	void changeGreatGeneralsThresholdModifier(int iChange);
 
@@ -213,8 +216,6 @@ public:
 
 	int getWarWearinessPercentAnger() const;
 	int getTradeRoutes() const;
-	int getRevolutionTimer() const;
-	void changeRevolutionTimer(int addTime);
 
 	bool isStateReligion() const;
 	int getStateReligionUnitProductionModifier() const;
@@ -321,6 +322,8 @@ public:
 	int getExtraBuildingHealth(int /*BuildingTypes*/ iIndex) const;
 
 	int getUnitCount(int /*UnitTypes*/ eIndex) const;
+	///<summary>How many times the event has happened to the player (CvPlayer::getEventOccurrences).</summary>
+	int getEventOccurrences(int /*EventTypes*/ eEvent) const;
 	bool isUnitMaxedOut(int /*UnitTypes*/ eIndex, int iExtra) const;
 	int getUnitMaking(int /*UnitTypes*/ eIndex) const;
 	int getUnitCountPlusMaking(int /*UnitTypes*/ eIndex) const;
@@ -417,11 +420,6 @@ public:
 	python::list groups() const;
 	int getNumSelectionGroups() const;
 
-	void trigger(/*EventTriggerTypes*/int eEventTrigger);
-	const EventTriggeredData* getEventOccured(int /*EventTypes*/ eEvent) const;
-	void resetEventOccured(/*EventTypes*/ int eEvent);
-	EventTriggeredData* getEventTriggered(int iID) const;
-	EventTriggeredData* initTriggeredData(int eEventTrigger, bool bFire, int iCityId, int iPlotX, int iPlotY, int eOtherPlayer, int iOtherPlayerCityId, int eReligion, int eCorporation, int iUnitId, int eBuilding);
 
 	void AI_updateFoundValues(bool bStartingLoc);
 	bool AI_isFinancialTrouble() const;

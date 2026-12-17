@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_WAR_MEMORIAL",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/WarMemorial.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ASTRONOMY",
+     "!IS_AT_WAR",
+     { "noneOf": [ { "type": "EVENT_WAR_MEMORIAL", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 200,
+   "text": "TXT_KEY_EVENT_TRIGGER_WAR_MEMORIAL",
+   "announcement": "TXT_KEY_EVENTTRIGGER_WAR_MEMORIAL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_WAR_MEMORIAL_1", "grant": { "buildings": [ "BUILDING_MONUMENT" ] } },
+     { "text": "TXT_KEY_EVENT_WAR_MEMORIAL_2", "culture": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 1 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_WAR_MEMORIAL_3",
+      "grant": { "gold": { "empire": { "flat": -400 } } },
+      "culture": { "city": { "buildings": { "BUILDING_MONUMENT": { "flat": 10 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

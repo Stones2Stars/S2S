@@ -23,6 +23,7 @@ CvCivilizationInfo::CvCivilizationInfo()
 	, m_iUnitArtStyleType(-1)
 	, m_iSelectionSoundScriptId(-1)
 	, m_iActionSoundScriptId(-1)
+	, m_bNpc(false)
 {
 }
 
@@ -55,6 +56,7 @@ void CvCivilizationInfo::mapFrom(const picojson::value& entity)
 	m_aszAdjective.clear();
 	m_bPlayable = false;
 	m_bAIPlayable = false;
+	m_bNpc = false;
 	m_eDerivativeCiv = NO_CIVILIZATION;
 	m_iDefaultPlayerColor = -1;
 	m_iArtStyleType = -1;
@@ -167,8 +169,7 @@ void CvCivilizationInfo::mapFrom(const picojson::value& entity)
 		// selectability (curator emits each only when true; absent -> false)
 		m_bPlayable = jsonIdBool(*pIdentity, "playable");
 		m_bAIPlayable = jsonIdBool(*pIdentity, "aiPlayable");
-		// NOTE: identity.isNpc is authored by the curator but has NO CvCivilizationInfo member (no engine consumer
-		// on this class) -- deliberately unmapped.
+		m_bNpc = jsonIdBool(*pIdentity, "isNpc");
 
 		if (jsonIdStr(*pIdentity, "shortDescription", parsedString))
 		{

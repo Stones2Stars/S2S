@@ -1,0 +1,48 @@
+{
+ "type": "EVENT_RESORT_TOWN",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/ResortTown.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_TOURISM",
+     "VICINITY",
+     "!HAS_FEATURE",
+     {
+      "improvement": [
+       "IMPROVEMENT_TOWN"
+      ]
+     },
+     {
+      "noneOf": [
+       {
+        "type": "EVENT_RESORT_TOWN",
+        "scope": "world",
+        "min": 1
+       }
+      ]
+     }
+    ]
+   },
+   "weight": 2,
+   "text": "TXT_KEY_EVENTTRIGGER_RESORT_TOWN",
+   "announcement": "TXT_KEY_EVENTTRIGGER_RESORT_TOWN",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RESORT_TOWN_1",
+      "grant": { "gold": { "empire": { "flat": { "min": 1500, "max": 9000 } } } },
+      "commerce": { "plot": { "flat": 10 } },
+      "production": { "plot": { "flat": -3 } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_RESORT_TOWN_2",
+      "commerce": { "plot": { "flat": 15 } },
+      "production": { "plot": { "flat": -2 } }
+     }
+    ]
+   }
+  }
+ ]
+}

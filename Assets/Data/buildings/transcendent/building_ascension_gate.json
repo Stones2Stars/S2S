@@ -20,6 +20,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 13
     }
    ]
   },
@@ -32,11 +37,6 @@
     },
     "HAS_POWER",
     {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 13
-    },
-    {
      "type": "BONUS_NANOTUBES",
      "scope": "city",
      "connection": "trade"
@@ -47,12 +47,7 @@
  "allowed": {
   "world": 1
  },
- "grants": {
-  "population": {
-   "empire": -30
-  },
-  "goldenAge": true
- },
+ "grants": { "population": { "empire": { "flat": -30 } }, "goldenAge": true },
  "cost": {
   "production": 167130,
   "hurryModifier": 100

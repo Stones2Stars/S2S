@@ -74,6 +74,9 @@
    "define": "ART_DEF_BUILDING_STATUE_OF_GOMATESHWARA"
   }
  },
+ "groups": [
+  "BUILDINGGROUP_SHRINE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_STATUE_OF_GOMATESHWARA",
   "civilopedia": "TXT_KEY_BUILDING_STATUE_OF_GOMATESHWARA_PEDIA",

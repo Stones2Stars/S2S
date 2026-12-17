@@ -3108,7 +3108,7 @@
         },
         {
           "name": "SpecialBuildingType",
-          "home": "identity.specialBuildingType",
+          "home": "groups",
           "disposition": "identity",
           "consumers": "SpecialBuilding cap (CvCity.cpp isBuildingGroupMaxedOut/getBuildingGroupCount)",
           "creativeMechanic": false,

@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_MEGA_ATTACK",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/event_images/MegaAttack.dds" } },
+ "triggers": [
+  {
+   "trigger": "BUILDING_PLEISTOCENE_PARK",
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_MEGA_ATTACK",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MEGA_ATTACK",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_MEGA_ATTACK_1",
+      "grant": { "gold": { "empire": { "flat": { "min": -1150, "max": -150 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_MEGA_ATTACK_2",
+      "hurryAnger": { "city": { "duration": 20 } },
+      "occupationTime": { "city": { "duration": 1 } }
+     }
+    ]
+   }
+  }
+ ]
+}

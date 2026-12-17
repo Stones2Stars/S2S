@@ -1,0 +1,34 @@
+{
+ "type": "EVENT_AXE_HAFT",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Axehaft.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_AXE_MAKING",
+     { "type": "UNITCOMBAT_AXEMEN", "scope": "empire", "min": 3 },
+     { "noneOf": [ "TECH_NATIONALISM", { "type": "EVENT_AXE_HAFT", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "type": "UNITCOMBAT_AXEMEN", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_AXE_HAFT_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_AXE_HAFT_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_AXE_HAFT_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_SHOCK", "enabled": "UNIT_AXEMAN" } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

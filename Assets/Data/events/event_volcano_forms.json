@@ -1,0 +1,14 @@
+{
+ "type": "EVENT_VOLCANO_FORMS",
+ "triggers": [
+  {
+   "action": {
+    "terraform": { "terrain": "TERRAIN_ROCKY" },
+    "destroy": [ { "improvement": "random" }, { "bonus": "random" } ],
+    "places": "FEATURE_VOLCANO_ACTIVE",
+    "collateral": { "damage": 90, "limit": 99 },
+    "fires": [ "EVENT_VOLCANO_BLAST", "EVENT_VOLCANO_ASH" ]
+   }
+  }
+ ]
+}

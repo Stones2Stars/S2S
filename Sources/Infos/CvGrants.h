@@ -3,8 +3,9 @@
 #define CV_GRANTS_H
 
 //
-//	CvGrants -- the §5 PAYLOAD VOCABULARY: what an action hands over. Shapes: id-list buckets (plain strings or
-//	the conditioned `{<kind>: ID, enabled: <cond>}` object form), numeric pulses, scoped pulses, and bool flags.
+//	CvGrants -- the §5 PAYLOAD VOCABULARY: what an action hands over ONCE. Shapes: id-list buckets (plain strings or
+//	the conditioned `{<kind>: ID, enabled: <cond>}` object form), amounts (each channel a §6 address --
+//	`gold: { empire: { flat: 40 } }` -- compiled through the one §6 walk), and bool flags.
 //
 //	⚖ It is a PAYLOAD, never a plane of its own. A grant is a TRIGGER WITH A NULL CONDITION (json.md §5), so the
 //	`grants` authoring block compiles into the entity's ONE `CvTriggers` entry list -- as a single entry whose
@@ -15,23 +16,44 @@
 //	about two runtime mechanisms, and giving the payload its own section is what made it look like two.
 //	WRITE-ONCE AT LOAD. Owns its entries/conditions.
 //
-//	Keys: the grants key axis (buckets / pulse channels / scopes / flags) is OPEN in the data (json.md §5's
-//	`grants.<channel>: value`, plus authored buckets beyond the named lists -- greatPeople, the starting*
-//	channels, the `ai` sibling), so it is interned through a LOAD-MINTED key table (CvGrants::key -- the
+//	Keys: the grants key axis (buckets / amount channels / flags) is OPEN in the data (authored buckets beyond
+//	the named lists -- greatPeople, the starting* channels), so it is interned through a LOAD-MINTED key table (CvGrants::key -- the
 //	ClassificationRegistry mechanic, LOCAL to grants): the authored strings exist on the parse surface only;
 //	every runtime read is int-keyed (docs/architecture/patterns.md §Materialize at mapFrom).
 //
-//	Scale: numeric pulse values are ×100 at parse (the one human->fixed-point boundary); readers take
-//	pulse()/100 for the human count -- the shape the grants machine's ÷100 reads were written against.
 //
 
 #include "CvCondition.h"
+#include "CvModifiers.h"   // the ONE §6 address parse a grant's amounts go through (json §1)
 #include <string>
 #include <vector>
 #include <map>
 #include <set>
 
 namespace picojson { class value; }
+
+///<summary>One `status` a grant applies (state.md): turns added to the status of that name, on the action's
+/// subject or, with everyCity, on every city of the empire (`{ "empire": { "cities": { … } } }`). The grant
+/// carries only the name: which status it is, and what it does, is the engine's to decide where it applies.</summary>
+struct CvGrantStatus
+{
+	std::string name;
+	int turns;
+	bool everyCity;
+};
+
+///<summary>One `units` or `buildings` grant entry that names a combination of tags instead of an id (json §5): the
+/// engine picks what it grants -- the best unit the empire can train that the tags describe, or the building they
+/// describe whose requirements hold where it lands.</summary>
+struct CvGrantPick
+{
+	int bucket;               // the grants key: units or buildings
+	CvCondition* tags;        // owned; the combination
+	CvCondition* enabled;     // owned; NULL = always
+	int scope;                // the entry's scope key; -1 = unscoped
+	int count;                // how many, when countEntries is empty
+	std::vector<CvModEntry*> countEntries;   // owned; a count authored as entries (`{ "value": 5, "per": ... }`), summed
+};
 
 class CvGrants
 {
@@ -58,15 +80,36 @@ public:
 		const std::vector<int>* pList = list(iBucketKey);
 		return (pList != NULL && !pList->empty()) ? (*pList)[0] : -1;
 	}
-	int pulse(int iChannelKey) const
-	{
-		std::map<int, int>::const_iterator channelIt = m_pulses.find(iChannelKey);
-		return (channelIt != m_pulses.end()) ? channelIt->second : 0;
-	}
-	int scopedPulse(int iChannelKey, int iScopeKey) const;
-	int scopedPulseSumAllScopes(int iChannelKey) const;   // one channel summed over its scopes
+	///<summary>The amount a channel hands over, ×100: its unconditioned, untargeted, unranged flat entries summed
+	/// over every scope, human audience.</summary>
+	int amount(int iChannelKey) const;
+	///<summary>The same at one scope, for one audience (the `ai` sibling is MOD_AUDIENCE_AI_ONLY).</summary>
+	int amount(int iChannelKey, CvCascScope eScope, CvModAudience eAudience) const;
+	///<summary>Every compiled entry of a channel -- conditioned, ranged and targeted ones included -- for an
+	/// applier that evaluates them in a context.</summary>
+	void amountEntries(int iChannelKey, std::vector<const CvModEntry*>& out) const;
+	///<summary>Every compiled amount entry, and the channel key of entry i.</summary>
+	const std::vector<CvModEntry*>& amounts() const { return m_amounts.entries(); }
+	int amountChannel(size_t i) const { return (i < m_amountChannels.size()) ? m_amountChannels[i] : -1; }
 	bool flag(int iFlagKey) const { return m_flags.count(iFlagKey) != 0; }
-	int pulseCount() const { return (int)m_pulses.size(); }            // census read
+	int flagCount() const { return (int)m_flags.size(); }
+	///<summary>The statuses the grant applies (`status`, state.md).</summary>
+	const std::vector<CvGrantStatus>& statuses() const { return m_statuses; }
+	///<summary>The `units` and `buildings` entries naming a combination of tags, which the engine picks from.</summary>
+	const std::vector<CvGrantPick>& picks() const { return m_picks; }
+	///<summary>How many of bucket[i] are handed over when the count is authored as entries, summed
+	/// (`{ "value": 8, "per": "WORLD_SIZE_MULTIPLIER" }`); NULL when it is the number listCount answers.</summary>
+	const std::vector<CvModEntry*>* listCountEntries(int iBucketKey, size_t i) const
+	{
+		std::map<int, std::map<size_t, std::vector<CvModEntry*> > >::const_iterator bucketIt = m_listCountEntries.find(iBucketKey);
+		if (bucketIt == m_listCountEntries.end())
+		{
+			return NULL;
+		}
+		std::map<size_t, std::vector<CvModEntry*> >::const_iterator entryIt = bucketIt->second.find(i);
+		return (entryIt != bucketIt->second.end()) ? &entryIt->second : NULL;
+	}
+	int amountCount() const { return (int)m_amounts.entries().size(); }   // census read
 	void clearParsed();   // frees the owned entries + resets (the dtor body; the clear-first half of the section re-map)
 
 	const std::map<int, std::vector<int> >& lists() const { return m_lists; }
@@ -77,6 +120,16 @@ public:
 		if (bucketIt == m_listConds.end() || i >= bucketIt->second.size())
 		{
 			return NULL;
+		}
+		return bucketIt->second[i];
+	}
+	///<summary>How many of bucket[i] are handed over: the entry's `count`, 1 when it authors none.</summary>
+	int listCount(int iBucketKey, size_t i) const
+	{
+		std::map<int, std::vector<int> >::const_iterator bucketIt = m_listCounts.find(iBucketKey);
+		if (bucketIt == m_listCounts.end() || i >= bucketIt->second.size())
+		{
+			return 1;
 		}
 		return bucketIt->second[i];
 	}
@@ -95,56 +148,20 @@ public:
 		return bucketIt->second[i];
 	}
 
-	// --- the CONDITIONED PULSE tail (the numeric-payload twin of list/listCond/listScope) ---
-	// A pulse channel authored as a LIST of §3.9 entries ({value: N, enabled: <cond>}) cannot fold into the
-	// m_pulses/m_scopedPulses maps: those hold ONE summed number per (channel, scope) and have nowhere to put a
-	// condition, so summing a conditioned entry into them would apply it unconditionally. That is the
-	// silently-plausible-wrong case -- every holder would receive every conditioned entry's value.
-	// ⚑ So the split mirrors the modifier plane exactly ([patterns.md] THE GETTER SETUP): the maps stay the
-	// UNCONDITIONED compiled sum, and the conditioned entries stay a LIST a ctx-taking caller evaluates through
-	// the ONE evaluator. A caller that reads only the maps is correct-but-partial, never wrong.
-	// ⚠ Index-parallel by construction, exactly like the list triple: every push writes all three.
-	const std::vector<int>* pulseEntries(int iChannelKey) const
-	{
-		std::map<int, std::vector<int> >::const_iterator channelIt = m_pulseEntries.find(iChannelKey);
-		return (channelIt != m_pulseEntries.end()) ? &channelIt->second : NULL;
-	}
-	// The per-entry condition for pulseEntries(channel)[i]. NULL = unconditional.
-	const CvCondition* pulseEntryCond(int iChannelKey, size_t i) const
-	{
-		std::map<int, std::vector<CvCondition*> >::const_iterator channelIt = m_pulseEntryConds.find(iChannelKey);
-		if (channelIt == m_pulseEntryConds.end() || i >= channelIt->second.size())
-		{
-			return NULL;
-		}
-		return channelIt->second[i];
-	}
-	// The per-entry SCOPE key for pulseEntries(channel)[i] (-1 = unscoped -- the considered action's own target).
-	int pulseEntryScope(int iChannelKey, size_t i) const
-	{
-		std::map<int, std::vector<int> >::const_iterator channelIt = m_pulseEntryScopes.find(iChannelKey);
-		if (channelIt == m_pulseEntryScopes.end() || i >= channelIt->second.size())
-		{
-			return -1;
-		}
-		return channelIt->second[i];
-	}
-
 	// --- PARSE-SURFACE readers (LOAD-ONLY): the mapFrom materializations speak the authored vocabulary once
 	// per load ("the parse surface alone touches strings"). A runtime read takes the int-keyed surface above
 	// with a minted handle -- never these. ---
 	const std::vector<int>* list(const std::string& szBucket) const { return list(findKey(szBucket)); }
 	int firstListId(const std::string& szBucket) const { return firstListId(findKey(szBucket)); }
-	int pulse(const std::string& szChannel) const { return pulse(findKey(szChannel)); }
-	int scopedPulse(const std::string& szChannel, const std::string& szScope) const
+	int amount(const std::string& szChannel) const { return amount(findKey(szChannel)); }
+	int amount(const std::string& szChannel, CvCascScope eScope, CvModAudience eAudience) const
 	{
-		return scopedPulse(findKey(szChannel), findKey(szScope));
+		return amount(findKey(szChannel), eScope, eAudience);
 	}
 
 	bool isEmpty() const
 	{
-		return m_lists.empty() && m_pulses.empty() && m_scopedPulses.empty() && m_pulseEntries.empty()
-			&& m_flags.empty();
+		return m_lists.empty() && m_amounts.empty() && m_flags.empty() && m_statuses.empty() && m_picks.empty();
 	}
 
 private:
@@ -155,13 +172,14 @@ private:
 	std::map<int, std::vector<CvCondition*> > m_listConds;
 	// The per-entry scope key, index-parallel to m_lists (-1 = unscoped). See listScope().
 	std::map<int, std::vector<int> > m_listScopes;
-	std::map<int, int> m_pulses;                        // channel key -> value ×100 (population/revolution/…)
-	std::map<int, std::map<int, int> > m_scopedPulses;  // channel key -> {scope key -> value ×100}
-	// The CONDITIONED pulse tail (see the readers above). The three are index-parallel by construction.
-	std::map<int, std::vector<int> > m_pulseEntries;                // channel key -> values ×100
-	std::map<int, std::vector<CvCondition*> > m_pulseEntryConds;    // owned; freed in clearParsed
-	std::map<int, std::vector<int> > m_pulseEntryScopes;            // -1 = unscoped
+	// The per-entry count, index-parallel to m_lists (1 = the entry authors none). See listCount().
+	std::map<int, std::vector<int> > m_listCounts;
+	CvModifiers m_amounts;                // the amount channels, each a §6 address (gold.empire.flat, population.city.flat)
+	std::vector<int> m_amountChannels;    // the grant channel key of m_amounts.entries()[i], index-parallel
 	std::set<int> m_flags;                                 // bool flags ("goldenAge")
+	std::vector<CvGrantStatus> m_statuses;                 // `status`
+	std::vector<CvGrantPick> m_picks;                      // owned parts; the tag-combination entries
+	std::map<int, std::map<size_t, std::vector<CvModEntry*> > > m_listCountEntries;   // owned; bucket -> index -> count entries
 
 	CvGrants(const CvGrants&);              // noncopyable -- owns its entries
 	CvGrants& operator=(const CvGrants&);

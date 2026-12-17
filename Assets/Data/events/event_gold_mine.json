@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_GOLD_MINE",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_MINING", "VICINITY", "HAS_HILLS", "!HAS_FEATURE" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_GOLD_MINE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GOLD_MINE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GOLD_MINE_1", "places": "BONUS_GOLD_ORE" }
+    ]
+   }
+  }
+ ]
+}

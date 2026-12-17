@@ -48,25 +48,13 @@
  "outcomes": {
   "kill": [
    {
-    "requires": {
-     "outcome": "OUTCOME_TALES_SEA"
-    },
+    "requires": { "outcome": "OUTCOME_TALES_SEA" },
     "chance": 5,
-    "spawns": {
-     "unit": "UNIT_TALESOF_WHALESHARK",
-     "toCity": true
-    },
-    "food": {
-     "base": 10000,
-     "random": 7000
-    },
-    "production": {
-     "base": 1000,
-     "random": 700
-    },
-    "commerce": {
-     "base": 30,
-     "random": 10
+    "spawns": { "unit": "UNIT_TALESOF_WHALESHARK", "toCity": true },
+    "grant": {
+     "food": { "city": { "flat": { "min": 10000, "max": 16999 } } },
+     "production": { "city": { "flat": { "min": 1000, "max": 1699 } } },
+     "commerce": { "city": { "flat": { "min": 30, "max": 39 } } }
     }
    },
    {
@@ -79,21 +67,12 @@
     }
    },
    {
-    "requires": {
-     "outcome": "OUTCOME_HUNTING_KILL"
-    },
+    "requires": { "outcome": "OUTCOME_HUNTING_KILL" },
     "chance": 80,
-    "food": {
-     "base": 10000,
-     "random": 7000
-    },
-    "production": {
-     "base": 100,
-     "random": 70
-    },
-    "commerce": {
-     "base": 30,
-     "random": 10
+    "grant": {
+     "food": { "city": { "flat": { "min": 10000, "max": 16999 } } },
+     "production": { "city": { "flat": { "min": 100, "max": 169 } } },
+     "commerce": { "city": { "flat": { "min": 30, "max": 39 } } }
     }
    }
   ]

@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_CIVIL_WAR",
+ "categories": [ "randomEvent" ],
+ "disabled": true,
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "NET_HAPPINESS", "scope": "city", "max": -3 },
+     "!IS_CAPITAL"
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENTTRIGGER_CIVIL_WAR_PLAYER",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CIVIL_WAR",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CIVIL_WAR", "newCivilization": { "cities": "self", "civilization": "either", "stance": "war" } },
+     { "text": "TXT_KEY_EVENT_CIVIL_WAR1", "grant": { "gold": { "empire": { "flat": -250 } } } }
+    ]
+   }
+  }
+ ]
+}

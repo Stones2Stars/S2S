@@ -1,0 +1,36 @@
+{
+ "type": "EVENT_MERCENARIES_CLASSICAL",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/ClassicalMercenariesEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "CIVIC_MERCENARIES",
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_CONSTITUTION" ] },
+     { "CAN_TRAIN": "UNIT_AXEMAN" },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "!IS_WATER",
+     "!IS_IMPASSABLE"
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_MERCENARIES_CLASSICAL_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_MERCENARIES_CLASSICAL",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_1",
+      "spawns": { "world": { "empires": { "unit": "UNIT_AXEMAN", "count": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_CITY_LEMMING", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+     },
+     { "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_2", "grant": { "gold": { "empire": { "flat": -100 } } }, "happiness": { "city": { "duration": 2, "flat": 1 } } },
+     {
+      "text": "TXT_KEY_EVENT_MERCENARIES_CLASSICAL_3",
+      "grant": { "units": [ { "unit": "UNIT_AXEMAN", "count": 5 } ], "gold": { "empire": { "flat": -250 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

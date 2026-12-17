@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_BONUS_TAX_PREHISTORIC",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ARITHMETIC",
+     "VICINITY",
+     { "noneOf": [ "TECH_CITY_PLANNING" ] },
+     { "type": "BUILDING_TAXPERSON", "scope": "empire", "min": 1 }
+    ]
+   },
+   "weight": { "value": 5, "per": { "type": "BUILDING_TAXPERSON", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BONUS_TAX_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BONUS_TAX",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BONUS_TAX_1", "grant": { "gold": { "empire": { "flat": 20 } } } }
+    ]
+   }
+  }
+ ]
+}

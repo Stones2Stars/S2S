@@ -1,0 +1,75 @@
+{
+ "type": "EVENT_BEST_HUNTERS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_TRACKING",
+     { "type": "UNITCOMBAT_BASIC_HUNTERS", "scope": "empire", "min": 4 },
+     { "noneOf": [ "TECH_SEDENTARY_LIFESTYLE", { "type": "EVENT_BEST_HUNTERS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 20, "per": { "type": "UNITCOMBAT_BASIC_HUNTERS", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BEST_HUNTERS",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BEST_HUNTERS_1",
+      "announcement": "TXT_KEY_NEWS_EVENT_BEST_HUNTERS_1",
+      "enabled": "GAMEOPTION_COMBAT_WITHOUT_WARNING",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": {
+          "promote": {
+           "promotions": [ { "promotion": "PROMOTION_HUNTING_STRIKE1", "enabled": { "any": [ "UNIT_CHASER", "UNIT_TRACKER", "UNIT_HUNTER", "UNIT_MASTER_CHASER", "UNIT_MASTER_TRACKER", "UNIT_MASTER_HUNTER" ] } } ],
+           "units": "present"
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_BEST_HUNTERS_2",
+      "announcement": "TXT_KEY_NEWS_EVENT_BEST_HUNTERS_2",
+      "enabled": { "all": [ "GAMEOPTION_COMBAT_HIDE_SEEK", "GAMEOPTION_COMBAT_SIZE_MATTERS" ] },
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": {
+          "promote": {
+           "promotions": [ { "promotion": "PROMOTION_HUNTING_SIGHT1", "enabled": { "any": [ "UNIT_CHASER", "UNIT_TRACKER", "UNIT_HUNTER", "UNIT_MASTER_CHASER", "UNIT_MASTER_TRACKER", "UNIT_MASTER_HUNTER" ] } } ],
+           "units": "present"
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "text": "TXT_KEY_EVENT_BEST_HUNTERS_3",
+      "announcement": "TXT_KEY_NEWS_EVENT_BEST_HUNTERS_3",
+      "enabled": "TECH_SHARPENING",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": {
+          "promote": {
+           "promotions": [ { "promotion": "PROMOTION_GREAT_HUNTER", "enabled": { "any": [ "UNIT_CHASER", "UNIT_TRACKER", "UNIT_HUNTER", "UNIT_MASTER_CHASER", "UNIT_MASTER_TRACKER", "UNIT_MASTER_HUNTER" ] } } ],
+           "units": "present"
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

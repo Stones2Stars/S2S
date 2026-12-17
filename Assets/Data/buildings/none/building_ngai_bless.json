@@ -86,12 +86,14 @@
  "sound": {
   "construct": "AS2D_BUILD_CONFUCIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_MONASTERY_II"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_NGAI_BLESS",
   "civilopedia": "TXT_KEY_BUILDING_NGAI_BLESS_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_MONASTERY_II",
   "religion": "RELIGION_NGAIISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

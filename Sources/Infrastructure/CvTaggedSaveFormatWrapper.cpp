@@ -730,12 +730,12 @@ CvTaggedSaveFormatWrapper::WriteClassMappingTable(RemappedClassType classType)
 			m_stream->WriteString(info.getType());
 		}
 		break;
-	case REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS:
-		entry.numClasses = GC.getNumSpecialBuildingInfos();
+	case REMAPPED_CLASS_TYPE_BUILDING_GROUPS:
+		entry.numClasses = GC.getNumBuildingGroupInfos();
 		m_stream->Write(sizeof(class_mapping_table_entry), (uint8_t*)&entry);
 		for(int i = 0; i < entry.numClasses; i++)
 		{
-			const CvSpecialBuildingInfo& info = GC.getSpecialBuildingInfo((SpecialBuildingTypes)i);
+			const CvBuildingGroupInfo& info = GC.getBuildingGroupInfo((BuildingGroupTypes)i);
 
 			DEBUG_TRACE3("\t%d : %s\n", i, info.getType())
 			m_stream->WriteString(info.getType());
@@ -895,16 +895,9 @@ CvTaggedSaveFormatWrapper::WriteClassMappingTable(RemappedClassType classType)
 			m_stream->WriteString(info.getType());
 		}
 		break;
-	case REMAPPED_CLASS_TYPE_EVENT_TRIGGERS:
-		entry.numClasses = GC.getNumEventTriggerInfos();
+	case REMAPPED_CLASS_TYPE_EVENT_TRIGGERS:   // a retired class type keeps its slot and writes an empty table (save.md §7)
+		entry.numClasses = 0;
 		m_stream->Write(sizeof(class_mapping_table_entry), (uint8_t*)&entry);
-		for(int i = 0; i < entry.numClasses; i++)
-		{
-			const CvEventTriggerInfo& info = GC.getEventTriggerInfo((EventTriggerTypes)i);
-
-			DEBUG_TRACE3("\t%d : %s\n", i, info.getType())
-			m_stream->WriteString(info.getType());
-		}
 		break;
 	case REMAPPED_CLASS_TYPE_GAMESPEEDS:
 		entry.numClasses = GC.getNumGameSpeedInfos();
@@ -1062,7 +1055,7 @@ CvTaggedSaveFormatWrapper::WriteClassMappingTables()
 	WriteClassMappingTable(REMAPPED_CLASS_TYPE_VOTES);
 	WriteClassMappingTable(REMAPPED_CLASS_TYPE_VOTE_SOURCES);
 	WriteClassMappingTable(REMAPPED_CLASS_TYPE_SPECIAL_UNITS);
-	WriteClassMappingTable(REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS);
+	WriteClassMappingTable(REMAPPED_CLASS_TYPE_BUILDING_GROUPS);
 	WriteClassMappingTable(REMAPPED_CLASS_TYPE_UPKEEPS);
 	WriteClassMappingTable(REMAPPED_CLASS_TYPE_HURRIES);
 	WriteClassMappingTable(REMAPPED_CLASS_TYPE_FEATURES);
@@ -1166,8 +1159,8 @@ CvTaggedSaveFormatWrapper::getNumClassEnumValues(RemappedClassType classType) co
 		case REMAPPED_CLASS_TYPE_SPECIAL_UNITS:
 			result = GC.getNumSpecialUnitInfos();
 			break;
-		case REMAPPED_CLASS_TYPE_SPECIAL_BUILDINGS:
-			result = GC.getNumSpecialBuildingInfos();
+		case REMAPPED_CLASS_TYPE_BUILDING_GROUPS:
+			result = GC.getNumBuildingGroupInfos();
 			break;
 		case REMAPPED_CLASS_TYPE_UPKEEPS:
 			result = GC.getNumUpkeepInfos();
@@ -1200,7 +1193,7 @@ CvTaggedSaveFormatWrapper::getNumClassEnumValues(RemappedClassType classType) co
 			result = GC.getNumEventInfos();
 			break;
 		case REMAPPED_CLASS_TYPE_EVENT_TRIGGERS:
-			result = GC.getNumEventTriggerInfos();
+			result = 0;
 			break;
 		case REMAPPED_CLASS_TYPE_GAMESPEEDS:
 			result = GC.getNumGameSpeedInfos();

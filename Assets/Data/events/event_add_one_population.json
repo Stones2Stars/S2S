@@ -1,0 +1,24 @@
+{
+ "type": "EVENT_ADD_ONE_POPULATION",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "noneOf": [ "TECH_MEDIEVAL_LIFESTYLE" ] },
+   "weight": 4,
+   "text": "TXT_KEY_EVENTTRIGGER_ADD_ONE_POPULATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ADD_ONE_POPULATION_WORLD",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_ADD_ONE_POPULATION",
+      "grant": { "gold": { "empire": { "flat": -40 } }, "population": { "city": { "flat": 1 } } },
+      "happiness": { "city": { "flat": -1 } },
+      "occupationTime": { "city": { "duration": 3 } },
+      "fires": { "value": "EVENT_ADD_ONE_POPULATION_3", "chance": 50 }
+     },
+     { "text": "TXT_KEY_EVENT_ADD_ONE_POPULATION1" }
+    ]
+   }
+  }
+ ]
+}

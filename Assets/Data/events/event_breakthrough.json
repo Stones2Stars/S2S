@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_BREAKTHROUGH",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/SetbackEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": "VICINITY",
+   "weight": 9,
+   "text": "TXT_KEY_EVENT_TRIGGER_BREAKTHROUGH_1",
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_BREAKTHROUGH_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_BREAKTHROUGH_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BREAKTHROUGH_1", "grant": { "research": { "empire": { "percent": 50 } } } }
+    ]
+   }
+  }
+ ]
+}

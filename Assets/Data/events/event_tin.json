@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_TIN",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/TinEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_BRONZE_WORKING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "improvement": [ "IMPROVEMENT_MINE", "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_MODERN_MINE" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_TIN_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_TIN",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_TIN_1", "places": "BONUS_TIN_ORE" }
+    ]
+   }
+  }
+ ]
+}

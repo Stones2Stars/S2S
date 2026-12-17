@@ -32,6 +32,7 @@ public:
 	virtual const CvClassificationBlock* getTags() const { return &m_tags; }
 	virtual const CvGate* getGate() const { return &m_gate; }
 	virtual const CvEdges* getEdges() const { return &m_edges; }
+	virtual const CvAllowed* getAllowed() const { return &m_allowed; }   // §4.4 the unitcombat cap on its member units
 	const CvHideAndSeekSection& getHideAndSeek() const { return m_hideAndSeek; }
 	const CvSizeMattersSection& getSizeMatters() const { return m_sizeMatters; }
 
@@ -142,6 +143,7 @@ protected:
 	virtual CvClassificationBlock* mutTags() { return &m_tags; }
 	virtual CvGate* mutGate() { return &m_gate; }
 	virtual CvEdges* mutEdges() { return &m_edges; }
+	virtual CvAllowed* mutAllowed() { return &m_allowed; }
 
 private:
 	// --- the composed section units ---
@@ -150,6 +152,7 @@ private:
 	CvClassificationBlock m_tags;
 	CvGate m_gate;
 	CvEdges m_edges;
+	CvAllowed m_allowed;
 	CvHideAndSeekSection m_hideAndSeek;
 	CvSizeMattersSection m_sizeMatters;
 	CvOutcomesSection m_outcomes;

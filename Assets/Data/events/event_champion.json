@@ -1,0 +1,26 @@
+{
+ "type": "EVENT_CHAMPION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/ChampionEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "TECH_NATIONALISM" ] },
+     "!IS_AT_WAR",
+     "IS_MILITARY",
+     { "type": "UNIT_LEVEL", "min": 5 },
+     { "noneOf": [ "PROMOTION_LEADERSHIP" ] }
+    ]
+   },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_TRIGGER_CHAMPION_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CHAMPION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CHAMPION_1", "promote": { "promotions": [ "PROMOTION_LEADERSHIP" ] } }
+    ]
+   }
+  }
+ ]
+}

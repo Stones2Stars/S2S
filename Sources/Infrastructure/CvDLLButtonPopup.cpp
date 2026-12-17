@@ -6,6 +6,7 @@
 #include "CvGameCoreDLL.h"
 #include "Engine/CvArea.h"
 #include "UI/CvArtFileMgr.h"
+#include "Triggers/CvTriggerEngine.h"   // the choice popup's reads of a fired event's record
 #include "CvBuildingInfo.h"
 #include "Engine/CvCity.h"
 #include "CvDLLButtonPopup.h"
@@ -38,8 +39,6 @@
 #include "CvBonusInfo.h"              // getBonusInfo(...) reads (ditto)
 #include "CvImprovementInfo.h"        // getImprovementInfo(...) reads (ditto)
 #include "CvPromotionInfo.h"          // getPromotionInfo(...) reads (ditto)
-#include "Infos/CvEventTriggerInfo.h" // getEventTriggerInfo(...) reads (ditto)
-#include "Infos/CvEventInfo.h"        // getEventInfo(...) reads (ditto)
 #include "Infos/CvColorInfo.h"        // getColorInfo(...) reads (ditto)
 #include "Infos/CvVictoryInfo.h"      // getVictoryInfo(...) reads (ditto)
 #include "CvPromotionLineInfo.h"      // getPromotionLineInfo(...) reads (ditto)
@@ -688,27 +687,23 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 
 			break;
 		}
+		// A fired event's choice popup: the button is the choice's INDEX, sent back with the record it answers.
 		case BUTTONPOPUP_EVENT:
 		{
-			if (pPopupReturn->getButtonClicked() == GC.getNumEventInfos())
+			const CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
+			const EventTriggeredData* pRecord = kActivePlayer.getEventTriggered(info.getData1());
+			if (pRecord != NULL && pPopupReturn->getButtonClicked() == triggerEventChoiceCount(*pRecord))
 			{
-				CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
-				EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(info.getData1());
-				if (pTriggeredData)
+				CvCity* pCity = triggerEventCity(*pRecord);
+				if (pCity != NULL && pCity->getOwner() == kActivePlayer.getID())
 				{
-					CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
-					if (pCity)
-					{
-						gDLL->getInterfaceIFace()->selectCity(pCity, true);
-					}
+					gDLL->getInterfaceIFace()->selectCity(pCity, true);
 				}
-
-				CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_EVENT, info.getData1());
-				gDLL->getInterfaceIFace()->addPopup(pInfo, GC.getGame().getActivePlayer(), false, true);
+				gDLL->getInterfaceIFace()->addPopup(new CvPopupInfo(BUTTONPOPUP_EVENT, info.getData1()), GC.getGame().getActivePlayer(), false, true);
 			}
-			else if (-1 != pPopupReturn->getButtonClicked())
+			else if (pPopupReturn->getButtonClicked() >= 0)
 			{
-				CvMessageControl::getInstance().sendEventTriggered(GC.getGame().getActivePlayer(), (EventTypes)pPopupReturn->getButtonClicked(), info.getData1());
+				CvMessageControl::getInstance().sendEventChoice(GC.getGame().getActivePlayer(), info.getData1(), pPopupReturn->getButtonClicked());
 			}
 			break;
 		}
@@ -2346,71 +2341,63 @@ bool CvDLLButtonPopup::launchVassalGrantTributePopup(CvPopup* pPopup, CvPopupInf
 	return true;
 }
 
+// A fired event's choices (docs/specs/triggers.md): the event's picture and text, one button per choice, its index the
+// button id, then a button that opens the event's city; the event's plot is circled. A choice the context does not
+// offer shows greyed. There is no way to close the popup while a choice is offered.
 bool CvDLLButtonPopup::launchEventPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
-	PROFILE_EXTRA_FUNC();
-	CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
-	EventTriggeredData* pTriggeredData = kActivePlayer.getEventTriggered(info.getData1());
-	if (NULL == pTriggeredData)
+	const CvPlayer& kActivePlayer = GET_PLAYER(GC.getGame().getActivePlayer());
+	const EventTriggeredData* pRecord = kActivePlayer.getEventTriggered(info.getData1());
+	if (pRecord == NULL)
 	{
 		return false;
 	}
 
-	if (pTriggeredData->m_eTrigger == NO_EVENTTRIGGER)
+	const char* szImage = triggerEventImage(*pRecord);
+	if (szImage[0] != '\0')
 	{
-		return false;
+		gDLL->getInterfaceIFace()->popupAddDDS(pPopup, szImage);
 	}
+	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, triggerEventText(*pRecord));
 
-	const CvEventTriggerInfo& kTrigger = GC.getEventTriggerInfo(pTriggeredData->m_eTrigger);
-
-	if (kTrigger.getEventArt())
+	bool bOffered = false;
+	const int iChoices = triggerEventChoiceCount(*pRecord);
+	for (int iChoice = 0; iChoice < iChoices; ++iChoice)
 	{
-		gDLL->getInterfaceIFace()->popupAddDDS(pPopup, kTrigger.getEventArt());
-	}
-
-	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, pTriggeredData->m_szText);
-
-	bool bEventAvailable = false;
-	for (int i = 0; i < kTrigger.getNumEvents(); i++)
-	{
-		if (GET_PLAYER(GC.getGame().getActivePlayer()).canDoEvent((EventTypes)kTrigger.getEvent(i), *pTriggeredData))
+		CvWString szChoice = triggerEventChoiceText(*pRecord, iChoice);
+		if (szChoice.empty())
 		{
-			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, GC.getEventInfo((EventTypes)kTrigger.getEvent(i)).getDescription(), GC.getEventInfo((EventTypes)kTrigger.getEvent(i)).getButton(), kTrigger.getEvent(i), WIDGET_CHOOSE_EVENT, kTrigger.getEvent(i), info.getData1());
-			bEventAvailable = true;
+			szChoice = CvWString::format(L"%d", iChoice + 1);
+		}
+		if (triggerEventChoiceOffered(*pRecord, iChoice))
+		{
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, szChoice, ARTFILEMGR.getInterfaceArtInfo("INTERFACE_EVENT_BULLET")->getPath(), iChoice, WIDGET_CHOOSE_EVENT, iChoice, info.getData1());
+			bOffered = true;
 		}
 		else
 		{
-			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, GC.getEventInfo((EventTypes)kTrigger.getEvent(i)).getDescription(), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_EVENT_UNAVAILABLE_BULLET")->getPath(), -1, WIDGET_CHOOSE_EVENT, kTrigger.getEvent(i), info.getData1(), false);
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, szChoice, ARTFILEMGR.getInterfaceArtInfo("INTERFACE_EVENT_UNAVAILABLE_BULLET")->getPath(), -1, WIDGET_CHOOSE_EVENT, iChoice, info.getData1(), false);
 		}
 	}
-
-	if (!bEventAvailable)
+	if (!bOffered)
 	{
 		return false;
 	}
 
-	if (kTrigger.isPickCity())
+	// One past the last choice: open the city the event happened in, then show the popup again.
+	if (triggerEventCity(*pRecord) != NULL && triggerEventCity(*pRecord)->getOwner() == kActivePlayer.getID())
 	{
-		const CvCity* pCity = kActivePlayer.getCity(pTriggeredData->m_iCityId);
-		FAssert(pCity);
-		if (pCity)
-		{
-			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_EXAMINE_CITY").c_str(), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), GC.getNumEventInfos(), WIDGET_GENERAL, -1, -1);
-		}
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_EXAMINE_CITY").c_str(), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), iChoices, WIDGET_GENERAL, -1, -1);
 	}
 
-	if (kTrigger.isShowPlot())
+	const CvPlot* pPlot = GC.getMap().plot(pRecord->m_iPlotX, pRecord->m_iPlotY);
+	if (pPlot != NULL && pPlot->isInViewport())
 	{
-		const CvPlot* pPlot = GC.getMap().plot(pTriggeredData->m_iPlotX, pTriggeredData->m_iPlotY);
-		if (pPlot && pPlot->isInViewport())
-		{
-			gDLL->getEngineIFace()->addColoredPlot(pPlot->getViewportX(), pPlot->getViewportY(), GC.getColorInfo(GC.getCOLOR_WARNING_TEXT()).getColor(), PLOT_STYLE_CIRCLE, PLOT_LANDSCAPE_LAYER_RECOMMENDED_PLOTS);
-			gDLL->getInterfaceIFace()->lookAt(pPlot->getPoint(), CAMERALOOKAT_NORMAL);
-		}
+		gDLL->getEngineIFace()->addColoredPlot(pPlot->getViewportX(), pPlot->getViewportY(), GC.getColorInfo(GC.getCOLOR_WARNING_TEXT()).getColor(), PLOT_STYLE_CIRCLE, PLOT_LANDSCAPE_LAYER_RECOMMENDED_PLOTS);
+		gDLL->getInterfaceIFace()->lookAt(pPlot->getPoint(), CAMERALOOKAT_NORMAL);
 	}
 
-	gDLL->getInterfaceIFace()->popupLaunch(pPopup, !bEventAvailable, POPUPSTATE_IMMEDIATE);
-
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
 	return true;
 }
 

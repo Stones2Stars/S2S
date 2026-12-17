@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_GREAT_MEDIATOR",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/GreatMediator.dds" } },
+ "triggers": [
+  {
+   "trigger": { "IS_AT_WAR": "self" },
+   "weight": 8,
+   "text": "TXT_KEY_EVENT_TRIGGER_GREAT_MEDIATOR_1",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GREAT_MEDIATOR_1" },
+     {
+      "text": "TXT_KEY_EVENT_GREAT_MEDIATOR_2",
+      "announcement": "TXT_KEY_EVENT_MEDIATOR_WORLD_2",
+      "enabled": { "counterpart": "!IS_HUMAN" },
+      "forcePeace": true,
+      "attitude": { "value": 1, "duration": 50, "reason": "TXT_KEY_EVENT_ATTITUDE_GOOD" }
+     },
+     {
+      "text": "TXT_KEY_EVENT_GREAT_MEDIATOR_2",
+      "announcement": "TXT_KEY_EVENT_MEDIATOR_WORLD_2",
+      "enabled": { "counterpart": "IS_HUMAN" },
+      "fires": "EVENT_GREAT_MEDIATOR_OTHER_2"
+     }
+    ]
+   }
+  }
+ ]
+}

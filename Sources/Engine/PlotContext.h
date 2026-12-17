@@ -187,8 +187,13 @@ public:
 	// info names, because the plot-TYPE axis those predicates used to read announces for only part of the map
 	// (json.md par.3.5 -- we never fold onto a boolean).
 	int terrainId() const;
+	///<summary>The plot's raw FEATURE id, forwarded like its terrain; -1 for none. A fold set may name features
+	/// beside terrains (FOLDTARGET_IS_IMPASSABLE names FEATURE_ICE).</summary>
+	int featureId() const;
 	bool hasImprovement(int eImprovement) const; // {HAS_IMPROVEMENT: I}
 	bool hasRoute(int eRoute) const;             // the plot carries this route (the route-prereq vicinity scan)
+	bool hasRouteAny() const;                    // HAS_ROUTE -- the plot carries any route
+	bool bordersPlayer(int ePlayer) const;       // {BORDERS: self} -- CvPlot::isAdjacentPlayer: a neighbour is ePlayer's
 	bool hasBonus(int eBonus, int eTeam) const;  // {HAS_BONUS: B} (a plot bonus is revealed per team, so it cannot be one stored verdict)
 	// The city-PRESENCE read stays FORWARDED -- CvPlot answers it O(1), so the STORES-vs-FORWARDS split keeps it
 	// here rather than as a stored bit. Its mutation announces SEVT_PLOT_CITY_ADDED / _REMOVED, so a reader that

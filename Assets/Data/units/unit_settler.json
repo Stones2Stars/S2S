@@ -49,135 +49,44 @@
  },
  "grants": {
   "buildings": [
-   {
-    "building": "BUILDING_STABLE",
-    "enabled": "TECH_STEAM_POWER"
-   },
-   {
-    "building": "BUILDING_BARRACKS",
-    "enabled": "TECH_COLONIALISM"
-   },
-   {
-    "building": "BUILDING_COURTHOUSE",
-    "enabled": "TECH_STEAM_POWER"
-   },
-   {
-    "building": "BUILDING_FISHERMANS_HUT",
-    "enabled": {
-     "all": [
-      "HAS_COAST",
-      "TECH_COLONIALISM"
-     ]
-    }
-   },
-   {
-    "building": "BUILDING_FORGE",
-    "enabled": "TECH_COLONIALISM"
-   },
-   {
-    "building": "BUILDING_GARRISON",
-    "enabled": "TECH_STEAM_POWER"
-   },
-   {
-    "building": "BUILDING_GRANARY",
-    "enabled": "TECH_COLONIALISM"
-   },
-   {
-    "building": "BUILDING_GROCER",
-    "enabled": "TECH_STEAM_POWER"
-   },
-   {
-    "building": "BUILDING_HARBOR",
-    "enabled": {
-     "all": [
-      "HAS_COAST",
-      "TECH_COLONIALISM"
-     ]
-    }
-   },
-   {
-    "building": "BUILDING_LIBRARY",
-    "enabled": "TECH_STEAM_POWER"
-   },
-   {
-    "building": "BUILDING_LIGHTHOUSE",
-    "enabled": {
-     "all": [
-      "HAS_COAST",
-      "TECH_COLONIALISM"
-     ]
-    }
-   },
-   {
-    "building": "BUILDING_MARKET",
-    "enabled": "TECH_COLONIALISM"
-   },
-   {
-    "building": "BUILDING_PORT",
-    "enabled": {
-     "all": [
-      "HAS_COAST",
-      "TECH_STEAM_POWER"
-     ]
-    }
-   },
-   {
-    "building": "BUILDING_PALACE",
-    "enabled": {
-     "type": "BUILDING_PALACE",
-     "scope": "empire",
-     "max": 0
-    }
-   }
+   { "building": "BUILDING_STABLE", "enabled": "TECH_STEAM_POWER" },
+   { "building": "BUILDING_BARRACKS", "enabled": "TECH_COLONIALISM" },
+   { "building": "BUILDING_COURTHOUSE", "enabled": "TECH_STEAM_POWER" },
+   { "building": "BUILDING_FISHERMANS_HUT", "enabled": { "all": [ "HAS_COAST", "TECH_COLONIALISM" ] } },
+   { "building": "BUILDING_FORGE", "enabled": "TECH_COLONIALISM" },
+   { "building": "BUILDING_GARRISON", "enabled": "TECH_STEAM_POWER" },
+   { "building": "BUILDING_GRANARY", "enabled": "TECH_COLONIALISM" },
+   { "building": "BUILDING_GROCER", "enabled": "TECH_STEAM_POWER" },
+   { "building": "BUILDING_HARBOR", "enabled": { "all": [ "HAS_COAST", "TECH_COLONIALISM" ] } },
+   { "building": "BUILDING_LIBRARY", "enabled": "TECH_STEAM_POWER" },
+   { "building": "BUILDING_LIGHTHOUSE", "enabled": { "all": [ "HAS_COAST", "TECH_COLONIALISM" ] } },
+   { "building": "BUILDING_MARKET", "enabled": "TECH_COLONIALISM" },
+   { "building": "BUILDING_PORT", "enabled": { "all": [ "HAS_COAST", "TECH_STEAM_POWER" ] } },
+   { "building": "BUILDING_PALACE", "enabled": { "type": "BUILDING_PALACE", "scope": "empire", "max": 0 } }
   ],
-  "culture": [
-   {
-    "value": 5,
-    "enabled": "TRAIT_CREATIVE"
-   },
-   {
-    "value": 5,
-    "enabled": "TRAIT_CREATIVE1"
-   },
-   {
-    "value": 10,
-    "enabled": "TRAIT_COMPLEX_CREATIVE2"
-   },
-   {
-    "value": 20,
-    "enabled": "TRAIT_COMPLEX_CREATIVE3"
-   },
-   {
-    "value": 5,
-    "enabled": "TRAIT_COMPLEX_PROGRESSIST2"
-   },
-   {
-    "value": 10,
-    "enabled": "TRAIT_COMPLEX_PROGRESSIST3"
-   },
-   {
-    "value": 5,
-    "enabled": "TRAIT_COMPLEX_PROLIFIC1"
-   },
-   {
-    "value": 5,
-    "enabled": "TRAIT_COMPLEX_PROLIFIC2"
+  "culture": {
+   "city": {
+    "flat": [
+     { "value": 5, "enabled": "TRAIT_CREATIVE" },
+     { "value": 5, "enabled": "TRAIT_CREATIVE1" },
+     { "value": 10, "enabled": "TRAIT_COMPLEX_CREATIVE2" },
+     { "value": 20, "enabled": "TRAIT_COMPLEX_CREATIVE3" },
+     { "value": 5, "enabled": "TRAIT_COMPLEX_PROGRESSIST2" },
+     { "value": 10, "enabled": "TRAIT_COMPLEX_PROGRESSIST3" },
+     { "value": 5, "enabled": "TRAIT_COMPLEX_PROLIFIC1" },
+     { "value": 5, "enabled": "TRAIT_COMPLEX_PROLIFIC2" }
+    ]
    }
-  ],
-  "population": [
-   {
-    "value": 1,
-    "enabled": "TRAIT_COMPLEX_PROLIFIC1"
-   },
-   {
-    "value": 1,
-    "enabled": "TRAIT_COMPLEX_PROLIFIC2"
-   },
-   {
-    "value": 1,
-    "enabled": "TRAIT_COMPLEX_PROLIFIC3"
+  },
+  "population": {
+   "city": {
+    "flat": [
+     { "value": 1, "enabled": "TRAIT_COMPLEX_PROLIFIC1" },
+     { "value": 1, "enabled": "TRAIT_COMPLEX_PROLIFIC2" },
+     { "value": 1, "enabled": "TRAIT_COMPLEX_PROLIFIC3" }
+    ]
    }
-  ]
+  }
  },
  "cost": {
   "upkeep": 4

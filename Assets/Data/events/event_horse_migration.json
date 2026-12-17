@@ -1,0 +1,39 @@
+{
+ "type": "EVENT_HORSE_MIGRATION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/horsemigration.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "terrain": [
+       "TERRAIN_LUSH",
+       "TERRAIN_GRASSLAND",
+       "TERRAIN_PLAINS"
+      ]
+     },
+     "!HAS_FEATURE",
+     "!HAS_ROUTE",
+     {
+      "noneOf": [
+       "TECH_INDUSTRIAL_LIFESTYLE"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_GAME_MIGRATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GAME_MIGRATION",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_GAME_MIGRATION_1",
+      "places": "BONUS_HORSE"
+     }
+    ]
+   }
+  }
+ ]
+}

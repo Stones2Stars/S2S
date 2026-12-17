@@ -18,6 +18,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 7
     }
    ]
   },
@@ -29,11 +34,6 @@
      "connection": "trade"
     },
     "HAS_POWER",
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 7
-    },
     {
      "type": "BONUS_ALUMINUM_WARES",
      "scope": "city",
@@ -470,10 +470,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_ATOM"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PUSHBUTTON_AUTOMAT",
   "civilopedia": "TXT_KEY_BUILDING_PUSHBUTTON_AUTOMAT_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_ATOM",
   "advisor": "ADVISOR_ECONOMY",
   "visibilityPriority": "1.0",
   "mapCategories": [

@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_ANGEL_OF_MERCY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/AngelOfMercy.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "HAS_STATE_RELIGION",
+     { "type": "BUILDING_HOSPITAL", "scope": "empire", "min": 1 },
+     { "noneOf": [ { "type": "EVENT_ANGEL_OF_MERCY", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 10, "per": { "type": "BUILDING_HOSPITAL", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_ANGEL_OF_MERCY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_ANGEL_OF_MERCY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_ANGEL_OF_MERCY_1", "gold": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 3 } } } } },
+     {
+      "text": "TXT_KEY_EVENT_ANGEL_OF_MERCY_2",
+      "grant": { "gold": { "empire": { "flat": -100 } } },
+      "happiness": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 2 } } } },
+      "health": { "city": { "buildings": { "BUILDING_HOSPITAL": { "flat": 2 } } } }
+     }
+    ]
+   }
+  }
+ ]
+}

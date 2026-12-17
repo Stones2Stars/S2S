@@ -12,7 +12,7 @@
 //	Availability rides the base: the tech prereq (tech.enables.projects) + the prerequisite projects (their
 //	enables.projects) are store-inverted and reconstructed at LOAD by the readJson reverse pass (the setters
 //	below); the world/team instance caps ride the composed `allowed` (base allowedCap); the game-wide
-//	specialBuilding unlock rides the composed edges (EDGEF_ENABLES/EDGEB_SPECIAL_BUILDINGS).
+//	buildingGroup unlock rides the composed edges (EDGEF_ENABLES/EDGEB_BUILDING_GROUPS).
 //
 
 #include "CvInfo.h"

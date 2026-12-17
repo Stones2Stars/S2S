@@ -90,11 +90,7 @@
     "per": "PROPERTY_CRIME"
    },
    "action": {
-    "grant": {
-     "units": [
-      "UNIT_STREET_GANG"
-     ]
-    }
+    "spawns": { "unit": "UNIT_STREET_GANG", "unitAI": "UNITAI_BARB_CRIMINAL" }
    }
   }
  ],

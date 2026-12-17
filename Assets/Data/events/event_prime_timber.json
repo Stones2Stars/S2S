@@ -1,0 +1,35 @@
+{
+ "type": "EVENT_PRIME_TIMBER",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/PrimeTimber.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     {
+      "improvement": [
+       "IMPROVEMENT_LUMBERMILL",
+       "IMPROVEMENT_JUNGLE_CAMP",
+       "IMPROVEMENT_LUMBERJACK",
+       "IMPROVEMENT_FOREST_PRESERVE",
+       "IMPROVEMENT_TREEFARM",
+       "IMPROVEMENT_HYBRID_FOREST"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_PRIME_TIMBER",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PRIME_TIMBER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_PRIME_TIMBER_1",
+      "places": "BONUS_PRIME_TIMBER"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -47,6 +47,13 @@ class CvModEntry;
 // The ONE §3.7 `per` count-scaler parser ({type|anyOf, each?} or a bare type string) -> the entry's per fields.
 // Shared: the modifier entries AND a trigger entry's `chance.per` both parse through it.
 void jsonParsePer(CvModEntry* entry, const picojson::value& v);
+// The ONE §3.9 leaf parser: a bare number, one entry object (with its `ai` sibling), or a list of either ->
+// compiled entries appended to `out`, which owns them. Shared: a modifier leaf and a trigger's `weight`.
+void jsonParseEntryLeaf(const picojson::value& leaf, CvCascUnit eUnit, CvCascScope eScope, std::vector<CvModEntry*>& out);
+///<summary>A count bound authored as a token or a §3.9 entry (json §3.1): `"DEFAULT_PLAYER_COUNT"` is one per that
+/// token, `{ "value": 9, "per": "WORLD_SIZE_MULTIPLIER" }` the entry as written. NULL for a number; a bound that
+/// reads as neither is noted as szWhere / szKey and answers NULL. The caller owns the entry.</summary>
+CvModEntry* jsonParseCountBound(const picojson::value& bound, CvCascScope eScope, const char* szWhere, const char* szKey);
 
 // One compiled §3.9 modifier entry. Owns its enabled/disabled/unit-qualifier condition trees. Noncopyable.
 class CvModEntry
@@ -67,8 +74,12 @@ public:
 	int seg[MOD_ENTRY_SEGS];      // the authored segments, interned, in order -- the spell-back address source
 
 	// --- the payload ---
-	int value;                 // ×100 at load
+	int value;                 // ×100 at load; a RANGE's low end
 	CvCascUnit unit;
+	///<summary>The §3.9 range `{ "min": N, "max": M }`: the amount is drawn within [value, rangeMax] when it is
+	/// handed over, so a ranged entry never folds into a sum.</summary>
+	bool hasRange;
+	int rangeMax;
 	// --- the §3.9 `ai` AUDIENCE axis: the entry applies to AI PLAYERS ONLY (json §3.9 -- the optional `ai`
 	// sibling block, same inner shape). Compiled as THIS FLAG, never an address segment: the authored `ai` hop
 	// (upkeep.empire.unit.ai.percent -- the handicap human/AI dual-leaf pattern) is consumed by the walk, so
@@ -86,11 +97,12 @@ public:
 	// by the count of the city's religions matching this predicate (each religion tested via ctx.religion --
 	// cascadeCountCityReligions); NULL = unfiltered. Owned. ---
 	CvCondition* religionQual;
-	// --- the §3.3/§3.9 ranked-selection qualifiers (max:/orderedBy/orderedByDescending -- ruling 25: they ride
-	// individual entries; node-level spelling is shorthand). PARSE-CARRIED ONLY: the ranked SELECTION evaluation
-	// is the parked plan (plans/parked/ranked-target-selection.md) -- until it lands a ranked entry applies
-	// unranked, exactly as the pre-parse data did. ---
+	// --- the §3.3/§3.9 ranked-selection qualifiers (min:/max:/orderedBy/orderedByDescending; they ride individual
+	// entries, and the node-level spelling is shorthand). An action's plural `cities` reaches through them
+	// (CvVerbs::reachedCities); plans/ranked-target-selection.md is what reads them nowhere yet. ---
 	bool hasRankQual;             // any ranked qualifier present on this entry
+	///<summary>The reach's low end on an action (json §5): with rankMax, the range its count is drawn within; -1 = none.</summary>
+	int rankMin;
 	int rankMax;                  // literal `max:` N; -1 = token-carried (rankMaxToken) or absent
 	std::string rankMaxToken;     // `max:` token spelling (TARGET_NUM_CITIES); empty = literal/none
 	int orderedBySeg;             // interned metric segment id (CITY_SIZE); -1 = none
@@ -118,7 +130,7 @@ public:
 	{ return enabled != NULL || disabled != NULL || unitQual != NULL || religionQual != NULL || hasPer || hasRankQual; }
 	// Folds into its group's compiled unconditioned sum: unconditioned, untargeted, and inside the kind
 	// vocabulary. Everything else stays an entry-list read (keyed walks, conditioned lists, unkinded members).
-	bool isPointFoldable() const { return !isConditioned() && targetSeg < 0 && targetFk < 0 && kind >= 0; }
+	bool isPointFoldable() const { return !isConditioned() && !hasRange && targetSeg < 0 && targetFk < 0 && kind >= 0; }
 	// The authored dotted address (minus unit), spelled back from the interned segments -- the DepositIndex
 	// push's render source + the [READJSON] sample lines. Diagnostics/push only, never a runtime read.
 	std::string address() const;
@@ -126,8 +138,8 @@ public:
 	CvModEntry()
 		: family(MODFAM_NONE), propertyFk(-1), scope(CASC_SCOPE_CITY), kind(-1), memberSeg(-1), targetSeg(-1),
 		  targetFk(-1), nSeg(0),
-		  value(0), unit(CASC_UNIT_FLAT), aiOnly(false), enabled(NULL), disabled(NULL), unitQual(NULL), religionQual(NULL),
-		  hasRankQual(false), rankMax(-1), orderedBySeg(-1), orderedDescending(false),
+		  value(0), unit(CASC_UNIT_FLAT), hasRange(false), rangeMax(0), aiOnly(false), enabled(NULL), disabled(NULL), unitQual(NULL), religionQual(NULL),
+		  hasRankQual(false), rankMin(-1), rankMax(-1), orderedBySeg(-1), orderedDescending(false),
 		  hasPer(false), perTypeId(-1), perEach(1), perScope(-1),
 		  hasAbove(false), perAbove(-1)
 	{

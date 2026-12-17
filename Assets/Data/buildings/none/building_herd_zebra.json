@@ -46,12 +46,14 @@
  "sound": {
   "construct": "SND_AMB_HORSE_COBBLESTONES"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HERD_ZEBRA",
   "civilopedia": "TXT_KEY_BUILDING_HERD_ZEBRA_PEDIA",
   "notConstructible": true,
   "worth": 3,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_MILITARY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

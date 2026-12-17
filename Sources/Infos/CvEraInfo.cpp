@@ -95,16 +95,15 @@ void CvEraInfo::mapFrom(const picojson::value& entity)
 	}
 	const picojson::object& entityObj = entity.get<picojson::object>();
 
-	// --- grants views: the one-shot starting grants, read off the COMPOSED unit (§5 numeric pulses, stored
-	//     ×100 by the section parse; /100 back to the human count). ONE representation: these views and the
-	//     grants machine read the same parsed pulses, so they cannot drift. ---
+	// --- grants views: the one-shot starting grants, read off the COMPOSED unit (/100 back to the human count).
+	//     ONE representation: these views and the grants machine read the same parsed amounts. ---
 	const CvGrants* pGrants = m_triggers.consideredGrant();
-	m_iStartingGold           = (pGrants != NULL) ? pGrants->pulse("startingGold") / 100 : 0;
-	m_iStartingUnitMultiplier = (pGrants != NULL) ? pGrants->pulse("startingUnitMultiplier") / 100 : 0;
-	m_iStartingDefenseUnits   = (pGrants != NULL) ? pGrants->pulse("startingDefenseUnits") / 100 : 0;
-	m_iStartingWorkerUnits    = (pGrants != NULL) ? pGrants->pulse("startingWorkerUnits") / 100 : 0;
-	m_iStartingExploreUnits   = (pGrants != NULL) ? pGrants->pulse("startingExploreUnits") / 100 : 0;
-	m_iFreePopulation         = (pGrants != NULL) ? pGrants->pulse("freePopulation") / 100 : 0;
+	m_iStartingGold           = (pGrants != NULL) ? pGrants->amount("startingGold") / 100 : 0;
+	m_iStartingUnitMultiplier = (pGrants != NULL) ? pGrants->amount("startingUnitMultiplier") / 100 : 0;
+	m_iStartingDefenseUnits   = (pGrants != NULL) ? pGrants->amount("startingDefenseUnits") / 100 : 0;
+	m_iStartingWorkerUnits    = (pGrants != NULL) ? pGrants->amount("startingWorkerUnits") / 100 : 0;
+	m_iStartingExploreUnits   = (pGrants != NULL) ? pGrants->amount("startingExploreUnits") / 100 : 0;
+	m_iFreePopulation         = (pGrants != NULL) ? pGrants->amount("freePopulation") / 100 : 0;
 
 	// --- identity: the sequence position + pacing inputs + the advanced-start budget (plain ints) ---
 	if (const picojson::object* pIdentity = jsonChildObj(entityObj, "identity"))

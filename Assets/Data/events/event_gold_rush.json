@@ -1,0 +1,34 @@
+{
+ "type": "EVENT_GOLD_RUSH",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/GoldrushEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "type": "ERA", "min": 6, "max": 6 },
+     { "type": "POPULATION", "scope": "city", "max": 5 },
+     "VICINITY",
+     "HAS_HILLS",
+     { "improvement": [ "IMPROVEMENT_SHAFT_MINE" ] }
+    ]
+   },
+   "weight": 200,
+   "text": [
+    { "value": "TXT_KEY_EVENT_TRIGGER_GOLD_RUSH_1" },
+    { "value": "TXT_KEY_EVENT_TRIGGER_GOLD_RUSH_2" }
+   ],
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_GOLD_RUSH_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_GOLD_RUSH_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GOLD_RUSH_1", "grant": { "population": { "city": { "flat": 2 } } } },
+     { "text": "TXT_KEY_EVENT_GOLD_RUSH_2", "grant": { "gold": { "empire": { "flat": -1000 } }, "population": { "city": { "flat": 3 } } } },
+     { "text": "TXT_KEY_EVENT_GOLD_RUSH_3", "grant": { "gold": { "empire": { "flat": 1000 } }, "population": { "city": { "flat": 1 } } } }
+    ]
+   }
+  }
+ ]
+}

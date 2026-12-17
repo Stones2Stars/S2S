@@ -57,10 +57,12 @@
    "notShownInCity": true
   }
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_NANO"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_CULTURAL_AWAKENING",
   "civilopedia": "TXT_KEY_BUILDING_CULTURAL_AWAKENING_PEDIA",
-  "specialBuildingType": "SPECIALBUILDING_PUNK_NANO",
   "advisor": "ADVISOR_ECONOMY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

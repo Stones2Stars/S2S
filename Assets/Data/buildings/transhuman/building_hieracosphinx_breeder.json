@@ -9,6 +9,11 @@
     {
      "type": "MAPCATEGORY_EARTH",
      "scope": "plot"
+    },
+    {
+     "type": "POPULATION",
+     "scope": "city",
+     "min": 12
     }
    ],
    "noneOf": [
@@ -26,11 +31,6 @@
      "type": "BONUS_ORGANIC_COMPUTERS",
      "scope": "city",
      "connection": "trade"
-    },
-    {
-     "type": "POPULATION",
-     "scope": "city",
-     "min": 12
     }
    ]
   }

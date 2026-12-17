@@ -130,6 +130,9 @@
  "sound": {
   "construct": "AS2D_BUILD_CHRISTIAN"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_PATTAKY_OF_OSHOSI",
   "civilopedia": "TXT_KEY_BUILDING_PATTAKY_OF_OSHOSI_PEDIA",
@@ -137,7 +140,6 @@
   "worth": 8,
   "conquestProbability": 100,
   "greatPeopleUnitType": "UNIT_PROPHET",
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "religion": "RELIGION_YORUBA",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": "1.0",

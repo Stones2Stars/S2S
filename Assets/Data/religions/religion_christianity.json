@@ -46,10 +46,7 @@
    ]
   }
  },
- "grants": {
-  "freeUnit": "UNIT_CHRISTIAN_MISSIONARY",
-  "numFreeUnits": 1
- },
+ "grants": { "freeUnit": "UNIT_CHRISTIAN_MISSIONARY", "numFreeUnits": { "empire": { "flat": 1 } } },
  "ai": {
   "flavours": [
    {

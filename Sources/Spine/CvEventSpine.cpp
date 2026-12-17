@@ -15,6 +15,7 @@
 #include "Engine/CapabilityContext.h"      // the empire-ability union's own consumer
 #include "Engine/TraitContext.h"           // the held-trait set's own consumer
 #include "Engine/DemographicsContext.h"    // the power and assets ledgers' own consumer
+#include "Engine/CvStatusConsumer.h"       // the status stores' ticker
 #include "CvCascadeChannelRegistry.h"      // the [CASCADE] mask decode (channel names per scope)
 #include "Spine/CvEventSpine.h"
 #include "Tools/CvHttpServer.h"   // the /events STREAM consumer (isEnabled + publishEvent)
@@ -33,6 +34,7 @@
 #include "UI/CvPlayerAlerts.h"          // the PLAYER-ALERT consumer -- likewise
 // typeIndex name-resolution in the consumer: the Info headers for each SFT_ kind (so GC.getXInfo(i).getType() compiles).
 // Imported DIRECTLY (no CvInfos.h umbrella -- owner 2026-06-18: that umbrella should be retired, import directly).
+#include "Engine/CvStatus.h"   // the per-scope status name tables (SFT_*_STATUS)
 #include "CvBonusInfo.h"
 #include "CvImprovementInfo.h"
 #include "CvPromotionInfo.h"
@@ -200,6 +202,22 @@ void spineRenderEventLine(char* szBuf, int iBufSize, const CvSpineEvent& kEvent)
 		case SFT_DENIAL:
 			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
 				(fld.v.i >= 0 && fld.v.i < GC.getNumDenialInfos()) ? GC.getDenialInfo((DenialTypes)fld.v.i).getType() : "none");
+			break;
+		case SFT_EVENT:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < GC.getNumEventInfos()) ? GC.getEventInfo((EventTypes)fld.v.i).getType() : "?");
+			break;
+		case SFT_PLAYER_STATUS:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < NUM_PLAYER_STATUSES) ? PLAYER_STATUS_NAMES[fld.v.i] : "?");
+			break;
+		case SFT_CITY_STATUS:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < NUM_CITY_STATUSES) ? CITY_STATUS_NAMES[fld.v.i] : "?");
+			break;
+		case SFT_UNIT_STATUS:
+			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
+				(fld.v.i >= 0 && fld.v.i < NUM_UNIT_STATUSES) ? UNIT_STATUS_NAMES[fld.v.i] : "?");
 			break;
 		case SFT_IMPROVEMENT:
 			m = _snprintf(szBuf + n, iBufSize - n, " %s=%s", szName,
@@ -389,6 +407,8 @@ enum SpineDomainField
 	//	surface is not verifiable (validation.md). BEFORE is the pre-combat snapshot updateCombat takes just
 	//	ahead of resolveCombat, so BEFORE == AFTER on a win means the winner took none.
 	SPF_WINNER_DAMAGE_BEFORE, SPF_WINNER_DAMAGE_AFTER, SPF_WINNER_MAX_HP,
+	// the event set off, and the pick among its choices
+	SPF_EVENT, SPF_CHOICE,
 	// the traded-item fact: WHAT moved and BETWEEN WHOM, plus the deal it belonged to (correlation only, so a
 	// reader can see several items ending together because one agreement was cancelled).
 	// ⚠ SPF_TRADE_DATA is SFT_INT deliberately: it is a BONUS only for TRADE_RESOURCES and a tech / city / unit
@@ -400,6 +420,8 @@ enum SpineDomainField
 	// The AMENITY_* classification id a city amenity crossing names. SFT_INT: it is a runtime-minted OPEN-registry
 	// id with no SFT kind of its own, so the consumer resolves the name (event-spine.md: carry entity IDs).
 	SPF_AMENITY,
+	// The POLICY_* classification id an empire policy fact names, SFT_INT for the same reason as SPF_AMENITY.
+	SPF_POLICY,
 	// the SAVELOAD block fact: WHICH serialized block, and how many records it carried
 	SPF_BLOCK,
 	// the DIPLOMATIC REFUSAL an AI gave when asked whether it would still trade an item (SFT_DENIAL, NO_DENIAL = none)
@@ -410,7 +432,9 @@ enum SpineDomainField
 	SPF_REASON,
 	// the load-pipeline diagnostic fields (SEVT_LOAD_PIPELINE)
 	SPF_MS_REBUILD, SPF_MS_FIXPOINT, SPF_PASSES, SPF_MS_PLOTWARM, SPF_MS_PKGWARM,
-	SPF_FLIPS, SPF_CONVERGED, SPF_VERIFY_CATCH, SPF_MS_FIX_ENSURE, SPF_MS_FIX_PROCESS
+	SPF_FLIPS, SPF_CONVERGED, SPF_VERIFY_CATCH, SPF_MS_FIX_ENSURE, SPF_MS_FIX_PROCESS,
+	// WHICH status a status fact is about, per scope (each scope has its own status enum)
+	SPF_PLAYER_STATUS, SPF_CITY_STATUS, SPF_UNIT_STATUS
 };
 
 // The constant line PREFIX for each spine DOMAIN eventId ("[SPINE/<SCOPE>] <eventName>"). The variable fields
@@ -434,8 +458,6 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_GAME_HANDICAP_REMOVED:            return "[SPINE/GAME] gameHandicapRemoved";
 	case SEVT_GAME_GLOBAL_DEFINE_ADDED:         return "[SPINE/GAME] gameGlobalDefineAdded";
 	case SEVT_GAME_GLOBAL_DEFINE_REMOVED:       return "[SPINE/GAME] gameGlobalDefineRemoved";
-	case SEVT_WORLD_NUKES_BANNED_ADDED:         return "[SPINE/WORLD] worldNukesBannedAdded";
-	case SEVT_WORLD_NUKES_BANNED_REMOVED:       return "[SPINE/WORLD] worldNukesBannedRemoved";
 	case SEVT_WORLD_UNIT_CREATED_COUNT_ADDED:   return "[SPINE/WORLD] worldUnitCreatedCountAdded";
 	case SEVT_AREAS_RECALCULATED:               return "[SPINE/WORLD] areasRecalculated";
 	case SEVT_TEAM_MEMBER_ADDED:                return "[SPINE/TEAM] teamMemberAdded";
@@ -448,14 +470,20 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_EMPIRE_TRAIT_REMOVED:             return "[SPINE/EMPIRE] empireTraitRemoved";
 	case SEVT_EMPIRE_PROJECT_ADDED:             return "[SPINE/EMPIRE] empireProjectAdded";
 	case SEVT_EMPIRE_PROJECT_REMOVED:           return "[SPINE/EMPIRE] empireProjectRemoved";
+	case SEVT_EMPIRE_POLICY_ADDED:              return "[SPINE/EMPIRE] empirePolicyAdded";
+	case SEVT_EMPIRE_POLICY_REMOVED:            return "[SPINE/EMPIRE] empirePolicyRemoved";
 	case SEVT_EMPIRE_HERITAGE_ADDED:            return "[SPINE/EMPIRE] empireHeritageAdded";
 	case SEVT_EMPIRE_HERITAGE_REMOVED:          return "[SPINE/EMPIRE] empireHeritageRemoved";
 	case SEVT_EMPIRE_STATE_RELIGION_ADDED:      return "[SPINE/EMPIRE] empireStateReligionAdded";
 	case SEVT_EMPIRE_STATE_RELIGION_REMOVED:    return "[SPINE/EMPIRE] empireStateReligionRemoved";
-	case SEVT_EMPIRE_GOLDEN_AGE_ADDED:          return "[SPINE/EMPIRE] empireGoldenAgeAdded";
-	case SEVT_EMPIRE_GOLDEN_AGE_REMOVED:        return "[SPINE/EMPIRE] empireGoldenAgeRemoved";
-	case SEVT_EMPIRE_ANARCHY_ADDED:             return "[SPINE/EMPIRE] empireAnarchyAdded";
-	case SEVT_EMPIRE_ANARCHY_REMOVED:           return "[SPINE/EMPIRE] empireAnarchyRemoved";
+	case SEVT_EMPIRE_STATUS_ADDED:              return "[SPINE/EMPIRE] empireStatusAdded";
+	case SEVT_EMPIRE_STATUS_REMOVED:            return "[SPINE/EMPIRE] empireStatusRemoved";
+	case SEVT_EMPIRE_TURN_STARTED:              return "[SPINE/EMPIRE] empireTurnStarted";
+	case SEVT_EMPIRE_TURN_ENDED:                return "[SPINE/EMPIRE] empireTurnEnded";
+	case SEVT_CITIES_TURN_STARTED:              return "[SPINE/EMPIRE] citiesTurnStarted";
+	case SEVT_CITIES_TURN_ENDED:                return "[SPINE/EMPIRE] citiesTurnEnded";
+	case SEVT_UNITS_TURN_STARTED:               return "[SPINE/EMPIRE] unitsTurnStarted";
+	case SEVT_UNITS_TURN_ENDED:                 return "[SPINE/EMPIRE] unitsTurnEnded";
 	case SEVT_EMPIRE_REBEL_ADDED:               return "[SPINE/EMPIRE] empireRebelAdded";
 	case SEVT_EMPIRE_REBEL_REMOVED:             return "[SPINE/EMPIRE] empireRebelRemoved";
 	case SEVT_EMPIRE_MODDER_OPTION_ADDED:       return "[SPINE/EMPIRE] empireModderOptionAdded";
@@ -480,6 +508,8 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_CITY_GOVERNMENT_CENTER_DISTANCE_REMOVED: return "[SPINE/CITY] cityGovernmentCenterDistanceRemoved";
 	case SEVT_CITY_AREA_SIZE_ADDED:             return "[SPINE/CITY] cityAreaSizeAdded";
 	case SEVT_CITY_AREA_SIZE_REMOVED:           return "[SPINE/CITY] cityAreaSizeRemoved";
+	case SEVT_PLOT_EVENT_YIELD_ADDED:           return "[SPINE/PLOT] plotEventYieldAdded";
+	case SEVT_PLOT_EVENT_YIELD_REMOVED:         return "[SPINE/PLOT] plotEventYieldRemoved";
 	case SEVT_CITY_BUILDING_ADDED:              return "[SPINE/CITY] cityBuildingAdded";
 	case SEVT_CITY_BUILDING_REMOVED:            return "[SPINE/CITY] cityBuildingRemoved";
 	case SEVT_CITY_BUILDING_ACTIVATED:          return "[SPINE/CITY] cityBuildingActivated";
@@ -588,6 +618,8 @@ static const char* spineDomainPrefix(int iEventId)
 	case SEVT_RELIGION_FOUNDED:                 return "[SPINE/EMPIRE] religionFounded";
 	case SEVT_CIVIC_ADOPTED:                    return "[SPINE/EMPIRE] civicAdopted";
 	case SEVT_PLAYER_INIT:                      return "[SPINE/EMPIRE] playerInit";
+	case SEVT_EVENT_SET_OFF:                    return "[SPINE/EMPIRE] eventSetOff";
+	case SEVT_EVENT_CHOICE_MADE:                return "[SPINE/EMPIRE] eventChoiceMade";
 	case SEVT_NAME_CHANGE:                      return "[SPINE/GAME] nameChange";
 	case SEVT_CITY_BUILDING_PROCESSED:          return "[SPINE/CITY] cityBuildingProcessed";
 	case SEVT_LOAD_PIPELINE:                    return "[SPINE/GAME] loadPipeline";
@@ -665,6 +697,8 @@ static const char* spineDomainFieldInfo(int iFieldTag, SpineFieldType* peType)
 	case SPF_WINNER_DAMAGE_BEFORE: *peType = SFT_INT; return "winnerDmgBefore";
 	case SPF_WINNER_DAMAGE_AFTER:  *peType = SFT_INT; return "winnerDmgAfter";
 	case SPF_WINNER_MAX_HP:        *peType = SFT_INT; return "winnerMaxHP";
+	case SPF_EVENT:       *peType = SFT_EVENT;       return "event";
+	case SPF_CHOICE:      *peType = SFT_INT;         return "choice";
 	case SPF_TRADE_ITEM:  *peType = SFT_INT;         return "item";
 	case SPF_TRADE_DATA:  *peType = SFT_INT;         return "data";
 	case SPF_FROM_PLAYER: *peType = SFT_PLAYER;      return "fromPlayer";
@@ -673,6 +707,7 @@ static const char* spineDomainFieldInfo(int iFieldTag, SpineFieldType* peType)
 	case SPF_FIRST_PLAYER:  *peType = SFT_PLAYER;    return "firstPlayer";
 	case SPF_SECOND_PLAYER: *peType = SFT_PLAYER;    return "secondPlayer";
 	case SPF_AMENITY:     *peType = SFT_INT;         return "amenity";
+	case SPF_POLICY:      *peType = SFT_INT;         return "policy";
 	case SPF_BLOCK:       *peType = SFT_STR;         return "block";
 	case SPF_REASON:      *peType = SFT_STR;         return "reason";
 	case SPF_DENIAL:      *peType = SFT_DENIAL;      return "denial";
@@ -690,6 +725,9 @@ static const char* spineDomainFieldInfo(int iFieldTag, SpineFieldType* peType)
 	case SPF_VERIFY_CATCH:*peType = SFT_INT;         return "verifyCatches";
 	case SPF_MS_FIX_ENSURE:  *peType = SFT_INT;      return "fixEnsureMs";
 	case SPF_MS_FIX_PROCESS: *peType = SFT_INT;      return "fixProcessMs";
+	case SPF_PLAYER_STATUS: *peType = SFT_PLAYER_STATUS; return "status";
+	case SPF_CITY_STATUS:   *peType = SFT_CITY_STATUS;   return "status";
+	case SPF_UNIT_STATUS:   *peType = SFT_UNIT_STATUS;   return "status";
 	default:              *peType = SFT_INT;         return NULL;
 	}
 }
@@ -774,6 +812,9 @@ void spineRegisterConsumers()
 	demographicsContextRegisterConsumer();
 	enablerRegisterConsumer();
 	modifierRegisterConsumer();
+	// The STATUS ticker reduces every status store on the steps of a player's turn (docs/specs/state.md). It builds
+	// no state the machines read; each reduction announces through its scope's status fact, which they consume.
+	statusRegisterConsumer();
 	// The TRIGGER machine (json.md §5: a grant is a trigger with a null condition) registers LAST, and that is the
 	// same contract one line up rather than a separate rule: it READS both of the state-building machines' output --
 	// the per-scope CONTEXTS (every entry condition evaluates through getCityContext().fillEvalCtx /
@@ -1044,35 +1085,35 @@ void emitCityPowerRemoved(int iCity, int iOwner)
 
 // The derived 0-CROSSING only -- a status ticks down every turn and a per-decrement emit would announce
 // a fact that did not change. The general rule for every timer-backed fact.
-void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iTurns)
+void emitCityStatusAdded(int iCity, int iOwner, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_ADDED, iStatus, 0, iTurns, iOwner, iCity);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_ADDED, iStatus, iSize, iTurns, iOwner, iCity);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_CITY_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iTurns)
+void emitCityStatusRemoved(int iCity, int iOwner, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_REMOVED, iStatus, 0, iTurns, iOwner, iCity);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_CITY_STATUS_REMOVED, iStatus, iSize, iTurns, iOwner, iCity);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_CITY_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_CITY, iCity).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot)
+void emitUnitStatusAdded(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_STATUS_ADDED, iStatus, iUnit, iTurns, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_UNIT_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iTurns, int iPlot)
+void emitUnitStatusRemoved(int iUnit, int iOwner, int iStatus, int iSize, int iTurns, int iPlot)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_STATUS_REMOVED, iStatus, iUnit, iTurns, iOwner, iPlot);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_TIMER, iTurns);
+	e.addI(SPF_UNIT_STATUS, iStatus).addI(SPF_OWNER, iOwner).addI(SPF_UNIT, iUnit).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1301,6 +1342,22 @@ void emitPlotLandmarkRemoved(int iPlot, int iOwner, int iLandmark)
 	eventSpine().emit(e);
 }
 
+void emitPlotEventYieldAdded(int iPlot, int iOwner, int iYield, int iAmount)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_PLOT_EVENT_YIELD_ADDED, iYield, iAmount, 0, iOwner, iPlot);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_OWNER, iOwner).addI(SPF_PLOT, iPlot).addI(SPF_VALUE, iYield).addI(SPF_COUNT, iAmount);
+	eventSpine().emit(e);
+}
+
+void emitPlotEventYieldRemoved(int iPlot, int iOwner, int iYield, int iAmount)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_PLOT_EVENT_YIELD_REMOVED, iYield, iAmount, 0, iOwner, iPlot);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_OWNER, iOwner).addI(SPF_PLOT, iPlot).addI(SPF_VALUE, iYield).addI(SPF_COUNT, iAmount);
+	eventSpine().emit(e);
+}
+
 void emitPlotRiverAdded(int iPlot, int iOwner, int iCrossingCount)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_PLOT_RIVER_ADDED, -1, 0, iCrossingCount, iOwner, iPlot);
@@ -1497,6 +1554,22 @@ void emitEmpireTraitRemoved(int iPlayer, int iTrait)
 	eventSpine().emit(e);
 }
 
+void emitEmpirePolicyAdded(int iPlayer, int iPolicy)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_POLICY_ADDED, iPolicy, 0, 0, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_POLICY, iPolicy).addI(SPF_OWNER, iPlayer);
+	eventSpine().emit(e);
+}
+
+void emitEmpirePolicyRemoved(int iPlayer, int iPolicy)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_POLICY_REMOVED, iPolicy, 0, 0, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_POLICY, iPolicy).addI(SPF_OWNER, iPlayer);
+	eventSpine().emit(e);
+}
+
 void emitEmpireProjectAdded(int iPlayer, int iProject, int iCount)
 {
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_PROJECT_ADDED, iProject, iCount, 0, iPlayer, -1);
@@ -1545,35 +1618,19 @@ void emitEmpireStateReligionRemoved(int iPlayer, int iReligion)
 	eventSpine().emit(e);
 }
 
-void emitEmpireGoldenAgeAdded(int iPlayer)
+void emitEmpireStatusAdded(int iPlayer, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_GOLDEN_AGE_ADDED, -1, 0, 0, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_ADDED, iStatus, iSize, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
+	e.addI(SPF_PLAYER_STATUS, iStatus).addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
-void emitEmpireGoldenAgeRemoved(int iPlayer)
+void emitEmpireStatusRemoved(int iPlayer, int iStatus, int iSize, int iTurns)
 {
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_GOLDEN_AGE_REMOVED, -1, 0, 0, iPlayer, -1);
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_STATUS_REMOVED, iStatus, iSize, iTurns, iPlayer, -1);
 	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
-	eventSpine().emit(e);
-}
-
-void emitEmpireAnarchyAdded(int iPlayer)
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_ANARCHY_ADDED, -1, 0, 0, iPlayer, -1);
-	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
-	eventSpine().emit(e);
-}
-
-void emitEmpireAnarchyRemoved(int iPlayer)
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EMPIRE_ANARCHY_REMOVED, -1, 0, 0, iPlayer, -1);
-	e.iDomainTag = SD_SPINE;
-	e.addI(SPF_OWNER, iPlayer);
+	e.addI(SPF_PLAYER_STATUS, iStatus).addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iSize).addI(SPF_TIMER, iTurns);
 	eventSpine().emit(e);
 }
 
@@ -1880,20 +1937,6 @@ void emitUnitCombatRemoved(int iUnitId, int iOwner, int iUnitCombat)
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_UNIT_COMBAT_REMOVED, iUnitCombat, iUnitId, 0, iOwner, -1);
 	e.iDomainTag = SD_SPINE;
 	e.addI(SPF_UNITCOMBAT, iUnitCombat).addI(SPF_UNIT_ID, iUnitId).addI(SPF_OWNER, iOwner);
-	eventSpine().emit(e);
-}
-
-void emitWorldNukesBannedAdded()
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_WORLD_NUKES_BANNED_ADDED, -1, 0, 0, -1, -1);
-	e.iDomainTag = SD_SPINE;
-	eventSpine().emit(e);
-}
-
-void emitWorldNukesBannedRemoved()
-{
-	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_WORLD_NUKES_BANNED_REMOVED, -1, 0, 0, -1, -1);
-	e.iDomainTag = SD_SPINE;
 	eventSpine().emit(e);
 }
 
@@ -2218,6 +2261,15 @@ void emitTurnEnded(int iTurn, int iPlayer)
 	eventSpine().emit(e);
 }
 
+//	The steps of a player's turn: one fact per step, carrying the turn and the player, the turn-boundary shape.
+void emitTurnStep(SpineDomainEvent eStep, int iTurn, int iPlayer)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, eStep, iTurn, 0, 0, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_OWNER, iPlayer).addI(SPF_VALUE, iTurn);
+	eventSpine().emit(e);
+}
+
 void emitUnitEnteredCity(int iUnitType, int iUnitId, int iOwner, int iCity)
 {
 	// The unit's TAGS ride the event (json §8 -- immutable, type-derived membership). A consumer can then act on
@@ -2283,6 +2335,22 @@ void emitReligionFounded(int iPlayer, int iReligion, int iSlotReligion, int iCit
 	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_RELIGION_FOUNDED, iReligion, iSlotReligion, bAward ? 1 : 0, iPlayer, iCity);
 	e.iDomainTag = SD_SPINE;
 	e.addI(SPF_RELIGION, iReligion).addI(SPF_OWNER, iPlayer).addI(SPF_CITY, iCity);
+	eventSpine().emit(e);
+}
+
+void emitEventSetOff(int iPlayer, int iEvent, int iCity, int iPlot)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EVENT_SET_OFF, iEvent, iCity, iPlot, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_EVENT, iEvent).addI(SPF_OWNER, iPlayer).addI(SPF_CITY, iCity).addI(SPF_PLOT, iPlot);
+	eventSpine().emit(e);
+}
+
+void emitEventChoiceMade(int iPlayer, int iEvent, int iRecord, int iChoice)
+{
+	CvSpineEvent e(EVENTKIND_DOMAIN, SEVT_EVENT_CHOICE_MADE, iEvent, iRecord, iChoice, iPlayer, -1);
+	e.iDomainTag = SD_SPINE;
+	e.addI(SPF_EVENT, iEvent).addI(SPF_OWNER, iPlayer).addI(SPF_ENTITY_ID, iRecord).addI(SPF_CHOICE, iChoice);
 	eventSpine().emit(e);
 }
 

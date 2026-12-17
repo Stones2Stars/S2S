@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_NOBLES_DEMAND_COMPENSATION",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/NoblesDemandCompensation.dds" } },
+ "triggers": [
+  {
+   "trigger": { "all": [ "CIVIC_FEUDAL", "TECH_VASSALAGE", { "noneOf": [ "TECH_CONSTITUTION" ] } ] },
+   "weight": 30,
+   "text": "TXT_KEY_EVENT_NOBLES_DEMAND_COMPENSATION",
+   "announcement": "TXT_KEY_EVENTTRIGGER_NOBLES_DEMAND_COMPENSATION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_NOBLES_DEMAND_COMPENSATION_1", "grant": { "gold": { "empire": { "flat": { "min": -2500, "max": 0 } } } } },
+     { "text": "TXT_KEY_EVENT_NOBLES_DEMAND_COMPENSATION_2", "occupationTime": { "empire": { "cities": { "duration": 1 } } } }
+    ]
+   }
+  }
+ ]
+}

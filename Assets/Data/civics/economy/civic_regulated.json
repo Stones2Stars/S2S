@@ -87,7 +87,7 @@
       "value": 5,
       "enabled": {
        "all": [
-        "IS_FOREIGN",
+        { "IS_FOREIGN": "team" },
         "SHARES_CIVIC"
        ]
       }
@@ -111,9 +111,7 @@
  "policies": {
   "communism": true
  },
- "grants": {
-  "revolution": -10
- },
+ "grants": { "revolution": { "empire": { "flat": -10 } } },
  "ui": {
   "art": {
    "icon": "art/Interface/buttons/civics/sparth/economy_regulated.dds"

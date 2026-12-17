@@ -1,0 +1,66 @@
+{
+ "type": "EVENT_HORSE_WHISPERING",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/HorseWhispering.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_ANIMAL_RIDING",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_HORSE" },
+     { "noneOf": [ "GAMEOPTION_CHALLENGE_ONE_CITY", "TECH_NATIONALISM", { "type": "EVENT_HORSE_WHISPERING", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 50,
+   "text": "TXT_KEY_EVENT_TRIGGER_HORSE_WHISPERING",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_HORSE_WHISPERING_1",
+      "quest": {
+       "success": {
+        "trigger": { "all": [ "BUILDING_STABLE", { "type": "BUILDING_STABLE", "scope": "empire", "min": "DEFAULT_PLAYER_COUNT" } ] },
+        "text": "TXT_KEY_EVENT_TRIGGER_HORSE_WHISPERING_DONE_1",
+        "announcement": "TXT_KEY_EVENTTRIGGER_HORSE_WHISPERING_DONE",
+        "action": {
+         "choices": [
+          {
+           "text": "TXT_KEY_EVENT_HORSE_WHISPERING_DONE_1",
+           "grant": {
+            "units": [ { "unit": "UNIT_HORSE_ARCHER", "count": { "value": 8, "per": "WORLD_SIZE_MULTIPLIER" } } ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_HORSE_WHISPERING_DONE_2",
+           "quest": {
+            "triggers": [
+             {
+              "trigger": "onUnitEnteredCity",
+              "action": {
+               "promote": {
+                "promotions": [ { "promotion": "PROMOTION_SENTRY", "enabled": "IS_MOUNTED" } ],
+                "units": "present"
+               }
+              }
+             }
+            ]
+           }
+          },
+          {
+           "text": "TXT_KEY_EVENT_HORSE_WHISPERING_DONE_3",
+           "food": {
+            "city": { "buildings": { "BUILDING_STABLE": { "flat": 2 }, "BUILDING_KNIGHTS_STABLE": { "flat": 2 } } }
+           }
+          }
+         ]
+        }
+       },
+       "fail": { "trigger": "TECH_NATIONALISM", "text": "TXT_KEY_EVENT_FAIL_HORSE_WHISPERING" }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "type": "EVENT_FOUND_CLAM",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "TECH_FISHING", "VICINITY", "IS_WATER", "!HAS_FEATURE" ] },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_FOUND_CLAM_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_FOUND_CLAM",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_FOUND_CLAM_1", "places": "BONUS_CLAM" } ] }
+  }
+ ]
+}

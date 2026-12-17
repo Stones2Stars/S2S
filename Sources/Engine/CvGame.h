@@ -266,10 +266,6 @@ public:
 	bool isFreeTrade() const;
 	void changeFreeTradeCount(int iChange);
 
-	int getNoNukesCount() const;
-	bool isNoNukes() const;
-	void changeNoNukesCount(int iChange);
-
 	int getSecretaryGeneralTimer(VoteSourceTypes eVoteSource) const;
 	void setSecretaryGeneralTimer(VoteSourceTypes eVoteSource, int iNewValue);
 	void changeSecretaryGeneralTimer(VoteSourceTypes eVoteSource, int iChange);
@@ -422,7 +418,6 @@ protected:
 	int m_iTotalPopulation;
 	int m_iTradeRoutes;
 	int m_iFreeTradeCount;
-	int m_iNoNukesCount;
 	int m_iNukesExploded;
 	int m_iMaxPopulation;
 	int m_iMaxLand;
@@ -491,7 +486,7 @@ protected:
 	int* m_aiDiploVote;
 
 	bool* m_pabSpecialUnitValid;
-	bool* m_pabSpecialBuildingValid;
+	bool* m_pabBuildingGroupValid;
 	bool* m_abReligionSlotTaken;
 
 	bool m_bGameStart;
@@ -523,7 +518,6 @@ protected:
 	std::vector<PlotExtraYield> m_aPlotExtraYields;
 	// !SAVEBREAK
 	stdext::hash_map<VoteSourceTypes, ReligionTypes> m_mapVoteSourceReligions;
-	std::vector<EventTriggerTypes> m_aeInactiveTriggers;
 
 	int m_iNumCultureVictoryCities;
 	int m_eCultureVictoryCultureLevel;
@@ -703,8 +697,8 @@ public:
 	bool isSpecialUnitValid(SpecialUnitTypes eIndex) const;
 	void makeSpecialUnitValid(SpecialUnitTypes eIndex);
 
-	bool isSpecialBuildingValid(SpecialBuildingTypes eIndex) const;
-	void makeSpecialBuildingValid(SpecialBuildingTypes eIndex, bool bAnnounce = false);
+	bool isBuildingGroupValid(BuildingGroupTypes eIndex) const;
+	void makeBuildingGroupValid(BuildingGroupTypes eIndex, bool bAnnounce = false);
 
 	bool isInAdvancedStart() const;
 
@@ -841,7 +835,6 @@ public:
 	ReligionTypes getVoteSourceReligion(VoteSourceTypes eVoteSource) const;
 	void setVoteSourceReligion(VoteSourceTypes eVoteSource, ReligionTypes eReligion, bool bAnnounce = false);
 
-	bool isEventActive(EventTriggerTypes eTrigger) const;
 	DllExport void initEvents();
 
 	bool isCivEverActive(CivilizationTypes eCivilization) const;

@@ -1,0 +1,17 @@
+{
+ "type": "EVENT_VOLCANO_ERUPTION_DORMANT",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "HAS_FEATURE": "FEATURE_VOLCANO_DORMANT" },
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_VOLCANO_DORMANT",
+   "announcement": "TXT_KEY_EVENT_TRIGGER_VOLCANO_DORMANT_ERUPTION",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_VOLCANO_ERUPTION", "fires": "EVENT_VOLCANO_FORMS" }
+    ]
+   }
+  }
+ ]
+}

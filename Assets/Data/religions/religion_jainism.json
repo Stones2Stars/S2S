@@ -28,10 +28,7 @@
    ]
   }
  },
- "grants": {
-  "freeUnit": "UNIT_JAINISM_MISSIONARY",
-  "numFreeUnits": 1
- },
+ "grants": { "freeUnit": "UNIT_JAINISM_MISSIONARY", "numFreeUnits": { "empire": { "flat": 1 } } },
  "ui": {
   "art": {
    "tgaIndex": 16,

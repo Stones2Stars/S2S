@@ -1,0 +1,32 @@
+{
+ "type": "EVENT_SCHOLARS",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_WRITING",
+     { "noneOf": [ { "type": "EVENT_SCHOLARS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_SCHOLARS",
+   "announcement": "TXT_KEY_EVENT_SCHOLARS",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SCHOLARS_1" },
+     {
+      "text": "TXT_KEY_EVENT_SCHOLARS_2",
+      "grant": { "gold": { "empire": { "flat": -150 } } },
+      "research": { "city": { "buildings": { "BUILDING_LIBRARY": { "flat": 4 } } } }
+     },
+     {
+      "text": "TXT_KEY_EVENT_SCHOLARS_3",
+      "enabled": "TECH_ALCHEMY",
+      "grant": { "buildings": [ "BUILDING_GUILD_APOTHECARIES" ], "gold": { "empire": { "flat": -125 } } }
+     }
+    ]
+   }
+  }
+ ]
+}

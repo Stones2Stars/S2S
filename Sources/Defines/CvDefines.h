@@ -160,7 +160,6 @@
 #define PYPitBossModule									"PbMain"
 #define PYGameModule									"CvGameInterface"
 #define PYEventModule									"CvEventInterface"
-#define PYRandomEventModule								"CvRandomEventInterface"
 
 /************************************************************************************************/
 /* BETTER_BTS_AI_MOD                      08/21/09                                jdog5000      */

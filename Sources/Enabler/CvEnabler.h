@@ -59,7 +59,7 @@ public:
 		GATEREASON_REPLACED,      // HIDE_REPLACED: a reachable successor supersedes it
 		GATEREASON_OPTION,        // the entity-level enabled/disabled game-option gate (docs/specs/json.md §2 (Applicability row) + docs/specs/enabler.md §WHAT THE ENABLER IS NOT)
 		GATEREASON_CAP_SELF,      // its own `allowed` world/team/empire cap is consumed
-		GATEREASON_CAP_GROUP,     // the SpecialBuilding group cap is consumed by a sibling
+		GATEREASON_CAP_GROUP,     // the building group cap is consumed by a sibling
 		GATEREASON_CAP_CATEGORY,  // this city's culture-level wonder-CATEGORY cap is full
 		GATEREASON_RELIGION_LIMIT, // Limited Religions: a holy-city owner may not research a religion-founding tech
 

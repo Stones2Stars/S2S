@@ -10,6 +10,7 @@
 #include "AI/CvTeamAI.h"     // GET_TEAM + isHasTech -- techs are TEAM-held, so the tech count reads the team
 #include "Engine/CvCity.h"   // specialistCount -- the per-player city iterate + getSpecialistPopulation()
 #include "Engine/CvUnit.h"   // countUnitsWithTag -- the per-player unit iterate + getUnitInfo()
+#include "CvBuildingInfo.h"  // getGroups() -- the group->members derivation
 #include "CvUnitInfo.h"      // getTags() (the unit tag bitset)
 #include "CvClassificationBlock.h" // hasId (the classification bitset O(1) test)
 
@@ -77,6 +78,105 @@ int CvCascadeTally::unitCount(int iEntity, int iUnit, CascadeCountScope eScope)
 	return iSum;
 }
 
+static std::map<int, std::vector<int> > s_buildingGroupMembers;
+static bool s_buildingGroupMembersBuilt = false;
+
+const std::vector<int>& CvCascadeTally::buildingGroupMembers(int iGroup)
+{
+	if (!s_buildingGroupMembersBuilt)
+	{
+		s_buildingGroupMembersBuilt = true;
+		for (int iBuilding = 0; iBuilding < GC.getNumBuildingInfos(); ++iBuilding)
+		{
+			const std::vector<int>& groups = GC.getBuildingInfo((BuildingTypes)iBuilding).getGroups();
+			for (size_t iGroupIndex = 0; iGroupIndex < groups.size(); ++iGroupIndex)
+			{
+				s_buildingGroupMembers[groups[iGroupIndex]].push_back(iBuilding);
+			}
+		}
+	}
+	return s_buildingGroupMembers[iGroup];
+}
+
+void CvCascadeTally::clearBuildingGroupMembers()
+{
+	s_buildingGroupMembersBuilt = false;
+	s_buildingGroupMembers.clear();
+}
+
+int CvCascadeTally::buildingGroupCount(int iEntity, int iGroup, CascadeCountScope eScope)
+{
+	if (iGroup < 0)
+	{
+		return 0;
+	}
+	const std::vector<int>& members = buildingGroupMembers(iGroup);
+	int iSum = 0;
+	for (size_t iMember = 0; iMember < members.size(); ++iMember)
+	{
+		iSum += buildingCount(iEntity, members[iMember], eScope);
+	}
+	return iSum;
+}
+
+static std::map<int, std::vector<int> > s_unitCombatMembers;
+static bool s_unitCombatMembersBuilt = false;
+
+const std::vector<int>& CvCascadeTally::unitCombatMembers(int iUnitCombat)
+{
+	if (!s_unitCombatMembersBuilt)
+	{
+		s_unitCombatMembersBuilt = true;
+		for (int iUnit = 0; iUnit < GC.getNumUnitInfos(); ++iUnit)
+		{
+			const CvUnitInfo& kUnitInfo = GC.getUnitInfo((UnitTypes)iUnit);
+			const int iPrimary = kUnitInfo.getCombatClass();
+			if (iPrimary >= 0)
+			{
+				s_unitCombatMembers[iPrimary].push_back(iUnit);
+			}
+			const std::vector<int>& subClasses = kUnitInfo.getCombatClasses();
+			for (size_t iSub = 0; iSub < subClasses.size(); ++iSub)
+			{
+				if (subClasses[iSub] >= 0 && subClasses[iSub] != iPrimary)
+				{
+					s_unitCombatMembers[subClasses[iSub]].push_back(iUnit);
+				}
+			}
+		}
+	}
+	return s_unitCombatMembers[iUnitCombat];
+}
+
+void CvCascadeTally::clearUnitCombatMembers()
+{
+	s_unitCombatMembersBuilt = false;
+	s_unitCombatMembers.clear();
+}
+
+int CvCascadeTally::unitCombatCount(int iEntity, int iUnitCombat, CascadeCountScope eScope)
+{
+	if (iUnitCombat < 0)
+	{
+		return 0;
+	}
+	const UnitCombatTypes eUnitCombat = (UnitCombatTypes)iUnitCombat;
+	if (eScope == CASCADE_COUNT_EMPIRE)
+	{
+		return (iEntity >= 0 && iEntity < MAX_PLAYERS) ? GET_PLAYER((PlayerTypes)iEntity).getUnitCombatCount(eUnitCombat) : 0;
+	}
+	int iSum = 0;
+	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+	{
+		const CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
+		if (tallyPlayerInScope(kLoopPlayer, eScope, iEntity))
+		{
+			iSum += kLoopPlayer.getUnitCombatCount(eUnitCombat);
+		}
+	}
+	return iSum;
+}
+
 int CvCascadeTally::techCount(int iEntity, int iTech, CascadeCountScope eScope)
 {
 	if (iTech < 0)
@@ -122,6 +222,20 @@ int CvCascadeTally::specialistCount(int iEntity, CascadeCountScope eScope)
 	return iSum;
 }
 
+
+int CvCascadeTally::eventCount(int iEntity, int iEvent, CascadeCountScope eScope)
+{
+	int iSum = 0;
+	for (int iP = 0; iP < MAX_PLAYERS; ++iP)
+	{
+		const CvPlayer& kP = GET_PLAYER((PlayerTypes)iP);
+		if (tallyPlayerInScope(kP, eScope, iEntity))
+		{
+			iSum += kP.getEventOccurrences((EventTypes)iEvent);
+		}
+	}
+	return iSum;
+}
 
 int CvCascadeTally::countUnitsWithTag(int iEntity, int iTagId, CascadeCountScope eScope)
 {

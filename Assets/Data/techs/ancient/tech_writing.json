@@ -31,8 +31,8 @@
   "promotions": [
    "PROMOTION_INDUSTRYESPIONAGE"
   ],
-  "specialBuildings": [
-   "SPECIALBUILDING_ACHIEVEMENT"
+  "buildingGroups": [
+   "BUILDINGGROUP_ACHIEVEMENT"
   ],
   "techs": [
    "TECH_MONOTHEISM",
@@ -91,9 +91,7 @@
   "embassy": true,
   "techs": true
  },
- "grants": {
-  "freeTechs": 1
- },
+ "grants": { "freeTechs": { "empire": { "flat": 1 } } },
  "cost": {
   "research": 242
  },

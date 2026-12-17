@@ -1,0 +1,28 @@
+{
+ "type": "EVENT_LABORATORY",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/Laboratory.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "BUILDING_LABORATORY"
+    ]
+   },
+   "weight": {
+    "value": 5,
+    "per": {
+     "type": "BUILDING_LABORATORY",
+     "scope": "empire"
+    }
+   },
+   "text": "TXT_KEY_EVENT_TRIGGER_LABORATORY_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LABORATORY",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LABORATORY_1", "grant": { "research": { "empire": { "percent": 35 } } } }
+    ]
+   }
+  }
+ ]
+}

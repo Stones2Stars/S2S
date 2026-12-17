@@ -1,0 +1,31 @@
+{
+ "type": "EVENT_RUBBER",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     {
+      "feature": [
+       "FEATURE_JUNGLE"
+      ]
+     }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_RUBBER_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_RUBBER",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_RUBBER_1",
+      "places": "BONUS_RUBBER"
+     }
+    ]
+   }
+  }
+ ]
+}

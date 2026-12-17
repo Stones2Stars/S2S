@@ -86,14 +86,14 @@ architecture rules that apply to DLL source.
 >
 > **⛔ HARD RULE — READING A REPLACED INFO'S XML **INTO THE GAME** IS HARD BANNED.**
 > The legacy info XMLs (`Assets/XML/**/CIV4<X>Infos.xml`) for every type we have replaced with a `CvJson<X>Info`
-> poco are **CURATOR INPUT ONLY** — the curator reads them to generate the `Assets/Data/**` JSON, which is why they
-> were kept in the repo after being removed once (their removal broke the curator). **The running GAME must NEVER
-> read them.** Concretely: **do NOT add or keep `LoadGlobalClassInfo(GC.m_pa<X>Info, "CIV4<X>Infos", …)` for a
+> poco are a **REFERENCE COPY ONLY**: obsolete XML is ARCHIVED, never deleted — it moves to `SourceArchive/Assets/`
+> at its live path ([#623](https://github.com/Stones2Stars/S2S/issues/623)), and nothing in the game or the tooling
+> relies on it. **The running GAME must NEVER read them.** Concretely: **do NOT add or keep `LoadGlobalClassInfo(GC.m_pa<X>Info, "CIV4<X>Infos", …)` for a
 > replaced type** — that loads the XML into the engine and is the exact rollerskate that keeps sneaking back
 > ("the XMLs are present, so we're allowed to use them" — NO). Replaced infos are registered + populated from the
 > **JSON** load path, not the XML shell. Symptom when violated: a JSON-only entity (e.g. `TECH_GAME_START`, which has
 > no XML entry) gets no engine id → falls out of `m_pa<X>Info`/`m_pabHasTech` → wild `isHasTech` reads / load crashes.
-> The XML files staying in the tree for the curator is **not** license to read them at runtime.
+> An XML file still sitting in `Assets/` is **not** license to read it at runtime.
 
 The build is driven by **`Tools/_Build.ps1`** (a FastBuild wrapper). Invoke it
 **from the `Sources/` directory**:
@@ -348,6 +348,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "../Tools/_Build.ps1" <C
   that reads as current and gets built on. ⚖ Advisory because the verdict needs a human: naming a dead symbol is
   CORRECT in a tombstone (`superseded-ideas.md`, `parked/` — both exempt) and a LIE anywhere else. Per entry,
   either repoint the citation or DELETE the passage — the second is usually right, and it shrinks the corpus.
+- **Action verbs: `python Tools/verify-verbs.py [--list]`** — every key authored inside an action (a trigger's
+  `action`, its `choices`, a quest's entries, an outcome entry) is a VERB the one parse reads, a FAMILY (a value:
+  [triggers.md](docs/specs/triggers.md), a family is never a verb), or part of the entry shape. It fails on an
+  authored verb no parse reads, a parsed verb `CvVerbs.cpp` never applies, and a verb key compared outside
+  `CvTriggers.cpp` in a file that builds a `CvTriggerAction` — a second parse. ⚑ **It is the inventory, so a verb's home is never re-derived from memory:**
+  before adding a verb, run it; the verb either has its parse branch and its applier already, or it is listed. ⚠ It
+  judges by KEY: a verb whose parse reads only some of its forms (`spread` with a token `max`) passes here, and its
+  dropped forms are in the load census's unconsumed counts.
 - **Whole-registry scans: `python Tools/verify-registry-scans.py [--list]`** — enumerates every
   `GC.getNum<X>Infos()`-bounded loop in `Sources/AI` + `Sources/Engine`, split into ENABLER-DOMAIN (re-point onto
   the maintained frontier) and OTHER-REGISTRY (the own-data inversion). ⚑ The compiler can NEVER name one — they
@@ -984,7 +992,7 @@ the total-observability bar below.)
   PROBABLY WRONG.** This
   is the rule of thumb to hold above your own judgement: a gap you perceive is a READING failure first, and a
   genuine hole almost never. ⇒ **The move is to go FIND the thing that already does this** — grep the specs, the
-  sibling curator, the calc surface, the call site itself — never to build a parallel mechanism beside it.
+  authored data, the calc surface, the call site itself — never to build a parallel mechanism beside it.
   ⚑ **The tell is the moment you catch yourself DESIGNING**, and it is worth naming because it does not feel like
   rollerskating; it feels like diligence. A new table, a new getter, a new read, a new slot "because the existing
   one does not quite fit" is the shape — and "does not quite fit" nearly always means the right one was not found.
@@ -1046,6 +1054,13 @@ the total-observability bar below.)
   rules serve: this codebase is *"legendary in its lack of standard, coherence, or any reasonable consideration to
   common sense."* In a coherent codebase a small assumption is usually harmless; here it is the move that gets your
   ship eaten. **Maximal rigor is the STANDING default** until the owner explicitly declares otherwise.
+- **⛔ NO UNATTENDED PLAN → EXECUTE RUNS — WORK IN SLICES AND STOP FOR THE OWNER AFTER EACH.** A plan is written
+  before the code it touches has been fully read, so in this codebase it is a hypothesis, and executing it end to
+  end without a check is where something gets missed or built poorly — a per-task subagent reviewer reads the same
+  plan and shares its blind spots, so it is no substitute. ⇒ A slice is one reviewable unit of work; at its end the
+  agent shows the diff, says what it verified and what it did not, and waits. A multi-slice run needs the owner's
+  go-ahead for that run specifically, never a standing one.
+  ⚑ *(Measured: an eight-task subagent-driven run went 3+ hours with no owner checkpoint.)*
 - **⛔ "FAST IS SLOW, SLOW IS FAST"** — read
   each subsystem doc IN FULL before acting. Skimming, or grepping a keyword instead of reading end-to-end,
   routinely costs far more downstream than the minutes it "saves."
@@ -1266,6 +1281,9 @@ the total-observability bar below.)
   recorded as an open question, and an emit surface declared SEVERED in one paragraph and wired two screens later
   in the same file. **Verify a status claim against the tree before acting on it, and prefer deleting it to
   updating it.**
+- **⛔ A STALE PLAN IS DELETED, ALWAYS.** A plan whose work is done — or that no longer describes what will be
+  built — is removed from `docs/plans/` in the same change that makes it stale, once anything durable in it has
+  moved into the spec. It is never kept as a record: git history is the record.
 - **ACTIVELY find, READ, and VERIFY the docs for whatever you are working on — BEFORE and WHILE you work.** For ANY
   subsystem you touch: search `docs/` for it, read the relevant spec/reference page end-to-end, and confirm the
   intended design FROM THE DOC — never reconstruct the model from the live code or memory, and never propose
@@ -1278,15 +1296,18 @@ the total-observability bar below.)
 
 - **⛔ CODE COMMITS ONLY AFTER THE OWNER HAS SEEN THE DIFF.** C++/Python/gameplay-code changes stay in the WORKING
   TREE until the owner has reviewed them (or explicitly says commit) — the working-tree diff IS the owner's review
-  surface. The derived-JSON regen convention below is the standing exception.
+  surface. Data under `Assets/Data/` is gameplay and follows the same rule.
 - **Only automatically branch / commit / PR when the work is tied to an active GitHub issue.** For anything else,
   edit the working tree only — no commits, branch switches, pushes, or PRs unless explicitly asked. The owner builds
   the DLL from the current working tree; committing to a new branch or checking out away silently removes the
   changes from their build. **Never switch branches while the owner may be mid-build.** (Read-only git is always fine.)
-- **⛔ THE INFO JSONs (`Assets/Data/**`) ARE THE AUTHORED SOURCE — EDIT THEM DIRECTLY, and do NOT route a data fix
-  through the curator.** The data is SET and the game is LIVE on it, so the JSON is what the game is: a data change
-  lands there, only. It takes a **VERY** special case to be a curator problem at this stage — reach for the curator
-  only where the defect is genuinely a whole-corpus CONVERSION RULE, never to correct what one entry says.
+- **⛔ THE INFO JSONs (`Assets/Data/**`) ARE THE AUTHORED SOURCE — EDIT THEM DIRECTLY. THE XML → JSON CURATOR IS
+  NO LONGER LIVE.** The data is SET and the game is LIVE on it, so the JSON is what the game is: a data change lands
+  there, only. The XML → JSON curator (`Tools/Migration/`) still runs, but its output is the JSON as converted from the
+  legacy XML, so a run OVERWRITES every manual edit made to the JSON since — and the JSON has been edited by hand.
+  Nothing relies on it: no data fix, no conversion rule and no check is routed through it, and a doc that describes it
+  as live describes the conversion as it was. ⚠ A JSON → database curator and its database → JSON twin, which carry
+  the data to the pedia website and back, are a different tool and are wanted.
   ⛔ **AND THE LEGACY XML IS OBSOLETE AS A SOURCE OF TRUTH — it CANNOT be relied on unless specifically stated.**
   It is a pre-migration snapshot that the authored JSON has since moved away from, so *"the XML says X"* settles
   NOTHING about what the game does; where the two disagree the JSON is simply right. ⚠ Do not read it to

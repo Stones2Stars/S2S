@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_ASSASSIN_DISCOVERED_OTHER_3",
+ "triggers": [ { "trigger": "IS_SET_OFF_BY_COUNTERPART", "action": { "war": true } } ]
+}

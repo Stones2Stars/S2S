@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_LESS_DICTATOR",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_EDUCATION",
+     "!IS_ANARCHY",
+     { "any": [ "CIVIC_MONARCHY", "CIVIC_TOTALITARIANISM", "CIVIC_DESPOTISM" ] },
+     { "noneOf": [ { "type": "EVENT_LESS_DICTATOR", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": 10,
+   "text": "TXT_KEY_EVENT_TRIGGER_LESS_DICTATOR",
+   "announcement": "TXT_KEY_EVENTTRIGGER_LESS_DICTATOR",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_LESS_DICTATOR_1", "grant": { "status": { "empire": { "cities": { "weLoveTheKingDay": 1 } } } } },
+     { "text": "TXT_KEY_EVENT_LESS_DICTATOR_2", "grant": { "civics": [ "CIVIC_FEDERALISM" ] } },
+     { "text": "TXT_KEY_EVENT_LESS_DICTATOR_2", "grant": { "civics": [ "CIVIC_DEMOCRACY" ] } },
+     { "text": "TXT_KEY_EVENT_LESS_DICTATOR_2", "grant": { "civics": [ "CIVIC_REPUBLIC" ] } }
+    ]
+   }
+  }
+ ]
+}

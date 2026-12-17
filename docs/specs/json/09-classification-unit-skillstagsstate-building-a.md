@@ -20,8 +20,9 @@ promotion grant it?***
   authors `tags` as an **ARRAY OF STRINGS that is ALWAYS PRESENT** (empty `[]` until the unitcombat→tags distillation
   fills it — never optional/absent; there is no real unit with zero tags, but the schema keeps the array mandatory).
   A tag is **queried via its `IS_<TAG>` predicate** — a unit `IS_MILITARY` ⟺ it has the `military` tag (§3.5), a unit
-  `IS_LAND` ⟺ `landUnit` (the domain `DOMAIN_*` is a tag: `landUnit`/`seaUnit`/`airUnit`; the enum stays engine-side
-  for movement/stacking) — while the *generic* `IS_*` predicates (`IS_WATER`) read game state, not a tag. *Not*
+  `IS_LAND_UNIT` ⟺ `landUnit` (the camelCase tag in upper snake case) — while the *generic* `IS_*` predicates read
+  game state, not a tag: `IS_LAND` / `IS_WATER` ask about a plot and `IS_AIR` the unit's own domain
+  ([tags.md](../tags.md)). *Not*
   promotion-grantable (a swordsman must upgrade to a rifleman to gain `gunpowder`).
 - **`state`** — **transient** conditions (fired → counted down → over: `paralyze`/immobilise). **Greenfield** —
   never first-class; historically faked via pseudo-promotions + Python events.
@@ -152,6 +153,18 @@ carrying the scope. `countsAsPeak`, `actsAsCity`, `bombardable`, `zoneOfControl`
 > A BUILDING's `nukeImmune` makes its **city** immune; a plot substrate's means the **feature itself survives** the
 > blast. Separate blocks keep them separable — a single shared block would have quietly merged them.
 
+An **EVENT** has its own **`categories`** block — what kind of happening it is: `["flammability", "disaster"]`. Like a
+unit's `tags`, it is an array of strings, immutable membership carrying no value, and each key mints a
+`CATEGORY_` id. It is its own word, not `tags`, because the carrier is a different kind of entity (the rule above).
+⚖ **A CATEGORY IS AN EVENT LOOP.** The events carrying it are the candidates of one loop, and what drives the loop
+is a trigger that fires the category: `CATEGORY_FLAMMABILITY` is the fire loop, set off by the flammability property's
+trigger in a city by its value there, so the property decides WHEN a fire happens and the loop picks WHICH, each
+event by its `weight`. The random event is a loop like any other, `randomEvent`'s, and an event is a candidate of the
+loops of the categories it carries, of which it may carry several ([triggers.md](../triggers.md#choices-fires-and-quests)). A
+property's loop is named for the property, which is what links a property to its events. A
+`fires` naming a category sets off one event carrying it ([triggers.md](../triggers.md#choices-fires-and-quests)),
+and a list of events filters by it.
+
 ⛔ **The bound — does it describe THE THING, or WHERE THE THING MAY GO?**
 
 - **A CHARACTERISTIC describes the substrate itself**, intrinsically and always, including what may be done *to*
@@ -188,15 +201,49 @@ restricts nothing and is one. The question is whose property it is, never who is
   > `outcomes.kill[]` (combat-kill) / `outcomes.actions[]` (missions), each entry
   > `{ requires:{outcome:OUTCOME_*, plot?, unit?}, chance, <reward verbs> }`. Each effect is a verb, collision-checked
   > against the reserved words (avoiding `builds`/`provides`/`grants`/`construct`):
-  > **`spawns`** `{unit, toCity? | toCapital? | anywhere?}` — on the acting unit's plot by default, in the nearest
-  > city, in the capital, or on a random map plot where the `anywhere` condition holds · **`places`** a bonus ·
-  > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot · **`promotes`** ·
-  > **`triggers`** an event · **`consumes`** the unit · reused families for one-shot yields
-  > (`food`/`production`/`commerce`/`gold`/…), `greatPeople`/`population`/`revolution`, `happiness:{duration}`,
-  > `PROPERTY_*`; `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
-  > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom` (the CvOutcome
-  > engine/dispatch is unchanged, just JSON-loaded; conditions eval through `cascadeEvalCondition`, no BoolExpr
-  > round-trip). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See
+  > **`spawns`** `{unit, count?, unitAI?, promotions?, toCity? | toCapital? | anywhere?}`, or a list of them for several
+  > unit types at once; for the action's receiver, or under the plural address
+  > `{ "world": { "empires": { …, "enabled": … } } }` for every empire its `enabled` holds for, asked of that empire
+  > (an event's barbarians: `"enabled": "CIVILIZATION_NPC_BARBARIAN"`); each unit is created holding `promotions`, a list of `PROMOTION_` ids — on the acting unit's plot by default, in the nearest
+  > city, in the capital, or on a random map plot where the `anywhere` condition holds; `count` units (1 when absent; the
+  > data alone decides how many, scalable by `per` such as `WORLD_SIZE_MULTIPLIER`), each given the `UNITAI_` named
+  > by `unitAI`, or the engine's choice when absent; a spawn shares its plot with units it is not at war with, and one
+  > at war with a unit there is placed on the nearest EMPTY plot around it instead — a plot holding no units, not a
+  > city, one it can stand on — searched ring by ring out to the widest city vicinity, one of that ring's picked off
+  > the synchronized stream, and with none it is not spawned. Only movement and combat keep warring units apart and
+  > the plot itself enforces nothing, so a created unit, which neither moves nor fights to get there, is kept off its
+  > enemies by its placement. Warring units that share a plot anyway coexist until one moves off; that is accepted,
+  > never a defect to build around · **`places`** a bonus, a feature or an improvement on the plot (`"places": "FEATURE_FOREST_BURNT"`, as a worker's build plants one; a list places each, `[ "BONUS_DEER", "IMPROVEMENT_HUNTING_CAMP" ]`), or one of
+  > several, `{ "any": ["BONUS_OBSIDIAN", "BONUS_SULPHUR"] }`, the engine's choice; a placed feature replaces the
+  > plot's own, so "this becomes forest" is the whole authoring, and its variety and the improvement it leaves are the
+  > engine's. A placed feature never removes an improvement: one that does not allow the new feature keeps it off, so a
+  > forest does not age or grow over it. An action that takes the improvement with it says so with its own `destroy`,
+  > as a fire does (`"destroy": { "improvement": "random" }` beside `"places": "FEATURE_FOREST_BURNT"`); a feature that counts as a peak (`countsAsPeak`) takes the place of a peak it is placed on, leaving flat
+  > land under it, wherever it is placed from (`CvPlot::setFeatureType`), so a volcano replaces a peak and a natural
+  > wonder that counts as a peak takes its place in a peak range ·
+  > **`found`** a city on the plot (`CvPlayer::found`) · **`terraform`** `{terrain}` the plot (a list sets each entry whose `enabled` holds, as a `places` entry may carry its own `enabled`): `TERRAIN_HILL` or `TERRAIN_PEAK` sets the plot's relief and keeps the terrain under it, any other terrain is laid under the plot's relief, and a water terrain makes the plot water — one rule for an action and a worker's terraform build (`CvPlot::terraform`), as a condition reads `TERRAIN_HILL` as the relief · **`promote`** `{promotions}` ·
+  > **`fires`** a trigger · **`consumes`** the unit · **`grant`** what the outcome hands over once, the §5 grant
+  > payload with each amount a full §6 address (`"grant": { "food": { "city": { "flat": { "min": 10, "max": 19 } } },
+  > "gold": { "empire": { "flat": 5 } } }`), handed over by the same applier every plane calls ·
+  > `revolution` (occupation turns run down), `PROPERTY_*`;
+  > `collateral` `{ damage, limit, maxUnits? }` as a one-shot damages the units on the plot it lands on as a siege
+  > unit's or a nuke's collateral does — `damage` percent, never past `limit`, all units when `maxUnits` is absent;
+  > ⚖ **a TIMED effect is one shape whatever its consequence — `<family>: { <scope>: { "duration": N } }`**, N turns, landing on
+  > the object of its scope in the context: `happiness: { "city": { "duration": 5, "flat": 1 } }` is +1 happiness for 5 turns, `hurryAnger`
+  > hurry anger, `occupationTime` unrest, `anarchy` anarchy; the family says what it does, the shape never changes.
+  > ⚖ **A timed effect is a STATUS — a buff or a debuff — on the object it lands on
+  > ([state.md](../state.md)), and a magnitude beside the `duration` is that status's size, never a lasting
+  > deposit**: `happiness: { "empire": { "cities": { "duration": 10, "flat": 1 } } }` is a +1-happiness status in
+  > every city for 10 turns, and it ends with the turns. A status that has a size always authors it; the engine
+  > supplies none. Two statuses on one object stay two: each keeps its own size and turns, they add up while both
+  > run, and each ends on its own ·
+  > a granted `research` lands on the research in progress, or on one tech by the §6 named-entity key
+  > (`"research": { "empire": { "techs": { "TECH_X": { "percent": 70 } } } }`), which cannot land once the team
+  > holds that tech; a `percent` on a granted amount is N percent of what that channel holds — a tech's cost for
+  > `research`, the stored food for `food`, the city's population for `population` · `{python: {callback}}` names a function in `CvOutcomeInterface` — an inline `code` body is refused,
+  > because JSON carries no logic. **The engine CONSUMES this** — the `CvOutcome` classes are fed from it via `mapFrom`
+  > (conditions eval through `cascadeEvalCondition`, no BoolExpr round-trip; the `grant` parses and applies as every
+  > grant does). `Adapt*` gamespeed scaling is pure-engine, applied at grant time — never in the data. See
   > [mission-outcome-system.md](../../reference/mission-outcome-system.md).
 
 A **building's** `grants.traits` (a whole trait conferred on the **OWNER** empire *while the building is active*, reverting
@@ -212,6 +259,7 @@ NOT `grants` (it is held-while-active, not a one-shot handout).
 "combatClasses": [ "UNITCOMBAT_SPECIES_HUMAN", "…" ],       // UNIT: sub combat classes -> ROOT
 "strength": { "unit": { "flat": 26 } },                     // UNIT base STRENGTH (a modifier family, not identity.base; absent if it can't attack/defend)
 "movement": { "unit": { "flat": 1 } },                      // UNIT base MOVES (the movement subsystem, not identity.base)
+"groups":       [ "BUILDINGGROUP_X", "…" ],                 // BUILDING: the building groups it is in -> ROOT, optional, unordered ([the group entity](04-availability.md#44-allowed--caps))
 "attributes":   { "teamShare": true, "destroyedOnCapture": true }, // BUILDING: what it IS/DOES itself (held)
 "amenities":    { "nukeImmune": true, "providesPower": true },     // city-HELD, grantor-PROVIDED (id->COUNT on the city)
 "capabilities": { "moveOnWater": true, "setCultureRate": true }    // empire-HELD, grantor-PROVIDED (tech/civic/building)
@@ -220,7 +268,7 @@ NOT `grants` (it is held-while-active, not a one-shot handout).
 > **⚖ The classification categories are RUNTIME-GENERATED INFOS ([the classification-infos registry](#8-classification--unit-skillstagsstate-building-attributes--empire-capabilities)).** Every distinct
 > authored block key mints one generated info at load — the camelCase key becomes an `INFOTYPE_NAME` id
 > (`"setScienceRate"` → `CAPABILITY_SET_SCIENCE_RATE`; prefixes `SKILL_` / `TAG_` / `ATTRIBUTE_` / `CHARACTERISTIC_` / `CAPABILITY_` /
-> `POLICY_`, [naming.md](../naming.md)) registered in the global infotype map and created as an info in its category's
+> `POLICY_` / `CATEGORY_`, [naming.md](../naming.md)) registered in the global infotype map and created as an info in its category's
 > repo — *"clear data to refer to, even if they are only in essence a boolean switch."* Nothing is authored per
 > category (no data folder): the registry derives from the union of keys across all entities
 > (`ClassificationRegistry`, minted append-only per load), and every entity's blocks resolve their names to by-id

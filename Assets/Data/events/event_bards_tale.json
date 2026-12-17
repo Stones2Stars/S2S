@@ -1,0 +1,30 @@
+{
+ "type": "EVENT_BARDS_TALE",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BardsTaleEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": "TECH_MUSICAL_NOTATION",
+   "weight": 5,
+   "text": "TXT_KEY_EVENT_TRIGGER_BARDS_TALE_1",
+   "announcement": [
+    { "value": "TXT_KEY_EVENTTRIGGER_BARDS_TALE_1" },
+    { "value": "TXT_KEY_EVENTTRIGGER_BARDS_TALE_2" }
+   ],
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_BARDS_TALE_1", "grant": { "culture": { "city": { "flat": 500 } } } },
+     { "text": "TXT_KEY_EVENT_BARDS_TALE_2", "grant": { "gold": { "empire": { "flat": -125 } }, "culture": { "city": { "flat": 900 } } } },
+     {
+      "text": "TXT_KEY_EVENT_BARDS_TALE_3",
+      "enabled": "TECH_RADIO",
+      "grant": {
+       "gold": { "empire": { "cities": { "flat": -50 } } },
+       "culture": { "empire": { "cities": { "flat": 2500 } } }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

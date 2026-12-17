@@ -1,0 +1,37 @@
+{
+ "type": "EVENT_CLUNKER_COAL",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/ClunkerCoalEvent.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "VICINITY",
+     { "improvement": [ "IMPROVEMENT_MINE", "IMPROVEMENT_SHAFT_MINE", "IMPROVEMENT_MODERN_MINE", "IMPROVEMENT_CORE_MINE" ] },
+     { "HAS_BONUS": "BONUS_COAL" },
+     {
+      "any": [
+       { "type": "ROUTE_PATH", "scope": "plot" },
+       { "type": "ROUTE_ROAD", "scope": "plot" },
+       { "type": "ROUTE_PAVED_ROAD", "scope": "plot" },
+       { "type": "ROUTE_HIGHWAY", "scope": "plot" },
+       { "type": "ROUTE_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_ELECTRIC_RAILROAD", "scope": "plot" },
+       { "type": "ROUTE_MAGLEV", "scope": "plot" },
+       { "type": "ROUTE_JUMPLANE", "scope": "plot" }
+      ]
+     },
+     { "noneOf": [ { "type": "EVENT_CLUNKER_COAL", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 3,
+   "text": "TXT_KEY_EVENT_TRIGGER_CLUNKER_COAL_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CLUNKER_COAL",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CLUNKER_COAL_1", "production": { "plot": { "flat": -1 } } }
+    ]
+   }
+  }
+ ]
+}

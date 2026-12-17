@@ -111,12 +111,14 @@
  "sound": {
   "construct": "AS2D_BUILD_MORMON"
  },
+ "groups": [
+  "BUILDINGGROUP_TEMPLE"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_LDS_MEETINGHOUSE",
   "civilopedia": "TXT_KEY_BUILDING_LDS_MEETINGHOUSE_PEDIA",
   "pediaCategory": "religious",
   "worth": 4,
-  "specialBuildingType": "SPECIALBUILDING_TEMPLE",
   "religion": "RELIGION_MORMON",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

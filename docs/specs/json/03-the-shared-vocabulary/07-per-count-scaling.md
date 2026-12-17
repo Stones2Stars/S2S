@@ -17,6 +17,12 @@ EXCEEDING the threshold — `value × max(0, count − above)` — for the "per 
 The threshold is a literal or a **token** (the §3.3 threshold-token rule): `"above": "CITY_LIMIT"` reads the
 depositing civic's own resolved limit. Composes with `each` (`(count − above) / each`) and the §3.9 gates.
 
+**Counting a group.** `per.type` may name a `BUILDINGGROUP_X` (the member buildings held at the scope) or a
+`UNITCOMBAT_X` (the units whose type authors that class, primary or sub) — the same counts the §3.4 atoms read.
+A building group counts at `city` (the city's held buildings in the group), `empire`, `team` or `world`; a
+`UNITCOMBAT_X` count is `empire`/`team`/`world` only (a city-scope one is reported at load):
+`"per": { "type": "BUILDINGGROUP_CATHEDRAL", "scope": "empire" }` = value × cathedral-group buildings held.
+
 `each` is the quantum ("per 5 population" → `each: 5`); state it explicitly. `scope` defaults to the deposit's own
 scope; cross-city scopes (empire/team/world) resolve via the [tally](../../tally.md), `city`/`plot` are local.
 
@@ -42,6 +48,7 @@ The qualifier generalizes by counted kind — the field NAMES what is counted an
 > **Predicates vs tags.** `IS_*` predicates are **independent queries**, *not* tag-membership: `IS_LAND`
 > (used by cargo above) matches an intrinsic *domain*, not a `tag`. But a predicate **may be defined to encompass
 > tags** (e.g. `IS_MILITARY` set up to match the `military` tag + similar) — predicates have **definitions**.
-> **Post-migration:** make predicates **definable as JSON objects** and support **predicate groups** (compose
-> them); for **migration they are HARDCODED** (`IS_MILITARY`/`IS_LAND`/`IS_AIR` baked into the curator).
+> A predicate that composes others is a [defined predicate](05-predicates-a-systems-runtime-state.md#35-predicates--a-systems-runtime-state-query),
+> written once as data and used by name; one the engine answers from its own state (`IS_LAND`, `IS_AIR`) stays
+> in the registry.
 

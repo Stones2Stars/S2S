@@ -450,11 +450,30 @@ int  CityContext::ownCulturePercent() const
 		return 0;
 	return m_city->plot()->calculateCulturePercent(m_city->getOwner());
 }
+int  CityContext::netHappiness() const         { return m_city != NULL ? m_city->netHappiness() : 0; }
+int  CityContext::netHealth() const            { return m_city != NULL ? m_city->netHealth() : 0; }
+int  CityContext::religionCount() const        { return m_city != NULL ? m_city->getReligionCount() : 0; }
 int  CityContext::owner() const                { return m_city != NULL ? (int)m_city->getOwner() : (int)NO_PLAYER; }
 int  CityContext::team() const                 { return m_city != NULL ? (int)m_city->getTeam() : (int)NO_TEAM; }
 const CvPlot* CityContext::cityPlot() const    { return m_city != NULL ? m_city->plot() : NULL; }
 const CvPlot* CityContext::radiusPlot(int iRingIndex) const { return m_city != NULL ? m_city->getCityIndexPlot(iRingIndex) : NULL; }
 bool CityContext::hasBuilding(int eBuilding) const   { return m_city != NULL && eBuilding >= 0 && m_city->hasBuilding((BuildingTypes)eBuilding); }
+
+int CityContext::groupBuildingCount(int iGroup) const
+{
+	int iCount = 0;
+	if (m_city != NULL && iGroup >= 0)
+	{
+		foreach_(const BuildingTypes eHeld, m_city->getHasBuildings())
+		{
+			if (GC.getBuildingInfo(eHeld).isInGroup(iGroup))
+			{
+				++iCount;
+			}
+		}
+	}
+	return iCount;
+}
 // MIN_INT when the city does not hold it -- getBuildingData answers that sentinel for an absent building, and a
 // build YEAR is legitimately negative, so absence cannot be signalled by sign.
 int  CityContext::buildingBuildYear(int eBuilding) const

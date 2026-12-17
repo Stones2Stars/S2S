@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_FOREST_WILDFIRE_SAVED",
+ "triggers": [ { "text": "TXT_KEY_EVENT_WILDFIRE_2", "action": { "places": "FEATURE_FOREST" } } ]
+}

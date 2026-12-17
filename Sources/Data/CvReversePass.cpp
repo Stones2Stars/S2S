@@ -26,7 +26,7 @@
 #include "CvPromotionInfo.h"
 #include "CvPromotionLineInfo.h"
 #include "CvHeritageInfo.h"
-#include "CvSpecialBuildingInfo.h"
+#include "CvBuildingGroupInfo.h"
 #include "CvImprovementInfo.h"
 #include "CvBonusInfo.h"
 #include "CvRouteInfo.h"
@@ -70,7 +70,7 @@ namespace
 		X(CvPromotionInfo,       getNumPromotionInfos,       EDGEB_PROMOTIONS) \
 		X(CvPromotionLineInfo,   getNumPromotionLineInfos,   EDGEB_PROMOTION_LINES) \
 		X(CvHeritageInfo,        getNumHeritageInfos,        EDGEB_HERITAGES) \
-		X(CvSpecialBuildingInfo, getNumSpecialBuildingInfos, EDGEB_SPECIAL_BUILDINGS) \
+		X(CvBuildingGroupInfo, getNumBuildingGroupInfos, EDGEB_BUILDING_GROUPS) \
 		X(CvImprovementInfo,     getNumImprovementInfos,     EDGEB_IMPROVEMENTS) \
 		X(CvBonusInfo,           getNumBonusInfos,           EDGEB_BONUSES) \
 		X(CvRouteInfo,           getNumRouteInfos,           EDGEB_ROUTES) \
@@ -116,8 +116,8 @@ namespace
 		case EDGEB_PROMOTIONS:              return const_cast<CvInfo*>(InfoRepo<CvPromotionInfo>::get().get(iId));
 		case EDGEB_PROMOTION_LINES:         return const_cast<CvInfo*>(InfoRepo<CvPromotionLineInfo>::get().get(iId));
 		case EDGEB_HERITAGES:               return const_cast<CvInfo*>(InfoRepo<CvHeritageInfo>::get().get(iId));
-		case EDGEB_SPECIAL_BUILDINGS:       return const_cast<CvInfo*>(InfoRepo<CvSpecialBuildingInfo>::get().get(iId));
-		case EDGEB_SPECIAL_BUILDINGS_WAIVED:return const_cast<CvInfo*>(InfoRepo<CvSpecialBuildingInfo>::get().get(iId));
+		case EDGEB_BUILDING_GROUPS:       return const_cast<CvInfo*>(InfoRepo<CvBuildingGroupInfo>::get().get(iId));
+		case EDGEB_BUILDING_GROUPS_WAIVED:return const_cast<CvInfo*>(InfoRepo<CvBuildingGroupInfo>::get().get(iId));
 		case EDGEB_IMPROVEMENTS:            return const_cast<CvInfo*>(InfoRepo<CvImprovementInfo>::get().get(iId));
 		case EDGEB_BONUSES:                 return const_cast<CvInfo*>(InfoRepo<CvBonusInfo>::get().get(iId));
 		case EDGEB_ROUTES:                  return const_cast<CvInfo*>(InfoRepo<CvRouteInfo>::get().get(iId));
@@ -354,13 +354,13 @@ namespace
 					continue;
 				}
 				rp_relatedConditionWalk(pTrigger->condition, eSourceBucket, iSourceId);
-				for (size_t iPromotion = 0; iPromotion < pTrigger->promotePromotions.size(); ++iPromotion)
+				for (size_t iPromotion = 0; iPromotion < pTrigger->action.promotePromotions.size(); ++iPromotion)
 				{
-					const CvTriggerPromotion* pPromotion = pTrigger->promotePromotions[iPromotion];
+					const CvTriggerPromotion* pPromotion = pTrigger->action.promotePromotions[iPromotion];
 					rp_landRelated(rp_infoForBucket(EDGEB_PROMOTIONS, pPromotion->promotionId), eSourceBucket, iSourceId);
 					rp_relatedConditionWalk(pPromotion->enabled, eSourceBucket, iSourceId);
 				}
-				rp_relatedFromGrants(pTrigger->grant, eSourceBucket, iSourceId);
+				rp_relatedFromGrants(pTrigger->action.grant, eSourceBucket, iSourceId);
 				// healUnitCombatId / propertyId reference kinds outside the bucket vocabulary that also compose
 				// no CvEdges -- nothing to land, by construction.
 			}
@@ -852,8 +852,9 @@ namespace
 		pLanded->disabled = rp_cloneCondition(pEntry->disabled);
 		pLanded->unitQual = rp_cloneCondition(pEntry->unitQual);
 		pLanded->religionQual = rp_cloneCondition(pEntry->religionQual);
-		// the ranked-selection carry (ruling 25) rides the landing whole -- parse-carried, evaluation parked
+		// the ranked-selection qualifiers ride the landing whole
 		pLanded->hasRankQual = pEntry->hasRankQual;
+		pLanded->rankMin = pEntry->rankMin;
 		pLanded->rankMax = pEntry->rankMax;
 		pLanded->rankMaxToken = pEntry->rankMaxToken;
 		pLanded->orderedBySeg = pEntry->orderedBySeg;
@@ -1038,10 +1039,10 @@ namespace
 	// process/promotion -> enables.<bucket>; bonus/build/corp/promotion obsolete -> obsoletes.<bucket>). The
 	// getXInfo(...) compat getters still ask "which tech do I need?" -- a REVERSE lookup -- so reconstruct each
 	// target's FK here. getNeededProjects is the project<-project variant (off the prereq project's
-	// enables.projects). The special-building tech-gate is the same class: the curator stores it as
-	// tech.enables.specialBuildings (store.py:181) and the legacy building-group gate reads
-	// getSpecialBuildingInfo(x).getTechPrereq() (CvPlayer.cpp:6533). (getTechPrereqAnyone is unused across all
-	// groups; no tech obsoletes a special building -- both correctly stay NO_TECH.)
+	// enables.projects). The building-group tech-gate is the same class: the curator stores it as
+	// tech.enables.buildingGroups (store.py:181) and the legacy building-group gate reads
+	// getBuildingGroupInfo(x).getTechPrereq() (CvPlayer.cpp:6533). (getTechPrereqAnyone is unused across all
+	// groups; no tech obsoletes a building group -- both correctly stay NO_TECH.)
 	void rp_reconstructTechForeignKeys()
 	{
 		const int iNumTechs = GC.getNumTechInfos();
@@ -1142,11 +1143,11 @@ namespace
 					static_cast<CvPromotionLineInfo*>(InfoRepo<CvPromotionLineInfo>::get().editPtr((*pLinkedIds)[iLinked]))->setObsoleteTech(eTech);
 				}
 			}
-			if (const std::vector<int>* pLinkedIds = pEdges->find(EDGEF_ENABLES, EDGEB_SPECIAL_BUILDINGS))
+			if (const std::vector<int>* pLinkedIds = pEdges->find(EDGEF_ENABLES, EDGEB_BUILDING_GROUPS))
 			{
 				for (size_t iLinked = 0; iLinked < pLinkedIds->size(); ++iLinked)
 				{
-					static_cast<CvSpecialBuildingInfo*>(InfoRepo<CvSpecialBuildingInfo>::get().editPtr((*pLinkedIds)[iLinked]))->setTechPrereq(eTech);
+					static_cast<CvBuildingGroupInfo*>(InfoRepo<CvBuildingGroupInfo>::get().editPtr((*pLinkedIds)[iLinked]))->setTechPrereq(eTech);
 				}
 			}
 		}
@@ -1466,6 +1467,22 @@ namespace
 		}
 	}
 
+	// A building's tags are the union of its groups' tags, folded here because the groups' blocks are only
+	// resolved once every entity is mapped (the unit's combat-class fold shape, CvUnitInfo::deriveAtRegistryComplete).
+	void rp_deriveBuildingTags()
+	{
+		const int iNumBuildings = GC.getNumBuildingInfos();
+		for (int iBuilding = 0; iBuilding < iNumBuildings; ++iBuilding)
+		{
+			CvInfo* pBuildingData = const_cast<CvInfo*>(InfoRepo<CvBuildingInfo>::get().get(iBuilding));
+			if (pBuildingData == NULL)
+			{
+				continue;
+			}
+			static_cast<CvBuildingInfo*>(pBuildingData)->deriveAtRegistryComplete();
+		}
+	}
+
 	void rp_deriveHeritagePrereqs()
 	{
 		const int iNumHeritages = GC.getNumHeritageInfos();
@@ -1617,6 +1634,7 @@ void reversePassRun()
 	rp_sortUniqueAll();
 	rp_deriveUnitPlane();
 	rp_derivePromotionLineAccrual();
+	rp_deriveBuildingTags();
 	rp_deriveHeritagePrereqs();
 	rp_derivePromotionLineMembers();
 	rp_derivePromotionQualification();   // reads the line members above

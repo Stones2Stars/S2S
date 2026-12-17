@@ -190,7 +190,7 @@
      20,
      {
       "value": 20,
-      "enabled": "IS_FOREIGN"
+      "enabled": { "IS_FOREIGN": "team" }
      }
     ]
    }

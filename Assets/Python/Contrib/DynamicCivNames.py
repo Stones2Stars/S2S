@@ -102,7 +102,7 @@ def onBeginPlayerTurn(argsList):
 		iPlayer = iPrevPlayer
 		pPlayer = GC.getPlayer(iPlayer)
 
-		if pPlayer.isAnarchy():
+		if pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 			setNewNameByCivics(iPlayer)
 			return
 
@@ -380,7 +380,7 @@ def newNameByCivics(iPlayer):
 	sPeoplesRep = TRNSLTR.getText("TXT_KEY_MOD_DCN_PEOPLES_REP", ()).replace('%s','').strip()
 
 	# Anarchy Naming
-	if pPlayer.isAnarchy() and pPlayer.getAnarchyTurns() > 1:
+	if pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) and pPlayer.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) > 1:
 		# Don't want the anarchy name to change during multiple turns of anarchy
 		if (iPlayer + pPlayer.getNumCities())%2 == 1:
 			newName = TRNSLTR.getText("TXT_KEY_MOD_DCN_PROVISIONAL_GOV", ())%(curAdj)
@@ -388,7 +388,7 @@ def newNameByCivics(iPlayer):
 			newName = TRNSLTR.getText("TXT_KEY_MOD_DCN_PROVISIONAL_AUTH", ())%(curAdj)
 		return [newName, curShort, curAdj]
 
-	if (not pPlayer.isAnarchy() or pPlayer.getAnarchyTurns() < 2) and "Provisional" in curDesc:
+	if (not pPlayer.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) or pPlayer.getStatus(PlayerStatus.PLAYERSTATUS_ANARCHY) < 2) and "Provisional" in curDesc:
 		if GC.getInfoTypeForString("CIVIC_MONARCHY") == eGovCivic:
 			newName = curAdj + ' ' + TRNSLTR.getText("TXT_KEY_MOD_DCN_KINGDOM", ())
 		elif GC.getInfoTypeForString("CIVIC_REPUBLIC") == eGovCivic:

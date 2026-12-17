@@ -1,0 +1,37 @@
+{
+ "type": "EVENT_BATTLE_LASERS",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/BattleLasers.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_VERTICAL_FLIGHT",
+     "TECH_LASER",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_OIL" },
+     { "type": "UNITCOMBAT_GUNSHIP", "scope": "empire", "min": 3 },
+     { "noneOf": [ { "type": "EVENT_BATTLE_LASERS", "scope": "empire", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 1, "per": { "type": "UNITCOMBAT_GUNSHIP", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_BATTLE_LASERS_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_BATTLE_LASERS_1",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_BATTLE_LASERS_1",
+      "quest": {
+       "triggers": [
+        {
+         "trigger": "onUnitEnteredCity",
+         "action": { "promote": { "promotions": [ { "promotion": "PROMOTION_DRILL1", "enabled": { "any": [ "UNIT_GUNSHIP", "UNIT_AH64_GUNSHIP" ] } } ], "units": "present" } }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

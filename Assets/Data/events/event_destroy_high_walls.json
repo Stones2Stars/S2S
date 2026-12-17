@@ -1,0 +1,4 @@
+{
+ "type": "EVENT_DESTROY_HIGH_WALLS",
+ "triggers": [ { "action": { "destroy": { "building": "BUILDING_HIGH_WALLS" } } } ]
+}

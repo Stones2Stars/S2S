@@ -452,6 +452,7 @@ void InfoValuation::fillEvalCtxAtPlot(const CvPlot& plot, CvCascadeEvalCtx& eval
 	//	set. The CITY fill is deliberately not used: it would overwrite the PLOT silo with the city centre's,
 	//	and this walk is anchored on THIS plot, so only the city half is taken.
 	evalCtx.plotContext = &plot.getPlotContext();
+	evalCtx.target = CASC_TARGET_PLOT;
 	const PlayerTypes eOwner = plot.getOwner();
 	if (eOwner != NO_PLAYER)
 	{
@@ -843,6 +844,9 @@ void InfoValuation::rolledLegsAtCity(const CvCity& city, int iChannel, int64_t& 
 	}
 	cityFlatSum += city.getBuildingYields().readFlat(iChannel);
 	percentSum += city.getCityPercents().readPercent(iChannel);
+	// what events and votes left on the city: persisted beside the packages, summed here (cascade §03)
+	cityFlatSum += city.eventBuildingFlat(iChannel);
+	percentSum += city.eventPercent(iChannel);
 }
 
 void InfoValuation::rolledLegsAtCity(const CvCity& city, int iChannel, int64_t& flatSum, int64_t& percentSum)
@@ -879,6 +883,8 @@ void InfoValuation::rolledLegsAtCity(const CvCity& city, int iChannel, int64_t& 
 	//	SPECIALIST_DOCTOR +1.5 health, the settled citizen/slave penalties), and not one reached a city.
 	flatSum += city.getSpecialistYields().readFlat(iChannel);
 	percentSum += city.getCityPercents().readPercent(iChannel);
+	flatSum += city.eventBuildingFlat(iChannel);
+	percentSum += city.eventPercent(iChannel);
 }
 
 
@@ -1258,7 +1264,7 @@ int64_t InfoValuation::cityReceiverRate(const CvCity& city, int iChannel, CityRa
 	// MEMBER and therefore its own channel -- a plain package read at the empire, never a re-walk of the traits
 	// that fed it. It applies only while the golden age holds, which is the whole of what the mirror means.
 	const PlayerTypes eBaseOwner = city.getOwner();
-	if (eBaseOwner != NO_PLAYER && GET_PLAYER(eBaseOwner).isGoldenAge())
+	if (eBaseOwner != NO_PLAYER && city.hasStatus(CITYSTATUS_GOLDEN_AGE))
 	{
 		for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 		{
@@ -1421,7 +1427,7 @@ int InfoValuation::routeGatedTradeModifier(const CvCity& city, const CvCity& par
 	const CvPlayer& owner = GET_PLAYER(city.getOwner());
 	CvCascadeEvalCtx evalCtx;
 	fillEvalCtx(city.getCityContext(), owner.getEmpireContext(), NULL, evalCtx);
-	evalCtx.routePartner = &GET_PLAYER(partner.getOwner()).getEmpireContext();
+	evalCtx.counterpart = &GET_PLAYER(partner.getOwner()).getEmpireContext();
 	// A gated deposit counts where its source deposited -- the city's buildings into the city's package, the
 	// owner's civics, traits and techs into the empire and team packages -- at the multiplicity it applied there.
 	const CvCascScope aeScopes[3] = { CASC_SCOPE_CITY, CASC_SCOPE_EMPIRE, CASC_SCOPE_TEAM };
@@ -1628,6 +1634,9 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 	int aiSpecialists[NUM_WELLBEING_CHANNELS];
 	city.getWellbeingFrom(CvCity::WELLBEING_LEG_SPECIALISTS, aiSpecialists);
 	kBreakdown.addAmount(CITY_BREAKDOWN_TERM_SPECIALISTS_WELLBEING, aiSpecialists[eWellbeing]);
+	// what the city's happiness statuses deposit on this side: their buffs on happiness, their debuffs on anger
+	const int iStatusHappiness = (eWellbeing == WELLBEING_HAPPINESS || eWellbeing == WELLBEING_ANGER)
+		? 100 * city.getStatusSize(CITYSTATUS_HAPPINESS, eWellbeing == WELLBEING_ANGER) : 0;
 	{
 		// A side's deposits are authored on the pair's positive channel and land on its twin when negative.
 		const bool bHealthPair = (eWellbeing == WELLBEING_HEALTH || eWellbeing == WELLBEING_UNHEALTH);
@@ -1652,7 +1661,9 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 				}
 			}
 		}
-		kBreakdown.addSourceLines(kPerSource, CITY_BREAKDOWN_AMOUNT, aiDeposits[eWellbeing] - aiSpecialists[eWellbeing]);
+		// A happiness STATUS deposits with no source of its own; it is the temporary-happiness line below.
+		kBreakdown.addSourceLines(kPerSource, CITY_BREAKDOWN_AMOUNT,
+			aiDeposits[eWellbeing] - aiSpecialists[eWellbeing] - iStatusHappiness);
 	}
 
 	// ---- the raw-state terms the calculation adds ----
@@ -1664,10 +1675,11 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_VASSALS, kTerms.vassalHappiness);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_REVOLUTION_SUCCESS, kTerms.revSuccessHappiness);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_EVENTS, kTerms.eventGrantedHappiness);
-		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_TEMPORARY_HAPPINESS, kTerms.happinessTimer, city.getHappinessTimer());
+		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_TEMPORARY_HAPPINESS, iStatusHappiness, city.getStatus(CITYSTATUS_HAPPINESS));
 		break;
 	case WELLBEING_ANGER:
 	{
+		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_TEMPORARY_HAPPINESS, iStatusHappiness, city.getStatus(CITYSTATUS_HAPPINESS));
 		// The percent terms are summed and applied to the citizens once, cut to whole citizens; each line is its
 		// share before the cut, and the cut is its own line.
 		const int64_t iCitizens = city.getPopulation();
@@ -1694,7 +1706,7 @@ int64_t InfoValuation::cityWellbeingBreakdown(const CvCity& city, WellbeingChann
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_FRACTION_DROPPED, kTerms.angerFromPercents - iShares);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_VASSAL_UNREST, kTerms.vassalUnhappiness);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_ESPIONAGE, kTerms.espionageHappinessCounter);
-		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_EVENTS, kTerms.eventAnger + kTerms.eventGrantedAnger);
+		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_EVENTS, kTerms.eventGrantedAnger);
 		kBreakdown.addAmount(CITY_BREAKDOWN_TERM_LANDMARKS, kTerms.landmarkAnger);
 		break;
 	}

@@ -246,14 +246,13 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface3(boost::python::class_<CyPlay
 		.def("setEspionageSpendingWeightAgainstTeam", &CyPlayer::setEspionageSpendingWeightAgainstTeam, "void (TeamTypes eIndex, int iValue)")
 		.def("changeEspionageSpendingWeightAgainstTeam", &CyPlayer::changeEspionageSpendingWeightAgainstTeam, "void (TeamTypes eIndex, int iChange)")
 
-		.def("getGoldenAgeTurns", &CyPlayer::getGoldenAgeTurns, "int ()")
+		.def("getStatus", &CyPlayer::getStatus, "int (PlayerStatus eStatus)")
+		.def("hasStatus", &CyPlayer::hasStatus, "bool (PlayerStatus eStatus)")
+		.def("changeStatus", &CyPlayer::changeStatus, "void (PlayerStatus eStatus, int iChange)")
 		.def("getGoldenAgeLength", &CyPlayer::getGoldenAgeLength, "int ()")
-		.def("isGoldenAge", &CyPlayer::isGoldenAge, "bool ()")
 		.def("changeGoldenAgeTurns", &CyPlayer::changeGoldenAgeTurns, "void (int iChange)")
 		.def("changeNumUnitGoldenAges", &CyPlayer::changeNumUnitGoldenAges, "void (int iChange)")
-		.def("getAnarchyTurns", &CyPlayer::getAnarchyTurns, "int ()")
-		.def("isAnarchy", &CyPlayer::isAnarchy, "bool ()")
-		.def("changeAnarchyTurns", &CyPlayer::changeAnarchyTurns, "void ()")
+		.def("changeAnarchyTurns", &CyPlayer::changeAnarchyTurns, "void (int iChange)")
 		.def("greatPeopleThresholdMilitary", &CyPlayer::greatPeopleThresholdMilitary, "int ()")
 		.def("greatPeopleThresholdNonMilitary", &CyPlayer::greatPeopleThresholdNonMilitary, "int ()")
 		.def("getGreatGeneralsThresholdModifier", &CyPlayer::getGreatGeneralsThresholdModifier, "int ()")
@@ -283,9 +282,6 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface3(boost::python::class_<CyPlay
 
 		.def("getWarWearinessPercentAnger", &CyPlayer::getWarWearinessPercentAnger, "int ()")
 		.def("getTradeRoutes", &CyPlayer::getTradeRoutes, "int ()")
-
-		.def("getRevolutionTimer", &CyPlayer::getRevolutionTimer, "int ()")
-		.def("changeRevolutionTimer", &CyPlayer::changeRevolutionTimer, "void (int addTime)")
 
 		.def("isStateReligion", &CyPlayer::isStateReligion, "bool ()")
 		.def("getStateReligionUnitProductionModifier", &CyPlayer::getStateReligionUnitProductionModifier, "int ()")
@@ -367,6 +363,7 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface3(boost::python::class_<CyPlay
 		.def("getExtraBuildingHealth", &CyPlayer::getExtraBuildingHealth, "int (int /*BuildingTypes*/ eIndex)")
 
 		.def("getUnitCount", &CyPlayer::getUnitCount, "int (int (UnitTypes) eIndex)")
+		.def("getEventOccurrences", &CyPlayer::getEventOccurrences, "int (int (EventTypes) eEvent)")
 		.def("isUnitMaxedOut", &CyPlayer::isUnitMaxedOut, "bool (int (UnitTypes) eIndex, int iExtra)")
 		.def("getUnitMaking", &CyPlayer::getUnitMaking, "int (int (UnitTypes) eIndex)")
 		.def("getUnitCountPlusMaking", &CyPlayer::getUnitCountPlusMaking, "int (int (UnitTypes) eIndex)")
@@ -437,11 +434,6 @@ void CvPythonPlayerLoader::CyPlayerPythonInterface3(boost::python::class_<CyPlay
 		.def("groups", &CyPlayer::groups)
 		.def("getNumSelectionGroups", &CyPlayer::getNumSelectionGroups, "int ()")
 
-		.def("trigger", &CyPlayer::trigger, "void (/*EventTriggerTypes*/int eEventTrigger)")
-		.def("getEventOccured", &CyPlayer::getEventOccured, boost::python::return_value_policy<boost::python::reference_existing_object>(), "EventTriggeredData* (int /*EventTypes*/ eEvent)")
-		.def("resetEventOccured", &CyPlayer::resetEventOccured, "void (int /*EventTypes*/ eEvent)")
-		.def("getEventTriggered", &CyPlayer::getEventTriggered, boost::python::return_value_policy<boost::python::reference_existing_object>(), "EventTriggeredData* (int iID)")
-		.def("initTriggeredData", &CyPlayer::initTriggeredData, boost::python::return_value_policy<boost::python::reference_existing_object>(), "EventTriggeredData* (int eEventTrigger, bool bFire, int iCityId, int iPlotX, int iPlotY, PlayerTypes eOtherPlayer, int iOtherPlayerCityId, ReligionTypes eReligion, CorporationTypes eCorporation, int iUnitId, BuildingTypes eBuilding)")
 		.def("hasHeritage", &CyPlayer::hasHeritage, "bool hasHeritage(int iType)")
 		.def("getEmpireBuildings", &CyPlayer::getEmpireBuildings, "list getEmpireBuildings() - the empire-level buildings this player holds")
 		.def("isEmpireBuildingActive", &CyPlayer::isEmpireBuildingActive, "bool isEmpireBuildingActive(int iBuilding)")

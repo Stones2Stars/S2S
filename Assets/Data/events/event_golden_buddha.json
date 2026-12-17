@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_GOLDEN_BUDDHA",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/GoldenBuddha.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "TECH_STEAM_POWER" ] },
+     "BUILDING_SMITH_GOLD",
+     { "HAS_RELIGION": "RELIGION_BUDDHISM" },
+     { "noneOf": [ { "type": "EVENT_GOLDEN_BUDDHA", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": { "value": 2, "per": { "type": "BUILDING_SMITH_GOLD", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA",
+   "announcement": "TXT_KEY_EVENTTRIGGER_GOLDEN_BUDDHA",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_1", "grant": { "gold": { "empire": { "flat": { "min": 900, "max": 1900 } } } } },
+     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_2", "culture": { "city": { "buildings": { "BUILDING_SMITH_GOLD": { "flat": 10 } } } } },
+     { "text": "TXT_KEY_EVENT_GOLDEN_BUDDHA_3", "grant": { "gold": { "empire": { "flat": -350 } }, "culture": { "empire": { "cities": { "flat": 35000 } } } } }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{ "type": "EVENT_DESTROY_PALISADE", "triggers": [ { "action": { "destroy": { "building": "BUILDING_PALISADE" } } } ] }

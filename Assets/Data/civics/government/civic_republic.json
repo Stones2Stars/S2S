@@ -163,9 +163,7 @@
  "policies": {
   "canDoElection": true
  },
- "grants": {
-  "revolution": 25
- },
+ "grants": { "revolution": { "empire": { "flat": 25 } } },
  "ai": {
   "flavours": [
    {

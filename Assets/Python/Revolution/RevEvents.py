@@ -224,7 +224,7 @@ def onSetPlayerAlive(argsList):
 						revIdxHist['Events'][0] += changeRevIdx
 						RevData.updateCityVal(pCity, 'RevIdxHistory', revIdxHist)
 						pCity.setReinforcementCounter(0)
-						pCity.setOccupation(0)
+						pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 0)
 						if LOG_DEBUG:
 							print "[REV] Rev index in %s decreased to %d (from %d)"%(pCity.getName(), pCity.getCounts()[CityCountRead.CITY_COUNT_REVOLUTION_INDEX], revIdx)
 
@@ -247,7 +247,7 @@ def onSetPlayerAlive(argsList):
 						revIdxHist = RevData.getCityVal(pCity,'RevIdxHistory')
 						revIdxHist['Events'][0] += changeRevIdx
 						RevData.updateCityVal(pCity, 'RevIdxHistory', revIdxHist)
-						pCity.setOccupation(0)
+						pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 0)
 						if LOG_DEBUG:
 							print "[REV] Rev index in %s decreased to %d (from %d)"%(pCity.getName(), pCity.getCounts()[CityCountRead.CITY_COUNT_REVOLUTION_INDEX], revIdx)
 
@@ -335,7 +335,7 @@ def onChangeWar(argsList):
 				revIdxHist = RevData.getCityVal(pCity,'RevIdxHistory')
 				revIdxHist['Events'][0] += changeRevIdx
 				RevData.updateCityVal(pCity, 'RevIdxHistory', revIdxHist)
-				pCity.setOccupation(0)
+				pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 0)
 				if LOG_DEBUG:
 					print "[REV] Rev index in %s decreased to %d (from %d)"%(pCity.getName(), pCity.getCounts()[CityCountRead.CITY_COUNT_REVOLUTION_INDEX], revIdx)
 
@@ -369,7 +369,7 @@ def onChangeWar(argsList):
 				revIdxHist = RevData.getCityVal(pCity,'RevIdxHistory')
 				revIdxHist['Events'][0] += changeRevIdx
 				RevData.updateCityVal(pCity, 'RevIdxHistory', revIdxHist)
-				pCity.setOccupation(0)
+				pCity.setStatus(CityStatus.CITYSTATUS_UNREST, 0)
 				if LOG_DEBUG:
 					print "[REV] Rev index in %s decreased to %d (from %d)"%(pCity.getName(), pCity.getCounts()[CityCountRead.CITY_COUNT_REVOLUTION_INDEX], revIdx)
 
@@ -534,7 +534,7 @@ def checkRebelBonuses(argsList):
 				# Change city disorder timer to favor new player
 				iTurns = pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION]
 				iTurns = iTurns/4 + 1
-				pCity.setOccupation(iTurns)
+				pCity.setStatus(CityStatus.CITYSTATUS_UNREST, iTurns)
 
 				# Temporary happiness boost
 				pCity.changeRevSuccessTimer( int(iTurns + RevUtils.getGameSpeedMod()*15) )
@@ -558,7 +558,7 @@ def checkRebelBonuses(argsList):
 				# Change city disorder timer to favor new player
 				iTurns = pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION]
 				iTurns = min([iTurns, iTurns/3 + 1])
-				pCity.setOccupation(iTurns)
+				pCity.setStatus(CityStatus.CITYSTATUS_UNREST, iTurns)
 
 				# Temporary happiness boost
 				pCity.changeRevSuccessTimer(int(iTurns + RevUtils.getGameSpeedMod()*6))
@@ -578,7 +578,7 @@ def checkRebelBonuses(argsList):
 
 			iTurns = pCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION]
 			iTurns = iTurns/2 + 1
-			pCity.setOccupation(iTurns)
+			pCity.setStatus(CityStatus.CITYSTATUS_UNREST, iTurns)
 
 
 def updateRevolutionIndices(argsList):
@@ -754,7 +754,7 @@ def onReligionFounded(argsList):
 
 	if iReligion > -1:
 		player = GC.getPlayer(argsList[1])
-		if not player.isAnarchy():
+		if not player.hasStatus(PlayerStatus.PLAYERSTATUS_ANARCHY):
 			iStateReligion = player.getStateReligion()
 			if iStateReligion > -1 and iStateReligion != iReligion:
 				pCity = GC.getGame().getHolyCity(iReligion)
@@ -1117,7 +1117,7 @@ def doSmallRevolts(iPlayer, CyPlayer):
 		if GAME.getSorenRandNum(100, "Rev: Small Revolt") < iOdds:
 			szName = city.getName()
 			print "[REV] Small revolt in %s with odds %d (%d idx, %d loc)" %(szName, iOdds, revIdx, localRevIdx)
-			city.setOccupation(2)
+			city.setStatus(CityStatus.CITYSTATUS_UNREST, 2)
 
 			RevData.setCityVal(city, 'SmallRevoltCounter', 6)
 

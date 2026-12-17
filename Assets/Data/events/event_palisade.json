@@ -1,0 +1,19 @@
+{
+ "type": "EVENT_PALISADE",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": { "all": [ "BUILDING_PALISADE", "VICINITY" ] },
+   "weight": { "value": 3, "per": { "type": "BUILDING_PALISADE", "scope": "empire" } },
+   "text": "TXT_KEY_EVENT_TRIGGER_PALISADE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_PALISADE",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_PALISADE_1", "grant": { "gold": { "empire": { "flat": -5 } } } },
+     { "text": "TXT_KEY_EVENT_PALISADE_2", "grant": { "gold": { "empire": { "flat": -1 } } }, "fires": { "value": "EVENT_DESTROY_PALISADE", "chance": 25 } },
+     { "text": "TXT_KEY_EVENT_PALISADE_3", "fires": { "value": "EVENT_DESTROY_PALISADE", "chance": 50 } }
+    ]
+   }
+  }
+ ]
+}

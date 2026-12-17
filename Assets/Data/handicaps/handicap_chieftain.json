@@ -205,10 +205,10 @@
   }
  },
  "grants": {
-  "startingGold": 28,
-  "startingDefenseUnits": 4,
-  "startingExploreUnits": 1,
-  "startingWorkerUnits": 1
+  "startingGold": { "empire": { "flat": 28 } },
+  "startingDefenseUnits": { "empire": { "flat": 4 } },
+  "startingExploreUnits": { "empire": { "flat": 1 } },
+  "startingWorkerUnits": { "empire": { "flat": 1 } }
  },
  "identity": {
   "description": "TXT_KEY_HANDICAP_CHIEFTAIN",

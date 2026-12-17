@@ -77,6 +77,9 @@ public:
 	//	⚠ It is a stable authored KEY, not display text: the pedia's own bucket name, never localized. Empty
 	//	means the ORDINARY bucket, which the pedia sub-buckets by era -- absence is the default, not a value.
 	const char* getPediaCategory() const { return m_szPediaCategory; }
+	///<summary>The picture a popup about this entity shows above its text (`ui.art.image`, json §7) -- an event's, or
+	/// a building's whose trigger offers choices; empty when it authors none.</summary>
+	const char* getImage() const { return m_szImage; }
 
 	// --- the composable section units -- DATA-FREE here; a derived info that composes one overrides its pair ---
 	virtual const CvRequires*  getRequires()     const { return NULL; }   // §4.3
@@ -100,6 +103,7 @@ public:
 	// key spaces are disjoint registries, so they are never merged with capabilities' ([contexts.md]).
 	virtual const CvClassificationBlock* getCanTrade()     const { return NULL; }
 	virtual const CvClassificationBlock* getCanWorkOn()    const { return NULL; }
+	virtual const CvClassificationBlock* getEventCategories()   const { return NULL; }   // §8 (events)
 
 	//	identity.quote -- the flavour epigraph a splash screen and the pedia render ([json.md] §7 lists `quote`
 	//	among the authored identity TEXTS). RESOLVED text, like every other bare text read.
@@ -129,6 +133,7 @@ public:
 	bool providesPolicy(int iPolicyId) const           { return clsHasId(getPolicies(), iPolicyId); }
 	bool providesCanTrade(int iCanTradeId) const       { return clsHasId(getCanTrade(), iCanTradeId); }
 	bool providesCanWorkOn(int iCanWorkOnId) const     { return clsHasId(getCanWorkOn(), iCanWorkOnId); }
+	bool hasEventCategory(int iCategoryId) const            { return clsHasId(getEventCategories(), iCategoryId); }
 	// The REVOKE plane (skills.md §4 grant/revoke: a promotion authoring `stampede: false` takes the ability away).
 	bool revokesSkill(int iSkillId) const              { return clsHasFalseId(getSkills(), iSkillId); }
 
@@ -186,11 +191,9 @@ public:
 	{ const CvTriggers* t = getTriggers(); return t ? t->consideredGrant() : NULL; }
 	const std::vector<int>* grantList(int iBucketKey) const                   // NULL when absent; CvGrants::key handle
 	{ const CvGrants* g = consideredGrants(); return g ? g->list(iBucketKey) : NULL; }
-	int grantPulse(int iChannelKey) const { const CvGrants* g = consideredGrants(); return g ? g->pulse(iChannelKey) : 0; }
-	// The SCOPED twin: a channel authored per scope (`grants.population` at city vs empire). Values are ×100 at
-	// parse like every pulse, so a reader takes /100 for the human count.
-	int grantScopedPulse(int iChannelKey, int iScopeKey) const
-	{ const CvGrants* g = consideredGrants(); return g ? g->scopedPulse(iChannelKey, iScopeKey) : 0; }
+	int grantAmount(int iChannelKey) const { const CvGrants* g = consideredGrants(); return g ? g->amount(iChannelKey) : 0; }
+	int grantAmount(int iChannelKey, CvCascScope eScope) const
+	{ const CvGrants* g = consideredGrants(); return g ? g->amount(iChannelKey, eScope, MOD_AUDIENCE_HUMAN) : 0; }
 	bool grantFlag(int iFlagKey) const       { const CvGrants* g = consideredGrants(); return g ? g->flag(iFlagKey) : false; }
 
 	// The FREE-PROMOTION payload, read off the `triggers` promote entries -- for consumers that DISPLAY
@@ -202,7 +205,7 @@ public:
 	bool hasTriggerPromotions() const;
 
 	// The FULL-HEAL payload -- the herbalist shape: a trigger that sets N units to 100% HP. The compiled entry
-	// already carries both halves (healFull + healCount), so this is a bare presence read for a consumer that
+	// already carries both halves (healFull + the action's reach), so this is a bare presence read for a consumer that
 	// SCORES or DISPLAYS the effect, exactly as hasTriggerPromotions is.
 	// ⚠ The heal MECHANIC is a KEEP-legacy carve-out (roadmap § Scope decisions) and nothing here changes it --
 	// the arithmetic that consumes the payload is untouched. What moved is the FEED: the legacy point getter this
@@ -364,9 +367,11 @@ protected:
 	virtual CvClassificationBlock* mutPolicies()     { return NULL; }
 	virtual CvClassificationBlock* mutCanTrade()     { return NULL; }
 	virtual CvClassificationBlock* mutCanWorkOn()    { return NULL; }
+	virtual CvClassificationBlock* mutEventCategories()   { return NULL; }
 
 protected:
 	CvString m_szPediaCategory;       // identity.pediaCategory -- empty = the ordinary bucket
+	CvString m_szImage;               // ui.art.image -- empty = none
 
 private:
 	CvInfo(const CvInfo&);            // noncopyable (the composed units own conditions)

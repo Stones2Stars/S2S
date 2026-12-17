@@ -35,7 +35,6 @@ enum VoteEffectKind
 	VOTE_EFFECT_FORCE_PEACE,      // effect.forcePeace
 	VOTE_EFFECT_FORCE_WAR,        // effect.forceWar
 	VOTE_EFFECT_FREE_TRADE,       // effect.freeTrade
-	VOTE_EFFECT_NO_NUKES,         // effect.noNukes
 	VOTE_EFFECT_OPEN_BORDERS,     // effect.openBorders
 	NUM_VOTE_EFFECT_KINDS
 };
@@ -69,7 +68,7 @@ public:
 	};
 
 	// ======================= 1. SECTIONS -- the whole typed `effect` unit (json.md §9) =======================
-	// (categories 2/3 are absent by the data: votes author no §8 classification and no §6 modifier families)
+	// (category 3 is absent by the data: votes author no §6 modifier families)
 	const Effect& getEffect() const { return m_effect; }
 	// the grouped reads over the unit -- one getter per group, parameterized over the block's keys
 	bool effectApplies(VoteEffectKind eKind) const { return m_effect.flags[eKind]; }
@@ -80,6 +79,11 @@ public:
 	const std::vector<VoteSourceTypes>& getVoteSources() const { return m_voteSources; }
 	bool hasVoteSource(int iVoteSource) const;   // membership (bounds-asserted, .cpp)
 
+	// ======================= 2. CLASSIFICATION -- the §9 `policies` block =====================================
+	///<summary>The policies the resolution enacts: set on every empire while it stands, ended on every empire by
+	/// its repeal (json §9).</summary>
+	virtual const CvClassificationBlock* getPolicies() const { return &m_policies; }
+
 	// ======================= 4. INTRINSIC -- bare typed reads ================================================
 	VoteRole getRole() const { return m_eRole; }                       // role
 	int getTradeRoutes() const { return m_effect.tradeRoutes; }        // effect.tradeRoutes (lone numeric)
@@ -88,9 +92,11 @@ public:
 
 protected:
 	virtual CvEdges* mutEdges() { return &m_edges; }
+	virtual CvClassificationBlock* mutPolicies() { return &m_policies; }
 
 private:
 	CvEdges m_edges;
+	CvClassificationBlock m_policies;
 	// --- the bespoke §9 units (materialized once at mapFrom) ---
 	Effect m_effect;
 	int m_thresholds[NUM_VOTE_THRESHOLD_KINDS];

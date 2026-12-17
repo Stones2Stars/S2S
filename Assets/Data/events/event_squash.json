@@ -1,0 +1,25 @@
+{
+ "type": "EVENT_SQUASH",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH", "TERRAIN_PLAINS", "TERRAIN_SCRUB" ] },
+     "!HAS_FEATURE"
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_SQUASH_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_SQUASH",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_SQUASH_1", "places": "BONUS_SQUASH" }
+    ]
+   }
+  }
+ ]
+}

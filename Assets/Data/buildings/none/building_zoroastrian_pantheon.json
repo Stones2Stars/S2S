@@ -115,12 +115,15 @@
  "sound": {
   "construct": "AS2D_BUILD_BUDDHIST"
  },
+ "groups": [
+  "BUILDINGGROUP_PANTHEON",
+  "BUILDINGGROUP_HOUSES_OF_WORSHIP"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_ZOROASTRIAN_PANTHEON",
   "civilopedia": "TXT_KEY_BUILDING_ZOROASTRIAN_PANTHEON_PEDIA",
   "pediaCategory": "religious",
   "worth": 6,
-  "specialBuildingType": "SPECIALBUILDING_PANTHEON",
   "religion": "RELIGION_ZOROASTRIANISM",
   "advisor": "ADVISOR_RELIGION",
   "visibilityPriority": 1,

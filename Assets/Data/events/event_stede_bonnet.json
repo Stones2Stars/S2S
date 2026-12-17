@@ -1,0 +1,36 @@
+{
+ "type": "EVENT_STEDE_BONNET",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     { "noneOf": [ "GAMEOPTION_BARBARIAN_NONE", "TECH_ARTILLERY", { "type": "EVENT_STEDE_BONNET", "scope": "world", "min": 1 } ] },
+     { "type": "TECH_ASTRONOMY", "scope": "world", "min": 1 },
+     { "type": "TECH_GUNPOWDER", "scope": "world", "min": 1 },
+     { "type": "TAG_NAVAL", "scope": "empire", "max": { "value": 5, "per": "WORLD_SIZE_MULTIPLIER" } },
+     { "BORDERS": "self" },
+     "!IS_OWNED",
+     "IS_WATER",
+     "!IS_IMPASSABLE",
+     { "noneOf": [ { "HAS_TERRAIN": "TERRAIN_LAKE" }, { "HAS_TERRAIN": "TERRAIN_LAKE_SHORE" } ] }
+    ]
+   },
+   "weight": 25,
+   "text": "TXT_KEY_EVENT_TRIGGER_STEDE_BONNET",
+   "announcement": "TXT_KEY_EVENT_WORLD_STEDE_BONNET",
+   "action": {
+    "choices": [
+     {
+      "text": "TXT_KEY_EVENT_STEDE_BONNET_1",
+      "spawns": [
+       { "world": { "empires": { "unit": "UNIT_PORTUGAL_CARRACK", "count": { "value": 3, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_ATTACK_SEA", "enabled": "CIVILIZATION_NPC_BARBARIAN" } } },
+       { "world": { "empires": { "unit": "UNIT_NETHERLANDS_OOSTINDIEVAARDER", "count": { "value": 2, "per": "WORLD_SIZE_MULTIPLIER" }, "unitAI": "UNITAI_PIRATE_SEA", "promotions": [ "PROMOTION_NAVIGATION1" ], "enabled": "CIVILIZATION_NPC_BARBARIAN" } } }
+      ]
+     },
+     { "text": "TXT_KEY_EVENT_STEDE_BONNET_2", "grant": { "gold": { "empire": { "flat": -2500 } } } }
+    ]
+   }
+  }
+ ]
+}

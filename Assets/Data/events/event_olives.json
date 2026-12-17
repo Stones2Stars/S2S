@@ -1,0 +1,21 @@
+{
+ "type": "EVENT_OLIVES",
+ "categories": [ "randomEvent" ],
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_GATHERING",
+     "VICINITY",
+     "HAS_HILLS",
+     { "feature": [ "FEATURE_FOREST", "FEATURE_FOREST_ANCIENT" ] },
+     { "terrain": [ "TERRAIN_GRASSLAND", "TERRAIN_LUSH" ] }
+    ]
+   },
+   "weight": 1,
+   "text": "TXT_KEY_EVENT_TRIGGER_OLIVE_1",
+   "announcement": "TXT_KEY_EVENTTRIGGER_OLIVES",
+   "action": { "choices": [ { "text": "TXT_KEY_EVENT_OLIVES_1", "places": "BONUS_OLIVES" } ] }
+  }
+ ]
+}

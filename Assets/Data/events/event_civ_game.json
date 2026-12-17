@@ -1,0 +1,27 @@
+{
+ "type": "EVENT_CIV_GAME",
+ "categories": [ "randomEvent" ],
+ "ui": { "art": { "image": "Art/Event_Images/CivGame.dds" } },
+ "triggers": [
+  {
+   "trigger": {
+    "all": [
+     "TECH_PERSONAL_COMPUTERS",
+     "VICINITY",
+     { "HAS_BONUS": "BONUS_COMPUTERS" },
+     { "noneOf": [ { "type": "EVENT_CIV_GAME", "scope": "world", "min": 1 } ] }
+    ]
+   },
+   "weight": 5000,
+   "text": "TXT_KEY_EVENT_TRIGGER_CIV_GAME",
+   "announcement": "TXT_KEY_EVENTTRIGGER_CIV_GAME",
+   "action": {
+    "choices": [
+     { "text": "TXT_KEY_EVENT_CIV_GAME_1", "happiness": { "empire": { "cities": { "flat": 1 } } } },
+     { "text": "TXT_KEY_EVENT_CIV_GAME_2", "research": { "empire": { "buildings": { "BUILDING_UNIVERSITY": { "flat": 3 } } } } },
+     { "text": "TXT_KEY_EVENT_CIV_GAME_3", "grant": { "gold": { "empire": { "flat": { "min": 1600, "max": 5600 } } } } }
+    ]
+   }
+  }
+ ]
+}

@@ -431,7 +431,6 @@ public:
 		int vassalHappiness;
 		int militaryHappiness;
 		int celebrityHappiness;
-		int happinessTimer;
 		int eventGrantedHappiness;
 		bool noUnhappiness;
 		int overcrowdingPercentAnger;
@@ -447,7 +446,6 @@ public:
 		int angerFromPercents;
 		int vassalUnhappiness;
 		int espionageHappinessCounter;
-		int eventAnger;
 		int eventGrantedAnger;
 		int landmarkAnger;
 		int eventGrantedHealth;
@@ -739,9 +737,6 @@ public:
 	void changeDefyResolutionAngerTimer(int iChange);
 	int flatDefyResolutionAngerLength() const;
 
-	int getHappinessTimer() const;
-	void changeHappinessTimer(int iChange);
-
 	bool isNoUnhappiness() const;
 
 	bool isNoUnhealthyPopulation() const;
@@ -1029,11 +1024,6 @@ public:
 	/// MAX_CITY_DEFENSE_DAMAGE, rounded down.</summary>
 	int getDefenseStandingPercent() const;
 
-	int getOccupationTimer() const;
-	bool isOccupation() const;
-	void setOccupationTimer(int iNewValue);
-	void changeOccupationTimer(int iChange);
-
 	int getCultureUpdateTimer() const;
 	void setCultureUpdateTimer(int iNewValue);
 	void changeCultureUpdateTimer(int iChange);
@@ -1059,7 +1049,15 @@ public:
 	bool hasStatus(CityStatus eStatus) const;
 	void setStatus(CityStatus eStatus, int iTurns);
 	void changeStatus(CityStatus eStatus, int iChange);
-	void doStatusTurn();
+	///<summary>Adds a sized status for iTurns turns -- a buff or debuff of its own size, a new instance beside any
+	/// other of the same status (state.md).</summary>
+	void addStatus(CityStatus eStatus, int iSize, int iTurns);
+	///<summary>The summed size of a sized status's held buffs, or with bDebuffs the summed magnitude of its debuffs.</summary>
+	int getStatusSize(CityStatus eStatus, bool bDebuffs) const;
+	///<summary>Takes a turn off every instance of one status, ending those that reach zero.</summary>
+	void tickStatus(CityStatus eStatus);
+	///<summary>Reduces by a turn every status that ticks on this step of the player's turn (CITY_STATUS_TICKS).</summary>
+	void doStatusTurn(CityStatusTick eStep);
 
 	bool isCitizensAutomated() const;
 	void setCitizensAutomated(bool bNewValue);
@@ -1371,13 +1369,6 @@ public:
 	void setWallOverridePoints(const std::vector< std::pair<float, float> >& kPoints); /* points are given in world space ... i.e. PlotXToPointX, etc */
 	DllExport const std::vector< std::pair<float, float> >& getWallOverridePoints() const;
 
-	bool isEventTriggerPossible(EventTriggerTypes eTrigger) const;
-	int getTriggerValue(EventTriggerTypes eTrigger) const;
-	bool canApplyEvent(EventTypes eEvent, const EventTriggeredData& kTriggeredData) const;
-	void applyEvent(EventTypes eEvent, const EventTriggeredData* pTriggeredData);
-	bool isEventOccured(EventTypes eEvent) const;
-	void setEventOccured(EventTypes eEvent, bool bOccured);
-
 	int getBuildingYieldChange(BuildingTypes eType, YieldTypes eYield) const;
 	void setBuildingYieldChange(BuildingTypes eType, YieldTypes eYield, int iChange);
 	void changeBuildingYieldChange(BuildingTypes eType, YieldTypes eYield, int iChange);
@@ -1389,6 +1380,10 @@ public:
 	void setBuildingHappyChange(BuildingTypes eType, int iChange);
 	int getBuildingHealthChange(BuildingTypes eType) const;
 	void setBuildingHealthChange(BuildingTypes eType, int iChange);
+	///<summary>The flat the event and vote stores put on one channel through the buildings this city operates.</summary>
+	int64_t eventBuildingFlat(int iChannel) const;
+	///<summary>The percent the event store puts on one channel of this city.</summary>
+	int eventPercent(int iChannel) const;
 
 	// What ONE building delivers to this city's wellbeing, resolved through the ONE valuation against this
 	// city's contexts (modifier.md §2b: four channels, the sign routing applied at fill). The two health
@@ -1473,9 +1468,6 @@ public:
 	int getWarWearinessTimer() const;
 	void changeWarWearinessTimer(int iChange);
 	void doWarWeariness();
-
-	int getEventAnger() const;
-	void changeEventAnger(int iChange);
 
 	int getNonHolyReligionCount() const;
 
@@ -1696,7 +1688,6 @@ protected:
 	int m_iRevSuccessTimer;
 	int m_iConscriptAngerTimer;
 	int m_iDefyResolutionAngerTimer;
-	int m_iHappinessTimer;
 	int m_iMilitaryHappinessUnits;
 	int m_iExtraHappiness;
 	int m_iExtraHealth;
@@ -1717,7 +1708,6 @@ protected:
 	int m_iWarWearinessTimer;
 
 	int m_iLostProduction;
-	int m_iEventAnger;
 
 
 
@@ -1746,7 +1736,6 @@ protected:
 	int m_iAirUnitCapacity;
 	int m_iDefenseDamage;
 	int m_iLastDefenseDamage;
-	int m_iOccupationTimer;
 	int m_iCultureUpdateTimer;
 	// Mutable as its used in caching
 	mutable int m_icachedPropertyNeedsTurn;
@@ -1756,9 +1745,8 @@ protected:
 	bool m_bBombarded;
 	bool m_bDrafted;
 	bool m_bAirliftTargeted;
-	// CityStatus -> TURNS REMAINING. Replaces the hand-named WLTKD bool: WLTKD is a ONE-TURN status re-applied
-	// each turn while its conditions hold, so the bool was its legacy shape (state.md).
-	int m_aiStatusTurns[NUM_CITY_STATUSES];
+	// The city's held statuses (Engine/CvStatus.h), keyed by CityStatus.
+	CvStatusStore m_statuses;
 	bool m_bCitizensAutomated;
 	bool m_bProductionAutomated;
 	bool m_bWallOverride;
@@ -1836,7 +1824,6 @@ protected:
 	std::vector< std::pair<UnitTypes, int> > m_delayOnUnit;
 	std::vector< std::pair<BonusTypes, int> > m_corpBonusProduction;
 
-	std::vector<EventTypes> m_aEventsOccured;
 	std::vector<BuildingYieldChange> m_aBuildingYieldChange;
 	std::vector<BuildingCommerceChange> m_aBuildingCommerceChange;
 
@@ -1844,6 +1831,9 @@ protected:
 	CvEventGrantStore m_eventGrants;
 	BuildingChangeArray m_aBuildingHappyChange;
 	BuildingChangeArray m_aBuildingHealthChange;
+	///<summary>One of the building happiness or health stores, over the buildings this city operates, split by
+	///sign into whole citizens of good and bad.</summary>
+	void eventBuildingWellbeing(const BuildingChangeArray& changes, int& iGood, int& iBad) const;
 
 	// CACHE: cache frequently used values
 	mutable int	m_iPopulationRank;

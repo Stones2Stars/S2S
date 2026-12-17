@@ -57,13 +57,15 @@
  "sound": {
   "construct": "SND_AMB_HORSE_COBBLESTONES"
  },
+ "groups": [
+  "BUILDINGGROUP_PUNK_MEGAFAUNA"
+ ],
  "identity": {
   "description": "TXT_KEY_BUILDING_HERD_MAMMOTH",
   "civilopedia": "TXT_KEY_BUILDING_HERD_MAMMOTH_PEDIA",
   "notConstructible": true,
   "worth": 3,
   "conquestProbability": 75,
-  "specialBuildingType": "SPECIALBUILDING_PUNK_MEGAFAUNA",
   "advisor": "ADVISOR_MILITARY",
   "mapCategories": [
    "MAPCATEGORY_EARTH"

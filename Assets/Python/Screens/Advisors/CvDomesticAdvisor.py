@@ -525,7 +525,7 @@ class CvDomesticAdvisor:
 				szReturn += unichr(8854)
 
 		if CyCity.isDisorder():
-			if CyCity.isOccupation():
+			if CyCity.hasStatus(CityStatus.CITYSTATUS_UNREST):
 				szOccu = unichr(8871)
 				szReturn += szOccu +":"+unicode(CyCity.getCountdowns()[CityCountdownKind.COUNTDOWN_OCCUPATION])
 			else:
