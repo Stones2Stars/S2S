@@ -13219,6 +13219,31 @@ int CvPlayerAI::AI_plotTargetMissionAIsinCargoVolume(const CvPlot* pPlot, Missio
 	return std::max(0, iCount);
 }
 
+void CvPlayerAI::AI_getPlotsWithImprovements(const std::vector<ImprovementTypes>& improvements, std::vector<CvPlot*>& plots) const
+{
+	AI_LOOP_TRACE(getID(), -1);
+
+	// The player already counts its improvements, so most players need no walk, and the walk ends at the last one.
+	int iLeftToFind = 0;
+	foreach_(const ImprovementTypes eImprovement, improvements)
+	{
+		aiLoopTrace.pass();
+		iLeftToFind += getImprovementCount(eImprovement);
+	}
+	for (int iI = 0; iLeftToFind > 0 && iI < GC.getMap().numPlots(); iI++)
+	{
+		aiLoopTrace.pass();
+		CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
+
+		if (pLoopPlot->getOwner() == getID() && pLoopPlot->getImprovementType() != NO_IMPROVEMENT
+		&& std::binary_search(improvements.begin(), improvements.end(), pLoopPlot->getImprovementType()))
+		{
+			plots.push_back(pLoopPlot);
+			iLeftToFind--;
+		}
+	}
+}
+
 int CvPlayerAI::AI_plotTargetMissionAIs(const CvPlot* pPlot, MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup, int iRange, int* piClosest) const
 {
 	AI_LOOP_TRACE(getID(), -1);

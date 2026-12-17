@@ -13030,51 +13030,29 @@ bool CvUnitAI::AI_guardFort(bool bSearch)
 	const CvPlot* pBestPlot = NULL;
 	const CvPlot* pBestGuardPlot = NULL;
 
-	CvReachablePlotSet plotSet(getGroup(), 0, MAX_INT);
+	std::vector<CvPlot*> fortPlots;
+	GET_PLAYER(getOwner()).AI_getPlotsWithImprovements(BuildsRepo::get().militaryImprovements(), fortPlots);
 
-	for (CvReachablePlotSet::const_iterator itr = plotSet.begin(); itr != plotSet.end(); ++itr)
+	foreach_(const CvPlot* pLoopPlot, fortPlots)
 	{
 		aiLoopTrace.pass();
-		const CvPlot* pLoopPlot = itr.plot();
-		//	Koshling - AI_plotValid() call not needed when using a CvReachablePlotSet
-		if (/*AI_plotValid(pLoopPlot) &&*/ !atPlot(pLoopPlot) && pLoopPlot->area() == area())
+		if (!atPlot(pLoopPlot) && pLoopPlot->area() == area() && AI_plotValid(pLoopPlot))
 		{
-			if (pLoopPlot->getOwner() == getOwner())
+			// Super Forts begin *AI_defense* - just tweaked a number here (iExtra now 1 instead of 0)
+			const int iNeeded = AI_getPlotDefendersNeeded(pLoopPlot, 1);
+			// Super Forts end
+
+			// A fort's value is iNeeded * 1000 / (path turns + 2), so the path is searched only as far as it can still win.
+			const int iMaxPathTurns = iNeeded * 1000 / (iBestValue + 1) - 2;
+			int iPathTurns;
+			if (iNeeded > 0 && iMaxPathTurns >= 0
+			&& GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(pLoopPlot, MISSIONAI_GUARD_BONUS, getGroup()) < iNeeded
+			&& !AI_isPlotWellDefended(pLoopPlot, true, 30)
+			&& generatePath(pLoopPlot, 0, true, &iPathTurns, iMaxPathTurns))
 			{
-				const ImprovementTypes eImprovement = pLoopPlot->getImprovementType();
-				if (eImprovement != NO_IMPROVEMENT)
-				{
-					if (GC.getImprovementInfo(eImprovement).isMilitaryStructure())
-					{
-						// Super Forts begin *AI_defense* - just tweaked a number here (iExtra now 1 instead of 0)
-						int iValue = AI_getPlotDefendersNeeded(pLoopPlot, 1);
-						// Super Forts end
-
-						if (iValue > 0)
-						{
-							if (!AI_isPlotWellDefended(pLoopPlot, true, 30))
-							{
-								if (GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(pLoopPlot, MISSIONAI_GUARD_BONUS, getGroup()) < iValue)
-								{
-									int iPathTurns;
-									if (generatePath(pLoopPlot, 0, true, &iPathTurns))
-									{
-										iValue *= 1000;
-
-										iValue /= (iPathTurns + 2);
-
-										if (iValue > iBestValue)
-										{
-											iBestValue = iValue;
-											pBestPlot = getPathEndTurnPlot();
-											pBestGuardPlot = pLoopPlot;
-										}
-									}
-								}
-							}
-						}
-					}
-				}
+				iBestValue = iNeeded * 1000 / (iPathTurns + 2);
+				pBestPlot = getPathEndTurnPlot();
+				pBestGuardPlot = pLoopPlot;
 			}
 		}
 	}
@@ -13128,50 +13106,31 @@ bool CvUnitAI::AI_guardFortMinDefender(bool bSearch)
 	const CvPlot* pBestPlot = NULL;
 	const CvPlot* pBestGuardPlot = NULL;
 
-	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
+	std::vector<CvPlot*> fortPlots;
+	GET_PLAYER(getOwner()).AI_getPlotsWithImprovements(BuildsRepo::get().garrisonedImprovements(), fortPlots);
+
+	foreach_(const CvPlot* pLoopPlot, fortPlots)
 	{
 		aiLoopTrace.pass();
-		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
-
-		if (AI_plotValid(pLoopPlot) && !atPlot(pLoopPlot))
+		if (AI_plotValid(pLoopPlot) && !atPlot(pLoopPlot) && !pLoopPlot->isVisibleEnemyUnit(this)
+		&& pLoopPlot->plotCount(PUF_isCityAIType, -1, -1, NULL, getOwner()) == 0)
 		{
-			if (pLoopPlot->getOwner() == getOwner())
+			const int iMyDistance = stepDistance(getX(), getY(), pLoopPlot->getX(), pLoopPlot->getY());
+
+			// The value is 1000 / (path turns + 2), so the path is searched only as far as it can still win.
+			const int iMaxPathTurns = 1000 / (iBestValue + 1) - 2;
+			int iPathTurns;
+
+			//	If another closer group is already headed there don't bother
+			int iOtherGroupDistance;
+			if (iMaxPathTurns >= 0
+			&& (GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(pLoopPlot, MISSIONAI_GUARD_BONUS, getGroup(), 0, &iOtherGroupDistance) == 0
+				|| iMyDistance < iOtherGroupDistance)
+			&& generatePath(pLoopPlot, 0, true, &iPathTurns, iMaxPathTurns))
 			{
-				const ImprovementTypes eImprovement = pLoopPlot->getImprovementType();
-				if (eImprovement != NO_IMPROVEMENT)
-				{
-					if (GC.getImprovementInfo(eImprovement).isMilitaryStructure() || GC.getImprovementInfo(eImprovement).isUpgradeRequiresFortify())
-					{
-						if (!pLoopPlot->isVisibleEnemyUnit(this))
-						{
-							if (pLoopPlot->plotCount(PUF_isCityAIType, -1, -1, NULL, getOwner()) == 0)
-							{
-								const int iMyDistance = stepDistance(getX(), getY(), pLoopPlot->getX(), pLoopPlot->getY());
-
-								//	If another closer group is already headed there don't bother
-								int iOtherGroupDistance;
-								if (GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(pLoopPlot, MISSIONAI_GUARD_BONUS, getGroup(), 0, &iOtherGroupDistance) == 0 ||
-									iMyDistance < iOtherGroupDistance)
-								{
-									int iPathTurns;
-									if (generatePath(pLoopPlot, 0, true, &iPathTurns))
-									{
-										int iValue = 1000;
-
-										iValue /= (iPathTurns + 2);
-
-										if (iValue > iBestValue)
-										{
-											iBestValue = iValue;
-											pBestPlot = getPathEndTurnPlot();
-											pBestGuardPlot = pLoopPlot;
-										}
-									}
-								}
-							}
-						}
-					}
-				}
+				iBestValue = 1000 / (iPathTurns + 2);
+				pBestPlot = getPathEndTurnPlot();
+				pBestGuardPlot = pLoopPlot;
 			}
 		}
 	}
