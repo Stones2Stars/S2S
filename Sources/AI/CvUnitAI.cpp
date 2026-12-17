@@ -25927,38 +25927,36 @@ bool CvUnitAI::AI_moveIntoNearestOwnedCity()
 	{
 		return false;
 	}
-	int iBestValue = 0;
 	const CvPlot* pBestPlot = NULL;
 	const CvPlot* pBestCityPlot = NULL;
 
+	// (step distance, city id), closest first. Ids and not pointers, so every machine walks the same order.
+	std::vector<std::pair<int, int> > citiesByDistance;
 	foreach_(const CvCity * cityX, GET_PLAYER(getOwner()).cities())
 	{
 		aiLoopTrace.pass();
 		if (cityX->area() == area() && AI_plotValid(cityX->plot()))
 		{
-			const CvPlot* plotX = cityX->plot();
-			if (plotX
-			&& plotX->getArea() == getArea()
-			&& plotX->isCity(true)
-			&& canEnterPlot(plotX))
-			{
-				int iPathTurns;
-				if (generatePath(plotX, 0, true, &iPathTurns))
-				{
-					int iValue = 1000;
-					if (plotX->getPlotCity())
-					{
-						iValue -= iPathTurns;
-					}
+			citiesByDistance.push_back(std::make_pair(stepDistance(getX(), getY(), cityX->getX(), cityX->getY()), cityX->getID()));
+		}
+	}
+	std::sort(citiesByDistance.begin(), citiesByDistance.end());
 
-					if (iValue > iBestValue)
-					{
-						iBestValue = iValue;
-						pBestPlot = getPathEndTurnPlot();
-						pBestCityPlot = plotX;
-						FAssert(!atPlot(pBestPlot));
-					}
-				}
+	// Each search stops where the city could no longer be nearer than the best one so far.
+	int iMaxPathTurns = MAX_INT;
+	for (size_t iI = 0; iI < citiesByDistance.size() && iMaxPathTurns >= 0; iI++)
+	{
+		aiLoopTrace.pass();
+		const CvPlot* plotX = GET_PLAYER(getOwner()).getCity(citiesByDistance[iI].second)->plot();
+		if (plotX->isCity(true) && canEnterPlot(plotX))
+		{
+			int iPathTurns;
+			if (generatePath(plotX, 0, true, &iPathTurns, iMaxPathTurns))
+			{
+				iMaxPathTurns = iPathTurns - 1;
+				pBestPlot = getPathEndTurnPlot();
+				pBestCityPlot = plotX;
+				FAssert(!atPlot(pBestPlot));
 			}
 		}
 	}

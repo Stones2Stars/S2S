@@ -105,6 +105,8 @@ namespace
 		WAI_CITY_NOBUILD_BUSY             = 50, // [WAI/city/eval/nobuild] reason=busy
 		// city/eval/fallback: the city's pick is outside this unit's repertoire; what the unit builds instead
 		WAI_CITY_EVAL_FALLBACK            = 51, // [WAI/city/eval/fallback]
+		// plot/skip: already worth no more than the best plot so far, so no path was searched (total= its value, value= the best)
+		WAI_PLOT_SKIP_CANNOTWIN           = 52, // [WAI/plot/skip] reason=cannotWin
 	};
 
 	// The reason line for a best-build search that found nothing.
@@ -141,6 +143,7 @@ namespace
 		case WAI_PLOT_SKIP_INACCESSIBLE:        return "[WAI/plot/skip] reason=inaccessible";
 		case WAI_PLOT_SKIP_VISIBLEENEMY:        return "[WAI/plot/skip] reason=visibleEnemy";
 		case WAI_PLOT_SKIP_NOPATH:              return "[WAI/plot/skip] reason=noPath";
+		case WAI_PLOT_SKIP_CANNOTWIN:           return "[WAI/plot/skip] reason=cannotWin";
 		case WAI_DEDUP_MAXWORKERS:              return "[WAI/dedup] reason=maxWorkers";
 		case WAI_DEDUP_BUILDTIMEVSPATH:         return "[WAI/dedup] reason=buildTimeVsPath";
 		case WAI_END_NOTARGET:                  return "[WAI/end] result=noTarget";
@@ -867,10 +870,10 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 				pLoopPlot->getX(), pLoopPlot->getY(), ePlayer, NO_TEAM, false);
 
 			if (pNearestCity != NULL
-			&& unit->generatePath(pLoopPlot, 0, true, &iPathTurns, iMaxDistFromBorder / 2)
 			&& plotDistance(pLoopPlot->getX(), pLoopPlot->getY(),
 			                pNearestCity->getX(), pNearestCity->getY())
-			   * (kOwner.hasBonus(eNonObsoleteBonus) ? 2 : 1) <= iMaxDistFromBorder)
+			   * (kOwner.hasBonus(eNonObsoleteBonus) ? 2 : 1) <= iMaxDistFromBorder
+			&& unit->generatePath(pLoopPlot, 0, true, &iPathTurns, iMaxDistFromBorder / 2))
 			{
 				bCloseEnough = true;
 			}
@@ -1122,18 +1125,6 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 		PROFILE("CvWorkerAI::improveBonus.Evaluate");
 
 		// --- [WAI/score] per-plot scoring after inner pick ---
-		// MOVE_IGNORE_DANGER lets the worker find a target before getting spooked;
-		// it can request an escort once a target is chosen.
-		if (!unit->generatePath(pLoopPlot, iBasePathFlags, true, &iPathTurns))
-		{
-			if (gPlayerLogLevel >= 3)
-				logBuildEvaluation(3, "[WAI/plot/skip] at=(%d,%d) reason=noPath",
-					pLoopPlot->getX(), pLoopPlot->getY());
-			eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_WORKER, WAI_PLOT_SKIP_NOPATH, 3)
-				.addI(WAIF_x, pLoopPlot->getX()).addI(WAIF_y, pLoopPlot->getY()));
-			continue;
-		}
-
 		int iValue = kOwner.AI_bonusVal(eNonObsoleteBonus);
 		const int iValueInitial = iValue;
 		int iValueYields = 0;
@@ -1226,22 +1217,68 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 		if (eBestTempBuild != NO_BUILD && GC.getBuildInfo(eBestTempBuild).getTime() > 0)
 		{
 			iMaxWorkers = unit->AI_calculatePlotWorkersNeeded(pLoopPlot, eBestTempBuild);
-			if (unit->getPathMovementRemaining() == 0)
-			{
-				iMaxWorkers = std::min((iMaxWorkers + 1) / 2,
-				                       1 + kOwner.AI_baseBonusVal(eNonObsoleteBonus) / 20);
-			}
 		}
 
 		const int iOtherBuilders = kOwner.AI_plotTargetMissionAIs(
 			pLoopPlot, MISSIONAI_BUILD, unit->getGroup());
-		const bool bDedupOK = iOtherBuilders < iMaxWorkers;
-		const bool bBuildtimeOK = !bDoImprove
-			|| pLoopPlot->getBuildTurnsLeft(eBestTempBuild, 0, 0) > 2 * iPathTurns - 1;
+		if (iOtherBuilders >= iMaxWorkers)
+		{
+			eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_WORKER, WAI_DEDUP_MAXWORKERS, 2)
+				.addI(WAIF_x, pLoopPlot->getX()).addI(WAIF_y, pLoopPlot->getY())
+				.addI(WAIF_others, iOtherBuilders).addI(WAIF_max, iMaxWorkers));
+			continue;
+		}
 
 		// The atPlot flag is cached here so the [WAI/score] line can advertise
 		// whether the atPlot multiplier will fire downstream.
 		const bool bAtPlot = unit->atPlot(pLoopPlot);
+
+		// Travel time only ever divides a plot's value, so the plot is scored first and a path is searched only
+		// where it can still beat the best plot so far, and only as far as it could still win.
+		// A plot's final value is iValueBeforeTravel / (path turns + 1) * iFinalMultiplier.
+		int iValueBeforeTravel = 0;
+		int iFinalMultiplier = 1;
+		if (bDoImprove)
+		{
+			iValueBeforeTravel = iValue * W.bonusValueMultiplier * (bAtPlot ? W.atPlotBonus : 1);
+			iFinalMultiplier = bCityRadius ? W.cityRadiusBonus : 1;
+		}
+		else if (bCanRoute && !bIsConnected && eImprovement != NO_IMPROVEMENT
+		&& GC.getImprovementInfo(eImprovement).isImprovementBonusTrade(eNonObsoleteBonus))
+		{
+			// Route-fallback: the existing improvement trades the bonus, but the plot isn't connected.
+			iValueBeforeTravel = iValue * W.bonusValueMultiplier;
+		}
+		const int iMaxTurnsToWin = iValueBeforeTravel / (iBestValue / iFinalMultiplier + 1) - 1;
+		if (iMaxTurnsToWin < 0)
+		{
+			eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_WORKER, WAI_PLOT_SKIP_CANNOTWIN, 2)
+				.addI(WAIF_x, pLoopPlot->getX()).addI(WAIF_y, pLoopPlot->getY())
+				.addI(WAIF_total, iValue).addI(WAIF_value, iBestValue));
+			continue;
+		}
+
+		// MOVE_IGNORE_DANGER lets the worker find a target before getting spooked;
+		// it can request an escort once a target is chosen.
+		if (!unit->generatePath(pLoopPlot, iBasePathFlags, true, &iPathTurns, iMaxTurnsToWin))
+		{
+			if (gPlayerLogLevel >= 3)
+				logBuildEvaluation(3, "[WAI/plot/skip] at=(%d,%d) reason=noPath",
+					pLoopPlot->getX(), pLoopPlot->getY());
+			eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_WORKER, WAI_PLOT_SKIP_NOPATH, 3)
+				.addI(WAIF_x, pLoopPlot->getX()).addI(WAIF_y, pLoopPlot->getY()));
+			continue;
+		}
+
+		if (eBestTempBuild != NO_BUILD && GC.getBuildInfo(eBestTempBuild).getTime() > 0
+		&& unit->getPathMovementRemaining() == 0)
+		{
+			iMaxWorkers = std::min((iMaxWorkers + 1) / 2,
+			                       1 + kOwner.AI_baseBonusVal(eNonObsoleteBonus) / 20);
+		}
+		const bool bDedupOK = iOtherBuilders < iMaxWorkers;
+		const bool bBuildtimeOK = !bDoImprove
+			|| pLoopPlot->getBuildTurnsLeft(eBestTempBuild, 0, 0) > 2 * iPathTurns - 1;
 
 		if (gPlayerLogLevel >= 2)
 		{
@@ -1283,14 +1320,10 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 			continue;
 		}
 
-		// --- Apply the whole-plot multipliers and compare against best so far. ---
+		// --- Apply the travel time and compare against best so far. ---
+		iValue = iValueBeforeTravel / (iPathTurns + 1) * iFinalMultiplier;
 		if (bDoImprove)
 		{
-			iValue *= W.bonusValueMultiplier;
-			if (bAtPlot) iValue *= W.atPlotBonus;
-			iValue /= (iPathTurns + 1);
-			if (bCityRadius) iValue *= W.cityRadiusBonus;
-
 			if (iValue > iBestValue)
 			{
 				iBestValue = iValue;
@@ -1311,34 +1344,22 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 				}
 			}
 		}
-		else if (bCanRoute && !bIsConnected)
+		else if (iValue > iBestValue)
 		{
-			// Route-fallback: existing improvement traded the bonus, but plot isn't connected.
-			FAssert(bCanRoute && !bIsConnected);
+			// Only the route-fallback gets here: anything else has no value before travel.
+			iBestValue = iValue;
+			eBestBuild = NO_BUILD;
+			pBestPlot = pLoopPlot;
+			bBestBuildIsRoute = true;
 
-			if (eImprovement != NO_IMPROVEMENT
-			&& GC.getImprovementInfo(eImprovement).isImprovementBonusTrade(eNonObsoleteBonus))
+			if (gPlayerLogLevel >= 1)
 			{
-				iValue *= W.bonusValueMultiplier;
-				iValue /= (iPathTurns + 1);
-
-				if (iValue > iBestValue)
-				{
-					iBestValue = iValue;
-					eBestBuild = NO_BUILD;
-					pBestPlot = pLoopPlot;
-					bBestBuildIsRoute = true;
-
-					if (gPlayerLogLevel >= 1)
-					{
-						logBuildEvaluation(1, "[WAI/best] at=(%d,%d) bonus=%s build=ROUTE value=%d (connect)",
-							pLoopPlot->getX(), pLoopPlot->getY(),
-							GC.getBonusInfo(eNonObsoleteBonus).getType(), iValue);
-						eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_WORKER, WAI_BEST_CONNECT, 1)
-							.addI(WAIF_x, pLoopPlot->getX()).addI(WAIF_y, pLoopPlot->getY())
-							.addI(WAIF_bonus, (int)eNonObsoleteBonus).addI(WAIF_value, iValue));
-					}
-				}
+				logBuildEvaluation(1, "[WAI/best] at=(%d,%d) bonus=%s build=ROUTE value=%d (connect)",
+					pLoopPlot->getX(), pLoopPlot->getY(),
+					GC.getBonusInfo(eNonObsoleteBonus).getType(), iValue);
+				eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_WORKER, WAI_BEST_CONNECT, 1)
+					.addI(WAIF_x, pLoopPlot->getX()).addI(WAIF_y, pLoopPlot->getY())
+					.addI(WAIF_bonus, (int)eNonObsoleteBonus).addI(WAIF_value, iValue));
 			}
 		}
 	}
