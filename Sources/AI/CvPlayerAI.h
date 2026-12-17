@@ -326,6 +326,8 @@ public:
 	//int AI_PotentialEnemyAttackers(CvPlot* pPlot, bool bTestCanMove = false, bool bTestVisible = true) const;
 	//int AI_PotentialDefenders(CvPlot* pPlot, bool bTestVisible = true) const;
 	int AI_totalMissionAIs(MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup = NULL) const;
+	///<summary>Fills plots with the player's own plots that carry one of these improvements.</summary>
+	void AI_getPlotsWithImprovements(const std::vector<ImprovementTypes>& improvements, std::vector<CvPlot*>& plots) const;
 	int AI_areaMissionAIs(const CvArea* pArea, MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup = NULL) const;
 	int AI_plotTargetMissionAIsInternal(const CvPlot* pPlot, MissionAITypes eMissionAI, int iRange = 0, int* piClosest = NULL) const;
 	int AI_plotTargetMissionAIsInternalinCargoVolume(const CvPlot* pPlot, MissionAITypes eMissionAI, int iRange = 0, int* piClosest = NULL) const;

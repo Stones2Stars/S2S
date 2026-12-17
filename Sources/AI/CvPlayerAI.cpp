@@ -1,6 +1,7 @@
 // playerAI.cpp
 
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "Infos/CvClassificationIds.h"
 #include "Cascade/CvUnitResolved.h"   // URS_WITHDRAWAL -- the unit resolved plane   // the generated SKILL_/TAG_/CAPABILITY_ id table
 #include "Infos/CvGrants.h"
@@ -569,6 +570,7 @@ int CvPlayerAI::AI_getFlavorValue(FlavorTypes eFlavor) const
 
 void CvPlayerAI::AI_doTurnPre()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	m_cachedTechValues.clear();
@@ -596,12 +598,15 @@ void CvPlayerAI::AI_doTurnPre()
 
 		foreach_(const CvArea * pLoopArea, GC.getMap().areas())
 		{
+			aiLoopTrace.pass();
 			for (int iI = 0; iI < NUM_UNITAI_TYPES; iI++)
 			{
+				aiLoopTrace.pass();
 				int iCount = 0;
 
 				foreach_(const CvUnit * pLoopUnit, units())
 				{
+					aiLoopTrace.pass();
 					if (pLoopUnit->isTempUnit()) continue;
 
 					const UnitAITypes eAIType = pLoopUnit->AI_getUnitAIType();
@@ -643,6 +648,7 @@ void CvPlayerAI::AI_doTurnPre()
 
 	for (int iI = 0; iI < GC.getNumCivicInfos() * 2; iI++)
 	{
+		aiLoopTrace.pass();
 		m_aiCivicValueCache[iI] = MAX_INT;
 	}
 
@@ -697,6 +703,7 @@ void CvPlayerAI::AI_doTurnPre()
 
 void CvPlayerAI::AI_doTurnPost()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (isHumanPlayer() || isNPC())
@@ -710,6 +717,7 @@ void CvPlayerAI::AI_doTurnPost()
 
 	for (int i = 0; i < GC.getNumVictoryInfos(); ++i)
 	{
+		aiLoopTrace.pass();
 		AI_launch((VictoryTypes)i);
 	}
 }
@@ -717,6 +725,7 @@ void CvPlayerAI::AI_doTurnPost()
 
 void CvPlayerAI::AI_doTurnUnitsPre()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	//	Clear cached defensive status info on each city
@@ -754,6 +763,7 @@ void CvPlayerAI::AI_doTurnUnitsPre()
 	FFreeListTrashArray<CvArmy>::iterator it;
 	for (it = m_armies.begin(); it != m_armies.end(); ++it)
 	{
+		aiLoopTrace.pass();
 		CvArmy& pArmy = *it;
 		pArmy.doTurn();
 		// Do something with pArmy
@@ -803,6 +813,7 @@ namespace {
 
 void CvPlayerAI::AI_doTurnUnitsPost()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (!isHumanPlayer() || isOption(PLAYEROPTION_AUTO_PROMOTION))
@@ -810,6 +821,7 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 		// Copy units as we will be removing and adding some now.
 		foreach_(CvUnit * unit, units_safe() | filtered(CvUnit::fn::isPromotionReady()))
 		{
+			aiLoopTrace.pass();
 			unit->AI_promote();
 		}
 	}
@@ -825,6 +837,7 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 			// Keep looping while we have enough gold to upgrade, and we keep finding units to upgrade (cap at 2x num units to be safe)
 			for (int i = 0; i < getNumUnits() * 2 && getGold() > iMinGoldToUpgrade && bUpgraded; ++i)
 			{
+				aiLoopTrace.pass();
 				// Find unit with the highest cost upgrade available
 				bst::optional<UnitUpgradeScore> bestUpgrade = algo::max_element(
 					units() | filtered(CvUnit::fn::isAutoUpgrading() && CvUnit::fn::isReadyForUpgrade())
@@ -855,16 +868,19 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 			// Keep looping while we have enough gold to upgrade, and we keep finding units to upgrade (cap at 2x num units to be safe)
 			for (int i = 0; i < getNumUnits() * 2 && getGold() > iMinGoldToUpgrade && bUpgraded; ++i)
 			{
+				aiLoopTrace.pass();
 				// Find unit with the highest available experience that has an upgrade available
 				CvUnit* pBestUnit = nullptr;
 				int iExperience = -1;
 				foreach_(CvUnit * unit, units() | filtered(CvUnit::fn::isAutoUpgrading() && CvUnit::fn::isReadyForUpgrade()))
 				{
+					aiLoopTrace.pass();
 					if (iExperience > unit->getExperience100())
 						continue;
 
 					foreach_(int iUpgrade, GC.getUnitInfo(unit->getUnitType()).getUpgradeChain())
 					{
+						aiLoopTrace.pass();
 						if (unit->canUpgrade((UnitTypes)iUpgrade))
 						{
 							iExperience = unit->getExperience100();
@@ -893,6 +909,7 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 			// Copy units as we will be removing and adding some now.
 			foreach_(CvUnit * unit, units_safe() | filtered(CvUnit::fn::isAutoUpgrading() && CvUnit::fn::isReadyForUpgrade()))
 			{
+				aiLoopTrace.pass();
 				unit->AI_upgrade();
 				// Upgrade replaces the original unit with a new one, so old unit must be killed
 				unit->doDelayedDeath();
@@ -920,12 +937,14 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 	CvPlot* pLastUpgradePlot = NULL;
 	for (int iPass = 0; iPass < 3; iPass++)
 	{
+		aiLoopTrace.pass();
 		if (isNPC())
 		{
 			iPass = 3;
 		}
 		foreach_(CvUnit* unitX, units())
 		{
+			aiLoopTrace.pass();
 			if (unitX->isDead() || !unitX->isReadyForUpgrade())
 			{
 				continue;
@@ -1046,6 +1065,7 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 
 void CvPlayerAI::AI_doPeace()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FAssert(!isHumanPlayer());
 	FAssert(!isMinorCiv());
@@ -1057,11 +1077,13 @@ void CvPlayerAI::AI_doPeace()
 
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		abContacted[iI] = false;
 	}
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive()
 		&& iI != getID()
 		&& canContact((PlayerTypes)iI)
@@ -1162,6 +1184,7 @@ void CvPlayerAI::AI_doPeace()
 
 						for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 						{
+							aiLoopTrace.pass();
 							const int iJ = tradableTechs[iAt];
 							setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -1201,6 +1224,7 @@ void CvPlayerAI::AI_doPeace()
 
 							foreach_(CvCity * pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
 							{
+								aiLoopTrace.pass();
 								setTradeItem(&item, TRADE_CITIES, pLoopCity->getID());
 
 								if (GET_PLAYER((PlayerTypes)iI).canTradeItem(getID(), item, true))
@@ -1233,6 +1257,7 @@ void CvPlayerAI::AI_doPeace()
 
 						for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 						{
+							aiLoopTrace.pass();
 							const int iJ = tradableTechs[iAt];
 							setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -1273,6 +1298,7 @@ void CvPlayerAI::AI_doPeace()
 
 						foreach_(CvCity * pLoopCity, cities())
 						{
+							aiLoopTrace.pass();
 							setTradeItem(&item, TRADE_CITIES, pLoopCity->getID());
 
 							if (canTradeItem(((PlayerTypes)iI), item, true))
@@ -1370,6 +1396,7 @@ void CvPlayerAI::AI_doPeace()
 
 void CvPlayerAI::AI_updateFoundValues(bool bClear, const CvArea* area) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	const bool bSetup = getNumCities() == 0;
@@ -1380,6 +1407,7 @@ void CvPlayerAI::AI_updateFoundValues(bool bClear, const CvArea* area) const
 
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* plotX = GC.getMap().plotByIndex(iI);
 
 			if (bSetup || plotX->isRevealed(getTeam(), false))
@@ -1394,6 +1422,7 @@ void CvPlayerAI::AI_updateFoundValues(bool bClear, const CvArea* area) const
 
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		CvPlot* plotX = GC.getMap().plotByIndex(iI);
 		CvArea* areaX = plotX->area();
 
@@ -1430,9 +1459,11 @@ void CvPlayerAI::AI_updateFoundValues(bool bClear, const CvArea* area) const
 
 void CvPlayerAI::AI_updateAreaTargets()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	foreach_(CvArea * pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		if (!pLoopArea->isWater())
 		{
 			if (GC.getGame().getSorenRandNum(3, "AI Target City") == 0)
@@ -1559,11 +1590,13 @@ int CvPlayerAI::AI_movementPriority(const CvSelectionGroup* pGroup) const
 
 void CvPlayerAI::AI_unitUpdate()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	//	Do delayed death here so that empty groups are removed now
 	foreach_(CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		pLoopSelectionGroup->doDelayedDeath(); // could destroy the selection group...
 	}
 
@@ -1585,6 +1618,7 @@ void CvPlayerAI::AI_unitUpdate()
 		OutputDebugString("Group cycle:\n");
 		for (CLLNode<int>* pCurrUnitNode = headGroupCycleNode(); pCurrUnitNode != NULL; pCurrUnitNode = nextGroupCycleNode(pCurrUnitNode))
 		{
+			aiLoopTrace.pass();
 			CvSelectionGroup* pLoopSelectionGroup = getSelectionGroup(pCurrUnitNode->m_data);
 			OutputDebugString(CvString::format("	%d with %d units at (%d,%d)\n",
 				pLoopSelectionGroup->getID(),
@@ -1597,6 +1631,7 @@ void CvPlayerAI::AI_unitUpdate()
 		OutputDebugString("Selection groups:\n");
 		foreach_(CvSelectionGroup * pLoopSelectionGroup, groups())
 		{
+			aiLoopTrace.pass();
 			OutputDebugString(CvString::format("	%d with %d units at (%d,%d)\n",
 				pLoopSelectionGroup->getID(),
 				pLoopSelectionGroup->getNumUnits(),
@@ -1613,6 +1648,7 @@ void CvPlayerAI::AI_unitUpdate()
 	{
 		for (CLLNode<int>* pCurrUnitNode = headGroupCycleNode(); pCurrUnitNode != NULL;)
 		{
+			aiLoopTrace.pass();
 			CvSelectionGroup* pLoopSelectionGroup = getSelectionGroup(pCurrUnitNode->m_data);
 			CLLNode<int>* pNextUnitNode = nextGroupCycleNode(pCurrUnitNode);
 
@@ -1641,6 +1677,7 @@ void CvPlayerAI::AI_unitUpdate()
 		{
 			for (CLLNode<int>* pCurrUnitNode = headGroupCycleNode(); pCurrUnitNode != NULL;)
 			{
+				aiLoopTrace.pass();
 				CvSelectionGroup* pLoopSelectionGroup = getSelectionGroup(pCurrUnitNode->m_data);
 				CLLNode<int>* pNextUnitNode = nextGroupCycleNode(pCurrUnitNode);
 
@@ -1661,6 +1698,7 @@ void CvPlayerAI::AI_unitUpdate()
 			//Define a Priority Sorting (see AI_movementPriority)
 			for (CLLNode<int>* pCurrUnitNode = headGroupCycleNode(); pCurrUnitNode != NULL; pCurrUnitNode = nextGroupCycleNode(pCurrUnitNode))
 			{
+				aiLoopTrace.pass();
 				CvSelectionGroup* pLoopSelectionGroup = getSelectionGroup(pCurrUnitNode->m_data);
 				FAssert(pLoopSelectionGroup != NULL);
 
@@ -1672,6 +1710,7 @@ void CvPlayerAI::AI_unitUpdate()
 
 			for (size_t i = 0; i < groupList.size(); i++)
 			{
+				aiLoopTrace.pass();
 				CvSelectionGroup* pLoopSelectionGroup = getSelectionGroup(groupList[i].second);
 
 				if (pLoopSelectionGroup && pLoopSelectionGroup->AI_update())
@@ -1687,6 +1726,7 @@ void CvPlayerAI::AI_unitUpdate()
 
 void CvPlayerAI::AI_makeAssignWorkDirty()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	// The FAN's own attribution. The per-city [CIT/assign/dirty] line cannot serve it: its return address is the
 	// for_each below, so every whole-scope caller reports one identical RVA. Captured HERE, the address is the
 	// site that actually asked for the fan, and one line covers the whole sweep instead of one per city.
@@ -1695,6 +1735,7 @@ void CvPlayerAI::AI_makeAssignWorkDirty()
 		int iCities = 0;
 		foreach_(const CvCity* pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			(void)pLoopCity;
 			++iCities;
 		}
@@ -1709,6 +1750,7 @@ void CvPlayerAI::AI_makeAssignWorkDirty()
 
 void CvPlayerAI::AI_assignWorkingPlots()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	if (hasStatus(PLAYERSTATUS_ANARCHY))
 	{
 		return; // No point
@@ -1719,6 +1761,7 @@ void CvPlayerAI::AI_assignWorkingPlots()
 
 void CvPlayerAI::AI_updateAssignWork()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	algo::for_each(cities(), CvCity::fn::AI_updateAssignWork());
 }
 
@@ -1734,6 +1777,7 @@ void CvPlayerAI::AI_updateAssignWork()
 
 void CvPlayerAI::AI_makeProductionDirty()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	FAssertMsg(!isHumanPlayer(), "isHuman did not return false as expected");
 
 	algo::for_each(cities(), CvCity::fn::AI_setChooseProductionDirty(true));
@@ -1742,6 +1786,7 @@ void CvPlayerAI::AI_makeProductionDirty()
 // War tactics AI
 void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConquest, bool bTrade)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	bool bRaze = false;
 
@@ -1767,6 +1812,7 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 
 				foreach_(const CvCity * cityX, GET_PLAYER(eOldOwner).cities())
 				{
+					aiLoopTrace.pass();
 					if (cityX->getCulture(eOldOwner) > iHighCultureThreshold)
 					{
 						iHighCultureCount++;
@@ -1878,6 +1924,7 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 					{
 						for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 						{
+							aiLoopTrace.pass();
 							if (hasTrait((TraitTypes)iI))
 							{
 								iRazeValue *= (100 - (GC.getTraitInfo((TraitTypes)iI).getUpkeepModifier(UPKEEP_CIVIC, CASC_SCOPE_EMPIRE)));
@@ -1911,6 +1958,7 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 
 				for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if (pCity->isHolyCity((ReligionTypes)iI))
 					{
 						OutputDebugString("	  Reduction for holy city");
@@ -1932,6 +1980,7 @@ void CvPlayerAI::AI_conquerCity(PlayerTypes eOldOwner, CvCity* pCity, bool bConq
 
 				for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 				{
+					aiLoopTrace.pass();
 					const CvPlot* pLoopPlot = plotCity(pCity->getX(), pCity->getY(), iI);
 
 					if (pLoopPlot != NULL && pLoopPlot->getBonusType(getTeam()) != NO_BONUS)
@@ -2100,6 +2149,7 @@ int CvPlayerAI::AI_yieldWeight(YieldTypes eYield) const
 
 int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, const CvCity* pCity) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iWeight = GC.getCommerceInfo(eCommerce).getAIWeightPercent();
 
@@ -2224,6 +2274,7 @@ int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, const CvCity* pCity) 
 		int iEspBehindWeight = 0;
 		for (int iI = 0; iI < MAX_PC_TEAMS; ++iI)
 		{
+			aiLoopTrace.pass();
 			const TeamTypes eTeamX = static_cast<TeamTypes>(iI);
 			CvTeam& teamX = GET_TEAM(eTeamX);
 
@@ -2291,6 +2342,7 @@ int CvPlayerAI::AI_commerceWeight(CommerceTypes eCommerce, const CvCity* pCity) 
 // Improved as per Blake - thanks!
 int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStartingLoc) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (!canFound(iX, iY))
 	{
@@ -2328,6 +2380,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	{
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 			if (pLoopPlot == NULL)
 			{
@@ -2335,6 +2388,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 			}
 			for (int iJ = 0; iJ < AI_getNumCitySites(); iJ++)
 			{
+				aiLoopTrace.pass();
 				const CvPlot* pCitySitePlot = AI_getCitySite(iJ);
 				if (pCitySitePlot != pPlot && plotDistance(pLoopPlot->getX(), pLoopPlot->getY(), pCitySitePlot->getX(), pCitySitePlot->getY()) <= CITY_PLOTS_RADIUS)
 				{ // Plot is inside the radius of a city site
@@ -2351,6 +2405,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	{
 		foreach_(const CvPlot * pLoopPlot, pPlot->rect(iMinRivalRange, iMinRivalRange))
 		{
+			aiLoopTrace.pass();
 			if (pLoopPlot->plotCheck(PUF_isOtherTeam, getID()) != NULL)
 			{
 				return 0;
@@ -2366,6 +2421,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		}
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (plotCity(iX, iY, iI) == NULL)
 			{
 				return 0;
@@ -2377,6 +2433,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		int iOwnedTiles = 0;
 		for (int iI = 0; iI < NUM_CITY_PLOTS_2; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 
 			if (pLoopPlot == NULL || pLoopPlot->isOwned() && pLoopPlot->getTeam() != getTeam())
@@ -2394,6 +2451,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 	for (int iI = SKIP_CITY_HOME_PLOT; iI < NUM_CITY_PLOTS_2; iI++)
 	{
+		aiLoopTrace.pass();
 		CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 
 		if (pLoopPlot == NULL)
@@ -2428,6 +2486,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 		for (int iI = 0; iI < NUM_CITY_PLOTS_2; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 
 			if (pLoopPlot != NULL && !pLoopPlot->isOwned()
@@ -2461,6 +2520,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	{
 		for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (hasTrait((TraitTypes)iI))
 			{
 				//Greedy founding means getting the best possible sites - fitting maximum
@@ -2492,12 +2552,14 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 			for (std::vector<int>::const_iterator itProcess = availableProcesses.begin();
 				iGreed < 140 && itProcess != availableProcesses.end(); ++itProcess)
 			{
+				aiLoopTrace.pass();
 				const CvProcessInfo& kProcess = GC.getProcessInfo((ProcessTypes)*itProcess);
 				iGreed = std::max(iGreed, 100 + 20 * std::min(2, kProcess.getProductionToCommerce(COMMERCE_CULTURE, CASC_SCOPE_CITY)));
 			}
 
 			for (int iI = 0; (iGreed < 140 && iI < GC.getNumSpecialistInfos()); iI++)
 			{
+				aiLoopTrace.pass();
 				if (isSpecialistValid((SpecialistTypes)iI))
 				{
 					iGreed = std::max(iGreed, 100 + 10 * std::min(4, GC.getSpecialistInfo((SpecialistTypes)iI).getFlatCommerce(COMMERCE_CULTURE, CASC_SCOPE_CITY) / 100));
@@ -2525,6 +2587,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		for (std::vector<int>::const_iterator itProcess = availableProcesses.begin();
 			itProcess != availableProcesses.end(); ++itProcess)
 		{
+			aiLoopTrace.pass();
 			const CvProcessInfo& kProcess = GC.getProcessInfo((ProcessTypes)*itProcess);
 
 			if (kProcess.getProductionToCommerce(COMMERCE_CULTURE, CASC_SCOPE_CITY) > 0)
@@ -2544,6 +2607,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		const int iEmpireScope = CvGrants::key("empire");
 		for (int iJ = 0; iJ < GC.getNumBuildingInfos() && !bEasyCulture; iJ++)
 		{
+			aiLoopTrace.pass();
 			if (getBuildingCount((BuildingTypes)iJ) <= 0)
 			{
 				continue;
@@ -2557,6 +2621,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 			}
 			for (size_t iEntry = 0; iEntry < pGranted->size(); ++iEntry)
 			{
+				aiLoopTrace.pass();
 				if (pGrants->listScope(iBuildingsBucket, iEntry) != iEmpireScope)
 				{
 					continue;
@@ -2575,6 +2640,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 	{
 		for (int iJ = 0; iJ < GC.getNumSpecialistInfos(); iJ++)
 		{
+			aiLoopTrace.pass();
 			if (isSpecialistValid((SpecialistTypes)iJ) && specialistCommerce((SpecialistTypes)iJ, COMMERCE_CULTURE) > 0)
 			{
 				bEasyCulture = true;
@@ -2604,6 +2670,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 	for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 	{
+		aiLoopTrace.pass();
 		CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 
 		if (pLoopPlot == NULL)
@@ -2663,6 +2730,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 			pLoopPlot->getObserverBonusYieldDelta(bStartingLoc ? NO_PLAYER : getID(), aiObserverDelta);
 			for (int iYieldType = 0; iYieldType < NUM_YIELD_TYPES; ++iYieldType)
 			{
+				aiLoopTrace.pass();
 				const YieldTypes eYield = (YieldTypes)iYieldType;
 				aiYield[eYield] = std::max(0, aiPlotYields100[eYield] + aiObserverDelta[eYield]);
 
@@ -2901,6 +2969,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 		foreach_(const CvPlot * pLoopPlot, pPlot->rect(iRange, iRange))
 		{
+			aiLoopTrace.pass();
 			if ((pLoopPlot->isWater() || pLoopPlot->area() == pArea)
 			&& plotDistance(iX, iY, pLoopPlot->getX(), pLoopPlot->getY()) <= iRange)
 			{
@@ -2940,6 +3009,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 
 			if (pLoopPlot != NULL && pLoopPlot->isWater())
@@ -2986,6 +3056,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 		iValue *= 100;
 		for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iJ).isAlive() && iJ != getID())
 			{
 				int iClosenessFactor = GET_PLAYER((PlayerTypes)iJ).startingPlotDistanceFactor(pPlot, getID(), iMinRange);
@@ -3063,6 +3134,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 			int iMaxGovernmentCenterDistance = 0;
 			foreach_(const CvCity* pLoopCity, cities())
 			{
+				aiLoopTrace.pass();
 				if (pLoopCity->isGovernmentCenter())
 				{
 					iGovernmentCenterDistance = std::min(iGovernmentCenterDistance, plotDistance(iX, iY, pLoopCity->getX(), pLoopCity->getY()));
@@ -3120,6 +3192,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 			int iUniqueBonusCount = 0;
 			for (int iI = 0; iI < GC.getNumBonusInfos(); iI++)
 			{
+				aiLoopTrace.pass();
 				iBonusCount += paiBonusCount[iI];
 				iUniqueBonusCount += (paiBonusCount[iI] > 0) ? 1 : 0;
 			}
@@ -3150,6 +3223,7 @@ int CvPlayerAI::AI_foundValue(int iX, int iY, int iMinRivalRange, bool bStarting
 
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = plotCity(iX, iY, iI);
 
 			if (pLoopPlot == NULL || !pLoopPlot->isWater() && pLoopPlot->area() != pArea)
@@ -3222,6 +3296,7 @@ int CvPlayerAI::AI_militaryWeight(const CvArea* pArea) const
 
 int CvPlayerAI::AI_targetCityValue(const CvCity* pCity, bool bRandomize, bool bIgnoreAttackers) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	CvCity* pNearestCity;
@@ -3260,6 +3335,7 @@ int CvPlayerAI::AI_targetCityValue(const CvCity* pCity, bool bRandomize, bool bI
 	int iReligionPts = 0;
 	for (iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (pCity->isHolyCity((ReligionTypes)iI))
 		{
 			iReligionPts += std::max(2, ((GC.getGame().calculateReligionPercent((ReligionTypes)iI)) / 5));
@@ -3298,6 +3374,7 @@ int CvPlayerAI::AI_targetCityValue(const CvCity* pCity, bool bRandomize, bool bI
 	int iPlots = 0;
 	for (iI = 0; iI < NUM_CITY_PLOTS; iI++)
 	{
+		aiLoopTrace.pass();
 		pLoopPlot = plotCity(pCity->getX(), pCity->getY(), iI);
 
 		if (pLoopPlot != NULL)
@@ -3390,18 +3467,21 @@ int CvPlayerAI::AI_targetCityValue(const CvCity* pCity, bool bRandomize, bool bI
 
 CvCity* CvPlayerAI::AI_findTargetCity(const CvArea* pArea) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iBestValue = 0;
 	CvCity* pBestCity = NULL;
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			if (isPotentialEnemy(getTeam(), GET_PLAYER((PlayerTypes)iI).getTeam()))
 			{
 				foreach_(CvCity * pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
 				{
+					aiLoopTrace.pass();
 					if (pLoopCity->area() == pArea)
 					{
 						const int iValue = AI_targetCityValue(pLoopCity, true);
@@ -3430,13 +3510,16 @@ bool CvPlayerAI::AI_isCommercePlot(const CvPlot* pPlot) const
 
 bool CvPlayerAI::AI_getVisiblePlotDanger(const CvPlot* pPlot, int iRange, bool bAnimalOnly, CvSelectionGroup* group, int acceptableOdds) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const CvArea* pPlotArea = pPlot->area();
 
 	foreach_(const CvPlot * pLoopPlot, pPlot->rect(iRange, iRange) | filtered(CvPlot::fn::area() == pPlotArea))
 	{
+		aiLoopTrace.pass();
 		foreach_(const CvUnit * pLoopUnit, pLoopPlot->units())
 		{
+			aiLoopTrace.pass();
 			// No need to loop over tiles full of our own units
 			if (pLoopUnit->getTeam() == getTeam())
 			{
@@ -3543,6 +3626,7 @@ int CvPlayerAI::AI_plotDangerUnitCheck(
 
 bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMoves) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (iRange == -1) iRange = DANGER_RANGE;
@@ -3572,6 +3656,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 		int iCount = 0;
 		foreach_(const CvUnit * unitX, pPlot->units())
 		{
+			aiLoopTrace.pass();
 			iCount += AI_plotDangerUnitCheck(pPlot, pPlot, unitX, eTeam);
 			if (iCount > 2)
 			{
@@ -3614,6 +3699,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 	{
 		foreach_(const CvPlot* plotX, pPlot->rect(iRange, iRange))
 		{
+			aiLoopTrace.pass();
 			if (plotX->area() == pPlot->area())
 			{
 				const int iDistance = stepDistance(pPlot->getX(), pPlot->getY(), plotX->getX(), plotX->getY());
@@ -3647,6 +3733,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 				{
 					foreach_(const CvUnit * unitX, plotX->units())
 					{
+						aiLoopTrace.pass();
 						if (AI_plotDangerUnitCheck(pPlot, plotX, unitX, eTeam, iDistance, bTestMoves) > 0)
 						{
 							bResult = true;
@@ -3677,6 +3764,7 @@ bool CvPlayerAI::AI_getAnyPlotDanger(const CvPlot* pPlot, int iRange, bool bTest
 
 int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool bTestMoves) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const CvArea* pPlotArea = pPlot->area();
 	const TeamTypes eTeam = getTeam();
@@ -3691,6 +3779,7 @@ int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool b
 
 	foreach_(const CvPlot * plotX, pPlot->rect(iRange, iRange))
 	{
+		aiLoopTrace.pass();
 		if (plotX->area() == pPlotArea)
 		{
 			const int iDistance = stepDistance(pPlot->getX(), pPlot->getY(), plotX->getX(), plotX->getY());
@@ -3717,6 +3806,7 @@ int CvPlayerAI::AI_getPlotDangerInternal(const CvPlot* pPlot, int iRange, bool b
 			{
 				foreach_(const CvUnit * unitX, plotX->units())
 				{
+					aiLoopTrace.pass();
 					iCount += AI_plotDangerUnitCheck(pPlot, plotX, unitX, eTeam, iDistance, bTestMoves);
 				}
 			}
@@ -3754,6 +3844,7 @@ int CvPlayerAI::plotDangerCacheReads = 0;
 
 int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMoves) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (iRange == -1)
@@ -3783,6 +3874,7 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 
 	for (int i = 0; i < PLOT_DANGER_CACHE_SIZE; i++)
 	{
+		aiLoopTrace.pass();
 		struct plotDangerCacheEntry* entry = &plotDangerCache.entries[i];
 		if (entry->iLastUseCount == 0)
 		{
@@ -3830,6 +3922,7 @@ int CvPlayerAI::AI_getPlotDanger(const CvPlot* pPlot, int iRange, bool bTestMove
 
 int CvPlayerAI::AI_countNumLocalNavy(const CvPlot* pPlot, int iRange) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -3841,12 +3934,14 @@ int CvPlayerAI::AI_countNumLocalNavy(const CvPlot* pPlot, int iRange) const
 
 	foreach_(const CvPlot * pLoopPlot, pPlot->rect(iRange, iRange))
 	{
+		aiLoopTrace.pass();
 		if (pLoopPlot->isWater() || pLoopPlot->getPlotCity() != NULL)
 		{
 			if (pPlot->area() == pLoopPlot->area() || pPlot->isAdjacentToArea(pLoopPlot->getArea()))
 			{
 				foreach_(const CvUnit * pLoopUnit, pLoopPlot->units())
 				{
+					aiLoopTrace.pass();
 					const UnitAITypes aiType = pLoopUnit->AI_getUnitAIType();
 
 					if (aiType == UNITAI_ATTACK_SEA || aiType == UNITAI_PIRATE_SEA || aiType == UNITAI_RESERVE_SEA)
@@ -3866,6 +3961,7 @@ int CvPlayerAI::AI_countNumLocalNavy(const CvPlot* pPlot, int iRange) const
 
 int CvPlayerAI::AI_getWaterDanger(const CvPlot* pPlot, int iRange) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -3877,6 +3973,7 @@ int CvPlayerAI::AI_getWaterDanger(const CvPlot* pPlot, int iRange) const
 
 	foreach_(const CvPlot * pLoopPlot, pPlot->rect(iRange, iRange))
 	{
+		aiLoopTrace.pass();
 		if (pLoopPlot->isWater() && pPlot->isAdjacentToArea(pLoopPlot->getArea()))
 		{
 			iCount += algo::count_if(pLoopPlot->units(),
@@ -4124,6 +4221,7 @@ bool CvPlayerAI::AI_isFinancialTrouble() const
 
 int64_t CvPlayerAI::AI_goldTarget() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (getNumCities() < 1 || isNPC())
 	{
@@ -4171,6 +4269,7 @@ int64_t CvPlayerAI::AI_goldTarget() const
 
 	for (int iI = GC.getNumCorporationInfos() - 1; iI > -1; iI--)
 	{
+		aiLoopTrace.pass();
 		if (getHasCorporationCount((CorporationTypes)iI) > 0)
 		{
 			iGold += std::max(0, 2*GC.getCorporationInfo((CorporationTypes)iI).getSpreadCost());
@@ -4189,6 +4288,7 @@ int64_t CvPlayerAI::AI_goldTarget() const
 // database sweep would have found, and findBestPath still resolves the real path and cost per candidate.
 void CvPlayerAI::AI_walkResearchFrontier(int iWalkDepth, std::set<int>& candidateTechs) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 
 	const CvTeam& kTeam = GET_TEAM(getTeam());
@@ -4203,12 +4303,15 @@ void CvPlayerAI::AI_walkResearchFrontier(int iWalkDepth, std::set<int>& candidat
 
 	for (int iWalkStep = 1; iWalkStep < iWalkDepth && !walkWave.empty(); ++iWalkStep)
 	{
+		aiLoopTrace.pass();
 		std::vector<int> nextWave;
 
 		for (size_t iAt = 0; iAt < walkWave.size(); ++iAt)
 		{
+			aiLoopTrace.pass();
 			foreach_(const TechTypes eLeadsTo, GC.getTechInfo(static_cast<TechTypes>(walkWave[iAt])).getLeadsToTechs())
 			{
+				aiLoopTrace.pass();
 				if (!kTeam.isHasTech(eLeadsTo) && candidateTechs.insert((int)eLeadsTo).second)
 				{
 					nextWave.push_back((int)eLeadsTo);
@@ -4221,6 +4324,7 @@ void CvPlayerAI::AI_walkResearchFrontier(int iWalkDepth, std::set<int>& candidat
 
 TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAsync, TechTypes eIgnoreTech, AdvisorTypes eIgnoreAdvisor)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE("CvPlayerAI::AI_bestTech");
 
 	int iValue;
@@ -4237,6 +4341,7 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 	{
 		for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (hasTrait((TraitTypes)iI) && GC.getTraitInfo((TraitTypes)iI).getMaxAnarchy() >= 0)
 			{
 				bValid = true;
@@ -4305,8 +4410,10 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bIgnoreCost, bool bAs
 
 	do
 	{
+		aiLoopTrace.pass();
 		for (std::set<int>::const_iterator itCandidate = candidateTechs.begin(); itCandidate != candidateTechs.end(); ++itCandidate)
 		{
+			aiLoopTrace.pass();
 			const TechTypes eTechX = static_cast<TechTypes>(*itCandidate);
 
 			if (eIgnoreTech == NO_TECH || eTechX != eIgnoreTech)
@@ -4400,6 +4507,7 @@ struct TechResearchDist
 //	for performance reasons we just sample rather than measuring all possibilities
 int CvPlayerAI::AI_averageCurrentTechValue(TechTypes eRelativeTo, bool bAsync)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const size_t MAX_SAMPLE_SIZE = 4;
 	const CvTeamAI& team = GET_TEAM(getTeam());
@@ -4412,6 +4520,7 @@ int CvPlayerAI::AI_averageCurrentTechValue(TechTypes eRelativeTo, bool bAsync)
 	getAvailableTechs(researchableTechs);
 	foreach_(const int iTechX, researchableTechs)
 	{
+		aiLoopTrace.pass();
 		const TechTypes eTechX = (TechTypes)iTechX;
 		if (eTechX != eRelativeTo)
 		{
@@ -4432,10 +4541,12 @@ int CvPlayerAI::AI_averageCurrentTechValue(TechTypes eRelativeTo, bool bAsync)
 	int iDivisor = 1;
 	foreach_(const TechResearchDist & itr, researchCosts)
 	{
+		aiLoopTrace.pass();
 		const int iValue = AI_TechValueCached(itr.tech, bAsync);
 
 		while (MAX_INT - iTotal < iValue / iDivisor)
 		{
+			aiLoopTrace.pass();
 			iTotal /= 2;
 			iDivisor *= 2;
 		}
@@ -4448,6 +4559,7 @@ int CvPlayerAI::AI_averageCurrentTechValue(TechTypes eRelativeTo, bool bAsync)
 
 int CvPlayerAI::AI_TechValueCached(TechTypes eTech, bool bAsync, bool considerFollowOns)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iValue;
@@ -4476,9 +4588,11 @@ int CvPlayerAI::AI_TechValueCached(TechTypes eTech, bool bAsync, bool considerFo
 		// What does it (immediately) lead to?
 		foreach_(const TechTypes eLeadsTo, GC.getTechInfo(eTech).getLeadsToTechs())
 		{
+			aiLoopTrace.pass();
 			bool bIsORPreReq = false;
 			foreach_(const TechTypes ePrereqOr, GC.getTechInfo(eLeadsTo).getPrereqOrTechs())
 			{
+				aiLoopTrace.pass();
 				if (ePrereqOr == eTech)
 				{
 					bIsORPreReq = true;
@@ -4495,6 +4609,7 @@ int CvPlayerAI::AI_TechValueCached(TechTypes eTech, bool bAsync, bool considerFo
 			int iANDPrereqs = 0;
 			foreach_(const TechTypes ePrereqAnd, GC.getTechInfo(eLeadsTo).getPrereqAndTechs())
 			{
+				aiLoopTrace.pass();
 				if (!GET_TEAM(getTeam()).isHasTech(ePrereqAnd))
 				{
 					iANDPrereqs++;
@@ -4520,6 +4635,7 @@ int CvPlayerAI::AI_TechValueCached(TechTypes eTech, bool bAsync, bool considerFo
 		//	Normalize to an average to make it comparable with a tech evaluated without follow-ons
 		while (iValue > MAX_INT / 100)
 		{
+			aiLoopTrace.pass();
 			iValue /= 2;
 			iTotalWeight /= 2;
 
@@ -4536,6 +4652,7 @@ int CvPlayerAI::AI_TechValueCached(TechTypes eTech, bool bAsync, bool considerFo
 
 int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool bIgnoreCost, bool bAsync)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int	iCost = 0;
 	int	iValue = 0;
@@ -4543,6 +4660,7 @@ int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool b
 
 	foreach_(const TechTypes & loopTech, *path)
 	{
+		aiLoopTrace.pass();
 		int iTempCost = std::max(1, GET_TEAM(getTeam()).getResearchCost(loopTech) - GET_TEAM(getTeam()).getResearchProgress(loopTech));
 		int iTempValue = AI_TechValueCached(loopTech, bAsync);
 
@@ -4551,6 +4669,7 @@ int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool b
 
 		while (iValue > MAX_INT / 100)
 		{
+			aiLoopTrace.pass();
 			iScaleFactor *= 2;
 			iValue /= 2;
 		}
@@ -4560,6 +4679,7 @@ int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool b
 	int iIterator = ((int)GC.getGame().getCurrentEra() - 1);
 	for (int iI = 0; iI < iIterator; iI++)
 	{
+		aiLoopTrace.pass();
 		iCostFactor /= 2;
 	}
 	iCostFactor = std::max(1, iCostFactor);
@@ -4577,6 +4697,7 @@ int CvPlayerAI::techPathValuePerUnitCost(techPath* path, TechTypes eTech, bool b
 
 techPath* CvPlayerAI::findBestPath(TechTypes eTech, int& valuePerUnitCost, bool bIgnoreCost, bool bAsync)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	std::vector<techPath*> possiblePaths;
@@ -4592,6 +4713,7 @@ techPath* CvPlayerAI::findBestPath(TechTypes eTech, int& valuePerUnitCost, bool 
 
 	foreach_(techPath * path, possiblePaths)
 	{
+		aiLoopTrace.pass();
 		const int iValue = techPathValuePerUnitCost(path, eTech, bIgnoreCost, bAsync);
 		if (iValue >= iBestValue)
 		{
@@ -4602,6 +4724,7 @@ techPath* CvPlayerAI::findBestPath(TechTypes eTech, int& valuePerUnitCost, bool 
 
 	foreach_(const techPath * path, possiblePaths)
 	{
+		aiLoopTrace.pass();
 		if (path != bestPath)
 		{
 			delete path;
@@ -4614,9 +4737,11 @@ techPath* CvPlayerAI::findBestPath(TechTypes eTech, int& valuePerUnitCost, bool 
 
 TechTypes CvPlayerAI::findStartTech(techPath* path) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	foreach_(const TechTypes & tech, *path)
 	{
+		aiLoopTrace.pass();
 		if ((getTechAvailability(tech) == EnablerDomain::STATE_LISTED))
 		{
 			return tech;
@@ -4629,6 +4754,7 @@ TechTypes CvPlayerAI::findStartTech(techPath* path) const
 
 void CvPlayerAI::resetBonusClassTallyCache(const int iTurn, const bool bFull)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (m_iBonusClassTallyCachedTurn != iTurn)
 	{
@@ -4636,6 +4762,7 @@ void CvPlayerAI::resetBonusClassTallyCache(const int iTurn, const bool bFull)
 		{
 			for (int iI = GC.getNumBonusClassInfos() - 1; iI > -1; iI--)
 			{
+				aiLoopTrace.pass();
 				m_bonusClassRevealed[iI] = 0;
 				m_bonusClassUnrevealed[iI] = 0;
 				m_bonusClassHave[iI] = 0;
@@ -4644,6 +4771,7 @@ void CvPlayerAI::resetBonusClassTallyCache(const int iTurn, const bool bFull)
 
 			for (int iI = GC.getNumBonusInfos() - 1; iI > -1; iI--)
 			{
+				aiLoopTrace.pass();
 				const CvBonusInfo& bonus = GC.getBonusInfo((BonusTypes)iI);
 				if (bonus.getTechReveal() != NO_TECH)
 				{
@@ -4667,6 +4795,7 @@ void CvPlayerAI::resetBonusClassTallyCache(const int iTurn, const bool bFull)
 
 int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost, bool bAsync)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	resetBonusClassTallyCache(GC.getGame().getGameTurn());
@@ -4791,6 +4920,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 	{
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
+			aiLoopTrace.pass();
 			const CvPlot* pPlot = GC.getMap().plotByIndex(iI);
 			if (pPlot->isAsPeak() && pPlot->getOwner() != NO_PLAYER
 			&& GET_PLAYER(pPlot->getOwner()).getID() == getID())
@@ -4821,10 +4951,12 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itObsoleted = obsoletedCorporations.begin(); itObsoleted != obsoletedCorporations.end(); ++itObsoleted)
 	{
+		aiLoopTrace.pass();
 		const CorporationTypes eLoopCorporation = static_cast<CorporationTypes>(*itObsoleted);
 
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			if (pLoopCity->isHasCorporation(eLoopCorporation))
 			{
 				iTempValue -= AI_corporationValue(eLoopCorporation, pLoopCity);
@@ -4843,10 +4975,12 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itObsoleted = obsoletedPromotions.begin(); itObsoleted != obsoletedPromotions.end(); ++itObsoleted)
 	{
+		aiLoopTrace.pass();
 		const PromotionTypes eLoopPromotion = static_cast<PromotionTypes>(*itObsoleted);
 
 		foreach_(const CvUnit * pLoopUnit, units())
 		{
+			aiLoopTrace.pass();
 			if (pLoopUnit->isHasPromotion(eLoopPromotion))
 			{
 				iTempValue -= AI_promotionValue(eLoopPromotion, pLoopUnit->getUnitType(), pLoopUnit, pLoopUnit->AI_getUnitAIType());
@@ -4866,6 +5000,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const int iTechFreeSpecialists =
 			InfoValuation::keyedTarget(kTech.getModifiers(), MODFAM_FREE_SPECIALISTS, CHANNEL_AMOUNT, -1, iI) / 100;
 		if (iTechFreeSpecialists != 0)
@@ -4913,6 +5048,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 		for (std::set<int>::const_iterator it = kRelatedRoutes.begin(); it != kRelatedRoutes.end(); ++it)
 		{
+			aiLoopTrace.pass();
 			const CvModifiers* pRouteModifiers = GC.getRouteInfo((RouteTypes)*it).getModifiers();
 			const int iWith = InfoValuation::expectedSum(pRouteModifiers, MODFAM_MOVEMENT, 0, CASC_UNIT_FLAT,
 				kCityContext, kEmpireContext, pPlotGroup, &kWithTech);
@@ -4929,6 +5065,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 		InfoValuation::keyedTargetSegment("domains"), kDomainMoves, CASC_SCOPE_EMPIRE);
 	for (size_t iD = 0; iD < kDomainMoves.size(); ++iD)
 	{
+		aiLoopTrace.pass();
 		// The weight is per WHOLE extra move, so the x100 deposit reduces at this point of use -- mixing it
 		// raw with a human weight is what makes one tech outweigh a hundred of its siblings.
 		iValue += kDomainMoves[iD].second / 100 * 200;
@@ -4936,6 +5073,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		// Does this tech unlock the channel's SLIDER? The grantor's own `capabilities` block, keyed by the
 		// channel's slider capability -- GOLD is residual and has none, which answers false without a special
 		// case here.
@@ -4951,6 +5089,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (int iI = 0; iI < GC.getNumTerrainInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (kTech.canTradeOnTerrain(iI))
 		{
 			if (GC.getTerrainInfo((TerrainTypes)iI).isWaterTerrain())
@@ -4995,6 +5134,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 		for (std::set<int>::const_iterator it = kRelatedImprovements.begin(); it != kRelatedImprovements.end(); ++it)
 		{
+			aiLoopTrace.pass();
 			const CvImprovementInfo& kImprovement = GC.getImprovementInfo((ImprovementTypes)*it);
 			int aiWith[NUM_YIELD_TYPES];
 			int aiWithout[NUM_YIELD_TYPES];
@@ -5003,6 +5143,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (int iK = 0; iK < NUM_YIELD_TYPES; iK++)
 			{
+				aiLoopTrace.pass();
 				const int iDelta = (aiWith[iK] - aiWithout[iK]) / 100;
 				if (iDelta == 0)
 				{
@@ -5031,6 +5172,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itUnlockedBuild = unlockedBuilds.begin(); itUnlockedBuild != unlockedBuilds.end(); ++itUnlockedBuild)
 	{
+		aiLoopTrace.pass();
 		const BuildTypes eLoopBuild = static_cast<BuildTypes>(*itUnlockedBuild);
 		ImprovementTypes eImprovement = GC.getBuildInfo(eLoopBuild).getImprovement();
 
@@ -5059,6 +5201,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (int iK = 0; iK < GC.getNumTerrainInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				iImprovementValue += (kImprovement.getTerrainMakesValid(iK) ? 50 : 0);
 
 				//Desert has negative defense // Toffer - Not very well defined then...
@@ -5070,11 +5213,13 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (int iK = 0; iK < GC.getNumFeatureInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				iImprovementValue += (kImprovement.getFeatureMakesValid(iK) ? 50 : 0);
 			}
 
 			for (int iK = 0; iK < NUM_YIELD_TYPES; iK++)
 			{
+				aiLoopTrace.pass();
 				iTempValue = 0;
 
 				// The improvement's own PLOT yield, ×100 at the slot so it reduces here. ⚠ The legacy riverSide
@@ -5105,6 +5250,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (int iK = 0; iK < GC.getNumBonusInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				int iBonusValue = 0;
 
 				iBonusValue += (kImprovement.isImprovementBonusMakesValid(iK) ? 450 : 0);
@@ -5114,6 +5260,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 				{
 					for (int iL = 0; iL < NUM_YIELD_TYPES; iL++)
 					{
+						aiLoopTrace.pass();
 						iTempValue = 0;
 
 						// The bonus-keyed yield is the improvement's own entry for THAT bonus -- an entry-list
@@ -5163,6 +5310,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 							//count bonuses inside city radius or easily claimed
 							foreach_(const CvCity * pLoopCity, cities())
 							{
+								aiLoopTrace.pass();
 								int aiLoopCommerces[NUM_COMMERCE_TYPES];
 								pLoopCity->getCommerces(aiLoopCommerces);
 								iCityRadiusBonusCount += pLoopCity->AI_countNumBonuses((BonusTypes)iK, true, aiLoopCommerces[COMMERCE_CULTURE] / 100 > 0, -1);
@@ -5197,10 +5345,12 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (int iK = 0; iK < NUM_YIELD_TYPES; iK++)
 			{
+				aiLoopTrace.pass();
 				iTempValue = GC.getRouteInfo(eRoute).getFlatYield((YieldTypes)iK, CASC_SCOPE_PLOT) / 100 * 100;
 
 				for (int iL = 0; iL < GC.getNumImprovementInfos(); iL++)
 				{
+					aiLoopTrace.pass();
 					iTempValue += GC.getRouteInfo(eRoute).getImprovementYield((ImprovementTypes)iL, (YieldTypes)(iK)) * 50;
 				}
 				iTempValue *= AI_yieldWeight((YieldTypes)iK);
@@ -5226,9 +5376,11 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (int iJ = 0; iJ < GC.getNumFeatureInfos(); iJ++)
 	{
+		aiLoopTrace.pass();
 		bool bIsFeatureRemove = false;
 		for (std::set<int>::const_iterator itRelatedBuild = techRelatedBuilds.begin(); itRelatedBuild != techRelatedBuilds.end(); ++itRelatedBuild)
 		{
+			aiLoopTrace.pass();
 			if (GC.getBuildInfo(static_cast<BuildTypes>(*itRelatedBuild)).getFeatureTech((FeatureTypes)iJ) == eTech)
 			{
 				bIsFeatureRemove = true;
@@ -5278,6 +5430,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itEnabledBonus = enabledBonuses.begin(); itEnabledBonus != enabledBonuses.end(); ++itEnabledBonus)
 	{
+		aiLoopTrace.pass();
 		const BonusTypes eLoopBonus = static_cast<BonusTypes>(*itEnabledBonus);
 
 		if (GC.getBonusInfo(eLoopBonus).getTechReveal() == eTech)
@@ -5384,6 +5537,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itUnlockedProject = unlockedProjects.begin(); itUnlockedProject != unlockedProjects.end(); ++itUnlockedProject)
 	{
+		aiLoopTrace.pass();
 		const ProjectTypes eLoopProject = static_cast<ProjectTypes>(*itUnlockedProject);
 
 		iValue += 1000;
@@ -5429,12 +5583,14 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itUnlockedProcess = unlockedProcesses.begin(); itUnlockedProcess != unlockedProcesses.end(); ++itUnlockedProcess)
 	{
+		aiLoopTrace.pass();
 		const ProcessTypes eLoopProcess = static_cast<ProcessTypes>(*itUnlockedProcess);
 
 		iValue += 100;
 
 		for (int iK = 0; iK < NUM_COMMERCE_TYPES; iK++)
 		{
+			aiLoopTrace.pass();
 			// The authored PERCENT, unscaled at the load edge -- the ÷100 below accounts for the commerce
 			// WEIGHT's scale, not this operand's.
 			iTempValue = (GC.getProcessInfo(eLoopProcess).getProductionToCommerce((CommerceTypes)iK, CASC_SCOPE_CITY) * 4);
@@ -5464,6 +5620,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 		for (std::vector<int>::const_iterator itProcess = availableProcesses.begin();
 			itProcess != availableProcesses.end(); ++itProcess)
 		{
+			aiLoopTrace.pass();
 			const CvProcessInfo& kProcess = GC.getProcessInfo((ProcessTypes)*itProcess);
 
 			if ((kProcess.getProductionToCommerce(COMMERCE_GOLD, CASC_SCOPE_CITY)
@@ -5485,6 +5642,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 	for (std::set<int>::const_iterator itUnlockedCivic = unlockedCivics.begin(); itUnlockedCivic != unlockedCivics.end(); ++itUnlockedCivic)
 	{
+		aiLoopTrace.pass();
 		const CivicTypes eLoopCivic = static_cast<CivicTypes>(*itUnlockedCivic);
 
 		iValue += 200;
@@ -5522,6 +5680,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 			int iPotentialReligions = 0;
 			for (int iJ = 0; iJ < GC.getNumReligionInfos(); iJ++)
 			{
+				aiLoopTrace.pass();
 				const TechTypes eReligionTech = GC.getReligionInfo((ReligionTypes)iJ).getTechPrereq();
 
 				if (kTeam.isHasTech(eReligionTech) && !GC.getGame().isReligionSlotTaken((ReligionTypes)iJ) && canFoundReligion())
@@ -5600,6 +5759,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (std::set<int>::const_iterator itUnlockedCorporation = unlockedCorporations.begin(); itUnlockedCorporation != unlockedCorporations.end(); ++itUnlockedCorporation)
 			{
+				aiLoopTrace.pass();
 				const CorporationTypes eLoopCorporation = static_cast<CorporationTypes>(*itUnlockedCorporation);
 
 				if (!(GC.getGame().isCorporationFounded(eLoopCorporation)))
@@ -5666,6 +5826,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 	{
 		for (int iJ = 0; iJ < GC.getNumFlavorTypes(); iJ++)
 		{
+			aiLoopTrace.pass();
 			const int iFlavorContribution = AI_getFlavorValue((FlavorTypes)iJ) * kTech.getFlavorValue(iJ) * 20;
 			iValue += iFlavorContribution;
 			if (iFlavorContribution != 0)
@@ -5698,6 +5859,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 			for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 			{
+				aiLoopTrace.pass();
 				if (GET_TEAM((TeamTypes)iTeam).isAlive())
 				{
 					if (kTeam.isHasMet((TeamTypes)iTeam) && GET_TEAM((TeamTypes)iTeam).isHasTech(eTech))
@@ -5734,6 +5896,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bIgnoreCost,
 
 int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEnablesWonder)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	
@@ -5763,11 +5926,13 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 	int aiEmpireTotalYield[NUM_YIELD_TYPES];
 	for (int iYield = 0; iYield < NUM_YIELD_TYPES; iYield++)
 	{
+		aiLoopTrace.pass();
 		aiEmpireTotalYield[iYield] = static_cast<int>(calculateTotalYield((YieldTypes)iYield) / 100);
 	}
 
 	for (std::set<int>::const_iterator itUnlocked = unlockedBuildings.begin(); itUnlocked != unlockedBuildings.end(); ++itUnlocked)
 	{
+		aiLoopTrace.pass();
 		const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(*itUnlocked);
 
 		if (EnablerKernel::everAvailable(EDGEB_BUILDINGS, (int)eLoopBuilding))
@@ -5812,6 +5977,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 				foreach_(CvCity * pLoopCity, cities())
 				{
+					aiLoopTrace.pass();
 					int iWillGetProbability;
 
 					if (pRepresentativeCity == NULL)
@@ -5886,6 +6052,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 	for (std::set<int>::const_iterator itImproved = improvedBuildings.begin(); itImproved != improvedBuildings.end(); ++itImproved)
 	{
+		aiLoopTrace.pass();
 		const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(*itImproved);
 
 		if (unlockedBuildings.count((int)eLoopBuilding) != 0
@@ -5927,12 +6094,14 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 				kLoopBuilding.expectedFlatCommerce(kCityCtx, kEmpireCtx, pCapitalGroup, aiCWithout, &kTechWithout);
 				for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 				{
+					aiLoopTrace.pass();
 					iTempValue += 4 * (aiCWith[iJ] - aiCWithout[iJ]) / 100;
 				}
 				kLoopBuilding.expectedFlatYields(kCityCtx, kEmpireCtx, pCapitalGroup, aiWith, &kTechWith);
 				kLoopBuilding.expectedFlatYields(kCityCtx, kEmpireCtx, pCapitalGroup, aiWithout, &kTechWithout);
 				for (int iJ = 0; iJ < NUM_YIELD_TYPES; iJ++)
 				{
+					aiLoopTrace.pass();
 					iTempValue += 4 * (aiWith[iJ] - aiWithout[iJ]) / 100;
 				}
 
@@ -5941,6 +6110,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 				getCommerces(aiEmpireCommerces);
 				for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 				{
+					aiLoopTrace.pass();
 					const int iDelta =
 						kLoopBuilding.expectedModifier(infoCommerceFamily((CommerceTypes)iJ), CHANNEL_AMOUNT,
 							CASC_UNIT_PERCENT, kCityCtx, kEmpireCtx, pCapitalGroup, &kTechWith)
@@ -5955,6 +6125,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 				kLoopBuilding.expectedYieldModifiers(kCityCtx, kEmpireCtx, pCapitalGroup, aiWithout, &kTechWithout);
 				for (int iJ = 0; iJ < NUM_YIELD_TYPES; iJ++)
 				{
+					aiLoopTrace.pass();
 					const int iYieldModifier = aiWith[iJ] - aiWithout[iJ];
 					if (iYieldModifier != 0)
 					{
@@ -5971,6 +6142,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 				// the BUILDING_VALUE_TO_TECH_BUILDING_VALUE_MULTIPLIER's own and does NOT serve this.
 				for (int iJ = 0; iJ < GC.getNumSpecialistInfos(); iJ++)
 				{
+					aiLoopTrace.pass();
 					const int iSpecialistChange =
 						(InfoValuation::expectedKeyedTarget(kLoopBuilding.getModifiers(), MODFAM_ALLOWED_SPECIALISTS,
 							CHANNEL_AMOUNT, -1, iJ, kCityCtx, kEmpireCtx, pCapitalGroup, &kTechWith)
@@ -5998,6 +6170,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, int iPathLength, bool& bEn
 
 // abstraction of the loop to check if civilization can already train a settler, and set a boolean if it can
 bool CvPlayerAI::AI_canTrainSettler() {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (!m_canTrainSettler) {
 		// the trainable-anywhere UNION, not a per-id fan over the whole database (types x cities). The verdict is
@@ -6006,6 +6179,7 @@ bool CvPlayerAI::AI_canTrainSettler() {
 		getTrainableAnywhere(vecTrainable);
 		for (std::vector<int>::const_iterator it = vecTrainable.begin(), itEnd = vecTrainable.end(); it != itEnd; ++it)
 		{
+			aiLoopTrace.pass();
 			if (GC.getUnitInfo((UnitTypes)*it).getDefaultUnitAI() == UNITAI_SETTLE)
 			{
 				m_canTrainSettler = true;
@@ -6019,6 +6193,7 @@ bool CvPlayerAI::AI_canTrainSettler() {
 
 int CvPlayerAI::AI_techUnitValue(TechTypes eTech, int iPathLength, bool& bEnablesUnitWonder)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const bool bWarPlan =
 		(
@@ -6043,6 +6218,7 @@ int CvPlayerAI::AI_techUnitValue(TechTypes eTech, int iPathLength, bool& bEnable
 
 	for (std::set<int>::const_iterator itUnlocked = unlockedUnits.begin(); itUnlocked != unlockedUnits.end(); ++itUnlocked)
 	{
+		aiLoopTrace.pass();
 		const UnitTypes eUnitX = static_cast<UnitTypes>(*itUnlocked);
 
 		if (EnablerKernel::everAvailable(EDGEB_UNITS, (int)eUnitX))
@@ -6387,6 +6563,7 @@ int CvPlayerAI::AI_techUnitValue(TechTypes eTech, int iPathLength, bool& bEnable
 					{
 						foreach_(CvArea * areaX, GC.getMap().areas())
 						{
+							aiLoopTrace.pass();
 							if (AI_isPrimaryArea(areaX) && areaX->getAreaAIType(getTeam()) == AREAAI_ASSAULT)
 							{
 								iAssaultValue *= 4; break;
@@ -6517,6 +6694,7 @@ void CvPlayerAI::AI_startGoldenAge()
 
 void CvPlayerAI::AI_chooseResearch()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(!isNPC())
 		clearResearchQueue();
@@ -6525,6 +6703,7 @@ void CvPlayerAI::AI_chooseResearch()
 	{
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (iI != getID() && GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getTeam())
 			&& GET_PLAYER((PlayerTypes)iI).getCurrentResearch() != NO_TECH
 			&& (getTechAvailability(GET_PLAYER((PlayerTypes)iI).getCurrentResearch()) == EnablerDomain::STATE_LISTED))
@@ -6733,11 +6912,13 @@ bool CvPlayerAI::AI_demandRebukedWar(PlayerTypes ePlayer, bool bAsync) const
 // XXX maybe make this a little looser (by time...)
 bool CvPlayerAI::AI_hasTradedWithTeam(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iI;
 
 	for (iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			if (GET_PLAYER((PlayerTypes)iI).getTeam() == eTeam)
@@ -6792,6 +6973,7 @@ AttitudeTypes CvPlayerAI::AI_getAttitude(PlayerTypes ePlayer, bool bForced) cons
 
 int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	//	FAssertMsg(ePlayer != getID(), "shouldn't call this function on ourselves");
@@ -6870,6 +7052,7 @@ int CvPlayerAI::AI_getAttitudeVal(PlayerTypes ePlayer, bool bForced) const
 
 	for (int iI = 0; iI < NUM_MEMORY_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		iAttitude += AI_getMemoryAttitude(ePlayer, ((MemoryTypes)iI));
 	}
 
@@ -6955,6 +7138,7 @@ int CvPlayerAI::AI_getTeamSizeAttitude(PlayerTypes ePlayer) const
 // Count only players visible on the active player's scoreboard
 int CvPlayerAI::AI_getKnownPlayerRank(PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	PlayerTypes eActivePlayer = GC.getGame().getActivePlayer();
 	if (NO_PLAYER == eActivePlayer || GC.getGame().isDebugMode()) {
@@ -6966,6 +7150,7 @@ int CvPlayerAI::AI_getKnownPlayerRank(PlayerTypes ePlayer) const
 	int iRank = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		PlayerTypes eRankPlayer = GC.getGame().getRankPlayer(iI);
 		if (eRankPlayer != NO_PLAYER)
 		{
@@ -6986,6 +7171,7 @@ int CvPlayerAI::AI_getKnownPlayerRank(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getTraitAttitude(PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
 	int aiDiplomacy[NUM_DIPLOMACY_KINDS];
@@ -6996,6 +7182,7 @@ int CvPlayerAI::AI_getTraitAttitude(PlayerTypes ePlayer) const
 	{
 		for (int iI = 0; iI < GC.getNumTraitInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			TraitTypes eTrait = ((TraitTypes)iI);
 			if (GC.getTraitInfo(eTrait).getDiplomacy(DIPLOMACY_ATTITUDE, CASC_SCOPE_EMPIRE) < 0 && kPlayer.hasTrait(eTrait) && GET_PLAYER(getID()).hasTrait(eTrait))
 			{
@@ -7107,6 +7294,7 @@ int CvPlayerAI::AI_getLostWarAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_calculateStolenCityRadiusPlots(PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssert(ePlayer != getID());
@@ -7115,6 +7303,7 @@ int CvPlayerAI::AI_calculateStolenCityRadiusPlots(PlayerTypes ePlayer) const
 
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 
 		if (pLoopPlot->getOwner() == ePlayer && pLoopPlot->isPlayerCityRadius(getID()))
@@ -7413,6 +7602,7 @@ int CvPlayerAI::AI_getColonyAttitude(PlayerTypes ePlayer) const
 
 PlayerVoteTypes CvPlayerAI::AI_teamVote(VoteTypes eVote, VoteSourceTypes eVoteSource) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	if (GC.getGame().isTeamVoteEligible(getTeam(), eVoteSource))
 	{
 		return (PlayerVoteTypes)getTeam();
@@ -7431,6 +7621,7 @@ PlayerVoteTypes CvPlayerAI::AI_teamVote(VoteTypes eVote, VoteSourceTypes eVoteSo
 	GC.getGame().getTeamVoteCandidates(eVoteSource, candidates);
 	foreach_(const TeamTypes eCandidate, candidates)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM(getTeam()).isVassal(eCandidate))
 		{
 			return (PlayerVoteTypes)eCandidate;
@@ -7463,6 +7654,7 @@ PlayerVoteTypes CvPlayerAI::AI_forecastTeamVote(VoteTypes eVote, VoteSourceTypes
 
 PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, VoteSourceTypes eVoteSource, bool bPropose)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	const VoteTypes eVote = kVoteData.eVote;
@@ -7490,6 +7682,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 
 	for (int iI = 0; iI < GC.getNumCivicInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CivicTypes eCivic = (CivicTypes)iI;
 
 		if (GC.getVoteInfo(eVote).forcesCivic(iI) && !isCivic(eCivic))
@@ -7590,6 +7783,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 
 		for (int iI = 0; iI < MAX_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getTeam())
 			{
 				if (GET_TEAM(getTeam()).isOpenBorders((TeamTypes)iI))
@@ -7623,6 +7817,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 
 			for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 			{
+				aiLoopTrace.pass();
 				if (iI != getTeam() && GET_TEAM((TeamTypes)iI).isVotingMember(eVoteSource)
 				&& NO_DENIAL != GET_TEAM(getTeam()).AI_openBordersTrade((TeamTypes)iI))
 				{
@@ -7642,6 +7837,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 
 			for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 			{
+				aiLoopTrace.pass();
 				if (iI != getTeam() && GET_TEAM((TeamTypes)iI).isVotingMember(eVoteSource)
 				&& NO_DENIAL != GET_TEAM(getTeam()).AI_defensivePactTrade((TeamTypes)iI))
 				{
@@ -7679,6 +7875,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 			// Is ePeaceTeam winning wars?
 			for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 			{
+				aiLoopTrace.pass();
 				if (GET_TEAM((TeamTypes)iI).isAlive() && iI != ePeaceTeam
 				&& GET_TEAM((TeamTypes)iI).isAtWar(ePeaceTeam))
 				{
@@ -8017,6 +8214,7 @@ PlayerVoteTypes CvPlayerAI::AI_diploVote(const VoteSelectionSubData& kVoteData, 
 // ---------------------------------------------------------------------------
 int CvPlayerAI::AI_dealVal(PlayerTypes ePlayer, const CLinkList<TradeData>* pList, bool bIgnoreAnnual, int iChange) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CLLNode<TradeData>* pNode;
 
@@ -8032,6 +8230,7 @@ int CvPlayerAI::AI_dealVal(PlayerTypes ePlayer, const CLinkList<TradeData>* pLis
 
 	for (pNode = pList->head(); pNode; pNode = pList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		FAssert(!pNode->m_data.m_bHidden);
 
 		const int iItemBefore = iValue;
@@ -8210,11 +8409,13 @@ int CvPlayerAI::AI_dealVal(PlayerTypes ePlayer, const CLinkList<TradeData>* pLis
 
 bool CvPlayerAI::AI_goldDeal(const CLinkList<TradeData>* pList) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CLLNode<TradeData>* pNode;
 
 	for (pNode = pList->head(); pNode; pNode = pList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		FAssert(!(pNode->m_data.m_bHidden));
 
 		switch (pNode->m_data.m_eItemType)
@@ -8236,6 +8437,7 @@ bool CvPlayerAI::AI_goldDeal(const CLinkList<TradeData>* pList) const
 /// considering proposals from the human player made in the diplomacy window as well as a couple other places.
 bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData>* pTheirList, const CLinkList<TradeData>* pOurList, int iChange) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(ePlayer != getID(), "shouldn't call this function on ourselves");
 
@@ -8256,6 +8458,7 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 	{
 		for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (getTradeDenial(ePlayer, pNode->m_data) != NO_DENIAL)
 			{
 				logDiploAI(1, "[DIP/decision] player=%d with=%d verdict=reject reason=denial item=%d",
@@ -8276,6 +8479,7 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 
 	for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		if (pNode->m_data.m_eItemType == TRADE_CORPORATION && pTheirList->getLength() == 0)
 		{
 			return false;
@@ -8287,12 +8491,14 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 	bool bVassalTrade = false;
 	for (pNode = pTheirList->head(); pNode; pNode = pTheirList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		if (pNode->m_data.m_eItemType == TRADE_VASSAL)
 		{
 			bVassalTrade = true;
 
 			for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 			{
+				aiLoopTrace.pass();
 				if (GET_TEAM((TeamTypes)iTeam).isAlive() && iTeam != getTeam() && iTeam != dealer.getTeam()
 				&& atWar(dealer.getTeam(), (TeamTypes)iTeam) && !atWar(getTeam(), (TeamTypes)iTeam)
 				&& myTeam.AI_declareWarTrade((TeamTypes)iTeam, dealer.getTeam(), false) != NO_DENIAL)
@@ -8327,6 +8533,7 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 
 	for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		if (pNode->m_data.m_eItemType == TRADE_CITIES)
 		{
 			if (pTheirList->getLength() == 0)
@@ -8336,6 +8543,7 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 			//only accept 1 time lump sums, continuing gold per turn or resource per turn could be backstabbed
 			for (CLLNode<TradeData>* pTheirNode = pTheirList->head(); pTheirNode; pTheirNode = pTheirList->next(pTheirNode))
 			{
+				aiLoopTrace.pass();
 				if (pTheirNode->m_data.m_eItemType == TRADE_GOLD_PER_TURN || pTheirNode->m_data.m_eItemType == TRADE_DEFENSIVE_PACT || pTheirNode->m_data.m_eItemType == TRADE_RESOURCES)
 				{
 					return false;
@@ -8409,6 +8617,7 @@ bool CvPlayerAI::AI_considerOffer(PlayerTypes ePlayer, const CLinkList<TradeData
 
 bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeData>* pTheirList, const CLinkList<TradeData>* pOurList, CLinkList<TradeData>* pTheirInventory, CLinkList<TradeData>* pOurInventory, CLinkList<TradeData>* pTheirCounter, CLinkList<TradeData>* pOurCounter) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const bool bTheirGoldDeal = AI_goldDeal(pTheirList);
 	const bool bOurGoldDeal = AI_goldDeal(pOurList);
@@ -8421,6 +8630,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 	for (int iI = 0; iI < GC.getNumBonusInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		pabBonusDeal[iI] = false;
 	}
 	CLLNode<TradeData>* pNode;
@@ -8437,6 +8647,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 	bool bReceivingCity = false;
 	for (pNode = pTheirList->head(); pNode; pNode = pTheirList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		if (pNode->m_data.m_eItemType == TRADE_CITIES)
 		{
 			bReceivingCity = true;
@@ -8445,6 +8656,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 	}
 	for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 	{
+		aiLoopTrace.pass();
 		if (pNode->m_data.m_eItemType == TRADE_CITIES)
 		{
 			bOfferingCity = true;
@@ -8462,6 +8674,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 			for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 			{
+				aiLoopTrace.pass();
 				if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_CITIES)
 				{
 					FAssert(GET_PLAYER(ePlayer).canTradeItem(getID(), pNode->m_data));
@@ -8498,6 +8711,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden)
 			{
 				FAssert(GET_PLAYER(ePlayer).canTradeItem(getID(), pNode->m_data));
@@ -8543,6 +8757,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 						// Account for rounding errors
 						while (iGoldData < iMaxTrade && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 						{
+							aiLoopTrace.pass();
 							iGoldData++;
 						}
 					}
@@ -8565,6 +8780,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pOurList->head(); pNode; pNode = pOurList->next(pNode))
 		{
+			aiLoopTrace.pass();
 			FAssert(!pNode->m_data.m_bHidden);
 
 			switch (pNode->m_data.m_eItemType)
@@ -8575,6 +8791,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden)
 			{
 				FAssert(GET_PLAYER(ePlayer).canTradeItem(getID(), pNode->m_data));
@@ -8613,6 +8830,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_MAPS)
 			{
 				FAssert(GET_PLAYER(ePlayer).canTradeItem(getID(), pNode->m_data));
@@ -8631,6 +8849,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_CONTACT)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -8648,6 +8867,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 		}
 		for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden
 			&& (pNode->m_data.m_eItemType == TRADE_MILITARY_UNIT || pNode->m_data.m_eItemType == TRADE_WORKER))
 			{
@@ -8689,6 +8909,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 						// Account for rounding errors
 						while (iGoldData < iMaxTrade && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 						{
+							aiLoopTrace.pass();
 							iGoldData++;
 						}
 					}
@@ -8721,6 +8942,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 				// Account for rounding errors
 				while (iGoldData < MAX_INT && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 				{
+					aiLoopTrace.pass();
 					iGoldData++;
 					OutputDebugString(CvString::format("\tValueDiff=%d, iGoldValuePercent=%d, iGoldData=%d\n\t\tAI_getGoldValue=%d\n", iValueDiff, iGoldValuePercent, iGoldData, AI_getGoldValue(iGoldData, iGoldValuePercent)).c_str());
 				}
@@ -8744,6 +8966,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 		{
 			for (pNode = pTheirInventory->head(); pNode && iAIDealWeight > iHumanDealWeight; pNode = pTheirInventory->next(pNode))
 			{
+				aiLoopTrace.pass();
 				if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_RESOURCES)
 				{
 					FAssert(GET_PLAYER(ePlayer).canTradeItem(getID(), pNode->m_data));
@@ -8772,6 +8995,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 			bool bSurrender = false;
 			for (pNode = pOurInventory->head(); pNode; pNode = pOurInventory->next(pNode))
 			{
+				aiLoopTrace.pass();
 				if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden)
 				{
 					if (pNode->m_data.m_eItemType == TRADE_SURRENDER)
@@ -8791,6 +9015,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 			{
 				for (pNode = pOurInventory->head(); pNode; pNode = pOurInventory->next(pNode))
 				{
+					aiLoopTrace.pass();
 					if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden)
 					{
 						if (pNode->m_data.m_eItemType == TRADE_PEACE_TREATY)
@@ -8808,6 +9033,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 			for (pNode = pOurInventory->head(); pNode && iHumanDealWeight > iAIDealWeight; pNode = pOurInventory->next(pNode))
 			{
+				aiLoopTrace.pass();
 				if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_CITIES)
 				{
 					FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -8844,6 +9070,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pOurInventory->head(); pNode && iHumanDealWeight > iAIDealWeight; pNode = pOurInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -8893,6 +9120,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 						// Account for rounding errors
 						while (iGoldData < iMaxTrade && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 						{
+							aiLoopTrace.pass();
 							iGoldData++;
 						}
 					}
@@ -8915,6 +9143,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pTheirList->head(); pNode; pNode = pTheirList->next(pNode))
 		{
+			aiLoopTrace.pass();
 			FAssert(!pNode->m_data.m_bHidden);
 
 			switch (pNode->m_data.m_eItemType)
@@ -8925,6 +9154,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pOurInventory->head(); pNode && iHumanDealWeight > iAIDealWeight; pNode = pOurInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -8960,6 +9190,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pOurInventory->head(); pNode && iHumanDealWeight > iAIDealWeight; pNode = pOurInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_MAPS)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -8979,6 +9210,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 
 		for (pNode = pOurInventory->head(); pNode && iHumanDealWeight > iAIDealWeight; pNode = pOurInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_CONTACT)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -8996,6 +9228,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 		}
 		for (pNode = pOurInventory->head(); pNode && iHumanDealWeight > iAIDealWeight; pNode = pOurInventory->next(pNode))
 		{
+			aiLoopTrace.pass();
 			if (!pNode->m_data.m_bOffering && !pNode->m_data.m_bHidden && pNode->m_data.m_eItemType == TRADE_MILITARY_UNIT)
 			{
 				FAssert(canTradeItem(ePlayer, pNode->m_data));
@@ -9036,6 +9269,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 						// Account for rounding errors
 						while (iGoldData < iMaxTrade && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 						{
+							aiLoopTrace.pass();
 							iGoldData++;
 						}
 					}
@@ -9066,6 +9300,7 @@ bool CvPlayerAI::AI_counterPropose(PlayerTypes ePlayer, const CLinkList<TradeDat
 				// Account for rounding errors
 				while (iGoldData < MAX_INT && AI_getGoldValue(iGoldData, iGoldValuePercent) < iValueDiff)
 				{
+					aiLoopTrace.pass();
 					iGoldData++;
 				}
 				iGoldData = std::min(iGoldData / iTurns, AI_maxGoldPerTurnTrade(ePlayer));
@@ -9185,6 +9420,7 @@ int CvPlayerAI::AI_bonusVal(BonusTypes eBonus, int iChange, bool bForTrade) cons
 //Value sans corporation
 int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	//recalculate if needed
@@ -9247,6 +9483,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 					for (std::set<int>::const_iterator itUnit = relatedUnits.begin();
 						itUnit != relatedUnits.end(); ++itUnit)
 					{
+						aiLoopTrace.pass();
 						const UnitTypes eLoopUnit = static_cast<UnitTypes>(*itUnit);
 						const CvUnitInfo& kLoopUnit = GC.getUnitInfo(eLoopUnit);
 
@@ -9335,6 +9572,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 						for (std::set<int>::const_iterator itTech = kUnitDeps.techs.begin();
 							itTech != kUnitDeps.techs.end(); ++itTech)
 						{
+							aiLoopTrace.pass();
 							iTechDistance = std::max(iTechDistance, findPathLength((TechTypes)*itTech, false));
 						}
 						iTempValue = (iTempValue * 15) / (10 + iTechDistance);
@@ -9367,6 +9605,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 					for (std::set<int>::const_iterator itBuilding = relatedBuildings.begin();
 						itBuilding != relatedBuildings.end(); ++itBuilding)
 					{
+						aiLoopTrace.pass();
 						const BuildingTypes eBuildingX = static_cast<BuildingTypes>(*itBuilding);
 
 						if (GET_TEAM(getTeam()).isObsoleteBuilding(eBuildingX)
@@ -9405,12 +9644,14 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 							kLoopBuilding.expectedFlatYields(kCityCtx, kEmpireCtx, pCapitalGroup, aiWithout, &kBldWithout);
 							for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 							{
+								aiLoopTrace.pass();
 								iTempValue += (aiWith[iYield] - aiWithout[iYield]) * 6 / 100;
 							}
 							kLoopBuilding.expectedYieldModifiers(kCityCtx, kEmpireCtx, pCapitalGroup, aiWith, &kBldWith);
 							kLoopBuilding.expectedYieldModifiers(kCityCtx, kEmpireCtx, pCapitalGroup, aiWithout, &kBldWithout);
 							for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 							{
+								aiLoopTrace.pass();
 								iTempValue += (aiWith[iYield] - aiWithout[iYield]) / 2;
 							}
 						}
@@ -9421,6 +9662,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 							kLoopBuilding.expectedFlatCommerce(kCityCtx, kEmpireCtx, pCapitalGroup, aiWithout, &kBldWithout);
 							for (int iCommerce = 0; iCommerce < NUM_COMMERCE_TYPES; ++iCommerce)
 							{
+								aiLoopTrace.pass();
 								iTempValue += (aiWith[iCommerce] - aiWithout[iCommerce]) * 6 / 100;
 							}
 						}
@@ -9495,6 +9737,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 							for (std::set<int>::const_iterator itTech = kBldDeps.techs.begin();
 								itTech != kBldDeps.techs.end(); ++itTech)
 							{
+								aiLoopTrace.pass();
 								iTechDistance = std::max(iTechDistance, findPathLength((TechTypes)*itTech, false));
 							}
 							if (iTempNonTradeValue > 0 && !bCanConstruct)
@@ -9527,6 +9770,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 				for (std::set<int>::const_iterator itProject = relatedProjects.begin();
 					itProject != relatedProjects.end() && pCapital != NULL; ++itProject)
 				{
+					aiLoopTrace.pass();
 					const ProjectTypes eProject = static_cast<ProjectTypes>(*itProject);
 					const CvProjectInfo& kLoopProject = GC.getProjectInfo(eProject);
 
@@ -9597,6 +9841,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 				const CvEdges* pBonusEdges = GC.getBonusInfo(eBonus).getEdges();
 				for (int iLeg = 0; pBonusEdges != NULL && iLeg < 2; iLeg++)
 				{
+					aiLoopTrace.pass();
 					const bool bMandatory = (iLeg == 0);
 					const std::vector<int>* pRoutes = pBonusEdges->find(EDGEF_ENABLES,
 						bMandatory ? EDGEB_ROUTES_AND : EDGEB_ROUTES);
@@ -9606,6 +9851,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 					}
 					for (size_t iRoute = 0; iRoute < pRoutes->size(); iRoute++)
 					{
+						aiLoopTrace.pass();
 						const RouteTypes eRoute = (RouteTypes)(*pRoutes)[iRoute];
 						int iTempValue = bMandatory ? 80 : 40;
 						if (eBestRoute != NO_ROUTE && GC.getRouteInfo(eBestRoute).getValue() > GC.getRouteInfo(eRoute).getValue())
@@ -9625,6 +9871,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 				int iTotalBonusCount = 0;
 				for (int iI = 0; iI < MAX_PLAYERS; iI++)
 				{
+					aiLoopTrace.pass();
 					if (GET_PLAYER((PlayerTypes)iI).isAlive()
 					&& GET_TEAM(getTeam()).isHasMet(GET_PLAYER((PlayerTypes)iI).getTeam()))
 					{
@@ -9665,6 +9912,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, bool bForTrade) const
 
 int CvPlayerAI::AI_corporationBonusVal(BonusTypes eBonus) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 	int iCityCount = getNumCities();
@@ -9672,6 +9920,7 @@ int CvPlayerAI::AI_corporationBonusVal(BonusTypes eBonus) const
 
 	for (int iCorporation = 0; iCorporation < GC.getNumCorporationInfos(); ++iCorporation)
 	{
+		aiLoopTrace.pass();
 		int iCorpCount = getHasCorporationCount((CorporationTypes)iCorporation);
 		if (iCorpCount > 0)
 		{
@@ -9679,6 +9928,7 @@ int CvPlayerAI::AI_corporationBonusVal(BonusTypes eBonus) const
 			const CvCorporationInfo& kCorp = GC.getCorporationInfo((CorporationTypes)iCorporation);
 			foreach_(const int iPrereqBonus, kCorp.getConsumedBonuses())
 			{
+				aiLoopTrace.pass();
 				if ((int)eBonus == iPrereqBonus)
 				{
 					iValue += (50 * (kCorp.getFlatYield(YIELD_FOOD, CASC_SCOPE_CITY) / 100) * iCorpCount) / iCityCount;
@@ -9735,6 +9985,7 @@ int CvPlayerAI::AI_bonusTradeVal(BonusTypes eBonus, PlayerTypes ePlayer, int iCh
 
 DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssertMsg(ePlayer != getID(), "shouldn't call this function on ourselves");
@@ -9797,6 +10048,7 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 
 	for (std::set<int>::const_iterator itDependent = dependentUnits.begin(); itDependent != dependentUnits.end(); ++itDependent)
 	{
+		aiLoopTrace.pass();
 		const UnitTypes eLoopUnit = static_cast<UnitTypes>(*itDependent);
 
 		if (EnablerKernel::everAvailable(EDGEB_UNITS, (int)eLoopUnit)
@@ -9818,6 +10070,7 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 
 		for (std::set<int>::const_iterator itDependent = dependentBuildings.begin(); itDependent != dependentBuildings.end(); ++itDependent)
 		{
+			aiLoopTrace.pass();
 			const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(*itDependent);
 
 			if (!GET_TEAM(getTeam()).isObsoleteBuilding(eLoopBuilding)
@@ -9864,6 +10117,7 @@ DenialTypes CvPlayerAI::AI_bonusTrade(BonusTypes eBonus, PlayerTypes ePlayer) co
 
 int CvPlayerAI::AI_cityTradeVal(CvCity* pCity) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(pCity->getOwner() != getID());
 
@@ -9872,6 +10126,7 @@ int CvPlayerAI::AI_cityTradeVal(CvCity* pCity) const
 	{
 		foreach_(const BuildingTypes eType, pCity->getHasBuildings())
 		{
+			aiLoopTrace.pass();
 			if (isWorldWonder(eType))
 			{
 				iValue += GC.getBuildingInfo(eType).getCost() / 3;
@@ -9888,6 +10143,7 @@ int CvPlayerAI::AI_cityTradeVal(CvCity* pCity) const
 	}
 	for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (pCity->isHasReligion((ReligionTypes)iI) && getStateReligion() == iI)
 		{
 			iValue += 100;
@@ -9900,6 +10156,7 @@ int CvPlayerAI::AI_cityTradeVal(CvCity* pCity) const
 	}
 	for (int iI = 0; iI < GC.getNumCorporationInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (pCity->isHasCorporation((CorporationTypes)iI))
 		{
 			iValue += AI_corporationValue((CorporationTypes)iI, pCity) / 25;
@@ -9918,6 +10175,7 @@ int CvPlayerAI::AI_cityTradeVal(CvCity* pCity) const
 
 	foreach_(const CvPlot * pLoopPlot, pCity->plots())
 	{
+		aiLoopTrace.pass();
 		if (pLoopPlot->getBonusType(getTeam()) != NO_BONUS)
 		{
 			iValue += (AI_bonusVal(pLoopPlot->getBonusType(getTeam())) * 10);
@@ -9972,12 +10230,14 @@ int CvPlayerAI::AI_cityTradeVal(CvCity* pCity) const
 
 int CvPlayerAI::AI_ourCityValue(CvCity* pCity) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 150;
 	//consider infrastructure
 	{
 		foreach_(const BuildingTypes eType, pCity->getHasBuildings())
 		{
+			aiLoopTrace.pass();
 			if (isWorldWonder(eType))
 			{
 				iValue += GC.getBuildingInfo(eType).getCost() / 3;
@@ -9994,6 +10254,7 @@ int CvPlayerAI::AI_ourCityValue(CvCity* pCity) const
 	}
 	for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (pCity->isHasReligion((ReligionTypes)iI) && getStateReligion() == iI)
 		{
 			iValue += 100;
@@ -10006,6 +10267,7 @@ int CvPlayerAI::AI_ourCityValue(CvCity* pCity) const
 	}
 	for (int iI = 0; iI < GC.getNumCorporationInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (pCity->isHasCorporation((CorporationTypes)iI))
 		{
 			iValue += AI_corporationValue((CorporationTypes)iI, pCity) / 25;
@@ -10023,6 +10285,7 @@ int CvPlayerAI::AI_ourCityValue(CvCity* pCity) const
 
 	foreach_(const CvPlot * pLoopPlot, pCity->plots())
 	{
+		aiLoopTrace.pass();
 		if (pLoopPlot->getBonusType(getTeam()) != NO_BONUS)
 		{
 			iValue += (AI_bonusVal(pLoopPlot->getBonusType(getTeam())) * 10);
@@ -10106,6 +10369,7 @@ DenialTypes CvPlayerAI::AI_cityTrade(CvCity* pCity, PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(ePlayer != getID(), "shouldn't call this function on ourselves");
 	FAssertMsg(GET_PLAYER(ePlayer).getTeam() != getTeam(), "shouldn't call this function on ourselves");
@@ -10151,6 +10415,7 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 
 	foreach_(CvDeal & kLoopDeal, GC.getGame().deals())
 	{
+		aiLoopTrace.pass();
 		if (kLoopDeal.isCancelable(getID()) && !kLoopDeal.isPeaceDeal())
 		{
 			if (GET_PLAYER(kLoopDeal.getFirstPlayer()).getTeam() == GET_PLAYER(ePlayer).getTeam())
@@ -10188,6 +10453,7 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 
 DenialTypes CvPlayerAI::AI_stopTradingTrade(TeamTypes eTradeTeam, PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(ePlayer != getID(), "shouldn't call this function on ourselves");
 	FAssertMsg(GET_PLAYER(ePlayer).getTeam() != getTeam(), "shouldn't call this function on ourselves");
@@ -10214,6 +10480,7 @@ DenialTypes CvPlayerAI::AI_stopTradingTrade(TeamTypes eTradeTeam, PlayerTypes eP
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			if (GET_PLAYER((PlayerTypes)iI).getTeam() == getTeam())
@@ -10230,6 +10497,7 @@ DenialTypes CvPlayerAI::AI_stopTradingTrade(TeamTypes eTradeTeam, PlayerTypes eP
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			if (GET_PLAYER((PlayerTypes)iI).getTeam() == getTeam())
@@ -10415,6 +10683,7 @@ DenialTypes CvPlayerAI::AI_religionTrade(ReligionTypes eReligion, PlayerTypes eP
 
 int CvPlayerAI::AI_unitImpassableCount(UnitTypes eUnit) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 	const CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
@@ -10423,6 +10692,7 @@ int CvPlayerAI::AI_unitImpassableCount(UnitTypes eUnit) const
 	const std::map<int, int>& kTerrainPassable = kUnitInfo.getTerrainPassableTechs();
 	foreach_(const int iImpassableTerrain, kUnitInfo.getTerrainImpassable())
 	{
+		aiLoopTrace.pass();
 		const std::map<int, int>::const_iterator itTech = kTerrainPassable.find(iImpassableTerrain);
 		const TechTypes eTech = (itTech == kTerrainPassable.end()) ? NO_TECH : (TechTypes)itTech->second;
 		if (NO_TECH == eTech || !GET_TEAM(getTeam()).isHasTech(eTech))
@@ -10433,6 +10703,7 @@ int CvPlayerAI::AI_unitImpassableCount(UnitTypes eUnit) const
 	const std::map<int, int>& kFeaturePassable = kUnitInfo.getFeaturePassableTechs();
 	foreach_(const int iImpassableFeature, kUnitInfo.getFeatureImpassable())
 	{
+		aiLoopTrace.pass();
 		const std::map<int, int>::const_iterator itTech = kFeaturePassable.find(iImpassableFeature);
 		const TechTypes eTech = (itTech == kFeaturePassable.end()) ? NO_TECH : (TechTypes)itTech->second;
 		if (NO_TECH == eTech || !GET_TEAM(getTeam()).isHasTech(eTech))
@@ -10446,6 +10717,7 @@ int CvPlayerAI::AI_unitImpassableCount(UnitTypes eUnit) const
 
 int CvPlayerAI::AI_unitHealerValue(UnitTypes eUnit, UnitCombatTypes eUnitCombat) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 	const CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
@@ -10462,6 +10734,7 @@ int CvPlayerAI::AI_unitHealerValue(UnitTypes eUnit, UnitCombatTypes eUnitCombat)
 	{
 		for (int iRow = 0; iRow < iNumHealUnitCombatTypes; iRow++)
 		{
+			aiLoopTrace.pass();
 			if (healRows[iRow].iUnitCombat == (int)eUnitCombat)
 			{
 				iValue += healRows[iRow].iHeal / 100;
@@ -10474,6 +10747,7 @@ int CvPlayerAI::AI_unitHealerValue(UnitTypes eUnit, UnitCombatTypes eUnitCombat)
 		int iAverage = 0;
 		for (int iRow = 0; iRow < iNumHealUnitCombatTypes; iRow++)
 		{
+			aiLoopTrace.pass();
 			iAverage += healRows[iRow].iHeal / 100;
 			iAverage += healRows[iRow].iAdjacentHeal / 100;
 		}
@@ -10489,6 +10763,7 @@ int CvPlayerAI::AI_unitHealerValue(UnitTypes eUnit, UnitCombatTypes eUnitCombat)
 
 int CvPlayerAI::AI_unitPropertyValue(UnitTypes eUnit, PropertyTypes eProperty) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const CvPropertyManipulators* propertyManipulators = GC.getUnitInfo(eUnit).getPropertyManipulators();
 
@@ -10497,6 +10772,7 @@ int CvPlayerAI::AI_unitPropertyValue(UnitTypes eUnit, PropertyTypes eProperty) c
 		int iValue = 0;
 		foreach_(const CvPropertySource * pSource, propertyManipulators->getSources())
 		{
+			aiLoopTrace.pass();
 			if (pSource->getType() == PROPERTYSOURCE_CONSTANT && (eProperty == NO_PROPERTY || pSource->getProperty() == eProperty))
 			{
 				// Value is crudely, just the AIweight of that property times the source size
@@ -10510,6 +10786,7 @@ int CvPlayerAI::AI_unitPropertyValue(UnitTypes eUnit, PropertyTypes eProperty) c
 
 int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea* pArea, const CvUnitSelectionCriteria* criteria) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FASSERT_BOUNDS(0, GC.getNumUnitInfos(), eUnit);
 	FASSERT_BOUNDS(0, NUM_UNITAI_TYPES, eUnitAI);
@@ -10679,6 +10956,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				InfoValuation::collectKeyedCombat(kUnitInfo.getModifiers(), InfoValuation::COMBAT_TARGET_UNIT, COMBAT_ATTACK, vsUnitAttack1);
 				foreach_(const STD_PAIR(int, int)& modifier, vsUnitAttack1)
 				{
+					aiLoopTrace.pass();
 					if (modifier.second > 0)
 					{
 						bValid = true;
@@ -10689,6 +10967,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				// than of every unitcombat id.
 				foreach_(const STD_PAIR(int, int)& combatModifier, vsUnitCombat)
 				{
+					aiLoopTrace.pass();
 					if (combatModifier.second > 0)
 					{
 						bValid = true;
@@ -10701,6 +10980,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				}
 				for (int iI = 0; !bValid && iI < GC.getNumUnitInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if (GC.getUnitInfo((UnitTypes)iI).isDefendAgainstUnit(eUnit))
 					{
 						bValid = true;
@@ -10795,6 +11075,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				InfoValuation::collectKeyedCombat(kUnitInfo.getModifiers(), InfoValuation::COMBAT_TARGET_UNIT, COMBAT_DEFENSE, vsUnitDefense1);
 				foreach_(const STD_PAIR(int, int)& modifier, vsUnitDefense1)
 				{
+					aiLoopTrace.pass();
 					if (modifier.second > 0)
 					{
 						bValid = true;
@@ -10803,6 +11084,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				}
 				foreach_(const STD_PAIR(int, int)& combatModifier, vsUnitCombat)
 				{
+					aiLoopTrace.pass();
 					if (combatModifier.second > 0)
 					{
 						bValid = true;
@@ -10843,6 +11125,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 			{
 				for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if (kUnitInfo.getReligionSpreadStrength((ReligionTypes)iI) > 0)
 					{
 						const int iNeededMissionaries = AI_neededMissionaries(pArea, (ReligionTypes)iI);
@@ -10856,6 +11139,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				}
 				for (int iI = 0; !bValid && iI < GC.getNumCorporationInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if (kUnitInfo.getCorporationSpreadStrength((CorporationTypes)iI) > 0)
 					{
 						const int iNeededMissionaries = AI_neededExecutives(pArea, (CorporationTypes)iI);
@@ -11083,6 +11367,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				for (std::vector<std::pair<int, int> >::const_iterator itCombat = vsUnitCombat.begin();
 					itCombat != vsUnitCombat.end(); ++itCombat)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * itCombat->second * AI_getUnitCombatWeight((UnitCombatTypes)itCombat->first)) / 10000);
 				}
 
@@ -11135,6 +11420,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 
 					for (int iJ = 0; iJ < GC.getNumUnitInfos(); iJ++)
 					{
+						aiLoopTrace.pass();
 						UnitTypes eLoopUnit = (UnitTypes)iJ;
 						if (GC.getUnitInfo(eLoopUnit).getDomain() == DOMAIN_LAND)
 						{
@@ -11300,6 +11586,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				for (std::vector<std::pair<int, int> >::const_iterator itCombat = vsUnitCombat.begin();
 					itCombat != vsUnitCombat.end(); ++itCombat)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * itCombat->second * AI_getUnitCombatWeight((UnitCombatTypes)itCombat->first)) / 12000);
 				}
 				iValue += ((iCombatValue * ((kUnitInfo.getMovement(MOVEMENT_MOVES, CASC_SCOPE_UNIT) / 100) - 1) ) / 4);  //Calvitix  old value /2
@@ -11330,12 +11617,14 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				InfoValuation::collectKeyedCombat(kUnitInfo.getModifiers(), InfoValuation::COMBAT_TARGET_UNIT, COMBAT_ATTACK, vsUnitAttack2);
 				foreach_(const STD_PAIR(int, int)& modifier, vsUnitAttack2)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * modifier.second * AI_getUnitWeight((UnitTypes)modifier.first)) / 7500);
 					iValue += ((iCombatValue * (kUnitInfo.hasTargetUnit(modifier.first) ? 50 : 0)) / 100);
 				}
 				for (std::vector<std::pair<int, int> >::const_iterator itCombat = vsUnitCombat.begin();
 					itCombat != vsUnitCombat.end(); ++itCombat)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * itCombat->second * AI_getUnitCombatWeight((UnitCombatTypes)itCombat->first)) / 10000);
 				}
 				// The TARGETS set is the unit's own authored list, so it is walked rather than asked per id.
@@ -11343,10 +11632,12 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				for (std::set<int>::const_iterator itTarget = kTargetCombats.begin();
 					itTarget != kTargetCombats.end(); ++itTarget)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * 50) / 100);
 				}
 				for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if (GC.getUnitInfo((UnitTypes)iI).isDefendAgainstUnit(eUnit))
 					{
 						iValue += (50 * iCombatValue) / 100;
@@ -11393,6 +11684,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				for (std::vector<std::pair<int, int> >::const_iterator itCombat = vsUnitCombat.begin();
 					itCombat != vsUnitCombat.end(); ++itCombat)
 				{
+					aiLoopTrace.pass();
 					iValue += iCombatValue * itCombat->second * AI_getUnitCombatWeight((UnitCombatTypes)itCombat->first) / 12000;
 				}
 
@@ -11425,6 +11717,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				for (std::vector<std::pair<int, int> >::const_iterator itCombat = vsUnitCombat.begin();
 					itCombat != vsUnitCombat.end(); ++itCombat)
 				{
+					aiLoopTrace.pass();
 					iValue += iCombatValue * itCombat->second * AI_getUnitCombatWeight((UnitCombatTypes)itCombat->first) / 6000;
 				}
 				//  ls612: consider that a unit with OnlyDefensive is less useful
@@ -11471,12 +11764,14 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				InfoValuation::collectKeyedCombat(kUnitInfo.getModifiers(), InfoValuation::COMBAT_TARGET_UNIT, COMBAT_ATTACK, vsUnitAttack3);
 				foreach_(const STD_PAIR(int, int)& modifier, vsUnitAttack3)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * modifier.second * AI_getUnitWeight((UnitTypes)modifier.first)) / 10000);
 					iValue += ((iCombatValue * (kUnitInfo.isDefendAgainstUnit(modifier.first) ? 50 : 0)) / 100);
 				}
 				for (std::vector<std::pair<int, int> >::const_iterator itCombat = vsUnitCombat.begin();
 					itCombat != vsUnitCombat.end(); ++itCombat)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * itCombat->second * AI_getUnitCombatWeight((UnitCombatTypes)itCombat->first)) / 10000);
 				}
 				// The DEFENDERS set is likewise the unit's own authored list.
@@ -11484,6 +11779,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				for (std::set<int>::const_iterator itDefender = kDefenderCombats.begin();
 					itDefender != kDefenderCombats.end(); ++itDefender)
 				{
+					aiLoopTrace.pass();
 					iValue += ((iCombatValue * 50) / 100);
 				}
 
@@ -11549,6 +11845,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				}
 				for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if (kUnitInfo.getReligionSpreadStrength((ReligionTypes)iI) && hasHolyCity((ReligionTypes)iI))
 					{
 						iValue += 80;
@@ -11561,6 +11858,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 					int iTempValue = 0;
 					for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 					{
+						aiLoopTrace.pass();
 						if (kUnitInfo.getReligionSpreadStrength((ReligionTypes)iI))
 						{
 							iTempValue += (50 * getNumCities()) / (1 + getHasReligionCount((ReligionTypes)iI));
@@ -11570,6 +11868,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				}
 				for (int iI = 0; iI < GC.getNumCorporationInfos(); ++iI)
 				{
+					aiLoopTrace.pass();
 					if (hasHeadquarters((CorporationTypes)iI) && kUnitInfo.getCorporationSpreadStrength(iI) > 0)
 					{
 						iValue += kUnitInfo.getCorporationSpreadStrength(iI) * 5/2;
@@ -11781,6 +12080,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 					COMBAT_DEFENSE, vsTerrain);
 				foreach_(const STD_PAIR(int, int)& defenseEntry, vsTerrain)
 				{
+					aiLoopTrace.pass();
 					const int iTerrainModifier = defenseEntry.second;
 					if (iTerrainModifier < 0)
 					{
@@ -11798,6 +12098,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 					COMBAT_DEFENSE, vsFeature);
 				foreach_(const STD_PAIR(int, int)& defenseEntry, vsFeature)
 				{
+					aiLoopTrace.pass();
 					const int iFeatureModifier = defenseEntry.second;
 					if (iFeatureModifier < 0)
 					{
@@ -11811,6 +12112,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 				}
 				foreach_(const STD_PAIR(int, int)& combatEntry, vsUnitCombat)
 				{
+					aiLoopTrace.pass();
 					const int iCombatModifier = combatEntry.second;
 					if (iCombatModifier < 0)
 					{
@@ -11850,6 +12152,7 @@ int CvPlayerAI::AI_unitValue(UnitTypes eUnit, UnitAITypes eUnitAI, const CvArea*
 			// The unit's OWN granted promotions -- the handful it authored, not the whole registry.
 			foreach_(const int iGrantedPromotion, kUnitInfo.getGrantedPromotions())
 			{
+				aiLoopTrace.pass();
 				if (GC.getPromotionInfo((PromotionTypes)iGrantedPromotion).hasSkill(CLS_SKILL_AMPHIB))
 				{
 					iValue *= 133;
@@ -11892,15 +12195,18 @@ int CvPlayerAI::AI_totalEffAreaUnitAIs(const CvArea* pArea, UnitAITypes eUnitAI)
 
 int CvPlayerAI::AI_totalWaterAreaUnitAIs(const CvArea* pArea, UnitAITypes eUnitAI) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = AI_totalAreaUnitAIs(pArea, eUnitAI);
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			foreach_(const CvCity * pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
 			{
+				aiLoopTrace.pass();
 				if (pLoopCity->waterArea() == pArea)
 				{
 					iCount += pLoopCity->plot()->plotCount(PUF_isUnitAIType, eUnitAI, -1, NULL, getID());
@@ -11920,6 +12226,7 @@ int CvPlayerAI::AI_totalWaterAreaUnitAIs(const CvArea* pArea, UnitAITypes eUnitA
 
 int CvPlayerAI::AI_countCargoSpace(UnitAITypes eUnitAI) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	return algo::accumulate(units()
 		| filtered(CvUnit::fn::AI_getUnitAIType() == eUnitAI)
 		| transformed(CvUnit::fn::cargoSpace()), 0);
@@ -11933,6 +12240,7 @@ int CvPlayerAI::AI_countCargoSpace(UnitAITypes eUnitAI) const
 
 int CvPlayerAI::AI_neededExplorers(const CvArea* pArea) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(pArea != NULL);
 	int iNeeded = (
@@ -11959,6 +12267,7 @@ int CvPlayerAI::AI_neededExplorers(const CvArea* pArea) const
 		{
 			for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; iPlayer++)
 			{
+				aiLoopTrace.pass();
 				const CvPlayerAI& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
 				if (kPlayer.isAlive() && kPlayer.getTeam() != getTeam() && !GET_TEAM(getTeam()).isHasMet(kPlayer.getTeam()))
 				{
@@ -11996,11 +12305,13 @@ int CvPlayerAI::AI_neededHunters(const CvArea* pArea) const
 
 int CvPlayerAI::AI_neededWorkers(const CvArea* pArea) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iNeeded = 0;
 	int iCities = 0;
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		if (pLoopCity->getArea() == pArea->getID())
 		{
 			iNeeded += pLoopCity->AI_getWorkersNeeded();
@@ -12021,6 +12332,7 @@ int CvPlayerAI::AI_neededWorkers(const CvArea* pArea) const
 
 int CvPlayerAI::AI_neededMissionaries(const CvArea* pArea, ReligionTypes eReligion) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	const bool bCultureVictory = AI_isDoVictoryStrategy(AI_VICTORY_CULTURE2);
@@ -12086,6 +12398,7 @@ int CvPlayerAI::AI_neededMissionaries(const CvArea* pArea, ReligionTypes eReligi
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (EnablerKernel::everAvailable(EDGEB_UNITS, iI)
 		&& GC.getUnitInfo((UnitTypes)iI).getDefaultUnitAI() == UNITAI_MISSIONARY
 		&& GC.getUnitInfo((UnitTypes)iI).getAdvisor() == 1)
@@ -12121,13 +12434,16 @@ int CvPlayerAI::AI_neededExecutives(const CvArea* pArea, CorporationTypes eCorpo
 //Looks like this is an expression of the amount of supporting (same player's) attackers available adjacent to the plot in question
 int CvPlayerAI::AI_adjacentPotentialAttackers(const CvPlot* pPlot, bool bTestCanMove) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 
 	foreach_(const CvPlot * pLoopPlot, pPlot->adjacent() | filtered(CvPlot::fn::area() == pPlot->area()))
 	{
+		aiLoopTrace.pass();
 		foreach_(const CvUnit * pLoopUnit, pLoopPlot->units())
 		{
+			aiLoopTrace.pass();
 			if (pLoopUnit->getOwner() == getID() && pLoopUnit->getDomainType() == (pPlot->isWater() ? DOMAIN_SEA : DOMAIN_LAND))
 			{
 				if (pLoopUnit->canAttack() && (!bTestCanMove || pLoopUnit->canMove()) && !pLoopUnit->AI_isCityAIType())
@@ -12196,12 +12512,14 @@ int CvPlayerAI::AI_adjacentPotentialAttackers(const CvPlot* pPlot, bool bTestCan
 
 int CvPlayerAI::AI_totalMissionAIs(MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
 
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		if (pLoopSelectionGroup != pSkipSelectionGroup)
 		{
 			if (pLoopSelectionGroup->AI_getMissionAIType() == eMissionAI)
@@ -12216,6 +12534,7 @@ int CvPlayerAI::AI_totalMissionAIs(MissionAITypes eMissionAI, const CvSelectionG
 
 int CvPlayerAI::AI_missionaryValue(const CvArea* pArea, ReligionTypes eReligion, PlayerTypes* peBestPlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvTeam& kTeam = GET_TEAM(getTeam());
 	CvGame& kGame = GC.getGame();
@@ -12345,6 +12664,7 @@ int CvPlayerAI::AI_missionaryValue(const CvArea* pArea, ReligionTypes eReligion,
 		int iBestValue = 0;
 		for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
 		{
+			aiLoopTrace.pass();
 			if (iPlayer != getID())
 			{
 				CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
@@ -12426,6 +12746,7 @@ int CvPlayerAI::AI_missionaryValue(const CvArea* pArea, ReligionTypes eReligion,
 
 int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorporation, PlayerTypes* peBestPlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const CvTeam& kTeam = GET_TEAM(getTeam());
 	const CvGame& kGame = GC.getGame();
@@ -12464,6 +12785,7 @@ int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorpora
 
 	for (int iCorp = 0; iCorp < GC.getNumCorporationInfos(); iCorp++)
 	{
+		aiLoopTrace.pass();
 		if (kGame.isCompetingCorporation(eCorporation, (CorporationTypes)iCorp))
 		{
 			if (NULL == pArea)
@@ -12507,6 +12829,7 @@ int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorpora
 
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
 	{
+		aiLoopTrace.pass();
 		CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
 		if (kLoopPlayer.isAlive() && (kLoopPlayer.getNumCities() > 0))
 		{
@@ -12533,6 +12856,7 @@ int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorpora
 		int iBestValue = 0;
 		for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
 		{
+			aiLoopTrace.pass();
 			if (iPlayer != getID())
 			{
 				CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
@@ -12603,6 +12927,7 @@ int CvPlayerAI::AI_executiveValue(const CvArea* pArea, CorporationTypes eCorpora
 //Returns approximately 100 x gpt value of the corporation.
 int CvPlayerAI::AI_corporationValue(CorporationTypes eCorporation, const CvCity* pCity) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 
 	PROFILE_EXTRA_FUNC();
 	if (pCity == NULL)
@@ -12621,6 +12946,7 @@ int CvPlayerAI::AI_corporationValue(CorporationTypes eCorporation, const CvCity*
 
 	for (int iBonus = 0; iBonus < GC.getNumBonusInfos(); iBonus++)
 	{
+		aiLoopTrace.pass();
 		const BonusTypes eBonus = (BonusTypes)iBonus;
 		const int iBonusCount = pCity->getNumBonuses(eBonus);
 		if (iBonusCount > 0)
@@ -12628,6 +12954,7 @@ int CvPlayerAI::AI_corporationValue(CorporationTypes eCorporation, const CvCity*
 			// The consumed-bonus set is a vector of ENGINE IDS, so the loop variable is an int.
 			foreach_(const int iPrereqBonus, kCorp.getConsumedBonuses())
 			{
+				aiLoopTrace.pass();
 				if ((int)eBonus == iPrereqBonus)
 				{
 					// ⛔ ONE read, not two planes multiplied by a hand-counted bonus total. The legacy split
@@ -12653,6 +12980,7 @@ int CvPlayerAI::AI_corporationValue(CorporationTypes eCorporation, const CvCity*
 						for (std::vector<int>::const_iterator it = pProvides->bonuses.begin();
 							it != pProvides->bonuses.end(); ++it)
 						{
+							aiLoopTrace.pass();
 							const int iOwned = getNumAvailableBonuses((BonusTypes)*it);
 							iBonusValue += (AI_baseBonusVal((BonusTypes)*it) * 1000) / (1 + 3 * iOwned * iOwned);
 						}
@@ -12685,12 +13013,14 @@ int CvPlayerAI::AI_corporationValue(CorporationTypes eCorporation, const CvCity*
 
 int CvPlayerAI::AI_areaMissionAIs(const CvArea* pArea, MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
 
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		if (pLoopSelectionGroup != pSkipSelectionGroup)
 		{
 			if (pLoopSelectionGroup->AI_getMissionAIType() == eMissionAI)
@@ -12714,6 +13044,7 @@ int CvPlayerAI::AI_areaMissionAIs(const CvArea* pArea, MissionAITypes eMissionAI
 
 int CvPlayerAI::AI_plotTargetMissionAIsInternal(const CvPlot* pPlot, MissionAITypes eMissionAI, int iRange, int* piClosest) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -12724,6 +13055,7 @@ int CvPlayerAI::AI_plotTargetMissionAIsInternal(const CvPlot* pPlot, MissionAITy
 
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		const MissionAITypes eGroupMissionAI = pLoopSelectionGroup->AI_getMissionAIType();
 
 		if (eMissionAI == NO_MISSIONAI || eGroupMissionAI == eMissionAI)
@@ -12757,6 +13089,7 @@ int CvPlayerAI::AI_plotTargetMissionAIsInternal(const CvPlot* pPlot, MissionAITy
 
 int CvPlayerAI::AI_plotTargetMissionAIsInternalinCargoVolume(const CvPlot* pPlot, MissionAITypes eMissionAI, int iRange, int* piClosest) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -12767,6 +13100,7 @@ int CvPlayerAI::AI_plotTargetMissionAIsInternalinCargoVolume(const CvPlot* pPlot
 
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		const MissionAITypes eGroupMissionAI = pLoopSelectionGroup->AI_getMissionAIType();
 
 		if (eMissionAI == NO_MISSIONAI || eGroupMissionAI == eMissionAI)
@@ -12800,6 +13134,7 @@ int CvPlayerAI::AI_plotTargetMissionAIsInternalinCargoVolume(const CvPlot* pPlot
 
 int CvPlayerAI::AI_plotTargetMissionAIsinCargoVolume(const CvPlot* pPlot, MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup, int iRange, int* piClosest) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -12820,6 +13155,7 @@ int CvPlayerAI::AI_plotTargetMissionAIsinCargoVolume(const CvPlot* pPlot, Missio
 			//	Since we have to walk all the groups now anyway populate the full cache map for this missionAI
 			foreach_(const CvSelectionGroup * group, groups())
 			{
+				aiLoopTrace.pass();
 				const MissionAITypes eGroupMissionAI = group->AI_getMissionAIType();
 				if (eGroupMissionAI != eMissionAI)
 					continue;
@@ -12883,8 +13219,34 @@ int CvPlayerAI::AI_plotTargetMissionAIsinCargoVolume(const CvPlot* pPlot, Missio
 	return std::max(0, iCount);
 }
 
+void CvPlayerAI::AI_getPlotsWithImprovements(const std::vector<ImprovementTypes>& improvements, std::vector<CvPlot*>& plots) const
+{
+	AI_LOOP_TRACE(getID(), -1);
+
+	// The player already counts its improvements, so most players need no walk, and the walk ends at the last one.
+	int iLeftToFind = 0;
+	foreach_(const ImprovementTypes eImprovement, improvements)
+	{
+		aiLoopTrace.pass();
+		iLeftToFind += getImprovementCount(eImprovement);
+	}
+	for (int iI = 0; iLeftToFind > 0 && iI < GC.getMap().numPlots(); iI++)
+	{
+		aiLoopTrace.pass();
+		CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
+
+		if (pLoopPlot->getOwner() == getID() && pLoopPlot->getImprovementType() != NO_IMPROVEMENT
+		&& std::binary_search(improvements.begin(), improvements.end(), pLoopPlot->getImprovementType()))
+		{
+			plots.push_back(pLoopPlot);
+			iLeftToFind--;
+		}
+	}
+}
+
 int CvPlayerAI::AI_plotTargetMissionAIs(const CvPlot* pPlot, MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup, int iRange, int* piClosest) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -12905,6 +13267,7 @@ int CvPlayerAI::AI_plotTargetMissionAIs(const CvPlot* pPlot, MissionAITypes eMis
 			//	Since we have to walk all the groups now anyway populate the full cache map for this missionAI
 			foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 			{
+				aiLoopTrace.pass();
 				const MissionAITypes eGroupMissionAI = pLoopSelectionGroup->AI_getMissionAIType();
 
 				if (eGroupMissionAI != eMissionAI)
@@ -13006,6 +13369,7 @@ void CvPlayerAI::AI_noteMissionAITargetCountChange(MissionAITypes eMissionAI, co
 
 int CvPlayerAI::AI_cityTargetUnitsByPath(const CvCity* pCity, const CvSelectionGroup* pSkipSelectionGroup, int iMaxPathTurns) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
@@ -13013,6 +13377,7 @@ int CvPlayerAI::AI_cityTargetUnitsByPath(const CvCity* pCity, const CvSelectionG
 	int iPathTurns;
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		if (pLoopSelectionGroup != pSkipSelectionGroup && pLoopSelectionGroup->plot() != NULL && pLoopSelectionGroup->getNumUnits() > 0)
 		{
 			const CvPlot* pMissionPlot = pLoopSelectionGroup->AI_getMissionAIPlot();
@@ -13055,12 +13420,14 @@ int CvPlayerAI::AI_unitTargetMissionAIs(const CvUnit* pUnit, MissionAITypes* aeM
 
 int CvPlayerAI::AI_unitTargetMissionAIs(const CvUnit* pUnit, MissionAITypes* aeMissionAI, int iMissionAICount, const CvSelectionGroup* pSkipSelectionGroup, int iMaxPathTurns, bool bCargo) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
 
 	foreach_(CvSelectionGroup * group, groups())
 	{
+		aiLoopTrace.pass();
 		if (group == pSkipSelectionGroup || group->AI_getMissionAIUnit() != pUnit)
 		{
 			continue;
@@ -13085,6 +13452,7 @@ int CvPlayerAI::AI_unitTargetMissionAIs(const CvUnit* pUnit, MissionAITypes* aeM
 
 			for (int iMissionAIIndex = 0; iMissionAIIndex < iMissionAICount; iMissionAIIndex++)
 			{
+				aiLoopTrace.pass();
 				//it looks like we're cycling through a predefined array (in one case we're matching to any one of
 				//4 possible missions: MISSIONAI_LOAD_ASSAULT, MISSIONAI_LOAD_SETTLER, MISSIONAI_LOAD_SPECIAL, MISSIONAI_ATTACK_SPY
 				if (eGroupMissionAI == aeMissionAI[iMissionAIIndex] || NO_MISSIONAI == aeMissionAI[iMissionAIIndex])
@@ -13112,12 +13480,14 @@ int CvPlayerAI::AI_enemyTargetMissionAIs(MissionAITypes eMissionAI, const CvSele
 
 int CvPlayerAI::AI_enemyTargetMissionAIs(MissionAITypes* aeMissionAI, int iMissionAICount, const CvSelectionGroup* pSkipSelectionGroup) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
 
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		if (pLoopSelectionGroup != pSkipSelectionGroup)
 		{
 			const CvPlot* pMissionPlot = pLoopSelectionGroup->AI_getMissionAIPlot();
@@ -13127,6 +13497,7 @@ int CvPlayerAI::AI_enemyTargetMissionAIs(MissionAITypes* aeMissionAI, int iMissi
 				const MissionAITypes eGroupMissionAI = pLoopSelectionGroup->AI_getMissionAIType();
 				for (int iMissionAIIndex = 0; iMissionAIIndex < iMissionAICount; iMissionAIIndex++)
 				{
+					aiLoopTrace.pass();
 					if (eGroupMissionAI == aeMissionAI[iMissionAIIndex] || NO_MISSIONAI == aeMissionAI[iMissionAIIndex])
 					{
 						if (GET_TEAM(getTeam()).AI_isChosenWar(pMissionPlot->getTeam()))
@@ -13151,12 +13522,14 @@ int CvPlayerAI::AI_enemyTargetMissionAIs(MissionAITypes* aeMissionAI, int iMissi
 /************************************************************************************************/
 int CvPlayerAI::AI_enemyTargetMissions(TeamTypes eTargetTeam, const CvSelectionGroup* pSkipSelectionGroup) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iCount = 0;
 
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		if (pLoopSelectionGroup != pSkipSelectionGroup)
 		{
 			const CvPlot* pMissionPlot = pLoopSelectionGroup->AI_getMissionAIPlot();
@@ -13189,6 +13562,7 @@ int CvPlayerAI::AI_enemyTargetMissions(TeamTypes eTargetTeam, const CvSelectionG
 
 int CvPlayerAI::AI_wakePlotTargetMissionAIs(const CvPlot* pPlot, MissionAITypes eMissionAI, const CvSelectionGroup* pSkipSelectionGroup) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssert(pPlot != NULL);
@@ -13197,6 +13571,7 @@ int CvPlayerAI::AI_wakePlotTargetMissionAIs(const CvPlot* pPlot, MissionAITypes 
 
 	foreach_(CvSelectionGroup * pLoopSelectionGroup, groups())
 	{
+		aiLoopTrace.pass();
 		if (pLoopSelectionGroup != pSkipSelectionGroup)
 		{
 			const MissionAITypes eGroupMissionAI = pLoopSelectionGroup->AI_getMissionAIType();
@@ -13224,6 +13599,7 @@ CivicTypes CvPlayerAI::AI_bestCivic(CivicOptionTypes eCivicOption) const
 
 CivicTypes CvPlayerAI::AI_bestCivic(CivicOptionTypes eCivicOption, int* iBestValue, bool bCivicOptionVacuum, CivicTypes* paeSelectedCivics) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	(*iBestValue) = MIN_INT;
 	CivicTypes eBestCivic = NO_CIVIC;
@@ -13235,6 +13611,7 @@ CivicTypes CvPlayerAI::AI_bestCivic(CivicOptionTypes eCivicOption, int* iBestVal
 	m_enabler.civics.listedIds(vecAdoptable);
 	for (std::vector<int>::const_reverse_iterator it = vecAdoptable.rbegin(), itEnd = vecAdoptable.rend(); it != itEnd; ++it)
 	{
+		aiLoopTrace.pass();
 		const CivicTypes eCivicX = static_cast<CivicTypes>(*it);
 
 		if (GC.getCivicInfo(eCivicX).getCivicOption() == eCivicOption)
@@ -13256,11 +13633,13 @@ CivicTypes CvPlayerAI::AI_bestCivic(CivicOptionTypes eCivicOption, int* iBestVal
 //	Provide a measure of overall happyness (weighted appropriately by city)
 int CvPlayerAI::AI_getOverallHappyness(int iExtraUnhappy) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iHappyness = 0;
 
 	foreach_(const CvCity * pLoopCity, cities() | filtered(CvCity::fn::isNoUnhappiness()))
 	{
+		aiLoopTrace.pass();
 		iHappyness += (pLoopCity->netHappiness() - iExtraUnhappy) * 50;
 	}
 
@@ -13305,6 +13684,7 @@ static bool cvEdgesHas(const CvEdges* pEdges, EnEdgeFamily eFamily, EnEdgeBucket
 
 int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicTypes* paeSelectedCivics) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FASSERT_BOUNDS(-1, GC.getNumCivicInfos(), eCivic);
 
@@ -13328,6 +13708,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 		for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 		{
+			aiLoopTrace.pass();
 			const CvTeamAI& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
 			if (kLoopTeam.isAlive() && !kLoopTeam.isMinorCiv() && pTeam.AI_getWarPlan((TeamTypes)iTeam) != NO_WARPLAN)
 			{
@@ -13457,6 +13838,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	{
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			iTempValue += pLoopCity->foodDifference(false, true, true) / 100;   // weighed beside whole AI terms
 		}
 		//If not at war Food is generally more valuable then hammers
@@ -13568,6 +13950,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 				foreach_(const CvCity * pLoopCity, cities() | filtered(!CvCity::fn::isNoUnhappiness()))
 				{
+					aiLoopTrace.pass();
 					const int iHappy = pLoopCity->netHappiness(3);	//	Allow for pop growth of 3
 
 					iCount++;
@@ -13627,6 +14010,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 			//check that we don't have a civic that already blocks this inquisitions...
 			for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 			{
+				aiLoopTrace.pass();
 				//we are considering changing this civic, so ignore it
 				if (kCivic.getCivicOption() != (CivicOptionTypes)iI)
 				{
@@ -13640,6 +14024,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 			{
 				for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 				{
+					aiLoopTrace.pass();
 					if ((ReligionTypes)iI != getStateReligion())
 					{
 						iNonstateReligionCount += algo::count_if(cities(), CvCity::fn::isHasReligion((ReligionTypes)iI));
@@ -13667,6 +14052,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		InfoValuation::keyedTargetSegment("unitCombats"), kCivicUnitCombatBuildRate, (int)CASC_SCOPE_EMPIRE);
 	for (size_t iKeyed = 0; iKeyed < kCivicUnitCombatBuildRate.size(); ++iKeyed)
 	{
+		aiLoopTrace.pass();
 		iTempValue += (kCivicUnitCombatBuildRate[iKeyed].second * 2) / 3;
 	}
 	
@@ -13679,6 +14065,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		InfoValuation::keyedTargetSegment("buildings"), kCivicBuildRate, (int)CASC_SCOPE_EMPIRE);
 	for (size_t iKeyed = 0; iKeyed < kCivicBuildRate.size(); ++iKeyed)
 	{
+		aiLoopTrace.pass();
 		iTempValue += (kCivicBuildRate[iKeyed].second * 2) / 5;
 	}
 
@@ -13691,6 +14078,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		InfoValuation::keyedTargetSegment("units"), kCivicUnitBuildRate, (int)CASC_SCOPE_EMPIRE);
 	for (size_t iKeyed = 0; iKeyed < kCivicUnitBuildRate.size(); ++iKeyed)
 	{
+		aiLoopTrace.pass();
 		iTempValue += (kCivicUnitBuildRate[iKeyed].second * 2) / 5;
 	}
 	
@@ -13704,6 +14092,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 			foreach_(const CvCity * pLoopCity, cities())
 			{
+				aiLoopTrace.pass();
 				int iCityHappy = pLoopCity->netHappiness();
 				int iCurrentFoodToGrow = pLoopCity->growthThreshold();
 				// reduced at this use: it DIVIDES the whole-unit growth threshold below
@@ -13788,6 +14177,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	iTempValue = 0;
 	for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const int iCivicFreeSpecialists =
 			InfoValuation::keyedTarget(kCivic.getModifiers(), MODFAM_FREE_SPECIALISTS, CHANNEL_AMOUNT, -1, iI) / 100;
 		if (iCivicFreeSpecialists > 0)
@@ -13852,6 +14242,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		for (std::set<int>::const_iterator itCandidate = civicCandidates.begin();
 			itCandidate != civicCandidates.end(); ++itCandidate)
 		{
+			aiLoopTrace.pass();
 			const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(*itCandidate);
 
 			if (GC.getGame().isBuildingMaxedOut(eLoopBuilding) && getBuildingCount(eLoopBuilding) == 0)
@@ -13899,6 +14290,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				// redundant: a building you already hold is by construction one you could reach.
 				foreach_(const BuildingTypes eLoopBuilding, getHasBuildings())
 				{
+					aiLoopTrace.pass();
 					if (GC.getBuildingInfo(eLoopBuilding).getReligion() != eCurrentReligion)
 					{
 						const int iNumInstancesToScore = isLimitedWonder(eLoopBuilding) ? 1 : std::max(getNumCities(), getBuildingCount(eLoopBuilding) + getNumCities() / 4);
@@ -13928,6 +14320,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 					// era filter dropped with it.
 					foreach_(const BuildingTypes eLoopBuilding, getHasBuildings())
 					{
+						aiLoopTrace.pass();
 						if (GC.getBuildingInfo(eLoopBuilding).getReligion() != eCurrentReligion)
 						{
 							//Loses us the ability to construct the building
@@ -13956,6 +14349,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	iTempValue = 0;
 	for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 	}
 	
 	iValue += iTempValue;
@@ -13963,6 +14357,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	iTempValue = 0;
 	for (int iI = 0; iI < GC.getNumFlavorTypes(); iI++)
 	{
+		aiLoopTrace.pass();
 		const int iFlavorContribution = AI_getFlavorValue((FlavorTypes)iI) * kCivic.getFlavorValue((FlavorTypes)iI);
 		iTempValue += iFlavorContribution;
 		if (iFlavorContribution != 0)
@@ -13980,6 +14375,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	CivicTypes eCurrentCivic = getCivics((CivicOptionTypes)kCivic.getCivicOption());
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const int64_t iOurPower = std::max<int64_t>(1, pTeam.getPower(true));
 		const int64_t iTheirPower = std::max<int64_t>(1, GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).getDefensivePower());
 
@@ -13988,6 +14384,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 			int iPlayerValue = 0;
 			for (int iJ = 0; iJ < GC.getNumCivicOptionInfos(); iJ++)
 			{
+				aiLoopTrace.pass();
 				eTargetCivic = GET_PLAYER((PlayerTypes)iI).getCivics((CivicOptionTypes)iJ);
 				int iAttitudeChange = (eTargetCivic != NO_CIVIC ? (InfoValuation::keyedTarget(kCivic.getModifiers(), MODFAM_DIPLOMACY, -1, InfoValuation::keyedTargetSegment("civics"), (int)eTargetCivic) - (eCurrentCivic != NO_CIVIC ? InfoValuation::keyedTarget(GC.getCivicInfo(eCurrentCivic).getModifiers(), MODFAM_DIPLOMACY, -1, InfoValuation::keyedTargetSegment("civics"), (int)eTargetCivic) : 0)) : 0);
 				//New Civic Attitude minus old civic attitude
@@ -14078,6 +14475,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	int iYieldValue = 0;
 	for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		iTempValue = 0;
 
 		iTempValue += ((kCivic.getYieldModifier((YieldTypes)iI, CASC_SCOPE_EMPIRE) * getNumCities()) / 2);
@@ -14094,6 +14492,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 			InfoValuation::keyedTargetSegment("improvements"), kCivicImprovementYield, (int)CASC_SCOPE_EMPIRE);
 		for (size_t iKeyed = 0; iKeyed < kCivicImprovementYield.size(); ++iKeyed)
 		{
+			aiLoopTrace.pass();
 			const int iImprovement = kCivicImprovementYield[iKeyed].first;
 			iTempValue += (AI_averageYieldMultiplier((YieldTypes)iI)
 				* ((kCivicImprovementYield[iKeyed].second / 100)
@@ -14125,6 +14524,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	int iCommerceValue = 0;
 	for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		iTempValue = 0;
 
 		// Nationhood
@@ -14174,6 +14574,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		int iHappyValue = 0;
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			int iCityHappy = pLoopCity->netHappiness(iExtraPop);
 
 			// The slider-scaled share of this city's happiness ("+N happiness at 100%% culture" -- an ordinary
@@ -14324,6 +14725,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			const CivicTypes eTempCivic = ((paeSelectedCivics == NULL) ? getCivics((CivicOptionTypes)iI) : paeSelectedCivics[iI]);
 			if (eTempCivic != NO_CIVIC)
 			{
@@ -14363,6 +14765,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		int iHealthValue = 0;
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			int iCityHealth = pLoopCity->netHealth(iExtraPop);
 
 			int iGoodHealthFromOtherCivics = 0;
@@ -14405,6 +14808,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 			}
 			for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 			{
+				aiLoopTrace.pass();
 				if (kCivic.getCivicOption() == iI)
 					continue;
 				CivicTypes eOtherCivic = ((paeSelectedCivics == NULL) ? getCivics((CivicOptionTypes)iI) : paeSelectedCivics[iI]);
@@ -14641,6 +15045,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 		int iForeignCorpCount = 0;
 		for (int iCorp = 0; iCorp < GC.getNumCorporationInfos(); ++iCorp)
 		{
+			aiLoopTrace.pass();
 			if (pTeam.hasHeadquarters((CorporationTypes)iCorp))
 			{
 				iHQCount++;
@@ -14807,6 +15212,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				// Value civic based on current gains from having a state religion
 				for (int iI = 0; iI < GC.getNumVoteSourceInfos(); ++iI)
 				{
+					aiLoopTrace.pass();
 					if (GC.getGame().isDiploVote((VoteSourceTypes)iI))
 					{
 						const ReligionTypes eReligion = GC.getGame().getVoteSourceReligion((VoteSourceTypes)iI);
@@ -14848,6 +15254,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 				// Value civic based on wonders granting state religion boosts
 				for (int iCommerce = 0; iCommerce < NUM_COMMERCE_TYPES; ++iCommerce)
 				{
+					aiLoopTrace.pass();
 					iTempValue = (iHighestReligionCount * getStateReligionBuildingCommerce((CommerceTypes)iCommerce)) / 2;
 
 					iTempValue *= AI_commerceWeight((CommerceTypes)iCommerce);
@@ -14893,6 +15300,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 
 	for (int iI = 0; iI < GC.getNumHurryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_HURRIES, (int)iI))
 		{
 			iTempValue = 0;
@@ -14924,6 +15332,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	iTempValue = 0;
 	for (int iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			int iTempBuildingGroupNotRequiredCount = 0;
@@ -14946,6 +15355,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic, bool bCivicOptionVacuum, CivicT
 	int iTempSpecialistValue = 0;
 	for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		iTempValue = 0;
 		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_SPECIALISTS, (int)iI))
 		{
@@ -15012,6 +15422,7 @@ namespace
 
 int CvPlayerAI::AI_RevCalcCivicRelEffect(CivicTypes eCivic) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (isNPC())
 		return 0;
@@ -15052,6 +15463,7 @@ int CvPlayerAI::AI_RevCalcCivicRelEffect(CivicTypes eCivic) const
 
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			// x2 FIXED POINT. The only fractional term in this whole accumulation is the 2.5 below, so a
 			// HALVES scale carries every value exactly and the score resolves in integers end to end.
 			int iCityStateReligionX2 = 0;
@@ -15063,6 +15475,7 @@ int CvPlayerAI::AI_RevCalcCivicRelEffect(CivicTypes eCivic) const
 			}
 			for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 			{
+				aiLoopTrace.pass();
 				if ((pLoopCity->isHasReligion((ReligionTypes)iI)) && !(eStateReligion == iI))
 				{
 					if (iCityNonStateReligionX2 <= 8)
@@ -15148,6 +15561,7 @@ int CvPlayerAI::AI_RevCalcCivicRelEffect(CivicTypes eCivic) const
 
 ReligionTypes CvPlayerAI::AI_bestReligion() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iBestValue = 0;
 	ReligionTypes eBestReligion = NO_RELIGION;
@@ -15155,6 +15569,7 @@ ReligionTypes CvPlayerAI::AI_bestReligion() const
 
 	for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (canDoReligion((ReligionTypes)iI))
 		{
 			int iValue = AI_religionValue((ReligionTypes)iI);
@@ -15204,6 +15619,7 @@ ReligionTypes CvPlayerAI::AI_bestReligion() const
 
 int CvPlayerAI::AI_religionValue(ReligionTypes eReligion) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (getHasReligionCount(eReligion) == 0)
 	{
@@ -15213,6 +15629,7 @@ int CvPlayerAI::AI_religionValue(ReligionTypes eReligion) const
 
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		if (pLoopCity->isHasReligion(eReligion))
 		{
 			iValue += pLoopCity->getPopulation();
@@ -15231,6 +15648,7 @@ int CvPlayerAI::AI_religionValue(ReligionTypes eReligion) const
 
 			foreach_(const BuildingTypes eTypeX, pHolyCity->getHasBuildings())
 			{
+				aiLoopTrace.pass();
 				if (pHolyCity->isDormantBuilding(eTypeX))
 				{
 					continue;
@@ -15250,6 +15668,7 @@ int CvPlayerAI::AI_religionValue(ReligionTypes eReligion) const
 						pHolyCity->plotGroup(pHolyCity->getOwner()), aiShrineCommerce);
 					for (int iJ = 0; iJ < NUM_COMMERCE_TYPES; iJ++)
 					{
+						aiLoopTrace.pass();
 						iCommerceCount += aiShrineCommerce[iJ];
 					}
 				}
@@ -15283,6 +15702,7 @@ int CvPlayerAI::AI_religionValue(ReligionTypes eReligion) const
 
 ReligionTypes CvPlayerAI::AI_findHighestHasReligion()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue;
 	int iBestValue;
@@ -15293,6 +15713,7 @@ ReligionTypes CvPlayerAI::AI_findHighestHasReligion()
 
 	for (iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		iValue = getHasReligionCount((ReligionTypes)iI);
 
 		if (iValue > iBestValue)
@@ -15307,6 +15728,7 @@ ReligionTypes CvPlayerAI::AI_findHighestHasReligion()
 
 EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerTypes& eTargetPlayer, CvPlot*& pPlot, int& iData) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	//ooookay what missions are possible
 
@@ -15335,6 +15757,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 				{
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 
 						if (kMissionInfo.isDestroyImprovement())
@@ -15360,6 +15783,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 					{
 						for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 						{
+							aiLoopTrace.pass();
 							const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 
 							if (kMissionInfo.getBuyUnitCostFactor() > 0 && GC.getDefineINT("SS_BRIBE"))
@@ -15385,6 +15809,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 			{
 				for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 				{
+					aiLoopTrace.pass();
 					const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 					if (kMissionInfo.isRevolt() || kMissionInfo.isDisablePower() || kMissionInfo.getWarWearinessCounter() > 0 || kMissionInfo.getBuyCityCostFactor() > 0)
 					{
@@ -15407,6 +15832,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 				{
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 						if (kMissionInfo.isNuke())
 						{
@@ -15430,6 +15856,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 				{
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 						if (kMissionInfo.getCityInsertCultureAmountFactor() > 0)
 						{
@@ -15457,12 +15884,14 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 					{
 						for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 						{
+							aiLoopTrace.pass();
 							if (GC.getEspionageMissionInfo((EspionageMissionTypes)iMission).getDestroyBuildingCostFactor() < 1)
 							{
 								continue;
 							}
 							foreach_(const BuildingTypes eTypeX, pCity->getHasBuildings())
 							{
+								aiLoopTrace.pass();
 								if (pCity->isDormantBuilding(eTypeX))
 								{
 									continue;
@@ -15484,11 +15913,13 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 					//Destroy Project
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 						if (kMissionInfo.getDestroyProjectCostFactor() > 0)
 						{
 							for (int iProject = 0; iProject < GC.getNumProjectInfos(); iProject++)
 							{
+								aiLoopTrace.pass();
 								int iValue = AI_espionageVal(pSpyPlot->getOwner(), (EspionageMissionTypes)iMission, pSpyPlot, iProject);
 
 								if (iValue > iBestValue)
@@ -15508,6 +15939,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 					{
 						for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 						{
+							aiLoopTrace.pass();
 							const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 							{
 								if ((kMissionInfo.getCityPoisonWaterCounter() > 0) || (kMissionInfo.getDestroyProductionCostFactor() > 0)
@@ -15533,6 +15965,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 					{
 						for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 						{
+							aiLoopTrace.pass();
 							const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 							if ((kMissionInfo.getCityRevoltCounter() > 0) || (kMissionInfo.getPlayerAnarchyCounter() > 0))
 							{
@@ -15553,6 +15986,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 					//Assassinate
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 
 						if (kMissionInfo.getDestroyUnitCostFactor() > 0 && GC.getDefineINT("SS_ASSASSINATE"))
@@ -15569,6 +16003,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 								pCity->getFreeSpecialists(aiFreeSpecialists);
 								for (int iSpecialist = 7; iSpecialist < GC.getNumSpecialistInfos(); iSpecialist++)
 								{
+									aiLoopTrace.pass();
 									SpecialistTypes tempSpecialist = (SpecialistTypes)0;
 									//does this city contain this great specialist type?
 									if (aiFreeSpecialists[iSpecialist] > 0)
@@ -15613,6 +16048,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 				{
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 						if (kMissionInfo.getCounterespionageNumTurns() > 0)
 						{
@@ -15634,10 +16070,12 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 				//Steal Technology
 				for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 				{
+					aiLoopTrace.pass();
 					if (GC.getEspionageMissionInfo((EspionageMissionTypes)iMission).getBuyTechCostFactor() > 0)
 					{
 						for (int iTech = 0; iTech < GC.getNumTechInfos(); iTech++)
 						{
+							aiLoopTrace.pass();
 							const TechTypes eTech = (TechTypes)iTech;
 							const int iValue = AI_espionageVal(pSpyPlot->getOwner(), (EspionageMissionTypes)iMission, pSpyPlot, eTech);
 
@@ -15675,6 +16113,7 @@ EspionageMissionTypes CvPlayerAI::AI_bestPlotEspionage(CvPlot* pSpyPlot, PlayerT
 /// Assigns value to espionage mission against ePlayer at pPlot, where iData can provide additional information about mission.
 int CvPlayerAI::AI_espionageVal(PlayerTypes eTargetPlayer, EspionageMissionTypes eMission, const CvPlot* pPlot, int iData) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FAssertMsg(pPlot != NULL, "Plot is not allowed to be NULL");
 
@@ -15800,6 +16239,7 @@ int CvPlayerAI::AI_espionageVal(PlayerTypes eTargetPlayer, EspionageMissionTypes
 			pCity->getFreeSpecialists(aiFreeSpecialists);
 			for (int iSpecialist = 7; iSpecialist < GC.getNumSpecialistInfos(); iSpecialist++)
 			{
+				aiLoopTrace.pass();
 				SpecialistTypes tempSpecialist = (SpecialistTypes)0;
 				if (aiFreeSpecialists[iSpecialist] > 0)
 				{
@@ -16005,6 +16445,7 @@ int CvPlayerAI::AI_espionageVal(PlayerTypes eTargetPlayer, EspionageMissionTypes
 
 			foreach_(const CvPlot * pLoopPlot, pCity->plot()->adjacent())
 			{
+				aiLoopTrace.pass();
 				if (pLoopPlot->getImprovementType() != NO_IMPROVEMENT)
 				{
 					iTempValue++;
@@ -16044,6 +16485,7 @@ int CvPlayerAI::AI_espionageVal(PlayerTypes eTargetPlayer, EspionageMissionTypes
 		{
 			foreach_(const BuildingTypes eTypeX, pCity->getHasBuildings())
 			{
+				aiLoopTrace.pass();
 				if (!pCity->isDormantBuilding(eTypeX))
 				{
 					// ⚠ "needs power" is a requires.operate HAS_POWER clause and the powered yield bonus is a
@@ -16289,6 +16731,7 @@ int CvPlayerAI::AI_getPeacetimeTradeValue(PlayerTypes eIndex) const
 
 void CvPlayerAI::AI_changePeacetimeTradeValue(PlayerTypes eIndex, int iChange)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eIndex);
 
@@ -16311,6 +16754,7 @@ void CvPlayerAI::AI_changePeacetimeTradeValue(PlayerTypes eIndex, int iChange)
 		{
 			for (int iPlayerC = 0; iPlayerC < MAX_PC_TEAMS; iPlayerC++)
 			{
+				aiLoopTrace.pass();
 				CvTeamAI& teamC = GET_TEAM((TeamTypes)iPlayerC);
 				/*
 				If A trades with B and A is C's worst enemy, C is only mad at B if C has met B before
@@ -16337,6 +16781,7 @@ int CvPlayerAI::AI_getPeacetimeGrantValue(PlayerTypes eIndex) const
 
 void CvPlayerAI::AI_changePeacetimeGrantValue(PlayerTypes eIndex, int iChange)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eIndex);
 
@@ -16356,6 +16801,7 @@ void CvPlayerAI::AI_changePeacetimeGrantValue(PlayerTypes eIndex, int iChange)
 		{
 			for (int iPlayerC = 0; iPlayerC < MAX_PC_TEAMS; iPlayerC++)
 			{
+				aiLoopTrace.pass();
 				CvTeamAI& teamC = GET_TEAM((TeamTypes)iPlayerC);
 				/*
 				If A trades with B and A is C's worst enemy, C is only mad at B if C has met B before
@@ -16478,10 +16924,12 @@ void CvPlayerAI::AI_changeMemoryCount(PlayerTypes eIndex1, MemoryTypes eIndex2, 
 
 int CvPlayerAI::AI_calculateGoldenAgeValue() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 	for (int iI = 0; iI < NUM_YIELD_TYPES; ++iI)
 	{
+		aiLoopTrace.pass();
 		iValue += (
 			GC.getYieldInfo((YieldTypes)iI).getGoldenAgeYield() * AI_yieldWeight((YieldTypes)iI)
 			/ std::max(1, 1 + GC.getYieldInfo((YieldTypes)iI).getGoldenAgeYieldThreshold())
@@ -16496,6 +16944,7 @@ int CvPlayerAI::AI_calculateGoldenAgeValue() const
 		int iNationalRevIndex = 0;
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			iNationalRevIndex += pLoopCity->getRevolutionIndex();
 		}
 		iNationalRevIndex /= std::max(1, getNumCities());
@@ -16509,10 +16958,12 @@ int CvPlayerAI::AI_calculateGoldenAgeValue() const
 
 void CvPlayerAI::AI_doCounter()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getTeam(), false)
 		&& GET_TEAM(getTeam()).isHasMet(GET_PLAYER((PlayerTypes)iI).getTeam()))
 		{
@@ -16565,10 +17016,12 @@ void CvPlayerAI::AI_doCounter()
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			for (int iJ = 0; iJ < NUM_CONTACT_TYPES; iJ++)
 			{
+				aiLoopTrace.pass();
 				if (AI_getContactTimer(((PlayerTypes)iI), ((ContactTypes)iJ)) > 0)
 				{
 					AI_changeContactTimer(((PlayerTypes)iI), ((ContactTypes)iJ), -1);
@@ -16579,10 +17032,12 @@ void CvPlayerAI::AI_doCounter()
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive())
 		{
 			for (int iJ = 0; iJ < NUM_MEMORY_TYPES; iJ++)
 			{
+				aiLoopTrace.pass();
 				if (AI_getMemoryCount((PlayerTypes)iI, (MemoryTypes)iJ) > 0
 				&& GC.getLeaderHeadInfo(getPersonalityType()).getMemoryDecayRand((MemoryTypes)iJ) > 0)
 				{
@@ -16613,6 +17068,7 @@ void CvPlayerAI::AI_doCounter()
 
 void CvPlayerAI::AI_doMilitary()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	// Afforess - add multiple passes
@@ -16626,10 +17082,12 @@ void CvPlayerAI::AI_doMilitary()
 
 		for (int iPass = 0; iPass < 4; iPass++)
 		{
+			aiLoopTrace.pass();
 			short iProfitMargin = getProfitMargin(iNetExpenses);
 
 			while (iNetIncome < iNetExpenses && iProfitMargin < iSafePercent && getUnitUpkeepMilitaryNet() > 0)
 			{
+				aiLoopTrace.pass();
 				int iExperienceThreshold;
 				switch (iPass)
 				{
@@ -16660,6 +17118,7 @@ void CvPlayerAI::AI_doMilitary()
 
 void CvPlayerAI::AI_doCommerce()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssertMsg(!isHumanPlayer(), "isHuman did not return false as expected");
@@ -16702,6 +17161,7 @@ void CvPlayerAI::AI_doCommerce()
 		// Reset espionage spending always
 		for (int iTeam = 0; iTeam < MAX_PC_TEAMS; ++iTeam)
 		{
+			aiLoopTrace.pass();
 			setEspionageSpendingWeightAgainstTeam((TeamTypes)iTeam, 0);
 		}
 		if (getCommercePercent(COMMERCE_ESPIONAGE) > 0)
@@ -16768,6 +17228,7 @@ void CvPlayerAI::AI_doCommerce()
 			int iGoldRate = calculateGoldRate();
 			while (getGold() + iTargetTurns * iGoldRate < iGoldTarget)
 			{
+				aiLoopTrace.pass();
 				if ((bFirstTech || ++iCount > 3 && getCommercePercent(COMMERCE_RESEARCH) < 50) && iGoldRate > 0)
 				{
 					break; // Don't sacrifice too much science to reach gold target.
@@ -16830,6 +17291,7 @@ void CvPlayerAI::AI_doCommerce()
 
 		for (int iTeamX = 0; iTeamX < MAX_PC_TEAMS; ++iTeamX)
 		{
+			aiLoopTrace.pass();
 			piTarget[iTeamX] = 0;
 			piWeight[iTeamX] = 0;
 
@@ -16853,6 +17315,7 @@ void CvPlayerAI::AI_doCommerce()
 
 					for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 					{
+						aiLoopTrace.pass();
 						const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 
 						if (kMissionInfo.isPassive() && (kMissionInfo.isSeeDemographics() || kMissionInfo.isSeeResearch()))
@@ -16884,6 +17347,7 @@ void CvPlayerAI::AI_doCommerce()
 					{
 						for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 						{
+							aiLoopTrace.pass();
 							const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 
 							if (kMissionInfo.isPassive() && (kMissionInfo.isSeeDemographics() || kMissionInfo.isSeeResearch()))
@@ -16900,6 +17364,7 @@ void CvPlayerAI::AI_doCommerce()
 					{
 						for (int iMission = 0; iMission < GC.getNumEspionageMissionInfos(); ++iMission)
 						{
+							aiLoopTrace.pass();
 							const CvEspionageMissionInfo& kMissionInfo = GC.getEspionageMissionInfo((EspionageMissionTypes)iMission);
 
 							if (kMissionInfo.isPassive() && kMissionInfo.isSeeDemographics())
@@ -16930,6 +17395,7 @@ void CvPlayerAI::AI_doCommerce()
 
 		for (int iI = 0; iI < MAX_PC_TEAMS; ++iI)
 		{
+			aiLoopTrace.pass();
 			if (piTarget[iI] > 0)
 			{
 				piWeight[iI] += (150 * piTarget[iI]) / std::max(4, iEspionageTargetRate);
@@ -16976,6 +17442,7 @@ void CvPlayerAI::AI_doCommerce()
 			getCommerces(aiOwnCommerces);
 			while (aiOwnCommerces[COMMERCE_ESPIONAGE] / 100 < iEspionageTargetRate && getCommercePercent(COMMERCE_ESPIONAGE) < iMaxEspionage)
 			{
+				aiLoopTrace.pass();
 				changeCommercePercent(COMMERCE_RESEARCH, -iIncrement);
 				changeCommercePercent(COMMERCE_ESPIONAGE, iIncrement);
 
@@ -16997,6 +17464,7 @@ void CvPlayerAI::AI_doCommerce()
 	{
 		for (int iHurry = 0; iHurry < GC.getNumHurryInfos(); iHurry++)
 		{
+			aiLoopTrace.pass();
 			if (GC.getHurryInfo((HurryTypes)iHurry).getGoldPerProduction() > 0 && canHurry((HurryTypes)iHurry))
 			{
 				(
@@ -17017,6 +17485,7 @@ void CvPlayerAI::AI_doCommerce()
 
 void CvPlayerAI::AI_doCivics()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FAssertMsg(!isHumanPlayer(), "isHuman did not return false as expected");
 
@@ -17050,6 +17519,7 @@ void CvPlayerAI::AI_doCivics()
 	m_iCityGrowthValueBase = 0;
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		int iCityHappy = pLoopCity->netHappiness();
 		int iCurrentFoodToGrow = pLoopCity->growthThreshold();
 		// reduced at this use: it DIVIDES the whole-unit growth threshold below
@@ -17107,11 +17577,13 @@ void CvPlayerAI::AI_doCivics()
 
 	for (int iI = 0; iI < GC.getNumCivicInfos() * 2; iI++)
 	{
+		aiLoopTrace.pass();
 		m_aiCivicValueCache[iI] = MAX_INT;
 	}
 
 	for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		paiAvailableChoices[iI] = 0;
 	}
 
@@ -17122,6 +17594,7 @@ void CvPlayerAI::AI_doCivics()
 	m_enabler.civics.listedIds(vecAdoptable);
 	for (std::vector<int>::const_iterator it = vecAdoptable.begin(), itEnd = vecAdoptable.end(); it != itEnd; ++it)
 	{
+		aiLoopTrace.pass();
 		const int iCivicOption = GC.getCivicInfo((CivicTypes)*it).getCivicOption();
 
 		FASSERT_BOUNDS(0, GC.getNumCivicOptionInfos(), iCivicOption);
@@ -17165,12 +17638,14 @@ void CvPlayerAI::AI_doCivics()
 	//initializing
 	for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		paeBestCivic[iI] = getCivics((CivicOptionTypes)iI);
 	}
 
 
 	for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (paiAvailableChoices[iI] > 1)
 		{
 			//civic option vacuum
@@ -17211,8 +17686,10 @@ void CvPlayerAI::AI_doCivics()
 	int iPass = 0;
 	while (bChange && iPass < GC.getNumCivicOptionInfos())
 	{
+		aiLoopTrace.pass();
 		for (int iI = 0; iI < GC.getNumCivicInfos() * 2; iI++)
 		{
+			aiLoopTrace.pass();
 			m_aiCivicValueCache[iI] = MAX_INT;
 		}
 
@@ -17226,6 +17703,7 @@ void CvPlayerAI::AI_doCivics()
 
 		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (paiAvailableChoices[iI] > 1)
 			{
 				if (paeBestCivic[iI] != NO_CIVIC)
@@ -17274,6 +17752,7 @@ void CvPlayerAI::AI_doCivics()
 	int iCivicChanges = 0;
 	for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (paiAvailableChoices[iI] > 1)
 		{
 			if (paeBestCivic[iI] != getCivics((CivicOptionTypes)iI))
@@ -17311,20 +17790,24 @@ void CvPlayerAI::AI_doCivics()
 				bDoRevolution = false;
 				while (iCivicChanges > 0 && !bDoRevolution)
 				{
+					aiLoopTrace.pass();
 					int	iNearFutureCivicsBestValue = iBestCivicsValue;
 					int iMaxHorizon = 20 * getCivicAnarchyLength(paeBestCivic);
 
 					for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 					{
+						aiLoopTrace.pass();
 						paeBestNearFutureCivicValue[iI] = 0;
 					}
 
 					for (int iOptionType = 0; iOptionType < GC.getNumCivicOptionInfos(); iOptionType++)
 					{
+						aiLoopTrace.pass();
 						bool bTestSwitched = false;
 
 						for (int iI = 0; iI < GC.getNumCivicInfos(); iI++)
 						{
+							aiLoopTrace.pass();
 							const CivicTypes eCivic = static_cast<CivicTypes>(iI);
 
 							if (GC.getCivicInfo(eCivic).getCivicOption() != iOptionType || canDoCivics(eCivic))
@@ -17425,6 +17908,7 @@ void CvPlayerAI::AI_doCivics()
 
 						for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 						{
+							aiLoopTrace.pass();
 							if (paeBestCivic[iI] != getCivics((CivicOptionTypes)iI))
 							{
 								if (paeBestCivic[iI] != NO_CIVIC)
@@ -17466,6 +17950,7 @@ void CvPlayerAI::AI_doCivics()
 			getID(), getCivilizationDescription(0), iCurCivicsValue, iBestCivicsValue);
 		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (paeBestCivic[iI] != getCivics((CivicOptionTypes)iI))
 			{
 				logDecisionAI(2, "[DAI/civic/best] player=%d option=%d -> %S",
@@ -17598,6 +18083,7 @@ void CvPlayerAI::AI_beginDiplomacy(CvDiploParameters* pDiploParams, PlayerTypes 
 
 void CvPlayerAI::AI_doDiplo()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	PERF_SCOPE("CvPlayerAI::AI_doDiplo", getID());
 
@@ -17624,6 +18110,7 @@ void CvPlayerAI::AI_doDiplo()
 	bool abContacted[MAX_TEAMS];
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		abContacted[iI] = false;
 	}
 	const int iRandomTechChoiceSeed = GC.getGame().getSorenRandNum(GC.getNumTechInfos(), "AI trade random tech choice seed");
@@ -17634,6 +18121,7 @@ void CvPlayerAI::AI_doDiplo()
 
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iI).isAlive() && iI != getID()
 			&& canContact((PlayerTypes)iI) && AI_isWillingToTalk((PlayerTypes)iI))
 			{
@@ -17645,6 +18133,7 @@ void CvPlayerAI::AI_doDiplo()
 
 				for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 				{
+					aiLoopTrace.pass();
 					const int iJ = tradableTechs[iAt];
 					setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -17660,14 +18149,17 @@ void CvPlayerAI::AI_doDiplo()
 
 		for (stdext::hash_map<int, int>::const_iterator itr = receivableTechs.begin(); itr != receivableTechs.end(); ++itr)
 		{
+			aiLoopTrace.pass();
 			
 		}
 	}
 
 	for (int iPass = 0; iPass < 2; iPass++)
 	{
+		aiLoopTrace.pass();
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (iI == getID() || !GET_PLAYER((PlayerTypes)iI).isAlive())
 			{
 				continue;
@@ -17684,6 +18176,7 @@ void CvPlayerAI::AI_doDiplo()
 
 				foreach_(CvDeal & kLoopDeal, GC.getGame().deals())
 				{
+					aiLoopTrace.pass();
 					if (kLoopDeal.isCancelable(getID())
 					&& GC.getGame().getGameTurn() - kLoopDeal.getInitialGameTurn() >= getTreatyLength() * 2)
 					{
@@ -17699,6 +18192,7 @@ void CvPlayerAI::AI_doDiplo()
 							{
 								for (pNode = kLoopDeal.getFirstTrades()->head(); pNode; pNode = kLoopDeal.getFirstTrades()->next(pNode))
 								{
+									aiLoopTrace.pass();
 									if ((eDenial = getTradeDenial((PlayerTypes)iI, pNode->m_data)) != NO_DENIAL)
 									{
 										bCancelDeal = true;
@@ -17717,6 +18211,7 @@ void CvPlayerAI::AI_doDiplo()
 							{
 								for (pNode = kLoopDeal.getSecondTrades()->head(); pNode; pNode = kLoopDeal.getSecondTrades()->next(pNode))
 								{
+									aiLoopTrace.pass();
 									if ((eDenial = getTradeDenial(((PlayerTypes)iI), pNode->m_data)) != NO_DENIAL)
 									{
 										bCancelDeal = true;
@@ -17749,6 +18244,7 @@ void CvPlayerAI::AI_doDiplo()
 
 								for (pNode = kLoopDeal.headFirstTradesNode(); (pNode != NULL); pNode = kLoopDeal.nextFirstTradesNode(pNode))
 								{
+									aiLoopTrace.pass();
 									if (kLoopDeal.getFirstPlayer() == getID())
 									{
 										ourList.insertAtEnd(pNode->m_data);
@@ -17758,6 +18254,7 @@ void CvPlayerAI::AI_doDiplo()
 
 								for (pNode = kLoopDeal.headSecondTradesNode(); (pNode != NULL); pNode = kLoopDeal.nextSecondTradesNode(pNode))
 								{
+									aiLoopTrace.pass();
 									if (kLoopDeal.getSecondPlayer() == getID())
 									{
 										ourList.insertAtEnd(pNode->m_data);
@@ -17790,6 +18287,7 @@ void CvPlayerAI::AI_doDiplo()
 							{
 								for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 								{
+									aiLoopTrace.pass();
 									if (GET_PLAYER((PlayerTypes)iJ).isAlive() && getTeam() == GET_PLAYER((PlayerTypes)iJ).getTeam())
 									{
 										GET_PLAYER((PlayerTypes)iJ).AI_changeMemoryCount(((PlayerTypes)iI), MEMORY_RECALLED_AMBASSADOR, -AI_getMemoryCount(((PlayerTypes)iI), MEMORY_RECALLED_AMBASSADOR));
@@ -17817,6 +18315,7 @@ void CvPlayerAI::AI_doDiplo()
 
 					for (int iJ = 0; iJ < GC.getNumBonusInfos(); iJ++)
 					{
+						aiLoopTrace.pass();
 						if (getNumTradeableBonuses((BonusTypes)iJ) > 1
 						&& GET_PLAYER((PlayerTypes)iI).AI_bonusTradeVal((BonusTypes)iJ, getID(), 1) > 0
 						&& GET_PLAYER((PlayerTypes)iI).AI_bonusVal((BonusTypes)iJ, 1) > AI_bonusVal((BonusTypes)iJ, -1))
@@ -17880,6 +18379,7 @@ void CvPlayerAI::AI_doDiplo()
 
 						for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 						{
+							aiLoopTrace.pass();
 							const int iJ = tradableTechs[iAt];
 							if (GET_TEAM(getTeam()).AI_techTrade((TechTypes)iJ, GET_PLAYER((PlayerTypes)iI).getTeam()) == NO_DENIAL)
 							{
@@ -17939,6 +18439,7 @@ void CvPlayerAI::AI_doDiplo()
 
 						for (int iJ = 0; iJ < GC.getNumBonusInfos(); iJ++)
 						{
+							aiLoopTrace.pass();
 							if (GET_PLAYER((PlayerTypes)iI).getNumTradeableBonuses((BonusTypes)iJ) > 0 && getNumAvailableBonuses((BonusTypes)iJ) == 0)
 							{
 								const int iValue = AI_bonusTradeVal((BonusTypes)iJ, (PlayerTypes)iI, 1);
@@ -17983,6 +18484,7 @@ void CvPlayerAI::AI_doDiplo()
 
 							foreach_(const CvCity * pLoopCity, cities())
 							{
+								aiLoopTrace.pass();
 								if (pLoopCity->getPreviousOwner() != (PlayerTypes)iI
 								&& (pLoopCity->getGameTurnAcquired() + 4) % 20 == GC.getGame().getGameTurn() % 20)
 								{
@@ -17991,6 +18493,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (int iJ = 0; iJ < NUM_CITY_PLOTS; iJ++)
 									{
+										aiLoopTrace.pass();
 										CvPlot* pLoopPlot = plotCity(pLoopCity->getX(), pLoopCity->getY(), iJ);
 
 										if (pLoopPlot != NULL)
@@ -18109,6 +18612,7 @@ void CvPlayerAI::AI_doDiplo()
 
 											for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 											{
+												aiLoopTrace.pass();
 												if (GET_TEAM((TeamTypes)iJ).isAlive()
 												&& iJ != getTeam() && iJ != eMasterTeam
 												&& atWar(getTeam(), (TeamTypes)iJ)
@@ -18196,6 +18700,7 @@ void CvPlayerAI::AI_doDiplo()
 
 										for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 										{
+											aiLoopTrace.pass();
 											if (GET_TEAM((TeamTypes)iJ).isAlive()
 											&& atWar((TeamTypes)iJ, getTeam())
 											&& !atWar((TeamTypes)iJ, GET_PLAYER((PlayerTypes)iI).getTeam())
@@ -18300,6 +18805,7 @@ void CvPlayerAI::AI_doDiplo()
 
 								for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 								{
+									aiLoopTrace.pass();
 									const int iJ = tradableTechs[iAt];
 									setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -18371,6 +18877,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 									{
+										aiLoopTrace.pass();
 										const TechTypes eCandidateTech = static_cast<TechTypes>(tradableTechs[(static_cast<size_t>(iRandomTechChoiceSeed) + iAt) % tradableTechs.size()]);
 										setTradeItem(&item, TRADE_TECHNOLOGIES, eCandidateTech);
 
@@ -18477,6 +18984,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 									{
+										aiLoopTrace.pass();
 										const int iJ = tradableTechs[iAt];
 										setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -18522,6 +19030,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (int iJ = 0; iJ < GC.getNumBonusInfos(); iJ++)
 									{
+										aiLoopTrace.pass();
 										if (GET_PLAYER((PlayerTypes)iI).getNumTradeableBonuses((BonusTypes)iJ) > 1
 										&& AI_bonusTradeVal(((BonusTypes)iJ), ((PlayerTypes)iI), 1) > 0)
 										{
@@ -18669,6 +19178,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 									{
+										aiLoopTrace.pass();
 										const TechTypes eCandidateTech = static_cast<TechTypes>(tradableTechs[(static_cast<size_t>(iRandomTechChoiceSeed) + iAt) % tradableTechs.size()]);
 										setTradeItem(&item, TRADE_TECHNOLOGIES, eCandidateTech);
 
@@ -18698,6 +19208,7 @@ void CvPlayerAI::AI_doDiplo()
 
 										for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 										{
+											aiLoopTrace.pass();
 											const TechTypes eCandidateTech = static_cast<TechTypes>(tradableTechs[(static_cast<size_t>(iRandomTechChoiceSeed) + iAt) % tradableTechs.size()]);
 											setTradeItem(&item, TRADE_TECHNOLOGIES, eCandidateTech);
 
@@ -18739,6 +19250,7 @@ void CvPlayerAI::AI_doDiplo()
 													// Account for rounding errors
 													while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 													{
+														aiLoopTrace.pass();
 														iGold++;
 													}
 												}
@@ -18777,6 +19289,7 @@ void CvPlayerAI::AI_doDiplo()
 													// Account for rounding errors
 													while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 													{
+														aiLoopTrace.pass();
 														iGold++;
 													}
 												}
@@ -18891,6 +19404,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 									{
+										aiLoopTrace.pass();
 										const int iJ = tradableTechs[iAt];
 										setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -18937,6 +19451,7 @@ void CvPlayerAI::AI_doDiplo()
 												// Account for rounding errors
 												while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 												{
+													aiLoopTrace.pass();
 													iGold++;
 												}
 											}
@@ -18975,6 +19490,7 @@ void CvPlayerAI::AI_doDiplo()
 												// Account for rounding errors
 												while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 												{
+													aiLoopTrace.pass();
 													iGold++;
 												}
 											}
@@ -19105,6 +19621,7 @@ void CvPlayerAI::AI_doDiplo()
 
 											for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 											{
+												aiLoopTrace.pass();
 												const int iJ = tradableTechs[iAt];
 												setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -19150,6 +19667,7 @@ void CvPlayerAI::AI_doDiplo()
 														// Account for rounding errors
 														while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 														{
+															aiLoopTrace.pass();
 															iGold++;
 														}
 													}
@@ -19188,6 +19706,7 @@ void CvPlayerAI::AI_doDiplo()
 														// Account for rounding errors
 														while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 														{
+															aiLoopTrace.pass();
 															iGold++;
 														}
 													}
@@ -19398,6 +19917,7 @@ void CvPlayerAI::AI_doDiplo()
 							{
 								for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 								{
+									aiLoopTrace.pass();
 									const TeamTypes eTeamX = static_cast<TeamTypes>(iJ);
 									CvTeam& kTeam = GET_TEAM(eTeamX);
 									if (kTeam.isAlive() && !kTeam.isMinorCiv())
@@ -19451,6 +19971,7 @@ void CvPlayerAI::AI_doDiplo()
 														}
 														for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 														{
+															aiLoopTrace.pass();
 															if (GET_PLAYER((PlayerTypes)iJ).getTeam() == eTeamX)
 															{
 																AddDLLMessage((PlayerTypes)iJ, true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_FEAT_ACCOMPLISHED", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getCOLOR_WHITE());
@@ -19495,6 +20016,7 @@ void CvPlayerAI::AI_doDiplo()
 											//figure out if we need workers or not
 											foreach_(CvArea * pLoopArea, GC.getMap().areas())
 											{
+												aiLoopTrace.pass();
 												if (pLoopArea->getCitiesPerPlayer(getID()) > 0)
 												{
 													iNeededWorkers += AI_neededWorkers(pLoopArea);
@@ -19505,6 +20027,7 @@ void CvPlayerAI::AI_doDiplo()
 											{
 												foreach_(CvUnit * pLoopUnit, GET_PLAYER((PlayerTypes)iI).units())
 												{
+													aiLoopTrace.pass();
 													if (pLoopUnit->canTradeUnit(getID()))
 													{
 														setTradeItem(&item, TRADE_WORKER, pLoopUnit->getID());
@@ -19577,12 +20100,14 @@ void CvPlayerAI::AI_doDiplo()
 									paiMilitaryUnits = new int[GET_PLAYER((PlayerTypes)iI).getNumUnits()];
 									for (int iJ = 0; iJ < GET_PLAYER((PlayerTypes)iI).getNumUnits(); iJ++)
 									{
+										aiLoopTrace.pass();
 										paiMilitaryUnits[iJ] = -1;
 									}
 									int iNumTradableUnits = 0;
 									CvUnit* pLoopUnit;
 									for (iJ = 0, pLoopUnit = GET_PLAYER((PlayerTypes)iI).firstUnit(&iLoop); pLoopUnit != NULL; iJ++, pLoopUnit = GET_PLAYER((PlayerTypes)iI).nextUnit(&iLoop))
 									{
+										aiLoopTrace.pass();
 										if (pLoopUnit->canTradeUnit(getID()))
 										{
 											setTradeItem(&item, TRADE_MILITARY_UNIT, pLoopUnit->getID());
@@ -19604,6 +20129,7 @@ void CvPlayerAI::AI_doDiplo()
 
 										for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 										{
+											aiLoopTrace.pass();
 											const int iJ = tradableTechs[iAt];
 											setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -19629,6 +20155,7 @@ void CvPlayerAI::AI_doDiplo()
 										int iTechValue = GET_TEAM(GET_PLAYER((PlayerTypes)iI).getTeam()).AI_techTradeVal(eBestTech, getTeam());
 										for (int iJ = 0; iJ < GET_PLAYER((PlayerTypes)iI).getNumUnits(); iJ++)
 										{
+											aiLoopTrace.pass();
 											if (paiMilitaryUnits[iJ] > 0)
 											{
 												if (iUnitValue > iTechValue)
@@ -19681,6 +20208,7 @@ void CvPlayerAI::AI_doDiplo()
 										{
 											for (int iJ = 0; iJ < GET_PLAYER((PlayerTypes)iI).getNumUnits(); iJ++)
 											{
+												aiLoopTrace.pass();
 												if (paiMilitaryUnits[iJ] > 0)
 												{
 													setTradeItem(&item, TRADE_MILITARY_UNIT, paiMilitaryUnits[iJ]);
@@ -19724,6 +20252,7 @@ void CvPlayerAI::AI_doDiplo()
 
 								for (int iJ = 0; iJ < GC.getNumBonusInfos(); iJ++)
 								{
+									aiLoopTrace.pass();
 									if (GET_PLAYER((PlayerTypes)iI).getNumTradeableBonuses((BonusTypes)iJ) > 1
 									&& GET_PLAYER((PlayerTypes)iI).AI_corporationBonusVal((BonusTypes)iJ) == 0
 									&& AI_bonusTradeVal((BonusTypes)iJ, (PlayerTypes)iI, 1) > 0)
@@ -19750,6 +20279,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (int iJ = 0; iJ < GC.getNumBonusInfos(); iJ++)
 									{
+										aiLoopTrace.pass();
 										if (iJ != eBestReceiveBonus && getNumTradeableBonuses((BonusTypes)iJ) > 1
 										&& GET_PLAYER((PlayerTypes)iI).AI_bonusTradeVal((BonusTypes)iJ, getID(), 1) > 0)
 										{
@@ -19859,6 +20389,7 @@ void CvPlayerAI::AI_doDiplo()
 							int iMinAtWarCounter = MAX_INT;
 							for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 							{
+								aiLoopTrace.pass();
 								if (GET_TEAM((TeamTypes)iJ).isAlive())
 								{
 									if (atWar(((TeamTypes)iJ), getTeam()))
@@ -19905,6 +20436,7 @@ void CvPlayerAI::AI_doDiplo()
 
 								for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 								{
+									aiLoopTrace.pass();
 									if (GET_TEAM((TeamTypes)iJ).isAlive()
 									&& atWar((TeamTypes)iJ, getTeam())
 									&& !atWar((TeamTypes)iJ, GET_PLAYER((PlayerTypes)iI).getTeam())
@@ -19951,6 +20483,7 @@ void CvPlayerAI::AI_doDiplo()
 
 									for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 									{
+										aiLoopTrace.pass();
 										const int iJ = tradableTechs[iAt];
 										setTradeItem(&item, TRADE_TECHNOLOGIES, iJ);
 
@@ -19998,6 +20531,7 @@ void CvPlayerAI::AI_doDiplo()
 
 										for (size_t iAt = 0; iAt < tradableTechs.size(); ++iAt)
 										{
+											aiLoopTrace.pass();
 											const int iJ = tradableTechs[iAt];
 											if (iJ != eBestGiveTech)
 											{
@@ -20051,6 +20585,7 @@ void CvPlayerAI::AI_doDiplo()
 												// Account for rounding errors
 												while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 												{
+													aiLoopTrace.pass();
 													iGold++;
 												}
 											}
@@ -20092,6 +20627,7 @@ void CvPlayerAI::AI_doDiplo()
 												// Account for rounding errors
 												while (iGold < iMaxTrade && AI_getGoldValue(iGold, iGoldValuePercent) < iValueDiff)
 												{
+													aiLoopTrace.pass();
 													iGold++;
 												}
 											}
@@ -20453,6 +20989,7 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 
 void CvPlayerAI::AI_doSplit()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (!canSplitEmpire())
@@ -20474,17 +21011,20 @@ void CvPlayerAI::AI_doSplit()
 
 	foreach_(CvArea * pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		mapAreaValues[pLoopArea->getID()] = 0;
 	}
 
 	foreach_(CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		mapAreaValues[pLoopCity->area()->getID()] += pLoopCity->AI_cityValue();
 	}
 
 	std::map<int, int>::iterator it;
 	for (it = mapAreaValues.begin(); it != mapAreaValues.end(); ++it)
 	{
+		aiLoopTrace.pass();
 		if (it->second < 0)
 		{
 			const int iAreaId = it->first;
@@ -20495,6 +21035,7 @@ void CvPlayerAI::AI_doSplit()
 
 				foreach_(CvUnit * pUnit, units())
 				{
+					aiLoopTrace.pass();
 					if (pUnit->area()->getID() == iAreaId)
 					{
 						const TeamTypes ePlotTeam = pUnit->plot()->getTeam();
@@ -20517,6 +21058,7 @@ void CvPlayerAI::AI_doSplit()
 
 void CvPlayerAI::AI_launch(VictoryTypes eVictory)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (GET_TEAM(getTeam()).isHuman())
 	{
@@ -20535,6 +21077,7 @@ void CvPlayerAI::AI_launch(VictoryTypes eVictory)
 
 	for (int iTeam = 0; iTeam < MAX_PC_TEAMS; ++iTeam)
 	{
+		aiLoopTrace.pass();
 		if (iTeam != getTeam())
 		{
 			CvTeam& kTeam = GET_TEAM((TeamTypes)iTeam);
@@ -20595,12 +21138,14 @@ void CvPlayerAI::AI_doCheckFinancialTrouble()
 
 bool CvPlayerAI::AI_disbandUnit(int iExpThreshold)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iBestValue = MAX_INT;
 	CvUnit* pBestUnit = NULL;
 
 	foreach_(CvUnit * unitX, units())
 	{
+		aiLoopTrace.pass();
 		if (unitX->getUpkeep() < 1
 		|| !unitX->isMilitaryBranch()
 		|| unitX->hasCargo()
@@ -20828,6 +21373,7 @@ bool CvPlayerAI::AI_disbandUnit(int iExpThreshold)
 
 int CvPlayerAI::AI_cultureVictoryTechValue(TechTypes eTech) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 
 	PROFILE_EXTRA_FUNC();
 	if (eTech == NO_TECH)
@@ -20856,6 +21402,7 @@ int CvPlayerAI::AI_cultureVictoryTechValue(TechTypes eTech) const
 
 	for (std::set<int>::const_iterator itUnlockedUnit = unlockedUnits.begin(); itUnlockedUnit != unlockedUnits.end(); ++itUnlockedUnit)
 	{
+		aiLoopTrace.pass();
 		int iTempValue = ((GC.getUnitInfo(static_cast<UnitTypes>(*itUnlockedUnit)).getScalar(SCALAR_STRENGTH, CASC_SCOPE_UNIT, CASC_UNIT_FLAT) / 100) * 100) / std::max(1, (GC.getGame().getBestLandUnitCombat()));
 		iTempValue *= bAnyWarplan ? 2 : 1;
 
@@ -20873,6 +21420,7 @@ int CvPlayerAI::AI_cultureVictoryTechValue(TechTypes eTech) const
 
 	for (std::set<int>::const_iterator itUnlocked = unlockedBuildings.begin(); itUnlocked != unlockedBuildings.end(); ++itUnlocked)
 	{
+		aiLoopTrace.pass();
 		const CvBuildingInfo& kLoopBuilding = GC.getBuildingInfo(static_cast<BuildingTypes>(*itUnlocked));
 
 		iValue += 15 * (kLoopBuilding.getFlatCommerce((CommerceTypes)COMMERCE_CULTURE, CASC_SCOPE_CITY) / 100) / 2;
@@ -20885,6 +21433,7 @@ int CvPlayerAI::AI_cultureVictoryTechValue(TechTypes eTech) const
 
 	for (std::set<int>::const_iterator itUnlockedCivic = unlockedCivics.begin(); itUnlockedCivic != unlockedCivics.end(); ++itUnlockedCivic)
 	{
+		aiLoopTrace.pass();
 		const CivicTypes eLoopCivic = static_cast<CivicTypes>(*itUnlockedCivic);
 
 		iValue += GC.getCivicInfo(eLoopCivic).getCommerceModifier((CommerceTypes)COMMERCE_CULTURE, CASC_SCOPE_EMPIRE) * 2;
@@ -20900,6 +21449,7 @@ int CvPlayerAI::AI_cultureVictoryTechValue(TechTypes eTech) const
 /************************************************************************************************/
 int CvPlayerAI::AI_getCultureVictoryStage() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 
 	PROFILE_EXTRA_FUNC();
 	if (GC.getDefineINT("BBAI_VICTORY_STRATEGY_CULTURE") <= 0 || !GC.getGame().culturalVictoryValid())
@@ -20925,6 +21475,7 @@ int CvPlayerAI::AI_getCultureVictoryStage() const
 
 	foreach_(const CvCity * cityX, cities())
 	{
+		aiLoopTrace.pass();
 		if (cityX->getCultureLevel() >= GC.getGame().culturalVictoryCultureLevel() - 1)
 		{
 			int aiCityCommerces[NUM_COMMERCE_TYPES];
@@ -21041,6 +21592,7 @@ int CvPlayerAI::AI_getCultureVictoryStage() const
 
 int CvPlayerAI::AI_getSpaceVictoryStage() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue;
 
@@ -21064,6 +21616,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 	VictoryTypes eSpace = NO_VICTORY;
 	for (int iI = 0; iI < GC.getNumVictoryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isVictoryValid((VictoryTypes)iI))
 		{
 			if (GC.getVictoryInfo((VictoryTypes)iI).conditionValue(VICTORY_CONDITION_DELAY_TURNS) > 0)
@@ -21084,6 +21637,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 	bool bNearAllTechs = true;
 	for (int iI = 0; iI < GC.getNumProjectInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getProjectInfo((ProjectTypes)iI).getLaunchesVictory() == eSpace)
 		{
 			if (GET_TEAM(getTeam()).getProjectCount((ProjectTypes)iI) > 0)
@@ -21112,6 +21666,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 			{
 				for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 				{
+					aiLoopTrace.pass();
 					if (iTeam != getTeam())
 					{
 						if (GET_TEAM((TeamTypes)iTeam).getVictoryCountdown(eSpace) >= 0)
@@ -21135,6 +21690,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 			{
 				for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 				{
+					aiLoopTrace.pass();
 					if (GET_TEAM((TeamTypes)iTeam).getVictoryCountdown(eSpace) >= 0)
 					{
 						bOtherLaunched = true;
@@ -21191,6 +21747,7 @@ int CvPlayerAI::AI_getSpaceVictoryStage() const
 
 int CvPlayerAI::AI_getConquestVictoryStage() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue;
 
@@ -21213,6 +21770,7 @@ int CvPlayerAI::AI_getConquestVictoryStage() const
 	VictoryTypes eConquest = NO_VICTORY;
 	for (int iI = 0; iI < GC.getNumVictoryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isVictoryValid((VictoryTypes)iI))
 		{
 			if (GC.getVictoryInfo((VictoryTypes)iI).conditionFlag(VICTORY_CONDITION_CONQUEST))
@@ -21235,6 +21793,7 @@ int CvPlayerAI::AI_getConquestVictoryStage() const
 	int iNumNonVassals = 0;
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (iI != getTeam())
 		{
 			CvTeam& kTeam = GET_TEAM((TeamTypes)iI);
@@ -21264,6 +21823,7 @@ int CvPlayerAI::AI_getConquestVictoryStage() const
 		int iOthersWarMemoryOfUs = 0;
 		for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; iPlayer++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iPlayer).getTeam() != getTeam() && GET_PLAYER((PlayerTypes)iPlayer).isEverAlive())
 			{
 				iOthersWarMemoryOfUs += GET_PLAYER((PlayerTypes)iPlayer).AI_getMemoryCount(getID(), MEMORY_DECLARED_WAR);
@@ -21328,6 +21888,7 @@ int CvPlayerAI::AI_getConquestVictoryStage() const
 
 int CvPlayerAI::AI_getDominationVictoryStage() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 
@@ -21351,6 +21912,7 @@ int CvPlayerAI::AI_getDominationVictoryStage() const
 	VictoryTypes eDomination = NO_VICTORY;
 	for (int iI = 0; iI < GC.getNumVictoryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isVictoryValid((VictoryTypes)iI))
 		{
 			const CvVictoryInfo& kVictoryInfo = GC.getVictoryInfo((VictoryTypes)iI);
@@ -21414,6 +21976,7 @@ int CvPlayerAI::AI_getDominationVictoryStage() const
 
 int CvPlayerAI::AI_getDiplomacyVictoryStage() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 
@@ -21431,6 +21994,7 @@ int CvPlayerAI::AI_getDiplomacyVictoryStage() const
 	std::vector<VictoryTypes> veDiplomacy;
 	for (int iI = 0; iI < GC.getNumVictoryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isVictoryValid((VictoryTypes)iI))
 		{
 			if (GC.getVictoryInfo((VictoryTypes)iI).conditionFlag(VICTORY_CONDITION_DIPLO_VOTE))
@@ -21449,6 +22013,7 @@ int CvPlayerAI::AI_getDiplomacyVictoryStage() const
 	bool bVoteEligible = false;
 	for (int iVoteSource = 0; iVoteSource < GC.getNumVoteSourceInfos(); iVoteSource++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isDiploVote((VoteSourceTypes)iVoteSource))
 		{
 			if (GC.getGame().isTeamVoteEligible(getTeam(), (VoteSourceTypes)iVoteSource))
@@ -21776,6 +22341,7 @@ void CvPlayerAI::AI_forceUpdateStrategies()
 
 int CvPlayerAI::AI_getStrategyHash() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if ((m_iStrategyHash != 0) && (m_iStrategyHashCacheTurn == GC.getGame().getGameTurn()))
@@ -21838,6 +22404,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 		pCapitalCity->getAvailableUnits(vecTrainable);
 		for (std::vector<int>::const_iterator it = vecTrainable.begin(), itEnd = vecTrainable.end(); it != itEnd; ++it)
 		{
+			aiLoopTrace.pass();
 			const UnitTypes eUnitX = static_cast<UnitTypes>(*it);
 			const CvUnitInfo& unit = GC.getUnitInfo(eUnitX);
 			const int iMoves = (unit.getMovement(MOVEMENT_MOVES, CASC_SCOPE_UNIT) / 100);
@@ -21888,6 +22455,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 		int64_t iTotalWeightedValue = 0;
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iI);
 			if (kPlayer.getTeam() != getTeam())
 			{
@@ -21972,6 +22540,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 
 			for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 			{
+				aiLoopTrace.pass();
 				if (!GET_PLAYER((PlayerTypes)iI).isAlive()
 				|| iI == getID()
 				|| !team.isHasMet(GET_PLAYER((PlayerTypes)iI).getTeam())
@@ -21995,6 +22564,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 				{
 					foreach_(const BuildingTypes eTypeX, holyCity->getHasBuildings())
 					{
+						aiLoopTrace.pass();
 						if (GC.getBuildingInfo(eTypeX).getShrineReligion() == eStateReligion
 						&& !holyCity->isDormantBuilding(eTypeX))
 						{
@@ -22051,6 +22621,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 		int iMaxWarCounter = 0;
 		for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 		{
+			aiLoopTrace.pass();
 			if (iTeam != getTeam() && GET_TEAM((TeamTypes)iTeam).isAlive() && !GET_TEAM((TeamTypes)iTeam).isMinorCiv())
 			{
 				iMaxWarCounter = std::max(iMaxWarCounter, team.AI_getAtWarCounter((TeamTypes)iTeam));
@@ -22076,6 +22647,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAlive() && !GET_PLAYER((PlayerTypes)iI).isMinorCiv())
 		{
 			if (GET_PLAYER((PlayerTypes)iI).getTeam() != getTeam() && team.isHasMet(GET_PLAYER((PlayerTypes)iI).getTeam()))
@@ -22268,6 +22840,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if ((GET_TEAM((TeamTypes)iI).isAlive()) && (iI != getTeam()))
 			{
 				if (team.AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN)
@@ -22299,6 +22872,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 					{
 						for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 						{
+							aiLoopTrace.pass();
 							if ((iJ != iI) && iJ != getTeam() && GET_TEAM((TeamTypes)iJ).isAlive())
 							{
 								if ((atWar((TeamTypes)iI, (TeamTypes)iJ)) && !GET_TEAM((TeamTypes)iI).isAVassal())
@@ -22331,6 +22905,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if ((GET_TEAM((TeamTypes)iI).isAlive()) && (iI != getTeam()))
 			{
 				CvTeamAI& kOtherTeam = GET_TEAM((TeamTypes)iI);
@@ -22371,6 +22946,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 				int iAlive = 1;
 				for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 				{
+					aiLoopTrace.pass();
 					if (iTeam != getTeam())
 					{
 						CvTeamAI& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
@@ -22406,6 +22982,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 		CvTeamAI& kTeam = team;
 		for (int iVictory = 0; iVictory < GC.getNumVictoryInfos(); iVictory++)
 		{
+			aiLoopTrace.pass();
 			const CvVictoryInfo& kVictory = GC.getVictoryInfo((VictoryTypes)iVictory);
 			if (GC.getGame().isVictoryValid((VictoryTypes)iVictory))
 			{
@@ -22420,6 +22997,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 					int IWeakerCount = 0;
 					for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 					{
+						aiLoopTrace.pass();
 						if (iTeam != getTeam())
 						{
 							CvTeamAI& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
@@ -22457,6 +23035,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 					int iLargerCount = 0;
 					for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 					{
+						aiLoopTrace.pass();
 						if (iTeam != getTeam())
 						{
 							CvTeamAI& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
@@ -22479,6 +23058,7 @@ int CvPlayerAI::AI_getStrategyHash() const
 					int iStrongerCount = 0;
 					for (int iTeam = 0; iTeam < MAX_PC_TEAMS; iTeam++)
 					{
+						aiLoopTrace.pass();
 						if (iTeam != getTeam())
 						{
 							CvTeamAI& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
@@ -22555,6 +23135,7 @@ void CvPlayerAI::AI_nowHasTech(TechTypes eTech)
 
 int CvPlayerAI::AI_countDeadlockedBonuses(const CvPlot* plot0) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 
 	const int iMinRange = GC.getGame().getModderGameOption(MODDERGAMEOPTION_MIN_CITY_DISTANCE);
@@ -22563,8 +23144,10 @@ int CvPlayerAI::AI_countDeadlockedBonuses(const CvPlot* plot0) const
 
 	for (int iDX = -iRange; iDX <= iRange; iDX++)
 	{
+		aiLoopTrace.pass();
 		for (int iDY = -iRange; iDY <= iRange; iDY++)
 		{
+			aiLoopTrace.pass();
 			if (plotDistance(iDX, iDY, 0, 0) > CITY_PLOTS_RADIUS)
 			{
 				const CvPlot* plotX = plotXY(plot0->getX(), plot0->getY(), iDX, iDY);
@@ -22579,6 +23162,7 @@ int CvPlayerAI::AI_countDeadlockedBonuses(const CvPlot* plot0) const
 					// Potentially blockable resource, look for a city site within a city radius
 					for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 					{
+						aiLoopTrace.pass();
 						const CvPlot* plotY = plotCity(plotX->getX(), plotX->getY(), iI);
 						if (plotY)
 						{
@@ -22607,16 +23191,19 @@ int CvPlayerAI::AI_countDeadlockedBonuses(const CvPlot* plot0) const
 
 int CvPlayerAI::AI_getOurPlotStrength(const CvPlot* pPlot, int iRange, bool bDefensiveBonuses, bool bTestMoves) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iValue = 0;
 
 	foreach_(const CvPlot * plotX, pPlot->rect(iRange, iRange) | filtered(CvPlot::fn::area() == pPlot->area()))
 	{
+		aiLoopTrace.pass();
 		const int iDistance = stepDistance(pPlot->getX(), pPlot->getY(), plotX->getX(), plotX->getY());
 
 		foreach_(const CvUnit * unitX, plotX->units())
 		{
+			aiLoopTrace.pass();
 			if (unitX->getOwner() == getID()
 			&& (bDefensiveBonuses && unitX->canDefend() || unitX->canAttack())
 			&& !unitX->isInvisible(getTeam(), false)
@@ -22638,6 +23225,7 @@ int CvPlayerAI::AI_getOurPlotStrength(const CvPlot* pPlot, int iRange, bool bDef
 
 int CvPlayerAI::AI_getEnemyPlotStrength(const CvPlot* pPlot, int iRange, bool bDefensiveBonuses, bool bTestMoves) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iValue = 0;
@@ -22645,10 +23233,12 @@ int CvPlayerAI::AI_getEnemyPlotStrength(const CvPlot* pPlot, int iRange, bool bD
 	foreach_(const CvPlot * plotX, pPlot->rect(iRange, iRange)
 	| filtered(CvPlot::fn::area() == pPlot->area()))
 	{
+		aiLoopTrace.pass();
 		const int iDistance = stepDistance(pPlot->getX(), pPlot->getY(), plotX->getX(), plotX->getY());
 
 		foreach_(const CvUnit * unitX, plotX->units())
 		{
+			aiLoopTrace.pass();
 			if (atWar(unitX->getTeam(), getTeam())
 			&& (bDefensiveBonuses && unitX->canDefend() || unitX->canAttack())
 			&& !unitX->canCoexistWithTeamOnPlot(getTeam(), *pPlot)
@@ -22664,6 +23254,7 @@ int CvPlayerAI::AI_getEnemyPlotStrength(const CvPlot* pPlot, int iRange, bool bD
 
 int CvPlayerAI::AI_goldToUpgradeAllUnits(int iExpThreshold) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (m_iUpgradeUnitsCacheTurn == GC.getGame().getGameTurn() && m_iUpgradeUnitsCachedExpThreshold == iExpThreshold)
@@ -22678,6 +23269,7 @@ int CvPlayerAI::AI_goldToUpgradeAllUnits(int iExpThreshold) const
 
 	foreach_(const CvUnit * unitX, units())
 	{
+		aiLoopTrace.pass();
 		// if experience is below threshold, skip this unit
 		if (unitX == NULL || unitX->isDelayedDeath() || unitX->getExperience() < iExpThreshold)
 		{
@@ -22710,6 +23302,7 @@ int CvPlayerAI::AI_goldToUpgradeAllUnits(int iExpThreshold) const
 
 			foreach_(int iUnitX, GC.getUnitInfo(eUnitType).getUpgradeChain())
 			{
+				aiLoopTrace.pass();
 				const UnitTypes eUnitY = (UnitTypes)iUnitX;
 				// is it better?
 				if (!GC.getUnitInfo(eUnitY).hasNotUnitAI(eUnitAIType)
@@ -22803,15 +23396,18 @@ int CvPlayerAI::AI_averageCommerceExchange(CommerceTypes eCommerce) const
 
 void CvPlayerAI::AI_calculateAverages() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (m_iAveragesCacheTurn != GC.getGame().getGameTurn())
 	{
 		for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 		{
+			aiLoopTrace.pass();
 			m_aiAverageYieldMultiplier[iI] = 0;
 		}
 		for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 		{
+			aiLoopTrace.pass();
 			m_aiAverageCommerceMultiplier[iI] = 0;
 		}
 		m_iAverageGreatPeopleMultiplier = 0;
@@ -22822,17 +23418,20 @@ void CvPlayerAI::AI_calculateAverages() const
 
 			foreach_(const CvCity * cityX, cities())
 			{
+				aiLoopTrace.pass();
 				const int iPopulation = std::max(cityX->getPopulation(), NUM_CITY_PLOTS);
 				iTotalPopulation += iPopulation;
 
 				for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 				{
+					aiLoopTrace.pass();
 					m_aiAverageYieldMultiplier[iI] += iPopulation * cityX->AI_yieldMultiplier((YieldTypes)iI);
 				}
 				int aiCityCommerces[NUM_COMMERCE_TYPES];
 				cityX->getCommerces(aiCityCommerces);
 				for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 				{
+					aiLoopTrace.pass();
 					m_aiAverageCommerceMultiplier[iI] += iPopulation * cityX->getTotalCommerceRateModifier((CommerceTypes)iI);
 
 					sumFinalCommerce[iI] += aiCityCommerces[(CommerceTypes)iI];
@@ -22844,10 +23443,12 @@ void CvPlayerAI::AI_calculateAverages() const
 			{
 				for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 				{
+					aiLoopTrace.pass();
 					m_aiAverageYieldMultiplier[iI] = std::max(1, m_aiAverageYieldMultiplier[iI] / iTotalPopulation);
 				}
 				for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 				{
+					aiLoopTrace.pass();
 					m_aiAverageCommerceMultiplier[iI] = std::max(1, m_aiAverageCommerceMultiplier[iI] / iTotalPopulation);
 				}
 				m_iAverageGreatPeopleMultiplier = std::max(1, m_iAverageGreatPeopleMultiplier / iTotalPopulation);
@@ -22856,10 +23457,12 @@ void CvPlayerAI::AI_calculateAverages() const
 			{
 				for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
 				{
+					aiLoopTrace.pass();
 					m_aiAverageYieldMultiplier[iI] = 100;
 				}
 				for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 				{
+					aiLoopTrace.pass();
 					m_aiAverageCommerceMultiplier[iI] = 100;
 				}
 				m_iAverageGreatPeopleMultiplier = 100;
@@ -22873,6 +23476,7 @@ void CvPlayerAI::AI_calculateAverages() const
 		// no-op from reading as a live heuristic. It resolves when the §2a base-commerce read exists.
 		for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 		{
+			aiLoopTrace.pass();
 			m_aiAverageCommerceExchange[iI] = 100;
 		}
 		// Timestamp
@@ -22883,12 +23487,14 @@ void CvPlayerAI::AI_calculateAverages() const
 // K-Mod edition
 void CvPlayerAI::AI_convertUnitAITypesForCrush()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	std::map<int, int> spare_units;
 	std::multimap<int, CvUnit*> ordered_units;
 
 	foreach_(CvArea * pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		// Keep 1/2 of recommended floating defenders.
 		if (!pLoopArea || pLoopArea->getAreaAIType(getTeam()) == AREAAI_ASSAULT
 			|| pLoopArea->getAreaAIType(getTeam()) == AREAAI_DEFENSIVE)
@@ -22903,6 +23509,7 @@ void CvPlayerAI::AI_convertUnitAITypesForCrush()
 
 	foreach_(CvUnit * pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		bool bValid = false;
 
 		if (pLoopUnit->AI_getUnitAIType() == UNITAI_RESERVE || pLoopUnit->AI_getUnitAIType() == UNITAI_COLLATERAL
@@ -22959,6 +23566,7 @@ void CvPlayerAI::AI_convertUnitAITypesForCrush()
 	std::multimap<int, CvUnit*>::reverse_iterator rit;
 	for (rit = ordered_units.rbegin(); rit != ordered_units.rend(); ++rit)
 	{
+		aiLoopTrace.pass();
 		if (rit->first > 0 && spare_units[rit->second->area()->getID()] > 0)
 		{
 			rit->second->AI_setUnitAIType(UNITAI_ATTACK_CITY);
@@ -22969,6 +23577,7 @@ void CvPlayerAI::AI_convertUnitAITypesForCrush()
 
 int CvPlayerAI::AI_playerCloseness(PlayerTypes eIndex, int iMaxDistance) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	FAssert(GET_PLAYER(eIndex).isAlive());
 	FAssert(eIndex != getID());
@@ -22976,6 +23585,7 @@ int CvPlayerAI::AI_playerCloseness(PlayerTypes eIndex, int iMaxDistance) const
 	int iValue = 0;
 	foreach_(CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		iValue += pLoopCity->AI_playerCloseness(eIndex, iMaxDistance);
 	}
 
@@ -22985,9 +23595,11 @@ int CvPlayerAI::AI_playerCloseness(PlayerTypes eIndex, int iMaxDistance) const
 
 int CvPlayerAI::AI_getTotalProperty(PropertyTypes eProperty) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	int iValue = 0;
 	foreach_(CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		iValue += pLoopCity->getPropertiesConst()->getValueByProperty(eProperty);
 	}
 	return iValue;
@@ -22995,6 +23607,7 @@ int CvPlayerAI::AI_getTotalProperty(PropertyTypes eProperty) const
 
 int CvPlayerAI::AI_getTotalAreaCityThreat(const CvArea* pArea, int* piLargestThreat) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iValue = 0;
@@ -23002,6 +23615,7 @@ int CvPlayerAI::AI_getTotalAreaCityThreat(const CvArea* pArea, int* piLargestThr
 
 	foreach_(CvCity * pLoopCity, cities() | filtered(CvCity::fn::area() == pArea))
 	{
+		aiLoopTrace.pass();
 		const int iThreat = pLoopCity->AI_cityThreat();
 		iValue += iThreat;
 
@@ -23021,6 +23635,7 @@ int CvPlayerAI::AI_getTotalAreaCityThreat(const CvArea* pArea, int* piLargestThr
 
 int CvPlayerAI::AI_countNumAreaHostileUnits(const CvArea* pArea, bool bPlayer, bool bTeam, bool bNeutral, bool bHostile, const CvPlot* pPlot, int iMaxDistance) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 	CvPlot* pLoopPlot;
 	int iCount;
@@ -23030,6 +23645,7 @@ int CvPlayerAI::AI_countNumAreaHostileUnits(const CvArea* pArea, bool bPlayer, b
 
 	for (iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		pLoopPlot = GC.getMap().plotByIndex(iI);
 		if ((pLoopPlot->area() == pArea) && pLoopPlot->isVisible(getTeam(), false) && stepDistance(pLoopPlot->getX(), pLoopPlot->getY(), pPlot->getX(), pPlot->getY()) <= iMaxDistance &&
 			((bPlayer && pLoopPlot->getOwner() == getID()) || (bTeam && pLoopPlot->getTeam() == getTeam())
@@ -23161,11 +23777,13 @@ int CvPlayerAI::AI_getTotalFloatingDefenders(const CvArea* pArea) const
 
 RouteTypes CvPlayerAI::AI_bestAdvancedStartRoute(const CvPlot* pPlot, int* piYieldValue) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	RouteTypes eBestRoute = NO_ROUTE;
 	int iBestValue = -1;
 	for (int iI = 0; iI < GC.getNumRouteInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		RouteTypes eRoute = (RouteTypes)iI;
 
 		int iValue = 0;
@@ -23204,6 +23822,7 @@ RouteTypes CvPlayerAI::AI_bestAdvancedStartRoute(const CvPlot* pPlot, int* piYie
 
 UnitTypes CvPlayerAI::AI_bestAdvancedStartUnitAI(const CvPlot* pPlot, UnitAITypes eUnitAI) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eUnitAI != NO_UNITAI, "UnitAI is not assigned a valid value");
 
@@ -23213,6 +23832,7 @@ UnitTypes CvPlayerAI::AI_bestAdvancedStartUnitAI(const CvPlot* pPlot, UnitAIType
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvUnitInfo& kUnit = GC.getUnitInfo((UnitTypes)iI);
 
 		int iUnitCost = getAdvancedStartUnitCost((UnitTypes)iI, true, pPlot);
@@ -23230,6 +23850,7 @@ UnitTypes CvPlayerAI::AI_bestAdvancedStartUnitAI(const CvPlot* pPlot, UnitAIType
 
 				for (int iJ = 0; iJ < GC.getNumPromotionInfos(); iJ++)
 				{
+					aiLoopTrace.pass();
 					if (kUnit.grantsPromotion(iJ))
 					{
 						iPromotionValue += 15;
@@ -23238,6 +23859,7 @@ UnitTypes CvPlayerAI::AI_bestAdvancedStartUnitAI(const CvPlot* pPlot, UnitAIType
 					{
 						for (int iK = 0; iK < GC.getNumTraitInfos(); iK++)
 						{
+							aiLoopTrace.pass();
 							if (hasTrait((TraitTypes)iK)
 							&& false /* trait free-promotion-by-unitcombat: the alive-with-source modifier plane */)
 							{
@@ -23276,12 +23898,14 @@ UnitTypes CvPlayerAI::AI_bestAdvancedStartUnitAI(const CvPlot* pPlot, UnitAIType
 
 CvPlot* CvPlayerAI::AI_advancedStartFindCapitalPlot() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvPlot* pBestPlot = NULL;
 	int iBestValue = -1;
 
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
 	{
+		aiLoopTrace.pass();
 		CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
 		if (kPlayer.isAlive())
 		{
@@ -23349,6 +23973,7 @@ CvPlot* CvPlayerAI::AI_advancedStartFindCapitalPlot() const
 	{
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 			if (pLoopPlot->getArea() == getStartingPlot()->getArea())
 			{
@@ -23381,6 +24006,7 @@ CvPlot* CvPlayerAI::AI_advancedStartFindCapitalPlot() const
 
 bool CvPlayerAI::AI_advancedStartPlaceExploreUnits(bool bLand)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvPlot* pBestExplorePlot = NULL;
 	int iBestExploreValue = 0;
@@ -23398,6 +24024,7 @@ bool CvPlayerAI::AI_advancedStartPlaceExploreUnits(bool bLand)
 
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		CvPlot* pLoopPlot = pLoopCity->plot();
 		const CvArea* pLoopArea = bLand ? pLoopCity->area() : pLoopPlot->waterArea();
 
@@ -23415,6 +24042,7 @@ bool CvPlayerAI::AI_advancedStartPlaceExploreUnits(bool bLand)
 
 				foreach_(const CvPlot * pLoopPlot2, pLoopPlot->rect(4, 4))
 				{
+					aiLoopTrace.pass();
 					iExplorerCount += pLoopPlot2->plotCount(PUF_isUnitAIType, eUnitAI, -1, NULL, NO_PLAYER, getTeam());
 					if (pLoopPlot2->getArea() == iAreaId)
 					{
@@ -23456,13 +24084,17 @@ bool CvPlayerAI::AI_advancedStartPlaceExploreUnits(bool bLand)
 
 void CvPlayerAI::AI_advancedStartRevealRadius(const CvPlot* pPlot, int iRadius)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	for (int iRange = 1; iRange <= iRadius; iRange++)
 	{
+		aiLoopTrace.pass();
 		for (int iX = -iRange; iX <= iRange; iX++)
 		{
+			aiLoopTrace.pass();
 			for (int iY = -iRange; iY <= iRange; iY++)
 			{
+				aiLoopTrace.pass();
 				if (plotDistance(0, 0, iX, iY) <= iRadius)
 				{
 					CvPlot* pLoopPlot = plotXY(pPlot->getX(), pPlot->getY(), iX, iY);
@@ -23482,6 +24114,7 @@ void CvPlayerAI::AI_advancedStartRevealRadius(const CvPlot* pPlot, int iRadius)
 
 bool CvPlayerAI::AI_advancedStartPlaceCity(const CvPlot* pPlot)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	//If there is already a city, then improve it.
 	CvCity* pCity = pPlot->getPlotCity();
@@ -23525,12 +24158,14 @@ bool CvPlayerAI::AI_advancedStartPlaceCity(const CvPlot* pPlot)
 
 	while (iPlotsImproved < iTargetPopulation)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* pBestPlot;
 		ImprovementTypes eBestImprovement = NO_IMPROVEMENT;
 		int iBestValue = 0;
 
 		for (int iI = 0; iI < pCity->getNumCityPlots(); iI++)
 		{
+			aiLoopTrace.pass();
 			const int iValue = pCity->AI_getBestBuildValue(iI);
 			if (iValue > iBestValue)
 			{
@@ -23567,6 +24202,7 @@ bool CvPlayerAI::AI_advancedStartPlaceCity(const CvPlot* pPlot)
 
 	while (iPlotsImproved > pCity->getPopulation())
 	{
+		aiLoopTrace.pass();
 		const int iPopCost = getAdvancedStartPopCost(true, pCity);
 		if (iPopCost <= 0 || iPopCost > getAdvancedStartPoints())
 		{
@@ -23589,6 +24225,7 @@ bool CvPlayerAI::AI_advancedStartPlaceCity(const CvPlot* pPlot)
 //Returns false if we have no more points.
 bool CvPlayerAI::AI_advancedStartDoRoute(const CvPlot* pFromPlot, const CvPlot* pToPlot)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(pFromPlot != NULL);
 	FAssert(pToPlot != NULL);
@@ -23608,6 +24245,7 @@ bool CvPlayerAI::AI_advancedStartDoRoute(const CvPlot* pFromPlot, const CvPlot* 
 
 		while (pNode != NULL)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pPlot = GC.getMap().plotSorenINLINE(pNode->m_iX, pNode->m_iY);
 			RouteTypes eRoute = AI_bestAdvancedStartRoute(pPlot);
 			if (eRoute != NO_ROUTE)
@@ -23625,11 +24263,13 @@ bool CvPlayerAI::AI_advancedStartDoRoute(const CvPlot* pFromPlot, const CvPlot* 
 }
 void CvPlayerAI::AI_advancedStartRouteTerritory()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvPlot* pLoopPlot;
 
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		pLoopPlot = GC.getMap().plotByIndex(iI);
 		if ((pLoopPlot != NULL) && (pLoopPlot->getOwner() == getID()) && (pLoopPlot->getRouteType() == NO_ROUTE))
 		{
@@ -23647,6 +24287,7 @@ void CvPlayerAI::AI_advancedStartRouteTerritory()
 							const CvPlot* pBestPlot = NULL;
 							foreach_(const CvPlot * pLoopPlot2, pLoopPlot->rect(2, 2))
 							{
+								aiLoopTrace.pass();
 								if (pLoopPlot2->getOwner() == getID())
 								{
 									if (pLoopPlot2->isConnectedToCapital() || pLoopPlot2->isCity())
@@ -23705,12 +24346,14 @@ void CvPlayerAI::AI_advancedStartRouteTerritory()
 	foreach_(const CvCity * pLoopCity, cities()
 	| filtered(!CvCity::fn::isCapital() && !CvCity::fn::isConnectedToCapital()))
 	{
+		aiLoopTrace.pass();
 		int iBestValue = 0;
 		CvPlot* pBestPlot = NULL;
 		const int iRange = 5;
 		foreach_(CvPlot * pLoopPlot, pLoopCity->plot()->rect(iRange, iRange)
 		| filtered(CvPlot::fn::getOwner() == getID() && (CvPlot::fn::isConnectedToCapital(NO_PLAYER) || CvPlot::fn::isCity())))
 		{
+			aiLoopTrace.pass();
 			int iValue = 1000;
 			if (pLoopPlot->isCity())
 			{
@@ -23746,6 +24389,7 @@ void CvPlayerAI::AI_advancedStartRouteTerritory()
 
 void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "Should not be called for NPCs!");
 
@@ -23768,6 +24412,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 	{
 		for (int iPass = 0; iPass < 2 && NULL == getCapitalCity(); ++iPass)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pBestCapitalPlot = AI_advancedStartFindCapitalPlot();
 
 			if (pBestCapitalPlot != NULL)
@@ -23787,6 +24432,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 			{
 				for (int iPlotLoop = 0; iPlotLoop < GC.getMap().numPlots(); ++iPlotLoop)
 				{
+					aiLoopTrace.pass();
 					CvPlot* pPlot = GC.getMap().plotByIndex(iPlotLoop);
 
 					if (plotDistance(pPlot->getX(), pPlot->getY(), pStartingPlot->getX(), pStartingPlot->getY()) <= GC.getADVANCED_START_SIGHT_RANGE())
@@ -23813,8 +24459,10 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 
 	for (int iPass = 0; iPass < 6; iPass++)
 	{
+		aiLoopTrace.pass();
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 			if (pLoopPlot->isRevealed(getTeam(), false))
 			{
@@ -23826,6 +24474,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 				{
 					foreach_(const CvPlot * pLoopPlot2, pLoopPlot->cardinalDirectionAdjacent())
 					{
+						aiLoopTrace.pass();
 						if (getAdvancedStartVisibilityCost(pLoopPlot2) > 0)
 						{
 							// Mildly maphackery but any smart human can see the terrain type of a tile.
@@ -23874,6 +24523,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 	bool bDonePlacingCities = false;
 	for (int iPass = 0; iPass < 100; ++iPass)
 	{
+		aiLoopTrace.pass();
 		const int iRand = iTechRand + 10 * getNumCities();
 		if ((iRand > 0) && (GC.getGame().getSorenRandNum(100, "AI AS Buy Tech 2") < iRand))
 		{
@@ -23889,6 +24539,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 
 					foreach_(const CvCity * pLoopCity, cities())
 					{
+						aiLoopTrace.pass();
 						AI_advancedStartPlaceCity(pLoopCity->plot());
 					}
 				}
@@ -23899,6 +24550,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 		AI_updateFoundValues(true);
 		for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 			//if (pLoopPlot->area() == getStartingPlot()->area())
 			{
@@ -23952,6 +24604,7 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 	bool bDoneWithTechs = false;
 	while (!bDoneWithTechs)
 	{
+		aiLoopTrace.pass();
 		bDoneWithTechs = true;
 		const TechTypes eTech = AI_bestTech(1);
 		if (eTech != NO_TECH && !GC.getTechInfo(eTech).isRepeat())
@@ -23983,8 +24636,10 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 	bool bDoneBuildings = (iLastPointsTotal - getAdvancedStartPoints()) > iCityPoints;
 	for (int iPass = 0; iPass < 10 && !bDoneBuildings; ++iPass)
 	{
+		aiLoopTrace.pass();
 		foreach_(CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			const BuildingTypes eBuilding = pLoopCity->AI_bestAdvancedStartBuilding(iPass);
 			if (eBuilding != NO_BUILDING)
 			{
@@ -24006,8 +24661,10 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 
 	for (int iPass = 0; iPass < 10; ++iPass)
 	{
+		aiLoopTrace.pass();
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			if (iPass == 0 || pLoopCity->getArea() == getStartingPlot()->getArea())
 			{
 				const CvPlot* pUnitPlot = pLoopCity->plot();
@@ -24030,8 +24687,10 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 		// remove unhappy population
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			while (pLoopCity->angryPopulation() > 0 && getAdvancedStartPopCost(false, pLoopCity) > 0)
 			{
+				aiLoopTrace.pass();
 				doAdvancedStartAction(ADVANCEDSTARTACTION_POP, pLoopCity->getX(), pLoopCity->getY(), -1, false);
 			}
 		}
@@ -24046,11 +24705,14 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 
 void CvPlayerAI::AI_recalculateFoundValues(int iX, int iY, int iInnerRadius, int iOuterRadius) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	for (int iLoopX = -iOuterRadius; iLoopX <= iOuterRadius; iLoopX++)
 	{
+		aiLoopTrace.pass();
 		for (int iLoopY = -iOuterRadius; iLoopY <= iOuterRadius; iLoopY++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* pLoopPlot = plotXY(iX, iY, iLoopX, iLoopY);
 			if (NULL != pLoopPlot && !AI_isPlotCitySite(pLoopPlot))
 			{
@@ -24092,6 +24754,7 @@ int CvPlayerAI::AI_getMinFoundValue() const
 // returns value between 1 to 10 based on how much potential land can be gained.
 int CvPlayerAI::AI_getCitySitePriorityFactor(const CvPlot* pPlot) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iPriorityCount = 1;
 	const int iX = pPlot->getX();
@@ -24100,6 +24763,7 @@ int CvPlayerAI::AI_getCitySitePriorityFactor(const CvPlot* pPlot) const
 	// Toffer - No reason to check more than pPlot and the 8 surrounding plots.
 	for (int iI = 0; iI < NUM_CITY_PLOTS_1; iI++)
 	{
+		aiLoopTrace.pass();
 		CvPlot* plotX = plotCity(iX, iY, iI);
 
 		if (plotX && (plotX->getTeam() != getTeam() || !plotX->isPlayerCityRadius(getID())))
@@ -24112,16 +24776,19 @@ int CvPlayerAI::AI_getCitySitePriorityFactor(const CvPlot* pPlot) const
 
 void CvPlayerAI::AI_updateCitySites(int iMinFoundValueThreshold, int iMaxSites) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	
 	for (int iI = 0; iI < iMaxSites; iI++)
 	{
+		aiLoopTrace.pass();
 		//Add a city to the list.
 		int iBestFoundValue = 0;
 		CvPlot* pBestFoundPlot = NULL;
 
 		for (int iPlot = 0; iPlot < GC.getMap().numPlots(); iPlot++)
 		{
+			aiLoopTrace.pass();
 			CvPlot* plotX = GC.getMap().plotByIndex(iPlot);
 
 			if (plotX->isRevealed(getTeam(), false) && !AI_isPlotCitySite(plotX))
@@ -24183,6 +24850,7 @@ int CvPlayerAI::AI_getNumCitySites() const
 
 bool CvPlayerAI::AI_isPlotCitySite(const CvPlot* pPlot) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	const int iPlotIndex = GC.getMap().plotNum(pPlot->getX(), pPlot->getY());
 
 	if (m_bCitySitesNotCalculated)
@@ -24195,6 +24863,7 @@ bool CvPlayerAI::AI_isPlotCitySite(const CvPlot* pPlot) const
 
 int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 	iBestValue = 0;
@@ -24206,6 +24875,7 @@ int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
 
 	foreach_(const int& i, m_aiAICitySites)
 	{
+		aiLoopTrace.pass();
 		CvPlot* pCitySitePlot = GC.getMap().plotByIndex(i);
 		if (pCitySitePlot->getArea() == iAreaID)
 		{
@@ -24226,6 +24896,7 @@ int CvPlayerAI::AI_getNumAreaCitySites(int iAreaID, int& iBestValue) const
 
 int CvPlayerAI::AI_getNumAdjacentAreaCitySites(int iWaterAreaID, int iExcludeArea, int& iBestValue) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 	iBestValue = 0;
@@ -24237,6 +24908,7 @@ int CvPlayerAI::AI_getNumAdjacentAreaCitySites(int iWaterAreaID, int iExcludeAre
 
 	foreach_(const int& i, m_aiAICitySites)
 	{
+		aiLoopTrace.pass();
 		CvPlot* pCitySitePlot = GC.getMap().plotByIndex(i);
 		if (pCitySitePlot->getArea() != iExcludeArea)
 		{
@@ -24260,6 +24932,7 @@ CvPlot* CvPlayerAI::AI_getCitySite(int iIndex) const
 
 int CvPlayerAI::AI_bestAreaUnitAIValue(UnitAITypes eUnitAI, const CvArea* pArea, UnitTypes* peBestUnitType, const CvUnitSelectionCriteria* criteria) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvCity* pCity = NULL;
 
@@ -24287,6 +24960,7 @@ int CvPlayerAI::AI_bestAreaUnitAIValue(UnitAITypes eUnitAI, const CvArea* pArea,
 		{
 			foreach_(CvCity * pLoopCity, cities())
 			{
+				aiLoopTrace.pass();
 				if (pArea->isWater())
 				{
 					if (pLoopCity->plot()->isAdjacentToArea(pArea))
@@ -24313,28 +24987,38 @@ int CvPlayerAI::AI_bestAreaUnitAIValue(UnitAITypes eUnitAI, const CvArea* pArea,
 
 int CvPlayerAI::AI_bestCityUnitAIValue(UnitAITypes eUnitAI, const CvCity* pCity, UnitTypes* peBestUnitType, const CvUnitSelectionCriteria* criteria) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FASSERT_BOUNDS(0, NUM_UNITAI_TYPES, eUnitAI);
 
 	int iBestValue = 0;
 
-	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	// Both fills are in ascending unit id order, so a tie goes to the lowest id.
+	std::vector<int> trainableUnits;
+	if (pCity == NULL)
 	{
-		const UnitTypes eLoopUnit = (UnitTypes)iI;
+		getTrainableAnywhere(trainableUnits);
+	}
+	else
+	{
+		pCity->getAvailableUnits(trainableUnits);
+	}
+
+	for (size_t iI = 0; iI < trainableUnits.size(); iI++)
+	{
+		aiLoopTrace.pass();
+		const UnitTypes eLoopUnit = (UnitTypes)trainableUnits[iI];
 
 		if (!isHumanPlayer() || (GC.getUnitInfo(eLoopUnit).getDefaultUnitAI() == eUnitAI))
 		{
 			const int iValue = AI_unitValue(eLoopUnit, eUnitAI, (pCity == NULL) ? NULL : pCity->area(), criteria);
 			if (iValue > iBestValue)
 			{
-				if (NULL == pCity ? getUnitAvailabilityAnywhere(eLoopUnit) == EnablerDomain::STATE_LISTED : (pCity->getUnitAvailability(eLoopUnit) == EnablerDomain::STATE_LISTED))
+				iBestValue = iValue;
+				if (peBestUnitType != NULL)
 				{
-					iBestValue = iValue;
-					if (peBestUnitType != NULL)
-					{
-						*peBestUnitType = eLoopUnit;
-					}
+					*peBestUnitType = eLoopUnit;
 				}
 			}
 		}
@@ -24345,11 +25029,13 @@ int CvPlayerAI::AI_bestCityUnitAIValue(UnitAITypes eUnitAI, const CvCity* pCity,
 
 int CvPlayerAI::AI_calculateTotalBombard(DomainTypes eDomain) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iTotalBombard = 0;
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvUnitInfo& kUnit = GC.getUnitInfo((UnitTypes)iI);
 
 		if (kUnit.getDomain() == eDomain)
@@ -24397,10 +25083,12 @@ void CvPlayerAI::AI_updateBonusValue(BonusTypes eBonus)
 
 void CvPlayerAI::AI_updateBonusValue()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	for (int iI = 0; iI < GC.getNumBonusInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		AI_updateBonusValue((BonusTypes)iI);
 	}
 }
@@ -24417,6 +25105,7 @@ int CvPlayerAI::AI_getUnitCombatWeight(UnitCombatTypes eUnitCombat) const
 
 void CvPlayerAI::AI_doEnemyUnitData()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	std::vector<int> aiUnitCounts(GC.getNumUnitInfos(), 0);
@@ -24430,12 +25119,14 @@ void CvPlayerAI::AI_doEnemyUnitData()
 	// Count enemy land and sea units visible to us
 	for (iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 		int iAdjacentAttackers = -1;
 		if (pLoopPlot->isVisible(getTeam(), false))
 		{
 			foreach_(const CvUnit * pLoopUnit, pLoopPlot->units())
 			{
+				aiLoopTrace.pass();
 				if (pLoopUnit->canFight())
 				{
 					int iUnitValue = 1;
@@ -24494,6 +25185,7 @@ void CvPlayerAI::AI_doEnemyUnitData()
 	//Decay
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		m_aiUnitWeights[iI] -= 100;
 		m_aiUnitWeights[iI] *= 3;
 		m_aiUnitWeights[iI] /= 4;
@@ -24502,6 +25194,7 @@ void CvPlayerAI::AI_doEnemyUnitData()
 
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (aiUnitCounts[iI] > 0)
 		{
 			// The unit's ERA is derived at load from its first prereq-tech atom (CvUnitInfo::deriveAtRegistryComplete),
@@ -24531,11 +25224,13 @@ void CvPlayerAI::AI_doEnemyUnitData()
 
 	for (iI = 0; iI < GC.getNumUnitCombatInfos(); ++iI)
 	{
+		aiLoopTrace.pass();
 		m_aiUnitCombatWeights[iI] = 0;
 	}
 
 	for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_aiUnitWeights[iI] > 0)
 		{
 			int ctype = GC.getUnitInfo((UnitTypes)iI).getCombatClass();
@@ -24548,6 +25243,7 @@ void CvPlayerAI::AI_doEnemyUnitData()
 
 	for (iI = 0; iI < GC.getNumUnitCombatInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_aiUnitCombatWeights[iI] > 2500)
 		{
 			m_aiUnitCombatWeights[iI] += 2500;
@@ -24561,12 +25257,14 @@ void CvPlayerAI::AI_doEnemyUnitData()
 
 int CvPlayerAI::AI_calculateUnitAIViability(UnitAITypes eUnitAI, DomainTypes eDomain) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iBestUnitAIStrength = 0;
 	int iBestOtherStrength = 0;
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvUnitInfo& kUnitInfo = GC.getUnitInfo((UnitTypes)iI);
 
 		// The DOMAIN is a tag now ([tags.md]: DOMAIN_* stays the engine enum movement and stacking are wired to,
@@ -24592,6 +25290,7 @@ int CvPlayerAI::AI_calculateUnitAIViability(UnitAITypes eUnitAI, DomainTypes eDo
 
 ReligionTypes CvPlayerAI::AI_chooseReligion()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const ReligionTypes eFavorite = (ReligionTypes)GC.getLeaderHeadInfo(getLeaderType()).getFavoriteReligion();
 	if (NO_RELIGION != eFavorite && !GC.getGame().isReligionFounded(eFavorite))
@@ -24602,6 +25301,7 @@ ReligionTypes CvPlayerAI::AI_chooseReligion()
 	std::vector<ReligionTypes> aeReligions;
 	for (int iReligion = 0; iReligion < GC.getNumReligionInfos(); ++iReligion)
 	{
+		aiLoopTrace.pass();
 		if (!GC.getGame().isReligionFounded((ReligionTypes)iReligion))
 		{
 			aeReligions.push_back((ReligionTypes)iReligion);
@@ -24643,6 +25343,7 @@ int CvPlayerAI::AI_getAttitudeWeight(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getPlotAirbaseValue(const CvPlot* pPlot) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssert(pPlot != NULL);
@@ -24683,6 +25384,7 @@ int CvPlayerAI::AI_getPlotAirbaseValue(const CvPlot* pPlot) const
 	int iRange = 4;
 	foreach_(const CvPlot * pLoopPlot, pPlot->rect(iRange, iRange))
 	{
+		aiLoopTrace.pass();
 		if (pPlot != pLoopPlot)
 		{
 			const int iDistance = plotDistance(pPlot->getX(), pPlot->getY(), pLoopPlot->getX(), pLoopPlot->getY());
@@ -24768,6 +25470,7 @@ int CvPlayerAI::AI_getPlotAirbaseValue(const CvPlot* pPlot) const
 
 int CvPlayerAI::AI_getPlotCanalValue(const CvPlot* pPlot) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssert(pPlot != NULL);
@@ -24808,6 +25511,7 @@ int CvPlayerAI::AI_getPlotCanalValue(const CvPlot* pPlot) const
 
 		foreach_(const CvPlot * pLoopPlot, pPlot->adjacent())
 		{
+			aiLoopTrace.pass();
 			if (pLoopPlot->isCity(true) && (pLoopPlot->getCanalValue() > 0))
 			{
 				// Decrease value when adjacent to a city or fort with a canal value
@@ -24828,6 +25532,7 @@ int CvPlayerAI::AI_getPlotCanalValue(const CvPlot* pPlot) const
 // Super Forts begin *choke*
 int CvPlayerAI::AI_getPlotChokeValue(const CvPlot* pPlot) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	FAssert(pPlot != NULL);
@@ -24867,6 +25572,7 @@ int CvPlayerAI::AI_getPlotChokeValue(const CvPlot* pPlot) const
 
 		foreach_(const CvPlot * pLoopPlot, pPlot->adjacent())
 		{
+			aiLoopTrace.pass();
 			if (pLoopPlot->isCity(true) && (pLoopPlot->getChokeValue() > 0))
 			{
 				// Decrease value when adjacent to a city or fort with a choke value
@@ -24886,6 +25592,7 @@ int CvPlayerAI::AI_getPlotChokeValue(const CvPlot* pPlot) const
 
 bool CvPlayerAI::AI_isCivicCanChangeOtherValues(CivicTypes eCivicSelected, ReligionTypes eAssumedReligion) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (eCivicSelected == NO_CIVIC)
 	{
@@ -24941,6 +25648,7 @@ bool CvPlayerAI::AI_isCivicCanChangeOtherValues(CivicTypes eCivicSelected, Relig
 	int iI;
 	for (iI = 0; iI < GC.getNumHurryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_HURRIES, (int)iI))
 		{
 			return true;
@@ -24948,6 +25656,7 @@ bool CvPlayerAI::AI_isCivicCanChangeOtherValues(CivicTypes eCivicSelected, Relig
 	}
 	for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			return true;
@@ -24959,6 +25668,7 @@ bool CvPlayerAI::AI_isCivicCanChangeOtherValues(CivicTypes eCivicSelected, Relig
 
 bool CvPlayerAI::AI_isCivicValueRecalculationRequired(CivicTypes eCivic, CivicTypes eCivicSelected, ReligionTypes eAssumedReligion) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	if (eCivicSelected == NO_CIVIC || eCivic == NO_CIVIC)
 	{
@@ -25060,6 +25770,7 @@ bool CvPlayerAI::AI_isCivicValueRecalculationRequired(CivicTypes eCivic, CivicTy
 	int iI;
 	for (iI = 0; iI < GC.getNumHurryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_HURRIES, (int)iI) && cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_HURRIES, (int)iI))
 		{
 			return true;
@@ -25067,6 +25778,7 @@ bool CvPlayerAI::AI_isCivicValueRecalculationRequired(CivicTypes eCivic, CivicTy
 	}
 	for (iI = 0; iI < GC.getNumBuildingGroupInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (cvEdgesHas(kCivic.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI) && cvEdgesHas(kCivicSelected.getEdges(), EDGEF_ENABLES, EDGEB_BUILDING_GROUPS_WAIVED, (int)iI))
 		{
 			return true;
@@ -25081,6 +25793,7 @@ bool CvPlayerAI::AI_isCivicValueRecalculationRequired(CivicTypes eCivic, CivicTy
 //100 * iHappy means a high value.
 int CvPlayerAI::AI_getHappinessWeight(int iHappy, int iExtraPop) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 
@@ -25091,6 +25804,7 @@ int CvPlayerAI::AI_getHappinessWeight(int iHappy, int iExtraPop) const
 	int iValue = 0;
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		// The slider-scaled share of this city's happiness is already INSIDE netHappiness and no read isolates
 		// it, so it is weighed here like any other happiness rather than discounted.
 		const int iCityHappy = pLoopCity->netHappiness(iExtraPop);
@@ -25129,6 +25843,7 @@ int CvPlayerAI::AI_getHappinessWeight(int iHappy, int iExtraPop) const
 
 int CvPlayerAI::AI_getHealthWeight(int iHealth, int iExtraPop) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 
@@ -25139,6 +25854,7 @@ int CvPlayerAI::AI_getHealthWeight(int iHealth, int iExtraPop) const
 	int iValue = 0;
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		int iCityHealth = pLoopCity->netHealth(iExtraPop);
 
 		//Fuyu: max health 8
@@ -25163,9 +25879,11 @@ int CvPlayerAI::AI_getHealthWeight(int iHealth, int iExtraPop) const
 
 void CvPlayerAI::AI_invalidateCloseBordersAttitudeCache()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	for (int i = 0; i < MAX_PLAYERS; ++i)
 	{
+		aiLoopTrace.pass();
 		m_aiCloseBordersAttitudeCache[i] = MAX_INT;
 
 		AI_invalidateAttitudeCache((PlayerTypes)i);
@@ -25174,6 +25892,7 @@ void CvPlayerAI::AI_invalidateCloseBordersAttitudeCache()
 
 bool CvPlayerAI::AI_isPlotThreatened(const CvPlot* pPlot, int iRange, bool bTestMoves) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	const CvArea* pPlotArea = pPlot->area();
@@ -25186,14 +25905,17 @@ bool CvPlayerAI::AI_isPlotThreatened(const CvPlot* pPlot, int iRange, bool bTest
 	foreach_(const CvPlot * pLoopPlot, pPlot->rect(iRange, iRange)
 	| filtered(CvPlot::fn::area() == pPlotArea))
 	{
+		aiLoopTrace.pass();
 		CvSelectionGroup* pLoopGroup = NULL;
 
 		do
 		{
+			aiLoopTrace.pass();
 			CvSelectionGroup* pNextGroup = NULL;
 
 			foreach_(const CvUnit * pLoopUnit, pLoopPlot->units())
 			{
+				aiLoopTrace.pass();
 				if (pLoopUnit->isEnemy(getTeam()) && pLoopUnit->canAttack() && !pLoopUnit->isInvisible(getTeam(), false))
 				{
 					if (pLoopGroup == NULL ||
@@ -25237,12 +25959,14 @@ bool CvPlayerAI::AI_isPlotThreatened(const CvPlot* pPlot, int iRange, bool bTest
 
 bool CvPlayerAI::AI_isFirstTech(TechTypes eTech) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	std::set<int> unlockedReligions;
 	EnablerKernel::addEdge(EnablerKernel::infoFor(EDGEB_TECHS, (int)eTech), EDGEF_ENABLES, EDGEB_RELIGIONS, unlockedReligions);
 
 	for (std::set<int>::const_iterator itUnlockedReligion = unlockedReligions.begin(); itUnlockedReligion != unlockedReligions.end(); ++itUnlockedReligion)
 	{
+		aiLoopTrace.pass();
 		const ReligionTypes eLoopReligion = static_cast<ReligionTypes>(*itUnlockedReligion);
 
 		if (!GC.getGame().isReligionSlotTaken(eLoopReligion) && canFoundReligion())
@@ -25268,9 +25992,11 @@ void CvPlayerAI::AI_invalidateAttitudeCache(PlayerTypes ePlayer)
 
 void CvPlayerAI::AI_invalidateAttitudeCache()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		AI_invalidateAttitudeCache((PlayerTypes)iI);
 	}
 }
@@ -25293,6 +26019,7 @@ void CvPlayerAI::AI_changeAttitudeCache(const PlayerTypes ePlayer, const int iCh
 
 CvCity* CvPlayerAI::getInquisitionRevoltCity(const CvUnit* pUnit, const bool bNoUnit, int iRevIndexThreshold, const int iTrendThreshold) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(pUnit != NULL);
 	if (!(hasInquisitionTarget()))
@@ -25306,6 +26033,7 @@ CvCity* CvPlayerAI::getInquisitionRevoltCity(const CvUnit* pUnit, const bool bNo
 
 	foreach_(CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		if (pLoopCity->isInquisitionConditions())
 		{
 			if ((pLoopCity->getRevTrend() > iTrendThreshold)
@@ -25330,6 +26058,7 @@ CvCity* CvPlayerAI::getInquisitionRevoltCity(const CvUnit* pUnit, const bool bNo
 
 CvCity* CvPlayerAI::getTeamInquisitionRevoltCity(const CvUnit* pUnit, const bool bNoUnit, int iRevIndexThreshold, const int iTrendThreshold) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(pUnit != NULL);
 	if (!(hasInquisitionTarget()))
@@ -25343,6 +26072,7 @@ CvCity* CvPlayerAI::getTeamInquisitionRevoltCity(const CvUnit* pUnit, const bool
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayer& kLoopPlayer = GET_PLAYER(PlayerTypes(iI));
 		if (kLoopPlayer.isAlive())
 		{
@@ -25351,6 +26081,7 @@ CvCity* CvPlayerAI::getTeamInquisitionRevoltCity(const CvUnit* pUnit, const bool
 			{
 				foreach_(CvCity * pLoopCity, kLoopPlayer.cities())
 				{
+					aiLoopTrace.pass();
 					if (pLoopCity->isInquisitionConditions())
 					{
 						if ((pLoopCity->getRevTrend() > iTrendThreshold)
@@ -25378,6 +26109,7 @@ CvCity* CvPlayerAI::getTeamInquisitionRevoltCity(const CvUnit* pUnit, const bool
 
 CvCity* CvPlayerAI::getReligiousVictoryTarget(const CvUnit* pUnit, const bool bNoUnit) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	FAssert(pUnit != NULL);
 
@@ -25393,6 +26125,7 @@ CvCity* CvPlayerAI::getReligiousVictoryTarget(const CvUnit* pUnit, const bool bN
 	int iBestCityValue = MAX_INT;
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayer& kLoopPlayer = GET_PLAYER(PlayerTypes(iI));
 		const CvTeam& kLoopTeam = GET_TEAM(kLoopPlayer.getTeam());
 
@@ -25403,6 +26136,7 @@ CvCity* CvPlayerAI::getReligiousVictoryTarget(const CvUnit* pUnit, const bool bN
 		{
 			foreach_(CvCity * pLoopCity, kLoopPlayer.cities())
 			{
+				aiLoopTrace.pass();
 				CvPlot* pLoopPlot = pLoopCity->plot();
 				if (pLoopCity->isInquisitionConditions()
 					&& (bNoUnit || pUnit->generatePath(pLoopPlot, 0, false))
@@ -25420,6 +26154,7 @@ CvCity* CvPlayerAI::getReligiousVictoryTarget(const CvUnit* pUnit, const bool bN
 					}
 					for (int iJ = 0; iJ < GC.getNumReligionInfos(); iJ++)
 					{
+						aiLoopTrace.pass();
 						const ReligionTypes religionType = static_cast<ReligionTypes>(iJ);
 						if (religionType != eStateReligion
 							&& hasHolyCity(religionType)
@@ -25449,6 +26184,7 @@ bool CvPlayerAI::isPushReligiousVictory() const
 
 void CvPlayerAI::AI_setPushReligiousVictory()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	m_bPushReligiousVictory = false;
@@ -25466,6 +26202,7 @@ void CvPlayerAI::AI_setPushReligiousVictory()
 	bool bValid = false;
 	for (int iI = 0; iI < GC.getNumVictoryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isVictoryValid((VictoryTypes)iI))
 		{
 			const CvVictoryInfo& kVictoryInfo = GC.getVictoryInfo((VictoryTypes)iI);
@@ -25493,6 +26230,7 @@ void CvPlayerAI::AI_setPushReligiousVictory()
 	bool bStateReligionBest = true;
 	for (int iJ = 0; iJ < GC.getNumReligionInfos(); iJ++)
 	{
+		aiLoopTrace.pass();
 		if (eStateReligion != (ReligionTypes)iJ)
 		{
 			if (GC.getGame().calculateReligionPercent((ReligionTypes)iJ) > iStateReligionInfluence)
@@ -25513,6 +26251,7 @@ void CvPlayerAI::AI_setPushReligiousVictory()
 		{
 			foreach_(const BuildingTypes eTypeX, holyCity->getHasBuildings())
 			{
+				aiLoopTrace.pass();
 				if (GC.getBuildingInfo(eTypeX).getShrineReligion() == eStateReligion
 				&& !holyCity->isDormantBuilding(eTypeX))
 				{
@@ -25538,6 +26277,7 @@ bool CvPlayerAI::isConsiderReligiousVictory() const
 
 void CvPlayerAI::AI_setConsiderReligiousVictory()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	if (isPushReligiousVictory())
@@ -25569,6 +26309,7 @@ void CvPlayerAI::AI_setConsiderReligiousVictory()
 	bool bValid = false;
 	for (iI = 0; iI < GC.getNumVictoryInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (GC.getGame().isVictoryValid((VictoryTypes)iI))
 		{
 			const CvVictoryInfo& kVictoryInfo = GC.getVictoryInfo((VictoryTypes)iI);
@@ -25594,6 +26335,7 @@ void CvPlayerAI::AI_setConsiderReligiousVictory()
 	bool eStateReligionBest = true;
 	for (iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (eStateReligion != (ReligionTypes)iI)
 		{
 			if (GC.getGame().calculateReligionPercent((ReligionTypes)iI) > iStateReligionInfluence)
@@ -25627,6 +26369,7 @@ bool CvPlayerAI::hasInquisitionTarget() const
 
 void CvPlayerAI::AI_setHasInquisitionTarget()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	m_bHasInquisitionTarget = false;
@@ -25637,6 +26380,7 @@ void CvPlayerAI::AI_setHasInquisitionTarget()
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayer& kLoopPlayer = GET_PLAYER(PlayerTypes(iI));
 		if (kLoopPlayer.isAlive())
 		{
@@ -25645,6 +26389,7 @@ void CvPlayerAI::AI_setHasInquisitionTarget()
 			{
 				foreach_(const CvCity * pLoopCity, kLoopPlayer.cities())
 				{
+					aiLoopTrace.pass();
 					if (pLoopCity->isInquisitionConditions())
 					{
 						if ((pLoopCity->getRevTrend() > 0) && (pLoopCity->getRevolutionIndex() > 500))
@@ -25667,6 +26412,7 @@ void CvPlayerAI::AI_setHasInquisitionTarget()
 	{
 		for (int iI = 0; iI < MAX_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			const CvPlayer& kLoopPlayer = GET_PLAYER(PlayerTypes(iI));
 			if (kLoopPlayer.isAlive())
 			{
@@ -25675,6 +26421,7 @@ void CvPlayerAI::AI_setHasInquisitionTarget()
 				{
 					foreach_(const CvCity * pLoopCity, kLoopPlayer.cities())
 					{
+						aiLoopTrace.pass();
 						if (pLoopCity->isInquisitionConditions())
 						{
 							m_bHasInquisitionTarget = true;
@@ -25689,11 +26436,13 @@ void CvPlayerAI::AI_setHasInquisitionTarget()
 
 int CvPlayerAI::countCityReligionRevolts() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		if (pLoopCity->isInquisitionConditions())
 		{
 			if ((pLoopCity->getRevTrend() > 0) && (pLoopCity->getRevolutionIndex() > 500))
@@ -25733,6 +26482,7 @@ int CvPlayerAI::AI_getEmbassyAttitude(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_workerTradeVal(const CvUnit* pUnit) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 
@@ -25779,6 +26529,7 @@ int CvPlayerAI::AI_workerTradeVal(const CvUnit* pUnit) const
 
 	foreach_(CvArea * pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		if (pLoopArea->getCitiesPerPlayer(getID()) > 0)
 		{
 			iNeededWorkers += AI_neededWorkers(pLoopArea);
@@ -25805,12 +26556,14 @@ int CvPlayerAI::AI_workerTradeVal(const CvUnit* pUnit) const
 
 CvCity* CvPlayerAI::findBestCoastalCity() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	CvCity* pBestCity = NULL;
 	bool	bFoundConnected = false;
 
 	foreach_(CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		if (pLoopCity->isCoastal(GC.getWorldInfo(GC.getMap().getWorldSize()).getOceanMinAreaSize()))
 		{
 			bool bValid = false;
@@ -25842,6 +26595,7 @@ CvCity* CvPlayerAI::findBestCoastalCity() const
 
 int CvPlayerAI::strengthOfBestUnitAI(DomainTypes eDomain, UnitAITypes eUnitAIType) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	CvUnitSelectionCriteria	noGrowthCriteria;
@@ -25858,6 +26612,7 @@ int CvPlayerAI::strengthOfBestUnitAI(DomainTypes eDomain, UnitAITypes eUnitAITyp
 	int iCount = 0;
 	foreach_(const CvUnit * pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		if (eUnitAIType == NO_UNITAI || pLoopUnit->AI_getUnitAIType() == eUnitAIType)
 		{
 			iCount++;
@@ -25927,6 +26682,7 @@ UnitTypes CvPlayerAI::bestBuildableUnitForAIType(DomainTypes eDomain, UnitAIType
 
 int CvPlayerAI::AI_militaryUnitTradeVal(const CvUnit* pUnit) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iValue;
@@ -25950,6 +26706,7 @@ int CvPlayerAI::AI_militaryUnitTradeVal(const CvUnit* pUnit) const
 			//	Subdued animals are rated primarily on what they can construct
 			foreach_(const int iGrantedBuilding, kUnit.getGrantedBuildings())
 			{
+				aiLoopTrace.pass();
 				const BuildingTypes eBuilding = (BuildingTypes)iGrantedBuilding;
 
 				if (getBuildingAvailabilityAnywhere(eBuilding) == EnablerDomain::STATE_LISTED
@@ -25957,6 +26714,7 @@ int CvPlayerAI::AI_militaryUnitTradeVal(const CvUnit* pUnit) const
 				{
 					foreach_(CvCity * pLoopCity, cities())
 					{
+						aiLoopTrace.pass();
 						if (pLoopCity->area() == pEvaluationCity->area() && !pLoopCity->hasBuilding(eBuilding))
 						{
 							const int iValue = pLoopCity->AI_buildingValue(eBuilding);
@@ -25974,6 +26732,7 @@ int CvPlayerAI::AI_militaryUnitTradeVal(const CvUnit* pUnit) const
 				int iValue = 0;
 				foreach_(const int iHeritage, kUnit.getHeritage())
 				{
+					aiLoopTrace.pass();
 					if (canAddHeritage((HeritageTypes)iHeritage))
 					{
 						iValue += 25;
@@ -25988,6 +26747,7 @@ int CvPlayerAI::AI_militaryUnitTradeVal(const CvUnit* pUnit) const
 			//	Also check their action outcomes (in the capital)
 			for (int iI = 0; iI < kUnit.getNumActionOutcomes(); iI++)
 			{
+				aiLoopTrace.pass();
 				if (kUnit.getActionOutcomeMission(iI) != NO_MISSION)
 				{
 					const CvOutcomeList* pOutcomeList = kUnit.getActionOutcomeList(iI);
@@ -26004,11 +26764,13 @@ int CvPlayerAI::AI_militaryUnitTradeVal(const CvUnit* pUnit) const
 
 			for (int iJ = 0; iJ < GC.getNumUnitCombatInfos(); iJ++)
 			{
+				aiLoopTrace.pass();
 				if (pUnit->isHasUnitCombat((UnitCombatTypes)iJ))
 				{
 					const CvUnitCombatInfo& kInfo = GC.getUnitCombatInfo((UnitCombatTypes)iJ);
 					for (int iI = 0; iI < kInfo.getNumActionOutcomes(); iI++)
 					{
+						aiLoopTrace.pass();
 						if (kInfo.getActionOutcomeMission(iI) != NO_MISSION)
 						{
 							const CvOutcomeList* pOutcomeList = kInfo.getActionOutcomeList(iI);
@@ -26068,12 +26830,14 @@ int CvPlayerAI::AI_pledgeVoteTradeVal(const VoteTriggeredData* kData, PlayerVote
 
 int CvPlayerAI::AI_corporationTradeVal(CorporationTypes eCorporation) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iValue = 100;
 
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		int iTempValue = 2 * AI_corporationValue(eCorporation, pLoopCity);
 		if (!pLoopCity->isHasCorporation(eCorporation))
 		{
@@ -26087,6 +26851,7 @@ int CvPlayerAI::AI_corporationTradeVal(CorporationTypes eCorporation) const
 
 	for (int iI = 0; iI < GC.getNumCorporationInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (iI != eCorporation)
 		{
 			if (hasHeadquarters((CorporationTypes)iI))
@@ -26105,6 +26870,7 @@ int CvPlayerAI::AI_corporationTradeVal(CorporationTypes eCorporation) const
 
 int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	typedef bst::array<int, MAX_TEAMS> VotesArray;
 	VotesArray aiVotes;
@@ -26112,6 +26878,7 @@ int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerT
 
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		const TeamTypes teamIType = static_cast<TeamTypes>(iI);
 		const CvTeamAI& teamI = GET_TEAM(teamIType);
 
@@ -26123,6 +26890,7 @@ int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerT
 
 			for (int iJ = 0; iJ < MAX_TEAMS; iJ++)
 			{
+				aiLoopTrace.pass();
 				if (iI == iJ)
 					continue;
 
@@ -26171,6 +26939,7 @@ int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerT
 		int iTheirSharedCivics = 0;
 		for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (getCivics((CivicOptionTypes)iI) == GET_PLAYER(ePlayer).getCivics((CivicOptionTypes)iI))
 			{
 				iOurSharedCivics++;
@@ -26203,17 +26972,20 @@ int CvPlayerAI::AI_secretaryGeneralTradeVal(VoteSourceTypes eVoteSource, PlayerT
 
 int CvPlayerAI::AI_getCivicAttitudeChange(PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iAttitude = 0;
 
 	for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (getCivics((CivicOptionTypes)iI) != NO_CIVIC)
 		{
 			const CvCivicInfo& kCivicOption = GC.getCivicInfo(getCivics((CivicOptionTypes)iI));
 
 			for (int iJ = 0; iJ < GC.getNumCivicOptionInfos(); iJ++)
 			{
+				aiLoopTrace.pass();
 				const int eCivic = GET_PLAYER(ePlayer).getCivics((CivicOptionTypes)iJ);
 
 				if (eCivic != NO_CIVIC)
@@ -26232,10 +27004,12 @@ int CvPlayerAI::AI_getCivicAttitudeChange(PlayerTypes ePlayer) const
 
 int CvPlayerAI::AI_getCivicShareAttitude(PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iAttitude = 0;
 	for (int iI = 0; iI < GC.getNumCivicOptionInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (NO_CIVIC != getCivics((CivicOptionTypes)iI) && getCivics((CivicOptionTypes)iI) == GET_PLAYER(ePlayer).getCivics((CivicOptionTypes)iI))
 		{
 			// diplomacy.empire.attitudeShare -- a FLAT, so it reduces at the point of use.
@@ -26249,6 +27023,7 @@ int CvPlayerAI::AI_getCivicShareAttitude(PlayerTypes ePlayer) const
 
 TeamTypes CvPlayerAI::AI_bestJoinWarTeam(PlayerTypes eOtherPlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const CvPlayer& playerOther = GET_PLAYER(eOtherPlayer);
 	const TeamTypes eOtherTeam = playerOther.getTeam();
@@ -26261,6 +27036,7 @@ TeamTypes CvPlayerAI::AI_bestJoinWarTeam(PlayerTypes eOtherPlayer) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const TeamTypes eTeamX = GET_PLAYER((PlayerTypes)iI).getTeam();
 
 		if (eTeam != eTeamX && team.isHasMet(eTeamX)
@@ -26304,6 +27080,7 @@ TeamTypes CvPlayerAI::AI_bestJoinWarTeam(PlayerTypes eOtherPlayer) const
 
 TeamTypes CvPlayerAI::AI_bestMakePeaceTeam(PlayerTypes ePlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	//kWarTeam is the team that is at war with the player we want them to make peace with
 	const CvTeamAI& kWarTeam = GET_TEAM(GET_PLAYER(ePlayer).getTeam());
@@ -26312,6 +27089,7 @@ TeamTypes CvPlayerAI::AI_bestMakePeaceTeam(PlayerTypes ePlayer) const
 	TeamTypes eBestTeam = NO_TEAM;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if ((iI != ePlayer) && (iI != getID()))
 		{
 			//kPlayer is who we want kWarTeam to make peace with...
@@ -26351,6 +27129,7 @@ TeamTypes CvPlayerAI::AI_bestMakePeaceTeam(PlayerTypes ePlayer) const
 
 TeamTypes CvPlayerAI::AI_bestStopTradeTeam(PlayerTypes eOtherPlayer) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	const CvPlayer& playerOther = GET_PLAYER(eOtherPlayer);
 	const TeamTypes eOtherTeam = playerOther.getTeam();
@@ -26364,6 +27143,7 @@ TeamTypes CvPlayerAI::AI_bestStopTradeTeam(PlayerTypes eOtherPlayer) const
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		const TeamTypes eTeamX = (TeamTypes)iI;
 
 		if (GET_TEAM(eTeamX).isAlive() && eTeam != eTeamX && eOtherTeam != eTeamX
@@ -26391,6 +27171,7 @@ TeamTypes CvPlayerAI::AI_bestStopTradeTeam(PlayerTypes eOtherPlayer) const
 
 int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 
@@ -26412,6 +27193,7 @@ int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 	getTrainableAnywhere(vecTrainable);
 	for (std::vector<int>::const_iterator it = vecTrainable.begin(), itEnd = vecTrainable.end(); it != itEnd; ++it)
 	{
+		aiLoopTrace.pass();
 		{
 			const int iI = *it;
 
@@ -26435,9 +27217,28 @@ int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 }
 
 
+///<summary>The terrains (or features) a promotion names in any of the families AI_promotionValue weighs per terrain or feature.</summary>
+static void promotionValueGroundIds(const CvModifiers* modifiers, InfoValuation::CombatTargetAxis eAxis, const char* szSegment, std::set<int>& groundIds)
+{
+	std::vector<std::pair<int, int> > rows[4];
+	InfoValuation::collectKeyedCombat(modifiers, eAxis, COMBAT_ATTACK, rows[0]);
+	InfoValuation::collectKeyedCombat(modifiers, eAxis, COMBAT_DEFENSE, rows[1]);
+	InfoValuation::collectKeyedTarget(modifiers, MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment(szSegment), rows[2]);
+	InfoValuation::collectKeyedTarget(modifiers, MODFAM_MOVEMENT, 0, InfoValuation::keyedTargetSegment(szSegment), rows[3]);
+
+	for (int iFamily = 0; iFamily < 4; iFamily++)
+	{
+		for (size_t iRow = 0; iRow < rows[iFamily].size(); iRow++)
+		{
+			groundIds.insert(rows[iFamily][iRow].first);
+		}
+	}
+}
+
 //Slightly altered form of CvUnitAI::AI_promotionValue()
 int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, const CvUnit* pUnit, UnitAITypes eUnitAI, bool bForBuildUp) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iTemp = 0;
 	int iExtra;
@@ -26460,6 +27261,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		for (int iI = 0; iI < kPromotion.getNumAIWeightsByUnitCombat(); iI++)
 		{
+			aiLoopTrace.pass();
 			const UnitCombatModifier& kWeight = kPromotion.getAIWeightByUnitCombat(iI);
 
 			if (kWeight.iModifier != 0
@@ -26536,6 +27338,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 		for (int iI = 0; iI < (int)kPromotion.providesUnitCombats().size(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (pUnit)
 			{
 				if (!pUnit->isHasUnitCombat((UnitCombatTypes)kPromotion.providesUnitCombats()[iI]))
@@ -26554,6 +27357,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		const std::vector<int>& removedCombats = kPromotion.removesUnitCombats();
 		for (size_t iAt = 0; iAt < removedCombats.size(); ++iAt)
 		{
+			aiLoopTrace.pass();
 			const UnitCombatTypes eRemoved = (UnitCombatTypes)removedCombats[iAt];
 
 			if (pUnit ? pUnit->isHasUnitCombat(eRemoved) : kUnit.hasCombatClass(eRemoved))
@@ -26592,6 +27396,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		//	CURRENTLY works ok since the available outcomes are basically the animal subdues
 		for (int iI = 0; iI < GC.getNumOutcomeInfos(); iI++)
 		{
+			aiLoopTrace.pass();
 			const std::map<int, int>& kPromotionOdds = GC.getOutcomeInfo((OutcomeTypes)iI).getPromotionOdds();
 			const std::map<int, int>::const_iterator itOdds = kPromotionOdds.find((int)ePromotion);
 			if (itOdds != kPromotionOdds.end())
@@ -27037,6 +27842,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		foreach_(const CvPropertySource * pSource, promotionPropertyManipulators->getSources())
 		{
+			aiLoopTrace.pass();
 			if (pSource->getType() == PROPERTYSOURCE_CONSTANT)
 			{
 				const PropertyTypes eProperty = pSource->getProperty();
@@ -27045,6 +27851,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 				{
 					foreach_(const CvPropertySource * uSource, GC.getUnitInfo(pUnit->getUnitType()).getPropertyManipulators()->getSources())
 					{
+						aiLoopTrace.pass();
 						if (uSource->getType() == PROPERTYSOURCE_CONSTANT && eProperty == uSource->getProperty())
 						{
 							iTemp2 += ((CvPropertySourceConstant*)uSource)->getAmountPerTurn(getGameObject());
@@ -27570,6 +28377,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		for (size_t iRow = 0; iRow < healRows.size(); ++iRow)
 		{
+			aiLoopTrace.pass();
 			const UnitCombatTypes eHealUnitCombat = (UnitCombatTypes)healRows[iRow].iUnitCombat;
 			//	the deposits are ×100 amounts; this weighting consumes whole hit points
 			iTemp = healRows[iRow].iHeal / 100;
@@ -27629,6 +28437,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			int iBoost = ((pUnit->resolvedValue(URS_HEAL_SAME_TILE) / 100) * 2);
 			for (int iK = 0; iK < GC.getNumUnitCombatInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				if (GC.getUnitCombatInfo((UnitCombatTypes)iK).hasSkill(CLS_SKILL_HEALS_AS))
 				{
 					UnitCombatTypes eHealUnitCombat = (UnitCombatTypes)iK;
@@ -27668,6 +28477,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 			int iBoost = ((pUnit->resolvedValue(URS_HEAL_ADJACENT) / 100) * 2);
 			for (int iK = 0; iK < GC.getNumUnitCombatInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				if (GC.getUnitCombatInfo((UnitCombatTypes)iK).hasSkill(CLS_SKILL_HEALS_AS))
 				{
 					UnitCombatTypes eHealUnitCombat = (UnitCombatTypes)iK;
@@ -28208,6 +29018,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 		for (size_t iRow = 0; iRow < flankingRows.size(); ++iRow)
 		{
+			aiLoopTrace.pass();
 			const UnitCombatTypes eFlanked = (UnitCombatTypes)flankingRows[iRow].first;
 			iTemp = flankingRows[iRow].second;
 
@@ -28892,11 +29703,14 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 	int iPass = 0;
 	int iTempValue = 0;
-	for (int iI = 0; iI < GC.getNumBuildInfos(); iI++)
+	std::vector<std::pair<int, int> > buildWorkRates;
+	InfoValuation::collectKeyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("builds"), buildWorkRates);
+	for (size_t iRow = 0; iRow < buildWorkRates.size(); iRow++)
 	{
+		aiLoopTrace.pass();
 		//Team Project (4)
 		//WorkRateMod
-		iTemp = InfoValuation::keyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("builds"), iI);
+		iTemp = buildWorkRates[iRow].second;
 		if (iTemp != 0)
 		{
 			iPass++;
@@ -28935,8 +29749,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		int iPass = 0;
 		int iTempValue = 0;
-		for (int iI = 0; iI < GC.getNumTerrainInfos(); iI++)
+		std::set<int> terrainIds;
+		promotionValueGroundIds(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_TERRAIN, "terrain", terrainIds);
+		for (std::set<int>::const_iterator itTerrain = terrainIds.begin(); itTerrain != terrainIds.end(); ++itTerrain)
 		{
+			aiLoopTrace.pass();
+			const int iI = *itTerrain;
 			if (InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_TERRAIN, iI, COMBAT_ATTACK)
 			||  InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_TERRAIN, iI, COMBAT_DEFENSE)
 			||  InfoValuation::keyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("terrain"), iI)
@@ -29056,8 +29874,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		int iPass = 0;
 		int iTempValue = 0;
-		for (int iI = 0; iI < GC.getNumFeatureInfos(); iI++)
+		std::set<int> featureIds;
+		promotionValueGroundIds(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_FEATURE, "feature", featureIds);
+		for (std::set<int>::const_iterator itFeature = featureIds.begin(); itFeature != featureIds.end(); ++itFeature)
 		{
+			aiLoopTrace.pass();
+			const int iI = *itFeature;
 			if (InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_FEATURE, iI, COMBAT_ATTACK)
 			||  InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_FEATURE, iI, COMBAT_DEFENSE)
 			||  InfoValuation::keyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("feature"), iI)
@@ -29181,6 +30003,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 		foreach_(const STD_PAIR(int, int)& combatEntry, promotionVsCombat)
 		{
+			aiLoopTrace.pass();
 			const int iUnitCombat = combatEntry.first;
 			// A unit that is not already WEAK against this class values the promotion double.
 			const bool bNotWeakAgainst = pUnit
@@ -29194,6 +30017,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 	for (int iI = 0; iI < NUM_DOMAIN_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		iTemp = InfoValuation::keyedCombat(
 			kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_DOMAIN, iI, COMBAT_AMOUNT);
 		if (iTemp != 0)
@@ -29248,6 +30072,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		int iDetectionTotal = 0;
 		for (size_t iRow = 0; iRow < kHideAndSeek.detection.size(); ++iRow)
 		{
+			aiLoopTrace.pass();
 			iDetectionTotal += kHideAndSeek.detection[iRow].value;
 		}
 		iTemp = iDetectionTotal / 100;
@@ -29367,6 +30192,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 	for (int iI = 0; iI < (int)kPromotion.providesUnitCombats().size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (pUnit == NULL)
 		{
 			if (!kUnit.hasCombatClass((UnitCombatTypes)kPromotion.providesUnitCombats()[iI]))
@@ -29387,6 +30213,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 		const std::vector<int>& strippedCombats = kPromotion.removesUnitCombats();
 		for (size_t iAt = 0; iAt < strippedCombats.size(); ++iAt)
 		{
+			aiLoopTrace.pass();
 			const UnitCombatTypes eStripped = (UnitCombatTypes)strippedCombats[iAt];
 
 			if (pUnit ? pUnit->isHasUnitCombat(eStripped) : kUnit.hasCombatClass(eStripped))
@@ -29422,6 +30249,7 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit, const CvUnit* pUnit, UnitAITypes eUnitAI) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int iTemp;
 	int iExtra;
@@ -30264,6 +31092,7 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 			int iBoost = ((pUnit->resolvedValue(URS_HEAL_SAME_TILE) / 100) * 2);
 			for (int iK = 0; iK < GC.getNumUnitCombatInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				if (GC.getUnitCombatInfo((UnitCombatTypes)iK).hasSkill(CLS_SKILL_HEALS_AS))
 				{
 					UnitCombatTypes eHealUnitCombat = (UnitCombatTypes)iK;
@@ -30302,6 +31131,7 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 			int iBoost = ((pUnit->resolvedValue(URS_HEAL_ADJACENT) / 100) * 2);
 			for (int iK = 0; iK < GC.getNumUnitCombatInfos(); iK++)
 			{
+				aiLoopTrace.pass();
 				if (GC.getUnitCombatInfo((UnitCombatTypes)iK).hasSkill(CLS_SKILL_HEALS_AS))
 				{
 					UnitCombatTypes eHealUnitCombat = (UnitCombatTypes)iK;
@@ -30753,6 +31583,7 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 
 		for (size_t iRow = 0; iRow < flankingRows.size(); ++iRow)
 		{
+			aiLoopTrace.pass();
 			const UnitCombatTypes eFlanked = (UnitCombatTypes)flankingRows[iRow].first;
 			iTemp = flankingRows[iRow].second;
 
@@ -31528,12 +32359,14 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 
 		for (size_t iRow = 0; iRow < unitCombatRows.size(); ++iRow)
 		{
+			aiLoopTrace.pass();
 			iValue += unitCombatRows[iRow].second;
 		}
 	}
 
 	for (int iI = 0; iI < NUM_DOMAIN_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		iTemp = InfoValuation::keyedCombat(
 			kUnitCombat.getModifiers(), InfoValuation::COMBAT_TARGET_DOMAIN, iI, COMBAT_AMOUNT);
 		if (iTemp != 0)
@@ -31584,6 +32417,7 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 		int iDetectionTotal = 0;
 		for (size_t iRow = 0; iRow < kHideAndSeek.detection.size(); ++iRow)
 		{
+			aiLoopTrace.pass();
 			iDetectionTotal += kHideAndSeek.detection[iRow].value;
 		}
 		iTemp = iDetectionTotal / 100;
@@ -31717,6 +32551,7 @@ int CvPlayerAI::AI_unitCombatValue(UnitCombatTypes eUnitCombat, UnitTypes eUnit,
 
 TechTypes CvPlayerAI::AI_bestReligiousTech(int iMaxPathLength, TechTypes eIgnoreTech, AdvisorTypes eIgnoreAdvisor)
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE("CvPlayerAI::AI_bestReligiousTech");
 
 	int iBestValue = 0;
@@ -31729,6 +32564,7 @@ TechTypes CvPlayerAI::AI_bestReligiousTech(int iMaxPathLength, TechTypes eIgnore
 
 	for (std::set<int>::const_iterator itCandidate = candidateTechs.begin(); itCandidate != candidateTechs.end(); ++itCandidate)
 	{
+		aiLoopTrace.pass();
 		const TechTypes eTechX = static_cast<TechTypes>(*itCandidate);
 
 		if ((eIgnoreTech == NO_TECH || eTechX != eIgnoreTech)
@@ -31755,6 +32591,7 @@ TechTypes CvPlayerAI::AI_bestReligiousTech(int iMaxPathLength, TechTypes eIgnore
 
 int CvPlayerAI::AI_religiousTechValue(TechTypes eTech) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	int iReligionValue = 0;
@@ -31763,6 +32600,7 @@ int CvPlayerAI::AI_religiousTechValue(TechTypes eTech) const
 	{
 		for (int iJ = 0; iJ < GC.getNumReligionInfos(); iJ++)
 		{
+			aiLoopTrace.pass();
 			const TechTypes eReligionTech = GC.getReligionInfo((ReligionTypes)iJ).getTechPrereq();
 			if (eReligionTech == eTech)
 			{
@@ -31809,6 +32647,7 @@ int CvPlayerAI::AI_religiousTechValue(TechTypes eTech) const
 
 void CvPlayerAI::AI_doMilitaryProductionCity()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	//invalidate cache
@@ -31840,8 +32679,10 @@ void CvPlayerAI::AI_doMilitaryProductionCity()
 
 	for (int iPass = iNumMilitaryProdCitiesNeeded; iPass > 0; iPass--)
 	{
+		aiLoopTrace.pass();
 		foreach_(CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			if (pLoopCity->AI_getMilitaryProductionRateRank() == iPass)
 			{
 				pLoopCity->AI_setMilitaryProductionCity(true);
@@ -31856,6 +32697,7 @@ void CvPlayerAI::AI_doMilitaryProductionCity()
 
 int CvPlayerAI::AI_getMilitaryProductionCityCount() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	if (m_iMilitaryProductionCityCount != -1)
 	{
 		return m_iMilitaryProductionCityCount;
@@ -31869,6 +32711,7 @@ int CvPlayerAI::AI_getMilitaryProductionCityCount() const
 
 int CvPlayerAI::AI_getNavalMilitaryProductionCityCount() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	if (m_iNavalMilitaryProductionCityCount != -1)
 	{
 		return m_iNavalMilitaryProductionCityCount;
@@ -31883,6 +32726,7 @@ int CvPlayerAI::AI_getNavalMilitaryProductionCityCount() const
 
 int	CvPlayerAI::AI_getNumBuildingsNeeded(BuildingTypes eBuilding, bool bCoastal) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	// Total needed to have one in every city
 	BuildingCountMap::const_iterator itr = m_numBuildingsNeeded.find(eBuilding);
@@ -31893,6 +32737,7 @@ int	CvPlayerAI::AI_getNumBuildingsNeeded(BuildingTypes eBuilding, bool bCoastal)
 
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			if ((!bCoastal || pLoopCity->isCoastal(GC.getWorldInfo(GC.getMap().getWorldSize()).getOceanMinAreaSize()))
 			&& !pLoopCity->hasBuilding(eBuilding))
 			{
@@ -31919,15 +32764,18 @@ void CvPlayerAI::AI_noteUnitRecalcNeeded()
 
 void CvPlayerAI::AI_recalculateUnitCounts()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	for (int iI = 0; iI < NUM_UNITAI_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		AI_changeNumAIUnits((UnitAITypes)iI, -AI_getNumAIUnits((UnitAITypes)iI));
 		AI_changeEffNumAIUnitsTimes100((UnitAITypes)iI, -AI_getEffNumAIUnitsTimes100((UnitAITypes)iI));
 
 		foreach_(CvArea * pLoopArea, GC.getMap().areas())
 		{
+			aiLoopTrace.pass();
 			pLoopArea->changeNumAIUnits(m_eID, (UnitAITypes)iI, -pLoopArea->getNumAIUnits(m_eID, (UnitAITypes)iI));
 			pLoopArea->changeEffNumAIUnitsTimes100(m_eID, (UnitAITypes)iI, -pLoopArea->getEffNumAIUnitsTimes100(m_eID, (UnitAITypes)iI));
 		}
@@ -31935,6 +32783,7 @@ void CvPlayerAI::AI_recalculateUnitCounts()
 
 	foreach_(const CvUnit * pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		// The temp unit is explicitly uncounted at creation (getTempUnit: "this one
 		// doesn't count") -- recounting must not resurrect it into the ledgers.
 		if (pLoopUnit == m_pTempUnit)
@@ -31962,15 +32811,18 @@ void CvPlayerAI::AI_recalculateUnitCounts()
 // by CvArea::reset during map load; only this player's units contribute to them here.
 void CvPlayerAI::AI_rebuildEffUnitLedgers()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 
 	for (int iI = 0; iI < NUM_UNITAI_TYPES; iI++)
 	{
+		aiLoopTrace.pass();
 		m_aiEffNumAIUnitsTimes100[iI] = 0;
 	}
 
 	foreach_(const CvUnit * pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		if (pLoopUnit == m_pTempUnit)
 		{
 			continue;
@@ -31991,12 +32843,14 @@ void CvPlayerAI::AI_rebuildEffUnitLedgers()
 
 int CvPlayerAI::AI_calculateAverageLocalInstability() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int	result = 0;
 	int iNum = 0;
 
 	foreach_(const CvCity * pLoopCity, cities())
 	{
+		aiLoopTrace.pass();
 		//	Count big cities more than small ones to some exent as a revolution there hurts more
 		int	iWeight = (pLoopCity->getPopulation() < 6 ? 1 : 2);
 
@@ -32009,6 +32863,7 @@ int CvPlayerAI::AI_calculateAverageLocalInstability() const
 
 int CvPlayerAI::AI_calculateAverageCityDistance() const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 	int	result = 0;
 	int iNum = 0;
@@ -32018,6 +32873,7 @@ int CvPlayerAI::AI_calculateAverageCityDistance() const
 	{
 		foreach_(const CvCity * pLoopCity, cities())
 		{
+			aiLoopTrace.pass();
 			if (pLoopCity != pCapital)
 			{
 				int iCapitalDistance = ::plotDistance(pLoopCity->getX(), pLoopCity->getY(), pCapital->getX(), pCapital->getY());
@@ -32043,6 +32899,7 @@ void CvPlayerAI::AI_noteWarStatusChange(TeamTypes eTeam, bool bAtWar)
 // Evaluate a building we are considering building here in terms of its effect on properties
 int CvPlayerAI::heritagePropertiesValue(const CvHeritageInfo& heritage) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_EXTRA_FUNC();
 
 	const CvCityAI* pCapital = static_cast<CvCityAI*>(getCapitalCity());
@@ -32055,6 +32912,7 @@ int CvPlayerAI::heritagePropertiesValue(const CvHeritageInfo& heritage) const
 
 	foreach_(const CvPropertySource * pSource, heritage.getPropertyManipulators()->getSources())
 	{
+		aiLoopTrace.pass();
 		if (pSource->getType() == PROPERTYSOURCE_CONSTANT)
 		{
 			// Convert to an effective absolute amount by looking at the steady state value given current
@@ -32089,6 +32947,7 @@ int CvPlayerAI::heritagePropertiesValue(const CvHeritageInfo& heritage) const
 	int iValue = 0;
 	for (std::map<int, int>::const_iterator itr = effectivePropertyChanges.begin(); itr != effectivePropertyChanges.end(); ++itr)
 	{
+		aiLoopTrace.pass();
 		iValue += pCapital->getPropertySourceValue((PropertyTypes)itr->first, itr->second);
 	}
 	return iValue;
@@ -32096,6 +32955,7 @@ int CvPlayerAI::heritagePropertiesValue(const CvHeritageInfo& heritage) const
 
 int CvPlayerAI::AI_heritageValue(const HeritageTypes eType) const
 {
+	AI_LOOP_TRACE(getID(), -1);
 	PROFILE_FUNC();
 
 	const CvHeritageInfo& heritage = GC.getHeritageInfo(eType);
@@ -32116,6 +32976,7 @@ int CvPlayerAI::AI_heritageValue(const HeritageTypes eType) const
 			pCapital->plotGroup(getID()), aiFlatCommerce);
 		for (int iI = 0; iI < NUM_COMMERCE_TYPES; iI++)
 		{
+			aiLoopTrace.pass();
 			iValue += aiFlatCommerce[iI] / 100;   // a FLAT is ×100; the reader reduces at its point of use
 		}
 	}
@@ -32127,6 +32988,7 @@ int CvPlayerAI::AI_heritageValue(const HeritageTypes eType) const
 #ifdef CVARMY_BREAKSAVE
 void CvPlayerAI::AI_formArmies()
 {
+	AI_LOOP_TRACE(getID(), -1);
 	const int NB_MAX_ARMIES = 3; // Maximum number of armies to form
 	const int NB_GROUP_MINI_FOR_ARMY = 4;
 	const int NB_GROUP_MINI_FOR_BIG_ARMY = 7;
@@ -32136,6 +32998,7 @@ void CvPlayerAI::AI_formArmies()
 	//Check and kill empty groups
 	for (CvPlayer::group_iterator it = groups().begin(); it != groups().end(); ++it)
 	{
+		aiLoopTrace.pass();
 		CvSelectionGroup* pGroup = *it;
 
 		if (pGroup != NULL && (pGroup->getHeadUnit() == NULL || pGroup->getNumUnits() == 0))
@@ -32150,6 +33013,7 @@ void CvPlayerAI::AI_formArmies()
 		int icount = 0;
 		while (m_armies.getCount() < NB_MAX_ARMIES && icount <50)
 		{
+			aiLoopTrace.pass();
 			// Find the best possible leader
 			CvSelectionGroup* pBestLeader = NULL;
 				int iBestValue = 0;
@@ -32158,6 +33022,7 @@ void CvPlayerAI::AI_formArmies()
 			CvPlayer::group_range allGroups = groups();
 			for (CvPlayer::group_iterator it = allGroups.begin(); it != allGroups.end(); ++it)
 			{
+				aiLoopTrace.pass();
 				CvSelectionGroup* pGroup = *it;
 				if (pGroup == NULL)
 					continue;
@@ -32205,6 +33070,7 @@ void CvPlayerAI::AI_formArmies()
 			{
 				for (FFreeListTrashArray<CvArmy>::iterator it = m_armies.begin(); it != m_armies.end(); ++it)
 				{
+					aiLoopTrace.pass();
 					pArmy = &(*it);
 					if (pArmy != NULL)
 					{
@@ -32236,6 +33102,7 @@ void CvPlayerAI::AI_formArmies()
 			CvPlayer::group_range allGroups2 = groups();
 			for (CvPlayer::group_iterator it = allGroups2.begin(); it != allGroups2.end(); ++it)
 			{
+				aiLoopTrace.pass();
 				CvSelectionGroup* pGroup = *it;
 				if (pGroup == NULL || pGroup == pBestLeader || pGroup->getHeadUnit() == NULL)
 					continue;
@@ -32262,6 +33129,7 @@ void CvPlayerAI::AI_formArmies()
 	{
 		for (FFreeListTrashArray<CvArmy>::iterator it = m_armies.begin(); it != m_armies.end(); ++it)
 		{
+			aiLoopTrace.pass();
 			CvArmy * pArmy = &(*it);
 			if (pArmy != NULL)
 			{

@@ -4,6 +4,7 @@
 #include "Tools/FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "CvUnitInfo.h"
 #include "Data/CvInfoValuation.h"   // the ONE keyed-combat read (own-data, never the target registry)
 #include "BetterBTSAI.h"
@@ -64,6 +65,7 @@ namespace {
 
 	void separateIf(CvSelectionGroup* group, bst::function<bool(const CvUnit*)> predicateFn)
 	{
+		AI_LOOP_TRACE(-1, -1);
 		// Capture identity up front: a full separate empties the group, which can
 		// delete it during the last joinGroup(NULL) -- so don't deref it afterwards.
 		const PlayerTypes eOwner = group->getOwner();
@@ -71,6 +73,7 @@ namespace {
 		int iSeparated = 0;
 		foreach_(CvUnit* unit, group->units() | filtered(predicateFn))
 		{
+			aiLoopTrace.pass();
 			unit->joinGroup(NULL);
 			FAssertMsg(algo::none_of_equal(group->units(), unit), "Failed to remove unit from group");
 			if (unit->plot()->getTeam() == group->getTeam())
@@ -178,6 +181,7 @@ void CvSelectionGroupAI::AI_separateEmptyTransports()
 // Returns true if the group has become busy...
 bool CvSelectionGroupAI::AI_update()
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE("CvSelectionGroupAI::AI_update");
 
 	FAssert(getOwner() != NO_PLAYER);
@@ -274,6 +278,7 @@ bool CvSelectionGroupAI::AI_update()
 
 	while (m_bGroupAttack && !bFailedAlreadyFighting || readyToMove())
 	{
+		aiLoopTrace.pass();
 		iTempHack++;
 		if (iTempHack > 45 && iTempHack < 50)
 		{
@@ -386,6 +391,7 @@ bool CvSelectionGroupAI::AI_update()
 		{
 			foreach_ (CvUnit* unit, units() | filtered(CvUnit::fn::canMove()))
 			{
+				aiLoopTrace.pass();
 				if (!readyToMove(true))
 					break;
 
@@ -414,6 +420,7 @@ bool CvSelectionGroupAI::AI_update()
 // Returns attack odds out of 100 (the higher, the better...)
 int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy, bool bForce, bool* bWin, int iThreshold, int* piLeadAttackerWinOdds) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 #define	ODDS_CACHE_VALUE_MASK	1023
 #define	ODDS_CACHE_WIN_BIT		1024
 #define	ODDS_CACHE_LEADODDS_SHIFT	11		// lead-attacker win% (0-100) packed above the win bit
@@ -486,6 +493,7 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 #endif
 		foreach_(CvUnit* pLoopUnit, units())
 		{
+			aiLoopTrace.pass();
 			pLoopUnit->AI_setPredictedHitPoints(-1);
 
 #ifdef _DEBUG
@@ -515,6 +523,7 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 		int iStartDefenderMaxStrength = 0;
 		foreach_(CvUnit* pLoopUnit, pPlot->units())
 		{
+			aiLoopTrace.pass();
 			if (!(pLoopUnit->isInvisible(getTeam(), false)))
 			{
 				//	If we have always hostile untis attacking then any unit that isn't the same team is a target
@@ -558,6 +567,7 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 
 		do
 		{
+			aiLoopTrace.pass();
 			int iOdds = 0;
 			pAttacker = AI_getBestGroupAttacker(pPlot, bPotentialEnemy, iOdds, bForce, &pDefender);
 
@@ -609,6 +619,7 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 
 			foreach_(CvUnit* pLoopUnit, units())
 			{
+				aiLoopTrace.pass();
 #ifdef _DEBUG
 				sprintf(buffer,"Attacker id %d has end cur HP %d, predicted %d\n",pLoopUnit->getID(),pLoopUnit->getHP(),pLoopUnit->AI_getPredictedHitPoints());
 				OutputDebugString(buffer);
@@ -634,6 +645,7 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 
 			foreach_(CvUnit* pLoopUnit, pPlot->units())
 			{
+				aiLoopTrace.pass();
 				if (!(pLoopUnit->isInvisible(getTeam(), false)))
 				{
 					if ((bAttackingGroupHasAlwaysHostileUnits ? (pLoopUnit->getTeam() != getTeam()) : ::isPotentialEnemy(getTeam(),GET_PLAYER(pLoopUnit->getCombatOwner(getTeam(), pPlot)).getTeam())) )
@@ -722,6 +734,7 @@ int CvSelectionGroupAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy,
 
 static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* pPlot)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	if (pUnit->currEffectiveStr(pPlot, pUnit) < pOtherUnit->currEffectiveStr(pPlot, pOtherUnit)
@@ -739,12 +752,14 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
 
 	for (int i = GC.getNumUnitCombatInfos() - 1; i > -1; i--)
 	{
+		aiLoopTrace.pass();
 		iTotalCombatMods += InfoValuation::keyedCombat(kUnit.getModifiers(), InfoValuation::COMBAT_TARGET_UNITCOMBAT, i, COMBAT_AMOUNT);
 		iOtherTotalCombatMods += InfoValuation::keyedCombat(kOtherUnit.getModifiers(), InfoValuation::COMBAT_TARGET_UNITCOMBAT, i, COMBAT_AMOUNT);
 	}
 
 	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pUnit->getUnitCombatKeyedInfo().begin(), end = pUnit->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
+		aiLoopTrace.pass();
 		iTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
 	}
 
@@ -755,6 +770,7 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
 		{
 			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pCommander->getUnitCombatKeyedInfo().begin(), end = pCommander->getUnitCombatKeyedInfo().end(); it != end; ++it)
 			{
+				aiLoopTrace.pass();
 				iTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
 			}
 		}
@@ -767,6 +783,7 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
 		{
 			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pCommodore->getUnitCombatKeyedInfo().begin(), end = pCommodore->getUnitCombatKeyedInfo().end(); it != end; ++it)
 			{
+				aiLoopTrace.pass();
 				iTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
 			}
 		}
@@ -774,6 +791,7 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
 
 	for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOtherUnit->getUnitCombatKeyedInfo().begin(), end = pOtherUnit->getUnitCombatKeyedInfo().end(); it != end; ++it)
 	{
+		aiLoopTrace.pass();
 		iOtherTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
 	}
 
@@ -784,6 +802,7 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
 		{
 			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOtherCommander->getUnitCombatKeyedInfo().begin(), end = pOtherCommander->getUnitCombatKeyedInfo().end(); it != end; ++it)
 			{
+				aiLoopTrace.pass();
 				iOtherTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
 			}
 		}
@@ -796,6 +815,7 @@ static bool isClearlySuperior(CvUnit* pUnit, CvUnit* pOtherUnit, const CvPlot* p
     		{
     			for (std::map<UnitCombatTypes, UnitCombatKeyedInfo>::const_iterator it = pOtherCommodore->getUnitCombatKeyedInfo().begin(), end = pOtherCommodore->getUnitCombatKeyedInfo().end(); it != end; ++it)
     			{
+    				aiLoopTrace.pass();
     				iOtherTotalCombatMods += it->second.m_iExtraUnitCombatModifier;
     			}
     		}
@@ -815,6 +835,7 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 	bool bIgnoreMadeAttack,
 	const std::set<int>& ignoreUnitID) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_FUNC();
 
 	const bool bIsHuman = isHuman();
@@ -831,6 +852,7 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 
 	foreach_(CvUnit* unitX, units())
 	{
+		aiLoopTrace.pass();
 		if (unitX->isDead()
 		|| ignoreUnitID.find(unitX->getID()) != ignoreUnitID.end()
 		|| pBestUnit && isClearlySuperior(pBestUnit, unitX, pPlot))
@@ -909,6 +931,7 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupAttacker(
 
 CvUnit* CvSelectionGroupAI::AI_getBestGroupSacrifice(const CvPlot* pPlot, bool bForce, bool bNoBlitz) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 
 	int iBestValue = 0;
@@ -916,6 +939,7 @@ CvUnit* CvSelectionGroupAI::AI_getBestGroupSacrifice(const CvPlot* pPlot, bool b
 
 	foreach_(CvUnit* unitX, units())
 	{
+		aiLoopTrace.pass();
 		if (!unitX->isDead()
 		&& (
 				unitX->getDomainType() == DOMAIN_AIR
@@ -1005,6 +1029,7 @@ int CvSelectionGroupAI::AI_compareStacks(const CvPlot* pPlot, StackCompare::flag
 
 int CvSelectionGroupAI::AI_sumStrength(const CvPlot* pAttackedPlot, DomainTypes eDomainType, StackCompare::flags flags /*= StackCompare::None*/) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 	if (getNumUnits() == 0)
 		return 0;
@@ -1020,6 +1045,7 @@ int CvSelectionGroupAI::AI_sumStrength(const CvPlot* pAttackedPlot, DomainTypes 
 
 	foreach_ (const CvUnit* unit, units() | filtered(!CvUnit::fn::isDead()))
 	{
+		aiLoopTrace.pass();
 		if ((
 				!bCheckCanAttack
 				|| (unit->getDomainType() == DOMAIN_AIR && unit->canAirAttack())
@@ -1235,6 +1261,7 @@ void CvSelectionGroupAI::AI_noteSizeChange(int iChange, int iVolume)
 
 void CvSelectionGroupAI::AI_setMissionAI(MissionAITypes eNewMissionAI, const CvPlot* newPlot, const CvUnit* pNewUnit)
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_FUNC();
 	const CvPlot* oldPlot = AI_getMissionAIPlot();
 	const MissionAITypes eOldMissionAI = m_eMissionAIType;
@@ -1270,6 +1297,7 @@ void CvSelectionGroupAI::AI_setMissionAI(MissionAITypes eNewMissionAI, const CvP
 
 		foreach_(CvUnit* unitX, units())
 		{
+			aiLoopTrace.pass();
 			UnitCompWorker* workerComp = unitX->getWorkerComponent();
 			if (workerComp)
 			{
@@ -1345,6 +1373,7 @@ CvUnit* CvSelectionGroupAI::AI_getMissionAIUnit() const
 
 bool CvSelectionGroupAI::AI_isFull() const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 	FAssert(getNumUnits() > 0);
 
@@ -1356,6 +1385,7 @@ bool CvSelectionGroupAI::AI_isFull() const
 	// first pass, count but ignore special cargo units
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		if (pLoopUnit->AI_getUnitAIType() == eUnitAI)
 		{
 			if (pLoopUnit->cargoSpace() > 0)
@@ -1379,6 +1409,7 @@ bool CvSelectionGroupAI::AI_isFull() const
 	{
 		foreach_(const CvUnit* pLoopUnit, units())
 		{
+			aiLoopTrace.pass();
 			if (pLoopUnit->AI_getUnitAIType() == eUnitAI && !pLoopUnit->isFull())
 			{
 				return false;
@@ -1391,11 +1422,13 @@ bool CvSelectionGroupAI::AI_isFull() const
 
 int CvSelectionGroupAI::AI_getGenericValue(UnitValueFlags eFlags) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 	int iResult = 0;
 
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		iResult += pLoopUnit->AI_genericUnitValue(eFlags);
 	}
 
@@ -1404,9 +1437,11 @@ int CvSelectionGroupAI::AI_getGenericValue(UnitValueFlags eFlags) const
 
 bool CvSelectionGroupAI::AI_hasBeneficialPropertyEffectForCity(const CvCity* pCity, PropertyTypes pProperty) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 	foreach_(const CvUnit* pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		if (pLoopUnit->AI_beneficialPropertyValueToCity(pCity, pProperty) > 0)
 		{
 			return true;
@@ -1418,12 +1453,14 @@ bool CvSelectionGroupAI::AI_hasBeneficialPropertyEffectForCity(const CvCity* pCi
 
 CvUnit* CvSelectionGroupAI::AI_ejectBestPropertyManipulator(const CvCity* pTargetCity)
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 	CvUnit* pBestUnit = NULL;
 	int iBestUnitValue = 0;
 
 	foreach_(CvUnit* pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		const int iValue = pLoopUnit->AI_beneficialPropertyValueToCity(pTargetCity, NO_PROPERTY);
 
 		if (iValue > iBestUnitValue)
@@ -1443,12 +1480,14 @@ CvUnit* CvSelectionGroupAI::AI_ejectBestPropertyManipulator(const CvCity* pTarge
 
 CvUnit* CvSelectionGroupAI::AI_findBestDefender(const CvPlot* pDefendPlot, bool allowAllDefenders, bool bConsiderPropertyValues) const
 {
+	AI_LOOP_TRACE(getOwner(), getID());
 	PROFILE_EXTRA_FUNC();
 	CvUnit* pBestUnit = NULL;
 	int iBestUnitValue = 0;
 
 	foreach_(CvUnit* pLoopUnit, units())
 	{
+		aiLoopTrace.pass();
 		if (!pLoopUnit->noDefensiveBonus() || (allowAllDefenders && pLoopUnit->canDefend()))
 		{
 			int iPropertyValue = 0;

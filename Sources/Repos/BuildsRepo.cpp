@@ -28,6 +28,8 @@ void BuildsRepo::rebuild()
 	m_improvementBuilds.clear();
 	m_routeBuilds.clear();
 	m_cultureBuilds.clear();
+	m_militaryImprovements.clear();
+	m_garrisonedImprovements.clear();
 
 	const int iNumBuilds = GC.getNumBuildInfos();
 	for (int iI = 0; iI < iNumBuilds; ++iI)
@@ -47,6 +49,20 @@ void BuildsRepo::rebuild()
 			m_routeBuilds.push_back((BuildTypes)iI);
 		}
 	}
+
+	const int iNumImprovements = GC.getNumImprovementInfos();
+	for (int iI = 0; iI < iNumImprovements; ++iI)
+	{
+		const CvImprovementInfo& kImprovement = GC.getImprovementInfo((ImprovementTypes)iI);
+		if (kImprovement.isMilitaryStructure())
+		{
+			m_militaryImprovements.push_back((ImprovementTypes)iI);
+		}
+		if (kImprovement.isMilitaryStructure() || kImprovement.isUpgradeRequiresFortify())
+		{
+			m_garrisonedImprovements.push_back((ImprovementTypes)iI);
+		}
+	}
 }
 
 const std::vector<BuildTypes>& BuildsRepo::improvementBuilds() const
@@ -62,4 +78,14 @@ const std::vector<BuildTypes>& BuildsRepo::routeBuilds() const
 const std::vector<BuildTypes>& BuildsRepo::cultureBuilds() const
 {
 	return m_cultureBuilds;
+}
+
+const std::vector<ImprovementTypes>& BuildsRepo::militaryImprovements() const
+{
+	return m_militaryImprovements;
+}
+
+const std::vector<ImprovementTypes>& BuildsRepo::garrisonedImprovements() const
+{
+	return m_garrisonedImprovements;
 }

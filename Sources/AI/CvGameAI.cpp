@@ -1,5 +1,6 @@
 // gameAI.cpp
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "Infos/CvClassificationIds.h"   // the generated SKILL_/TAG_/CAPABILITY_ id table
 
 #include "Tools/FProfiler.h"
@@ -51,12 +52,14 @@ void CvGameAI::AI_reset()
 
 void CvGameAI::AI_updateAssignWork()
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	int iI;
 
 	for (iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iI);
 		if (GET_TEAM(kLoopPlayer.getTeam()).isHuman() && kLoopPlayer.isAlive())
 		{

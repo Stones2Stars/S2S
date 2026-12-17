@@ -1751,7 +1751,13 @@ public:
 	int getPromotionFreeCount(PromotionTypes ePromotion) const;
 	void setPromotionFreeCount(PromotionTypes ePromotion, int iChange);
 	//TB Combat Mods end
-	bool meetsUnitSelectionCriteria(const CvUnitSelectionCriteria* criteria) const;
+	///<summary>
+	/// Tests the unit against the criteria. A caller that asks about many criteria in one go passes
+	/// pPropertyValues, keyed by unit id and property, so each unit's worth to the capital is worked out once.
+	/// It is only valid while neither the unit nor the capital changes.
+	///</summary>
+	bool meetsUnitSelectionCriteria(const CvUnitSelectionCriteria* criteria, std::map<std::pair<int, int>, int>* pPropertyValues = NULL) const;
+	int getPropertyValueToCapital(PropertyTypes eProperty, std::map<std::pair<int, int>, int>* pPropertyValues) const;
 	bool shouldUseWithdrawalOddsCap() const;
 	void statusUpdate(PromotionTypes eStatus);
 

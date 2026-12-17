@@ -12861,6 +12861,12 @@ bool CvPlot::HaveCachedPathValidityResult(void* entity, bool bIsAlternateResult,
 
 void CvPlot::CachePathValidityResult(void* entity, bool bIsAlternateResult, bool cachedResult)
 {
+	// Both results share one epoch, so moving it forward drops the one that is not being written.
+	if (m_iCachePathEpoch != m_iGlobalCachePathEpoch)
+	{
+		m_cachedPathValidityEntity = NULL;
+		m_cachedPathAlternateValidityEntity = NULL;
+	}
 	if ( bIsAlternateResult )
 	{
 		m_cachedPathAlternateValidity = cachedResult;

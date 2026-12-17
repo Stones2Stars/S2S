@@ -1,6 +1,7 @@
 //	Internal path generation engine
 
 #include "CvGameCoreDLL.h"
+#include "AI/CvAiLoopTrace.h"
 #include "AI/CvGameAI.h"
 #include "Defines/CvGlobals.h"
 #include "Engine/CvMap.h"
@@ -820,6 +821,7 @@ bool CvPathGenerator::generatePath(const CvPlot* pFrom, const CvPlot* pTo, CvSel
 {
 	PROFILE_FUNC();
 	PERF_ACCUM(gPerfPathGenAccumMs); ++gPerfPathGenN;
+	CvAiLoopTrace::countPathSearch();
 	PROFILE_BEGIN_CONDITIONAL("CvPathGenerator::generatePath.Success", "CvPathGenerator::generatePath.Failure",PATH1);
 
 	CvPathNode* root;

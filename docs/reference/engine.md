@@ -201,6 +201,13 @@ the synchronized stream. Authoring the threshold is data; performing the draw is
   unit finder is compiled out). Fully pluggable via 5 typed callbacks (heuristic / cost / valid / terminus /
   turn-end); `generatePathForHypotheticalUnit` does distance probes with no live `CvUnit`. Shared via
   `CvSelectionGroup::getPathGenerator()`.
+- **⚖ A SEARCH FOR AN UNREACHABLE PLOT IS THE EXPENSIVE ONE, SO THE TERMINUS TEST REFUSES WHAT IT CAN.** Nothing
+  ends such a search but running out of plots, so it visits everything the group can reach. For an AI-controlled
+  group `NewPathDestValid` therefore answers first: a land group is refused a plot that is neither in its area nor
+  beside it, and a sea group one that no chain of water, cities and ship-carrying improvements joins to its own
+  water (`isSeaRoutePossible`, which floods from the destination, the side that is small when it is cut off). ⛔ The
+  area ids alone do not answer for a ship: a city or a canal joins two water areas. The test may only over-admit; a
+  plot it refuses is never searched for.
 - **⚖ THE NODE TREE SURVIVES BETWEEN CALLS, AND THE RESET CONDITION IS NARROW: `!bSameGroup || pFrom != m_pFrom`.**
   Re-pathing the SAME group from the SAME origin to a different destination keeps every allocated node, its
   `m_iCostTo`, and its flags; only a different group or a different origin resets the pool and the plot info.

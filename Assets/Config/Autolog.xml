@@ -31,7 +31,7 @@
 			<!-- Wall-clock turn-phase timing -> Performance.log; read in the DLL as gPerfLogLevel. Independent of the universal level above. -->
 			<list id="LogLevelPerf" key="LogLevelPerf" type="int" default="0" listType="int" values="0,1,2,3,4"
 				label="Performance census level"
-				help="Detail level for the per-turn timing census written to Performance.log. Independent of the universal log level."/>
+				help="1 writes the per-turn timing census to Performance.log. 2 adds every run of every AI loop to AiLoops.log, a very large file: use it for a turn or two. Independent of the universal log level."/>
 
 			<!-- Dev live-state HTTP endpoint PoC (#387); read in the DLL (CvHttpServer), takes effect on closing the options screen. -->
 			<option id="HttpServer" key="HttpServer" type="boolean" default="False" label="HTTP Server (dev)"

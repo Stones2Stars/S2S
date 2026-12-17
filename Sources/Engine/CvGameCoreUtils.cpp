@@ -1834,6 +1834,37 @@ int	NewPathCostFunc(const CvPathGeneratorBase* generator, const CvSelectionGroup
 	return iWorstCost;
 }
 
+///<summary>False only when no chain of water, cities and ship-carrying improvements joins the two plots.</summary>
+static bool isSeaRoutePossible(const CvPlot* pFromPlot, const CvPlot* pToPlot)
+{
+	// A water body that is cut off is a small one, so past this many plots the answer is left to the path search.
+	const size_t iMaxPlots = 512;
+
+	std::vector<const CvPlot*> plots(1, pToPlot);
+	std::set<int> seenPlots;
+	seenPlots.insert(GC.getMap().plotNum(pToPlot->getX(), pToPlot->getY()));
+
+	for (size_t iI = 0; iI < plots.size() && plots.size() <= iMaxPlots; iI++)
+	{
+		const CvPlot* pPlot = plots[iI];
+
+		if (pPlot == pFromPlot
+		|| pPlot->isWater() && (pPlot->getArea() == pFromPlot->getArea() || pFromPlot->isAdjacentToArea(pPlot->getArea())))
+		{
+			return true;
+		}
+		foreach_(const CvPlot* pAdjacentPlot, pPlot->adjacent())
+		{
+			if ((pAdjacentPlot->isCanMoveSeaUnits() || pAdjacentPlot->isCity(true))
+			&& seenPlots.insert(GC.getMap().plotNum(pAdjacentPlot->getX(), pAdjacentPlot->getY())).second)
+			{
+				plots.push_back(pAdjacentPlot);
+			}
+		}
+	}
+	return plots.size() > iMaxPlots;
+}
+
 bool NewPathDestValid(const CvSelectionGroup* pSelectionGroup, int iToX, int iToY, int iFlags, bool& bRequiresWar)
 {
 	PROFILE_FUNC();
@@ -1865,6 +1896,11 @@ bool NewPathDestValid(const CvSelectionGroup* pSelectionGroup, int iToX, int iTo
 			{
 				return false;
 			}
+		}
+		else if (pSelectionGroup->getDomainType() == DOMAIN_SEA && !pSelectionGroup->canMoveAllTerrain()
+		&& !isSeaRoutePossible(pSelectionGroup->plot(), pToPlot))
+		{
+			return false;
 		}
 
 		if (!(iFlags & MOVE_IGNORE_DANGER)

@@ -143,6 +143,7 @@ enum SpineDomainTag
 	               // resolved allowance and the empire's stand on different planes and only one of them is ever wrong.
 	SD_SYNC,       // [SYNC] a draw on the synchronized RNG made outside every synced root (CvSyncedScope) -- a
 	               // multiplayer desync candidate, named by label and calling site.
+	SD_AI_LOOP,    // [AILOOP] one run of an AI function that loops: what ran, for whom, and what it cost (CvAiLoopTrace).
 	NUM_SPINE_DOMAINS
 };
 

@@ -4,6 +4,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "CvCity.h"
+#include "AI/CvAiLoopTrace.h"
 #include "AI/CvGameAI.h"
 #include "Defines/CvGlobals.h"
 #include "CvMap.h"
@@ -86,6 +87,11 @@ int CvReachablePlotSet::const_iterator::outsideBorderDistance() const
 	return m_itr->second.iOutsideOwnedDistance;
 }
 
+bool CvReachablePlotSet::const_iterator::canMoveOn() const
+{
+	return m_itr != m_parent->end().m_itr && m_itr->second.bCanMoveOn;
+}
+
 int CvReachablePlotSet::const_iterator::getOpaqueInfo(int iActivityId) const
 {
 	if (m_itr == m_parent->end().m_itr)
@@ -106,6 +112,7 @@ void CvReachablePlotSet::const_iterator::setOpaqueInfo(int iActivityId, int iVal
 CvReachablePlotSet::CvReachablePlotSet(const CvSelectionGroup * group, int iFlags, int iRange, bool bCachable, int iOutsideOwnedRange)
 {
 	PERF_ACCUM(gPerfReachableAccumMs); ++gPerfReachableN;
+	CvAiLoopTrace::countReachableSet();
 	m_group = group;
 	//	Always include move-through-enemy flag when constructing reachable sets
 	//	because otherwise any flagless move that tries to target a tile to attack
@@ -280,6 +287,7 @@ void CvReachablePlotSet::Populate(int iRange)
 			CvReachablePlotInfo	info;
 
 			memset(&info, 0, sizeof(info));
+			info.bCanMoveOn = true;
 
 			(*reachablePlots)[m_group->plot()] = info;
 			seedPlots.push_back(std::make_pair(m_group->plot(),0));
@@ -291,7 +299,7 @@ void CvReachablePlotSet::Populate(int iRange)
 		{
 			for(CvReachablePlotSet::const_iterator itr = begin(), itrend = end(); itr != itrend; ++itr)
 			{
-				if ( itr.stepDistance() == m_iRange )
+				if ( itr.stepDistance() == m_iRange && itr.canMoveOn() )
 				{
 					seedPlots.push_back(std::make_pair(itr.plot(), itr.outsideBorderDistance()));
 				}
@@ -414,9 +422,11 @@ void CvReachablePlotSet::enumerateReachablePlotsInternal(int iRange, int iDepth,
 							info.iOutsideOwnedDistance = 0;
 						}
 
+						info.bCanMoveOn = bValid && pAdjacentPlot->isRevealed(m_group->getTeam(), false);
+
 						(*reachablePlots)[pAdjacentPlot] = info;
 
-						if (bValid && pAdjacentPlot->isRevealed(m_group->getTeam(), false))
+						if (info.bCanMoveOn)
 						{
 							nextRing.push_back(std::make_pair(pAdjacentPlot, info.iOutsideOwnedDistance));
 						}

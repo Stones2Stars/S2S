@@ -89,7 +89,8 @@ The queue holds `ORDER_TRAIN` / `ORDER_CONSTRUCT` / `ORDER_CREATE` / `ORDER_MAIN
 The AI **queues rather than re-deciding per completion**
 ([ai-build-queue-parity.md](../plans/parked/ai-build-queue-parity.md)): `AI_chooseBuilding` appends construct
 orders up to `AI_BUILDING_SHORTLIST_DEPTH`, and `doProduction` re-enters `AI_chooseProduction` when the queue
-empties. **A process is the exception at every point below, because it is the one order that NEVER COMPLETES.**
+empties. A rung that finds the queue already at that depth returns without scoring: scoring the offer is the whole
+cost of the decision, and one rung often fills the queue by itself. **A process is the exception at every point below, because it is the one order that NEVER COMPLETES.**
 
 - ⛔ **A PROCESS MAY ONLY EVER STAND ALONE IN AN AI QUEUE: *"idle should not be possible to add unless
   there is literally nothing else."*** Enforced at both ends of `pushOrder` — the `ORDER_MAINTAIN` case REFUSES

@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "AI/CvEventChoiceAI.h"
 #include "AI/CvPlayerAI.h"
 #include "AI/CvCityAI.h"
@@ -75,9 +76,11 @@ static int eca_unrestTurnWorth(const CvCity& city)
 
 static int eca_unrestTurnWorthEveryCity(const CvPlayer& player)
 {
+	AI_LOOP_TRACE(-1, -1);
 	int iWorth = 0;
 	foreach_(const CvCity* pLoopCity, player.cities())
 	{
+		aiLoopTrace.pass();
 		iWorth += eca_unrestTurnWorth(*pLoopCity);
 	}
 	return iWorth;
@@ -92,6 +95,7 @@ static int eca_bonusWorth(const CvPlayerAI& player, int eBonus)
 // One building the city could lose to a `random` destroy: the average of what it may take.
 static int eca_randomBuildingWorth(const CvCity& city)
 {
+	AI_LOOP_TRACE(-1, -1);
 	std::vector<BuildingTypes> candidates;
 	CvVerbs::destroyableBuildings(city, candidates);
 	if (candidates.empty())
@@ -101,6 +105,7 @@ static int eca_randomBuildingWorth(const CvCity& city)
 	int iSum = 0;
 	for (size_t i = 0; i < candidates.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		iSum += eca_builtWorth(GC.getBuildingInfo(candidates[i]).getCost());
 	}
 	return iSum / (int)candidates.size();
@@ -144,6 +149,7 @@ static bool eca_amountWorth(int iChannel, int iAmount, int& iWorth)
 
 static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context, int& iUnvalued)
 {
+	AI_LOOP_TRACE(-1, -1);
 	const CvPlayerAI& player = GET_PLAYER(context.player->getID());
 	const CvCity* pCity = context.city;
 	const int iCities = std::max(1, player.getNumCities());
@@ -153,6 +159,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 	const std::vector<CvModEntry*>& amounts = grant.amounts();
 	for (size_t i = 0; i < amounts.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		int iAmount = 0;
 		int iAmountWorth = 0;
 		if (!CvVerbs::grantedAmount(grant, i, player, pCity, *context.evalCtx, true, iAmount)
@@ -181,10 +188,12 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 	const std::map<int, std::vector<int> >& lists = grant.lists();
 	for (std::map<int, std::vector<int> >::const_iterator it = lists.begin(); it != lists.end(); ++it)
 	{
+		aiLoopTrace.pass();
 		const int iBucket = it->first;
 		const std::vector<int>& ids = it->second;
 		for (size_t i = 0; i < ids.size(); ++i)
 		{
+			aiLoopTrace.pass();
 			const int iCount = CvVerbs::grantedCount(grant.listCountEntries(iBucket, i), grant.listCount(iBucket, i), context);
 			if (iBucket == iKeyBuildings)
 			{
@@ -219,6 +228,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 	const std::vector<CvGrantPick>& picks = grant.picks();
 	for (size_t i = 0; i < picks.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		const CvGrantPick& kPick = picks[i];
 		if (kPick.bucket == iKeyUnits)
 		{
@@ -239,6 +249,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 			{
 				foreach_(const CvCity* pLoopCity, player.cities())
 				{
+					aiLoopTrace.pass();
 					receivers.push_back(pLoopCity);
 				}
 			}
@@ -248,6 +259,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 			}
 			for (size_t iReceiver = 0; iReceiver < receivers.size(); ++iReceiver)
 			{
+				aiLoopTrace.pass();
 				const int iBuilding = CvVerbs::pickBuilding(receivers[iReceiver], kPick.tags, kPick.enabled, kFlags);
 				if (iBuilding >= 0)
 				{
@@ -272,6 +284,7 @@ static int eca_grantWorth(const CvGrants& grant, const CvActionContext& context,
 // costs it raises; free civilian upkeep by the gold it saves.
 static int eca_depositWorth(const CvModEntry& entry, const CvActionContext& context, int& iUnvalued)
 {
+	AI_LOOP_TRACE(-1, -1);
 	const CvPlayerAI& player = GET_PLAYER(context.player->getID());
 	static const int iBuildingsSegment = InfoValuation::keyedTargetSegment("buildings");
 	static const int iBuildingGroupsSegment = InfoValuation::keyedTargetSegment("buildingGroups");
@@ -303,6 +316,7 @@ static int eca_depositWorth(const CvModEntry& entry, const CvActionContext& cont
 			? single : CvCascadeTally::buildingGroupMembers(entry.targetFk);
 		for (size_t iBuilding = 0; iBuilding < buildings.size(); ++iBuilding)
 		{
+			aiLoopTrace.pass();
 			const BuildingTypes eBuilding = (BuildingTypes)buildings[iBuilding];
 			if (entry.scope == CASC_SCOPE_CITY)
 			{
@@ -418,6 +432,7 @@ static int eca_durationWorth(const CvTriggerDuration& kDuration, const CvActionC
 // stronger it is beside us; toward one we hate, a worse one is.
 static int eca_attitudeWorth(const CvTriggerAttitude& kAttitude, const CvActionContext& context, int& iUnvalued)
 {
+	AI_LOOP_TRACE(-1, -1);
 	if (!kAttitude.plural)
 	{
 		++iUnvalued;   // toward the one counterpart: valued by nothing here
@@ -428,6 +443,7 @@ static int eca_attitudeWorth(const CvTriggerAttitude& kAttitude, const CvActionC
 	int64_t iWorth = 0;
 	for (int iOther = 0; iOther < MAX_PC_PLAYERS; ++iOther)
 	{
+		aiLoopTrace.pass();
 		const CvPlayer& other = GET_PLAYER((PlayerTypes)iOther);
 		if (!other.isAlive() || other.getID() == player.getID() || !GET_TEAM(player.getTeam()).isHasMet(other.getTeam()))
 		{
@@ -462,6 +478,7 @@ static int eca_spreadWorth(const CvTriggerSpread& kSpread, const CvActionContext
 
 static int eca_promoteWorth(const CvTriggerAction& action, const CvActionContext& context)
 {
+	AI_LOOP_TRACE(-1, -1);
 	if (context.plot == NULL)
 	{
 		return 0;
@@ -469,12 +486,14 @@ static int eca_promoteWorth(const CvTriggerAction& action, const CvActionContext
 	int iWorth = 0;
 	foreach_(const CvUnit* pUnit, context.plot->units())
 	{
+		aiLoopTrace.pass();
 		if (pUnit->getOwner() != context.player->getID())
 		{
 			continue;
 		}
 		for (size_t i = 0; i < action.promotePromotions.size(); ++i)
 		{
+			aiLoopTrace.pass();
 			if (!pUnit->isHasPromotion((PromotionTypes)action.promotePromotions[i]->promotionId))
 			{
 				iWorth += 5 * pUnit->baseCombatStrHuman();
@@ -487,6 +506,7 @@ static int eca_promoteWorth(const CvTriggerAction& action, const CvActionContext
 // A follow-up event: what it does, or the best of its choices.
 static int eca_firedEventWorth(int iEvent, const CvActionContext& context, int iDepth, int& iUnvalued)
 {
+	AI_LOOP_TRACE(-1, -1);
 	const CvInfo* pEvent = InfoRepo<CvEventInfo>::get().get(iEvent);
 	if (pEvent == NULL || pEvent->getTriggers() == NULL || pEvent->getTriggers()->entries().empty())
 	{
@@ -500,6 +520,7 @@ static int eca_firedEventWorth(int iEvent, const CvActionContext& context, int i
 	int iBest = MIN_INT;
 	for (size_t i = 0; i < kEntry.choices.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		iBest = std::max(iBest, CvEventChoiceAI::actionValue(kEntry.choices[i]->action, context, iDepth + 1, iUnvalued));
 	}
 	return iBest;
@@ -507,6 +528,7 @@ static int eca_firedEventWorth(int iEvent, const CvActionContext& context, int i
 
 int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionContext& context, int iDepth, int& iUnvalued)
 {
+	AI_LOOP_TRACE(-1, -1);
 	if (context.player == NULL || context.evalCtx == NULL)
 	{
 		return 0;
@@ -522,11 +544,13 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 		const std::vector<CvModEntry*>& entries = action.deposits->entries();
 		for (size_t i = 0; i < entries.size(); ++i)
 		{
+			aiLoopTrace.pass();
 			iValue += eca_depositWorth(*entries[i], context, iUnvalued);
 		}
 	}
 	for (size_t i = 0; i < action.destroys.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		iValue += eca_destroyWorth(*action.destroys[i], context, iUnvalued);
 	}
 	if (action.placesAny && !action.places.empty())
@@ -534,6 +558,7 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 		int iBest = MIN_INT;
 		for (size_t i = 0; i < action.places.size(); ++i)
 		{
+			aiLoopTrace.pass();
 			iBest = std::max(iBest, eca_placeWorth(*action.places[i], context, iUnvalued));
 		}
 		iValue += iBest;
@@ -542,11 +567,13 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 	{
 		for (size_t i = 0; i < action.places.size(); ++i)
 		{
+			aiLoopTrace.pass();
 			iValue += eca_placeWorth(*action.places[i], context, iUnvalued);
 		}
 	}
 	for (size_t i = 0; i < action.spawns.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		const CvTriggerSpawn& kSpawn = *action.spawns[i];
 		// units spawned for other empires are not the chooser's: valued by nothing here
 		if (kSpawn.plural)
@@ -562,6 +589,7 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 				int iCount100 = 0;
 				for (size_t iEntry = 0; iEntry < kSpawn.count.size(); ++iEntry)
 				{
+					aiLoopTrace.pass();
 					iCount100 += CvVerbs::expectedAmount(*kSpawn.count[iEntry], *context.evalCtx);
 				}
 				iCount = iCount100 / 100;
@@ -571,14 +599,17 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 	}
 	for (size_t i = 0; i < action.durations.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		iValue += eca_durationWorth(*action.durations[i], context);
 	}
 	for (size_t i = 0; i < action.attitudes.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		iValue += eca_attitudeWorth(*action.attitudes[i], context, iUnvalued);
 	}
 	for (size_t i = 0; i < action.spreads.size(); ++i)
 	{
+		aiLoopTrace.pass();
 		iValue += eca_spreadWorth(action.spreads[i], context, iUnvalued);
 	}
 	if (!action.promotePromotions.empty())
@@ -593,6 +624,7 @@ int CvEventChoiceAI::actionValue(const CvTriggerAction& action, const CvActionCo
 	{
 		for (size_t i = 0; i < action.fires.size(); ++i)
 		{
+			aiLoopTrace.pass();
 			const CvTriggerFire& kFire = action.fires[i];
 			// which event a category fire sets off is the engine's pick when it fires, so it has no worth here
 			if (kFire.eventId < 0)

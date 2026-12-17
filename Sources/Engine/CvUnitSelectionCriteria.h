@@ -19,9 +19,6 @@
 #include "CvUnitSelectionCriteria.h"
 
 
-#define PROPERTY_MASK 0x0F
-#define ADVISOR_MASK 0x07
-
 class CvUnitSelectionCriteria
 {
 public:
@@ -68,42 +65,23 @@ public:
 
 	CvString getDescription() const;
 
-	int getHash() const
+	///<summary>A key that differs whenever any criterion differs, so one answer is never served for another request.</summary>
+	int64_t getKey() const
 	{
-		int	iResult = (m_eUnitAI << 16);
-
-		if (m_eProperty != NO_PROPERTY)
-		{
-			iResult |= 0x8000;
-			iResult |= (m_eProperty & PROPERTY_MASK) << 11;
-			if (!m_bPropertyBeneficial)
-			{
-				iResult |= 0x400;
-			}
-		}
-		if (m_bIgnoreNotUnitAIs)
-		{
-			iResult |= 0x200;
-		}
-		if (m_bIgnoreGrowth)
-		{
-			iResult |= 0x100;
-		}
-		iResult |= (m_eIgnoreAdvisor & ADVISOR_MASK) << 5;
-		if (m_bIsHealer)
-		{
-			iResult |= 0x10;
-		}
-		if (m_bIsCommander)
-		{
-			iResult |= 0x8;
-		}
-		if (m_bIsCommodore)
-        {
-        	iResult |= 0x8;
-        }
-
-		return iResult;
+		// Every id is offset by one, so NO_ANYTHING packs as zero.
+		int64_t iKey = m_eUnitAI + 1;
+		iKey = (iKey << 8) | (m_eIgnoreAdvisor + 1);
+		iKey = (iKey << 16) | (m_eHealUnitCombat + 1);
+		iKey = (iKey << 8) | (m_eProperty + 1);
+		iKey = (iKey << 8) | (m_eVisibility + 1);
+		iKey = (iKey << 1) | (m_bIgnoreNotUnitAIs ? 1 : 0);
+		iKey = (iKey << 1) | (m_bIgnoreGrowth ? 1 : 0);
+		iKey = (iKey << 1) | (m_bPropertyBeneficial ? 1 : 0);
+		iKey = (iKey << 1) | (m_bNoNegativeProperties ? 1 : 0);
+		iKey = (iKey << 1) | (m_bIsHealer ? 1 : 0);
+		iKey = (iKey << 1) | (m_bIsCommander ? 1 : 0);
+		iKey = (iKey << 1) | (m_bIsCommodore ? 1 : 0);
+		return iKey;
 	}
 };
 

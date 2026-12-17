@@ -468,6 +468,8 @@ void CvUnit::ensureGraphicalPlacement()
 void CvUnit::changeIdentity(UnitTypes eUnit)
 {
 	reset(getID(), eUnit, getOwner(), false, true);
+	// No fact announces a new type, so the values resolved from it are resolved again here.
+	markResolvedValuesDirty();
 	//	Same id is now a differnt unit - make sure no old cached path info
 	//	gets used for it
 	CvPlot::NextCachePathEpoch();
@@ -22547,7 +22549,24 @@ void CvUnit::setPromotionFreeCount(PromotionTypes ePromotion, int iChange)
 
 //TB Combat Mods end
 
-bool CvUnit::meetsUnitSelectionCriteria(const CvUnitSelectionCriteria* criteria) const
+int CvUnit::getPropertyValueToCapital(PropertyTypes eProperty, std::map<std::pair<int, int>, int>* pPropertyValues) const
+{
+	if (pPropertyValues == NULL)
+	{
+		return AI_beneficialPropertyValueToCity(NULL, eProperty);
+	}
+	const std::pair<int, int> key(getID(), eProperty);
+	const std::map<std::pair<int, int>, int>::const_iterator itr = pPropertyValues->find(key);
+	if (itr != pPropertyValues->end())
+	{
+		return itr->second;
+	}
+	const int iValue = AI_beneficialPropertyValueToCity(NULL, eProperty);
+	(*pPropertyValues)[key] = iValue;
+	return iValue;
+}
+
+bool CvUnit::meetsUnitSelectionCriteria(const CvUnitSelectionCriteria* criteria, std::map<std::pair<int, int>, int>* pPropertyValues) const
 {
 	if (criteria != NULL)
 	{
@@ -22557,14 +22576,14 @@ bool CvUnit::meetsUnitSelectionCriteria(const CvUnitSelectionCriteria* criteria)
 		}
 
 		if ((criteria->m_bNoNegativeProperties || criteria->m_bPropertyBeneficial)
-		&& AI_beneficialPropertyValueToCity(NULL, NO_PROPERTY) < 0)
+		&& getPropertyValueToCapital(NO_PROPERTY, pPropertyValues) < 0)
 		{
 			return false;
 		}
 
 		if (criteria->m_eProperty != NO_PROPERTY)
 		{
-			const int iPropertyDelta = AI_beneficialPropertyValueToCity(NULL, criteria->m_eProperty);
+			const int iPropertyDelta = getPropertyValueToCapital(criteria->m_eProperty, pPropertyValues);
 
 			if (iPropertyDelta == 0)
 			{

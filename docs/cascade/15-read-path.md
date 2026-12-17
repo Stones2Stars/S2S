@@ -118,6 +118,9 @@ built beside them. `expectedPlotYields` scales each plots-target deposit by `cit
     loaded unit, since its getUnit lookup runs while the player's unit list is still mid-stream), because the
     non-delta slots (vision above all) carry the unit's own BASE: a unit holding no promotion and no extra
     combat class would otherwise never gather and read 0. It is the most static plane in the engine.
+    ⚠ **The SCRATCH unit (`CvPlayer::getTempUnit`) is announced by neither fact**, and `changeIdentity` re-types it in
+    place, so both gather for themselves. Without that a path estimate for a unit not yet built uses the moves of
+    whatever type the scratch unit stood for before.
     ⛔ **THE SUM WALKS WHAT THE UNIT HOLDS, NEVER THE REGISTRY.** The contributors are the unit's own type plus
     its held promotions and held combat classes, enumerated from the containers the unit already keys them in —
     not discovered by sweeping every promotion and every class asking "do I have this?". That sweep costs the

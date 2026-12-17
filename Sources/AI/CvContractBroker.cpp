@@ -4,6 +4,7 @@
 #include "Tools/FProfiler.h"
 
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "Engine/CvGameSpeedScale.h"
 #include "Engine/CvCity.h"
 #include "CvContractBroker.h"
@@ -70,6 +71,7 @@ namespace
 
 		// [CTB/tender/cand]  (numeric-only variant -- city=%d, no city name string)
 		CTB_TENDER_CAND_PRIORITY,      // [CTB/tender/cand] action=lowPriority workRequest= tenderIdx= city= cityMinPriority= reqPriority=
+		CTB_TENDER_CAND_OUTBID,        // [CTB/tender/cand] action=outbid workRequest= city= unitType= stepDistance= iValue= bestValue=
 
 		// [CTB/tender/alloc]  (numeric-only variants)
 		CTB_TENDER_ALLOC_ALREADY,      // [CTB/tender/alloc] action=alreadyBuilding workRequest= allocKey= allocCount=
@@ -142,6 +144,7 @@ namespace
 		case CTB_INTRANSIT_PARTIAL:     return "[CTB/work/intransit] action=partial";
 		case CTB_OUTSTANDING:           return "[CTB/outstanding]";
 		case CTB_TENDER_CAND_PRIORITY:  return "[CTB/tender/cand] action=lowPriority";
+		case CTB_TENDER_CAND_OUTBID:    return "[CTB/tender/cand] action=outbid";
 		case CTB_TENDER_ALLOC_ALREADY:  return "[CTB/tender/alloc] action=alreadyBuilding";
 		case CTB_TENDER_ALLOC_WON:      return "[CTB/tender/alloc] action=tenderWon";
 		case CTB_FINALIZE:              return "[CTB/finalize]";
@@ -356,6 +359,7 @@ void CvContractBroker::reset()
 
 void CvContractBroker::cleanup()
 {
+	AI_LOOP_TRACE(-1, -1);
 	if (m_eOwner == NO_PLAYER || GET_PLAYER(m_eOwner).getName() == NULL) return;
 
 	m_ownerName = GET_PLAYER(m_eOwner).getName();
@@ -392,6 +396,7 @@ void CvContractBroker::cleanup()
 	m_iEmployedUnits = 0;
 	for (unsigned int iI = 0; iI < (int)m_workRequests.size(); )
 	{
+		aiLoopTrace.pass();
 		if (m_workRequests[iI].bFulfilled)
 		{
 			workRequest* wr = &m_workRequests[iI];
@@ -430,9 +435,11 @@ void CvContractBroker::init(PlayerTypes eOwner)
 
 bool CvContractBroker::alreadyLookingForWork(const CvUnit* pUnit)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_EXTRA_FUNC();
 	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_advertisingUnits[iI].iUnitId == pUnit->getID())
 		{
 
@@ -585,6 +592,7 @@ void CvContractBroker::removeUnit(const int iUnitId)
 //	pJoinUnit may be NULL but if not it is a request to join that unit's group
 void CvContractBroker::advertiseWork(int iPriority, unitCapabilities eUnitFlags, int iAtX, int iAtY, const CvUnit* pJoinUnit, UnitAITypes eAIType, int iUnitStrength, const CvUnitSelectionCriteria* criteria, int iMaxPath)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	int iUnitStrengthTimes100 = (iUnitStrength == -1 ? -1 : iUnitStrength * 100);
@@ -620,6 +628,7 @@ void CvContractBroker::advertiseWork(int iPriority, unitCapabilities eUnitFlags,
 	//	else concurrent builds will get queued while they are in transit
 	foreach_(const CvSelectionGroup * pLoopSelectionGroup, GET_PLAYER(m_eOwner).groups())
 	{
+		aiLoopTrace.pass();
 		const CvPlot* pMissionPlot = pLoopSelectionGroup->AI_getMissionAIPlot();
 
 		if (pMissionPlot == GC.getMap().plot(iAtX, iAtY) && !pLoopSelectionGroup->atPlot(pMissionPlot)
@@ -734,6 +743,7 @@ void CvContractBroker::advertiseWork(int iPriority, unitCapabilities eUnitFlags,
 
 	for (insertAt = m_workRequests.begin(); insertAt != m_workRequests.end(); ++insertAt)
 	{
+		aiLoopTrace.pass();
 		if (iPriority > (*insertAt).iPriority)
 		{
 			break;
@@ -746,6 +756,7 @@ void CvContractBroker::advertiseWork(int iPriority, unitCapabilities eUnitFlags,
 //		iMinPriority indicates the lowest priority request this tender is appropriate for
 void CvContractBroker::advertiseTender(const CvCity* pCity, int iMinPriority)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	int iNumTenders = 1; // par d�faut
@@ -772,6 +783,7 @@ void CvContractBroker::advertiseTender(const CvCity* pCity, int iMinPriority)
 
 	for (int i = 0; i < iNumTenders; i++)
 	{
+		aiLoopTrace.pass();
 		cityTender newTender;
 		newTender.iMinPriority = iMinPriority;
 		newTender.iCityId = pCity->getID();
@@ -792,11 +804,13 @@ void CvContractBroker::advertiseTender(const CvCity* pCity, int iMinPriority)
 //	tenders all occurring at once
 int CvContractBroker::numRequestsOutstanding(UnitAITypes eUnitAI, bool bAtCityOnly, const CvPlot* pPlot) const
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_EXTRA_FUNC();
 	int iCount = 0;
 
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (!m_workRequests[iI].bFulfilled)
 		{
 			if (m_workRequests[iI].eAIType == eUnitAI)
@@ -830,12 +844,14 @@ int CvContractBroker::numRequestsOutstanding(UnitAITypes eUnitAI, bool bAtCityOn
 
 void CvContractBroker::finalizeTenderContracts()
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	std::map<int, int> tenderAllocations;
 
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (!m_workRequests[iI].bFulfilled)
 		{
 			int iBestValue = 0;
@@ -883,10 +899,19 @@ void CvContractBroker::finalizeTenderContracts()
 				// FLAG: runtime CvString (%s unitAIType and %s szCriteriaDescription) -- left on legacy only
 			}
 
+			// A city advertises several tender slots and no slot is ever used up, so its slots all make the same bid.
+			// It bids once per request.
+			std::set<int> biddingCities;
+
 			for (unsigned int iJ = 0; iJ < m_advertisingTenders.size(); iJ++)
 			{
+				aiLoopTrace.pass();
 				if (m_advertisingTenders[iJ].iMinPriority <= m_workRequests[iI].iPriority)
 				{
+					if (!biddingCities.insert(m_advertisingTenders[iJ].iCityId).second)
+					{
+						continue;
+					}
 					CvCity* pCity = GET_PLAYER(m_eOwner).getCity(m_advertisingTenders[iJ].iCityId);
 
 					if (pCity != NULL && pDestPlot != NULL
@@ -1020,16 +1045,40 @@ void CvContractBroker::finalizeTenderContracts()
 									continue;
 								}
 
-								//	Generate the path to the destination; a longer haul depreciates the bid, and no
-								//	path at all means this city cannot supply the unit.
+								//	⚑ The tie-break is the CITY's step distance, deliberately not the path's
+								//	turn count: it asks which city is nearer, a question no unit's speed can
+								//	answer differently, so proximity settles equal bids without smuggling
+								//	travel speed back in.
+								const int iStepDistance =
+									stepDistance(pCity->getX(), pCity->getY(), pDestPlot->getX(), pDestPlot->getY());
+
+								//	A bid that does not beat the best one so far cannot win wherever its path leads, so
+								//	it gets no path search.
+								//	⚠ The tie-break is gated on an incumbent existing: `iBestValue` seeds at 0, so
+								//	without that test a worthless bid would tie with "no bid yet" and win the
+								//	request outright.
+								if (iValue <= iBestValue
+								&& (pBestCity == NULL || iValue < iBestValue || iStepDistance >= iBestStepDistance))
+								{
+									eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_CONTRACT, CTB_TENDER_CAND_OUTBID, 3)
+										.addI(CTBF_workRequest, m_workRequests[iI].iWorkRequestId)
+										.addI(CTBF_city, pCity->getID())
+										.addI(CTBF_unitType, (int)eUnit)
+										.addI(CTBF_stepDistance, iStepDistance)
+										.addI(CTBF_iValue, iValue)
+										.addI(CTBF_bestValue, iBestValue));
+									continue;
+								}
+
+								//	Generate the path to the destination; no path at all means this city cannot
+								//	supply the unit.
 								//	⚖ The budget is PRODUCTION + TRAVEL, so what a bid may spend on travel is what
 								//	its build time leaves over: a city three turns from finishing has two turns of
 								//	haul, not a fresh five. Floored at one so a city AT the destination can always
 								//	bid, however slowly it builds. A city that cannot arrive inside the remainder
 								//	simply fails the probe and is skipped as unable to supply -- no separate
 								//	rejection path is minted for it.
-								//	⛔ Never unbounded: this probe runs per (bidding city x candidate unit) and is
-								//	the heavier of the broker's two spin sites.
+								//	⛔ Never unbounded: this probe runs for every bid that takes the lead.
 								const int iTravelBudget = std::max(1, GC.getAI_CONTRACT_MAX_TRAVEL_TURNS() - iTurns);
 								const int iMaxBidPathTurns = std::min(iTravelBudget, m_workRequests[iI].iMaxPath);
 								if (CvSelectionGroup::getPathGenerator()->generatePathForHypotheticalUnit(pCity->plot(), pDestPlot, m_eOwner, eUnit, MOVE_NO_ENEMY_TERRITORY, iMaxBidPathTurns))
@@ -1040,13 +1089,6 @@ void CvContractBroker::finalizeTenderContracts()
 									//	CANDIDATE UNIT that made a faster unit bid higher purely for being faster,
 									//	on top of the production term already rewarding it for being cheap. Cheap
 									//	and fast won twice, which is how the broker came to bias what gets built.
-									//	⚑ The tie-break is the CITY's step distance, deliberately not the path's
-									//	turn count: it asks which city is nearer, a question no unit's speed can
-									//	answer differently, so proximity settles equal bids without smuggling
-									//	travel speed back in.
-									const int iStepDistance =
-										stepDistance(pCity->getX(), pCity->getY(), pDestPlot->getX(), pDestPlot->getY());
-
 									log(3,
 										"[CTB/tender/bid] workRequest=%d city=%S (%d) unit=%S aiType=%d baseValue=%d turns=%d stepDistance=%d bidValue=%d (prevBest=%d)",
 										m_workRequests[iI].iWorkRequestId,
@@ -1062,24 +1104,17 @@ void CvContractBroker::finalizeTenderContracts()
 									);
 									// FLAG: pre-composed wide-string (%S city name, %S unit description) -- left on legacy only
 
-									//	⚠ The tie-break is gated on an incumbent existing: `iBestValue` seeds at 0, so
-									//	without that test a worthless bid would tie with "no bid yet" and win the
-									//	request outright.
-									if (iValue > iBestValue
-									|| (pBestCity != NULL && iValue == iBestValue && iStepDistance < iBestStepDistance))
-									{
-										iBestValue = iValue;
-										iBestStepDistance = iStepDistance;
-										iBestCityTenderKey = iTenderAllocationKey;
-										eBestUnit = eUnit;
-										eBestAIType = eAIType;
-										pBestCity = pCity;
+									iBestValue = iValue;
+									iBestStepDistance = iStepDistance;
+									iBestCityTenderKey = iTenderAllocationKey;
+									eBestUnit = eUnit;
+									eBestAIType = eAIType;
+									pBestCity = pCity;
 
-										log(3, "[CTB/tender/bid] workRequest=%d city=%S (%d) is new best bid value=%d unit=%S",
-											m_workRequests[iI].iWorkRequestId, pCity->getName().GetCString(), pCity->getID(),
-											iValue, GC.getUnitInfo(eUnit).getDescription());
-										// FLAG: pre-composed wide-string (%S city name, %S unit description) -- left on legacy only
-									}
+									log(3, "[CTB/tender/bid] workRequest=%d city=%S (%d) is new best bid value=%d unit=%S",
+										m_workRequests[iI].iWorkRequestId, pCity->getName().GetCString(), pCity->getID(),
+										iValue, GC.getUnitInfo(eUnit).getDescription());
+									// FLAG: pre-composed wide-string (%S city name, %S unit description) -- left on legacy only
 								}
 								else
 								{
@@ -1221,6 +1256,7 @@ void CvContractBroker::finalizeTenderContracts()
 
 		for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 		{
+			aiLoopTrace.pass();
 			if (m_workRequests[iI].bFulfilled)
 			{
 				iSatisfiedContracts++;
@@ -1242,11 +1278,37 @@ void CvContractBroker::finalizeTenderContracts()
 //	returns true if a contract is made along with the details of what to do
 bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*& pJoinUnit, bool bThisPlotOnly)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
+
+	// Only pairs not compared before are compared. A match marks every advertising unit as compared with every
+	// request so far, and a new unit joins at the end of the list. So an old request needs only the unmarked
+	// units at the end; a newer request needs them all.
+	const int iNumAdvertisers = (int)m_advertisingUnits.size();
+	int iFirstUnmatched = iNumAdvertisers;
+	while (iFirstUnmatched > 0)
+	{
+		aiLoopTrace.pass();
+		const advertisingUnit& lastUnit = m_advertisingUnits[iFirstUnmatched - 1];
+		if ((bThisPlotOnly ? lastUnit.iMatchedToRequestSeqThisPlot : lastUnit.iMatchedToRequestSeqAnyPlot) != -1)
+		{
+			break;
+		}
+		iFirstUnmatched--;
+	}
+	int iLastMatchedRequestId = -1;
+	if (iFirstUnmatched > 0)
+	{
+		iLastMatchedRequestId = bThisPlotOnly ? m_advertisingUnits[0].iMatchedToRequestSeqThisPlot : m_advertisingUnits[0].iMatchedToRequestSeqAnyPlot;
+	}
+
+	// Matching moves no unit and changes no city, so a unit's property worth is asked for once in the whole pass.
+	std::map<std::pair<int, int>, int> propertyValues;
 
 	// Satisfy the highest priority requests first (sort order of m_workRequests)
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (!m_workRequests[iI].bFulfilled)
 		{
 			// If this is a request to join a unit check the unit is still in a joinable state
@@ -1271,11 +1333,17 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 					continue;
 				}
 			}
+			const int iFirstAdvertiser = m_workRequests[iI].iWorkRequestId > iLastMatchedRequestId ? 0 : iFirstUnmatched;
+			if (iFirstAdvertiser >= iNumAdvertisers)
+			{
+				continue;
+			}
 			bool bFound;
 			do
 			{
+				aiLoopTrace.pass();
 				bFound = false;
-				advertisingUnit* suitableUnit = findBestUnit(m_workRequests[iI], bThisPlotOnly);
+				advertisingUnit* suitableUnit = findBestUnit(m_workRequests[iI], bThisPlotOnly, iFirstAdvertiser, propertyValues);
 
 				if (NULL != suitableUnit)
 				{
@@ -1344,8 +1412,9 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 		}
 	}
 
-	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
+	for (int iI = (iLastMatchedRequestId == m_iNextWorkRequestId ? iFirstUnmatched : 0); iI < iNumAdvertisers; iI++)
 	{
+		aiLoopTrace.pass();
 		// Note that all existing advertising units have attempted to match against existing work requests
 		if (bThisPlotOnly)
 		{
@@ -1360,6 +1429,7 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 	// Now see if this unit has work assigned
 	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_advertisingUnits[iI].iUnitId == pUnit->getID())
 		{
 			const int iWorkRequest = m_advertisingUnits[iI].iContractedWorkRequest;
@@ -1430,10 +1500,12 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 
 const workRequest* CvContractBroker::findWorkRequest(int iWorkRequestId) const
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_workRequests[iI].iWorkRequestId == iWorkRequestId)
 		{
 			return &m_workRequests[iI];
@@ -1444,10 +1516,12 @@ const workRequest* CvContractBroker::findWorkRequest(int iWorkRequestId) const
 
 workRequest* CvContractBroker::findWorkRequestByUnitId(int unitId)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_workRequests[iI].iUnitId == unitId)
 		{
 			return &m_workRequests[iI];
@@ -1472,8 +1546,9 @@ namespace
 	};
 }
 
-advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool bThisPlotOnly)
+advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool bThisPlotOnly, int iFirstAdvertiser, std::map<std::pair<int, int>, int>& propertyValues)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	//	⚖ MATCHING IS THREE STAGES, IN ORDER (owner): work out what is IN RANGE, SCORE what is in range,
@@ -1513,8 +1588,9 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 
 	std::vector<contractMatchCandidate> candidates;
 
-	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
+	for (int iI = iFirstAdvertiser; iI < (int)m_advertisingUnits.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		const advertisingUnit& unitInfo = m_advertisingUnits[iI];
 
 		if (unitInfo.iUnitId < 0) continue;
@@ -1581,11 +1657,11 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 			continue;
 		}
 
-		if (unitInfo.iMinPriority > request.iPriority || !unitX->meetsUnitSelectionCriteria(&request.criteria))
+		if (unitInfo.iMinPriority > request.iPriority || !unitX->meetsUnitSelectionCriteria(&request.criteria, &propertyValues))
 		{
 			if (gPlayerLogLevel >= 4)
 			{
-				const bool bFailsCriteria = !unitX->meetsUnitSelectionCriteria(&request.criteria);
+				const bool bFailsCriteria = !unitX->meetsUnitSelectionCriteria(&request.criteria, &propertyValues);
 				log(4, "[CTB/assess] unit=%d rejected for workRequest=%d (%s)",
 					unitInfo.iUnitId, request.iWorkRequestId,
 					bFailsCriteria ? "fails selection criteria" : "unit minPriority above request priority");
@@ -1649,10 +1725,12 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 	//	over-admission costs one bounded search rather than a wrong answer or none at all.
 	while (true)
 	{
+		aiLoopTrace.pass();
 		int iBestCandidate = -1;
 
 		for (int iC = 0; iC < (int)candidates.size(); iC++)
 		{
+			aiLoopTrace.pass();
 			if (candidates[iC].bPathProbeFailed)
 			{
 				continue;
@@ -1757,8 +1835,10 @@ UnitValueFlags CvContractBroker::unitCapabilities2UnitValueFlags(unitCapabilitie
 
 void CvContractBroker::internalRemoveUnit(const int unitId)
 {
+	AI_LOOP_TRACE(-1, -1);
 	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		if (m_advertisingUnits[iI].iUnitId == unitId)
 		{
 			advertisingUnit* aUnit = &m_advertisingUnits[iI];
@@ -1782,6 +1862,7 @@ void CvContractBroker::internalRemoveUnit(const int unitId)
 
 void CvContractBroker::postProcessUnitsLookingForWork()
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_EXTRA_FUNC();
 
 	log(2, "[CTB/postprocess] processing contracts for %d advertising unit(s)", m_advertisingUnits.size());
@@ -1790,6 +1871,7 @@ void CvContractBroker::postProcessUnitsLookingForWork()
 
 	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		CvUnit* unitX = findUnit(m_advertisingUnits[iI].iUnitId);
 
 		if (unitX)

@@ -30,6 +30,11 @@ public:
 	// Sorted ascending by BuildTypes id.
 	const std::vector<BuildTypes>& cultureBuilds() const;
 
+	// Improvements that are military structures, and those together with the ones that upgrade only while a
+	// fortified unit stands on them. Sorted ascending by ImprovementTypes id.
+	const std::vector<ImprovementTypes>& militaryImprovements() const;
+	const std::vector<ImprovementTypes>& garrisonedImprovements() const;
+
 private:
 	BuildsRepo();
 	~BuildsRepo();
@@ -37,6 +42,8 @@ private:
 	std::vector<BuildTypes> m_improvementBuilds;
 	std::vector<BuildTypes> m_routeBuilds;
 	std::vector<BuildTypes> m_cultureBuilds;
+	std::vector<ImprovementTypes> m_militaryImprovements;
+	std::vector<ImprovementTypes> m_garrisonedImprovements;
 };
 
 #endif // BUILDS_REPO_H
