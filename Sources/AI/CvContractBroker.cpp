@@ -1261,6 +1261,27 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
+	// Only pairs not compared before are compared. A match marks every advertising unit as compared with every
+	// request so far, and a new unit joins at the end of the list. So an old request needs only the unmarked
+	// units at the end; a newer request needs them all.
+	const int iNumAdvertisers = (int)m_advertisingUnits.size();
+	int iFirstUnmatched = iNumAdvertisers;
+	while (iFirstUnmatched > 0)
+	{
+		aiLoopTrace.pass();
+		const advertisingUnit& lastUnit = m_advertisingUnits[iFirstUnmatched - 1];
+		if ((bThisPlotOnly ? lastUnit.iMatchedToRequestSeqThisPlot : lastUnit.iMatchedToRequestSeqAnyPlot) != -1)
+		{
+			break;
+		}
+		iFirstUnmatched--;
+	}
+	int iLastMatchedRequestId = -1;
+	if (iFirstUnmatched > 0)
+	{
+		iLastMatchedRequestId = bThisPlotOnly ? m_advertisingUnits[0].iMatchedToRequestSeqThisPlot : m_advertisingUnits[0].iMatchedToRequestSeqAnyPlot;
+	}
+
 	// Satisfy the highest priority requests first (sort order of m_workRequests)
 	for (int iI = 0; iI < (int)m_workRequests.size(); iI++)
 	{
@@ -1289,12 +1310,17 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 					continue;
 				}
 			}
+			const int iFirstAdvertiser = m_workRequests[iI].iWorkRequestId > iLastMatchedRequestId ? 0 : iFirstUnmatched;
+			if (iFirstAdvertiser >= iNumAdvertisers)
+			{
+				continue;
+			}
 			bool bFound;
 			do
 			{
 				aiLoopTrace.pass();
 				bFound = false;
-				advertisingUnit* suitableUnit = findBestUnit(m_workRequests[iI], bThisPlotOnly);
+				advertisingUnit* suitableUnit = findBestUnit(m_workRequests[iI], bThisPlotOnly, iFirstAdvertiser);
 
 				if (NULL != suitableUnit)
 				{
@@ -1363,7 +1389,7 @@ bool CvContractBroker::makeContract(CvUnit* pUnit, int& iAtX, int& iAtY, CvUnit*
 		}
 	}
 
-	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
+	for (int iI = (iLastMatchedRequestId == m_iNextWorkRequestId ? iFirstUnmatched : 0); iI < iNumAdvertisers; iI++)
 	{
 		aiLoopTrace.pass();
 		// Note that all existing advertising units have attempted to match against existing work requests
@@ -1497,7 +1523,7 @@ namespace
 	};
 }
 
-advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool bThisPlotOnly)
+advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool bThisPlotOnly, int iFirstAdvertiser)
 {
 	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
@@ -1539,7 +1565,7 @@ advertisingUnit* CvContractBroker::findBestUnit(const workRequest& request, bool
 
 	std::vector<contractMatchCandidate> candidates;
 
-	for (int iI = 0; iI < (int)m_advertisingUnits.size(); iI++)
+	for (int iI = iFirstAdvertiser; iI < (int)m_advertisingUnits.size(); iI++)
 	{
 		aiLoopTrace.pass();
 		const advertisingUnit& unitInfo = m_advertisingUnits[iI];

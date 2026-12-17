@@ -9398,15 +9398,9 @@ bool CvCityAI::AI_chooseBuilding(int iFocusFlags, int iMaxTurns, int iMinThresho
 	}
 	m_iBuildPriority = m_iTempBuildPriority;
 
-	if (iMaxTurns != MAX_INT)
-	{
-		iMaxTurns = std::max(1, iMaxTurns * CvGameSpeedScale::hammerCostPercent() / 100);
-	}
-	const std::vector<ScoredBuilding> bestBuildings = AI_bestBuildingsThreshold(iFocusFlags, iMaxTurns, iMinThreshold, false, NO_ADVISOR, bMaximizeFlaggedValue, eProperty);
-
 	//	Top the queue up to a fixed DEPTH of construct orders. The count is taken from the queue rather than
 	//	from this call, so each cascade rung adds only what is still missing and the later rungs add nothing
-	//	once it is full.
+	//	once it is full. It is counted before the scoring, so a rung with no room scores nothing.
 	int iQueuedConstructs = 0;
 	for (int iOrder = 0, iOrders = getOrderQueueLength(); iOrder < iOrders; ++iOrder)
 	{
@@ -9416,6 +9410,16 @@ bool CvCityAI::AI_chooseBuilding(int iFocusFlags, int iMaxTurns, int iMinThresho
 			++iQueuedConstructs;
 		}
 	}
+	if (iQueuedConstructs >= AI_BUILDING_SHORTLIST_DEPTH)
+	{
+		return false;
+	}
+
+	if (iMaxTurns != MAX_INT)
+	{
+		iMaxTurns = std::max(1, iMaxTurns * CvGameSpeedScale::hammerCostPercent() / 100);
+	}
+	const std::vector<ScoredBuilding> bestBuildings = AI_bestBuildingsThreshold(iFocusFlags, iMaxTurns, iMinThreshold, false, NO_ADVISOR, bMaximizeFlaggedValue, eProperty);
 
 	bool enqueuedBuilding = false;
 	for (size_t i = 0; i < bestBuildings.size() && iQueuedConstructs < AI_BUILDING_SHORTLIST_DEPTH; ++i)

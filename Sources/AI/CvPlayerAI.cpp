@@ -24969,23 +24969,31 @@ int CvPlayerAI::AI_bestCityUnitAIValue(UnitAITypes eUnitAI, const CvCity* pCity,
 
 	int iBestValue = 0;
 
-	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
+	// Both fills are in ascending unit id order, so a tie goes to the lowest id.
+	std::vector<int> trainableUnits;
+	if (pCity == NULL)
+	{
+		getTrainableAnywhere(trainableUnits);
+	}
+	else
+	{
+		pCity->getAvailableUnits(trainableUnits);
+	}
+
+	for (size_t iI = 0; iI < trainableUnits.size(); iI++)
 	{
 		aiLoopTrace.pass();
-		const UnitTypes eLoopUnit = (UnitTypes)iI;
+		const UnitTypes eLoopUnit = (UnitTypes)trainableUnits[iI];
 
 		if (!isHumanPlayer() || (GC.getUnitInfo(eLoopUnit).getDefaultUnitAI() == eUnitAI))
 		{
 			const int iValue = AI_unitValue(eLoopUnit, eUnitAI, (pCity == NULL) ? NULL : pCity->area(), criteria);
 			if (iValue > iBestValue)
 			{
-				if (NULL == pCity ? getUnitAvailabilityAnywhere(eLoopUnit) == EnablerDomain::STATE_LISTED : (pCity->getUnitAvailability(eLoopUnit) == EnablerDomain::STATE_LISTED))
+				iBestValue = iValue;
+				if (peBestUnitType != NULL)
 				{
-					iBestValue = iValue;
-					if (peBestUnitType != NULL)
-					{
-						*peBestUnitType = eLoopUnit;
-					}
+					*peBestUnitType = eLoopUnit;
 				}
 			}
 		}
@@ -27183,6 +27191,24 @@ int CvPlayerAI::AI_militaryBonusVal(BonusTypes eBonus)
 	return iValue;
 }
 
+
+///<summary>The terrains (or features) a promotion names in any of the families AI_promotionValue weighs per terrain or feature.</summary>
+static void promotionValueGroundIds(const CvModifiers* modifiers, InfoValuation::CombatTargetAxis eAxis, const char* szSegment, std::set<int>& groundIds)
+{
+	std::vector<std::pair<int, int> > rows[4];
+	InfoValuation::collectKeyedCombat(modifiers, eAxis, COMBAT_ATTACK, rows[0]);
+	InfoValuation::collectKeyedCombat(modifiers, eAxis, COMBAT_DEFENSE, rows[1]);
+	InfoValuation::collectKeyedTarget(modifiers, MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment(szSegment), rows[2]);
+	InfoValuation::collectKeyedTarget(modifiers, MODFAM_MOVEMENT, 0, InfoValuation::keyedTargetSegment(szSegment), rows[3]);
+
+	for (int iFamily = 0; iFamily < 4; iFamily++)
+	{
+		for (size_t iRow = 0; iRow < rows[iFamily].size(); iRow++)
+		{
+			groundIds.insert(rows[iFamily][iRow].first);
+		}
+	}
+}
 
 //Slightly altered form of CvUnitAI::AI_promotionValue()
 int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, const CvUnit* pUnit, UnitAITypes eUnitAI, bool bForBuildUp) const
@@ -29652,12 +29678,14 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 
 	int iPass = 0;
 	int iTempValue = 0;
-	for (int iI = 0; iI < GC.getNumBuildInfos(); iI++)
+	std::vector<std::pair<int, int> > buildWorkRates;
+	InfoValuation::collectKeyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("builds"), buildWorkRates);
+	for (size_t iRow = 0; iRow < buildWorkRates.size(); iRow++)
 	{
 		aiLoopTrace.pass();
 		//Team Project (4)
 		//WorkRateMod
-		iTemp = InfoValuation::keyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("builds"), iI);
+		iTemp = buildWorkRates[iRow].second;
 		if (iTemp != 0)
 		{
 			iPass++;
@@ -29696,9 +29724,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		int iPass = 0;
 		int iTempValue = 0;
-		for (int iI = 0; iI < GC.getNumTerrainInfos(); iI++)
+		std::set<int> terrainIds;
+		promotionValueGroundIds(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_TERRAIN, "terrain", terrainIds);
+		for (std::set<int>::const_iterator itTerrain = terrainIds.begin(); itTerrain != terrainIds.end(); ++itTerrain)
 		{
 			aiLoopTrace.pass();
+			const int iI = *itTerrain;
 			if (InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_TERRAIN, iI, COMBAT_ATTACK)
 			||  InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_TERRAIN, iI, COMBAT_DEFENSE)
 			||  InfoValuation::keyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("terrain"), iI)
@@ -29818,9 +29849,12 @@ int CvPlayerAI::AI_promotionValue(PromotionTypes ePromotion, UnitTypes eUnit, co
 	{
 		int iPass = 0;
 		int iTempValue = 0;
-		for (int iI = 0; iI < GC.getNumFeatureInfos(); iI++)
+		std::set<int> featureIds;
+		promotionValueGroundIds(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_FEATURE, "feature", featureIds);
+		for (std::set<int>::const_iterator itFeature = featureIds.begin(); itFeature != featureIds.end(); ++itFeature)
 		{
 			aiLoopTrace.pass();
+			const int iI = *itFeature;
 			if (InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_FEATURE, iI, COMBAT_ATTACK)
 			||  InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_FEATURE, iI, COMBAT_DEFENSE)
 			||  InfoValuation::keyedTarget(kPromotion.getModifiers(), MODFAM_WORK_RATE, 0, InfoValuation::keyedTargetSegment("feature"), iI)

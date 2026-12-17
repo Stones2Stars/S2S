@@ -221,6 +221,12 @@ move on; do not re-tune the surrounding arithmetic to keep a number where it use
 [a reference number is a smell test](#-a-reference-number-is-a-smell-test-never-a-target) in AI clothing.
 ⚠ It does NOT license leaving an AI read on legacy because "the weight is wrong anyway" — that inverts it.
 
+⚖ **TURN TIME COMES FIRST, THEN THE AI IS IMPROVED — so a speed fix may change AI behaviour a little.** It does not
+have to reproduce every old decision. ⛔ The change is still found and stated, never left to be discovered: compare
+two turns from the same save in `AiLoops.log` ([spine §8](../spine/08-the-live-surfaces-gates-the-tag.md)) and say
+what moved. ⚠ "A little" does not cover an AI that loses an option or picks what its own scoring rates lower in
+order to save time.
+
 ## The pollution guardrail — engine-computed data never rides in
 
 **The cascade computes ALL its active state itself and never reads a legacy COMPUTED output as an input**

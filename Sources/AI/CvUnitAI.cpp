@@ -28299,9 +28299,14 @@ int	CvUnitAI::AI_genericUnitValue(UnitValueFlags eFlags) const
 				}
 
 				//	Unit combat modifiers
-				for (int iJ = 0; iJ < GC.getNumUnitCombatInfos(); iJ++)
+				// The classes this promotion names; the value itself stays the point read, which leaves out conditioned entries.
+				std::vector<std::pair<int, int> > kUnitCombatAmounts;
+				InfoValuation::collectKeyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_UNITCOMBAT,
+					COMBAT_AMOUNT, kUnitCombatAmounts);
+				for (size_t iRow = 0; iRow < kUnitCombatAmounts.size(); ++iRow)
 				{
 					aiLoopTrace.pass();
+					const int iJ = kUnitCombatAmounts[iRow].first;
 					if (InfoValuation::keyedCombat(kPromotion.getModifiers(), InfoValuation::COMBAT_TARGET_UNITCOMBAT, (UnitCombatTypes)iJ, COMBAT_AMOUNT) != 0)
 					{
 						//	Future - make this adaptive to the area's known enemy units
