@@ -77,6 +77,18 @@ opportunistic disposition the contradicting-comment rule takes ([AGENTS.md](../.
 
 Each domain is a `[TAG]` prefix → log file → scope global → source: e.g. `[WAI]` → `WorkerAI.log` →
 `gPlayerLogLevel` → `CvWorkerAI.cpp`; plus `[CIT]`/`[UNT]`/`[COM]`/`[WAR]`/`[CTB]`/`[ENG]`/`[PERF]`/`[XP]`/`[MOV]`.
+
+⚖ **`[AILOOP]` → `AiLoops.log` announces every run of an AI function that loops or pushes a mission** (`AI/CvAiLoopTrace`),
+gated by `gPerfLogLevel >= 2`. One line per run: the function, the function that called it, the owner, the unit or
+city id, how many times its loops went round (`passes`), the path searches and reachable sets made in it, and its
+time with and without the functions it called (`selfMs` / `totalMs`, the writing of the log taken out).
+⚑ It answers *what runs, how often, and who asks*. Nothing is counted in the DLL: the totals are read off the file.
+⛔ **A function added to `Sources/AI/` that loops opens with `AI_LOOP_TRACE(owner, id)` and calls
+`aiLoopTrace.pass()` first in each loop**, or its runs are missing from the file. ⚠ The file is very large (gigabytes
+for one late turn), so the level is raised for a turn or two and lowered again.
+⚑ **Two turns from the same save with no orders given are comparable run for run**, which makes it the check that a
+speed change altered no decision: every function the change did not touch keeps its runs per unit and city.
+
 ⛔ **A spine domain's file must not also be a legacy `gDLL->logMsg` sink's file.** `CvLogWriter` opens its
 file itself and caches a failed open for the session, and the EXE's logger holds the files it writes, so of
 two writers on one name the second to open is dropped — every line, with nothing reported. Which one loses

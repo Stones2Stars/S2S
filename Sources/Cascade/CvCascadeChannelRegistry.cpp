@@ -10,6 +10,8 @@
 #include "CvPropertyInfo.h"    // the property plane's channel name (the PROPERTY_* type string)
 #include "Spine/CvEventSpine.h"   // the [MODIFIER] domain -- the channel-set census render path
 #include "Defines/CvGlobals.h"
+#include "AI/CvPlayerAI.h"     // GET_PLAYER
+#include "Engine/CvCity.h"     // cascadePlotCityFloor100 -- the city's population
 #include "Engine/CvMap.h"      // cascadePlotCityFloor100 -- the plot fetch behind the live city-centre floor
 #include "Engine/CvPlot.h"     // cascadePlotCityFloor100 -- isCity, the plot's own state
 #include "CvYieldInfo.h"       // cascadePlotCityFloor100 -- the authored MinCity minimums

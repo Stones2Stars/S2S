@@ -5,6 +5,7 @@
 #include "Infos/CvClassificationIds.h"   // the generated SKILL_/TAG_/CAPABILITY_ id table
 
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "BetterBTSAI.h"
 #include "Engine/CvArea.h"
 #include "CvBuildingInfo.h"
@@ -201,9 +202,11 @@ void CvTeamAI::AI_reset(bool bConstructor)
 
 void CvTeamAI::AI_doTurnPre()
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		m_endWarValueCache[iI] = -1;
 	}
 	AI_doCounter();
@@ -225,6 +228,7 @@ void CvTeamAI::AI_doTurnPost()
 
 void CvTeamAI::AI_makeAssignWorkDirty()
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (isNPC())
 	{
@@ -235,6 +239,7 @@ void CvTeamAI::AI_makeAssignWorkDirty()
 	}
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			GET_PLAYER((PlayerTypes)iI).AI_makeAssignWorkDirty();
@@ -246,6 +251,7 @@ void CvTeamAI::AI_makeAssignWorkDirty()
 // Find plot strength of teammates and potentially vassals
 int CvTeamAI::AI_getOurPlotStrength(const CvPlot* pPlot, const int iRange, const bool bDefensiveBonuses, const bool bTestMoves, const bool bIncludeVassals) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (isNPC())
 	{
@@ -257,6 +263,7 @@ int CvTeamAI::AI_getOurPlotStrength(const CvPlot* pPlot, const int iRange, const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayerAI& player = GET_PLAYER((PlayerTypes)iI);
 
 		if (player.isAlive()
@@ -272,6 +279,7 @@ int CvTeamAI::AI_getOurPlotStrength(const CvPlot* pPlot, const int iRange, const
 
 void CvTeamAI::AI_updateAreaStragies(const bool bTargets)
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (!GC.getGame().isFinalInitialized())
 	{
@@ -280,6 +288,7 @@ void CvTeamAI::AI_updateAreaStragies(const bool bTargets)
 
 	foreach_(CvArea* pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		const AreaAITypes eOldAreaAI = pLoopArea->getAreaAIType(getID());
 		const AreaAITypes eNewAreaAI = AI_calculateAreaAIType(pLoopArea);
 		pLoopArea->setAreaAIType(getID(), eNewAreaAI);
@@ -308,6 +317,7 @@ void CvTeamAI::AI_updateAreaStragies(const bool bTargets)
 
 void CvTeamAI::AI_updateAreaTargets()
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (isNPC())
 	{
@@ -318,6 +328,7 @@ void CvTeamAI::AI_updateAreaTargets()
 	}
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			GET_PLAYER((PlayerTypes)iI).AI_updateAreaTargets();
@@ -328,6 +339,7 @@ void CvTeamAI::AI_updateAreaTargets()
 
 int CvTeamAI::AI_countMilitaryWeight(const CvArea* pArea) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (isNPC())
 	{
@@ -339,6 +351,7 @@ int CvTeamAI::AI_countMilitaryWeight(const CvArea* pArea) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iCount += GET_PLAYER((PlayerTypes)iI).AI_militaryWeight(pArea);
@@ -350,11 +363,13 @@ int CvTeamAI::AI_countMilitaryWeight(const CvArea* pArea) const
 
 bool CvTeamAI::AI_isAnyCapitalAreaAlone() const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "NPC doesn't have a capital area!");
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&&  GET_PLAYER((PlayerTypes)iI).AI_isCapitalAreaAlone())
 		{
@@ -367,6 +382,7 @@ bool CvTeamAI::AI_isAnyCapitalAreaAlone() const
 
 bool CvTeamAI::AI_isPrimaryArea(const CvArea* pArea) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (isNPC())
 	{
@@ -377,6 +393,7 @@ bool CvTeamAI::AI_isPrimaryArea(const CvArea* pArea) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&&  GET_PLAYER((PlayerTypes)iI).AI_isPrimaryArea(pArea))
 		{
@@ -389,11 +406,13 @@ bool CvTeamAI::AI_isPrimaryArea(const CvArea* pArea) const
 
 bool CvTeamAI::AI_hasCitiesInPrimaryArea(const TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
 	foreach_(const CvArea* pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		if (AI_isPrimaryArea(pLoopArea) && GET_TEAM(eTeam).countNumCitiesByArea(pLoopArea))
 		{
 			return true;
@@ -405,6 +424,7 @@ bool CvTeamAI::AI_hasCitiesInPrimaryArea(const TeamTypes eTeam) const
 
 AreaAITypes CvTeamAI::AI_calculateAreaAIType(const CvArea* pArea, const bool bPreparingTotal) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 
 	if (pArea->isWater())
@@ -438,6 +458,7 @@ AreaAITypes CvTeamAI::AI_calculateAreaAIType(const CvArea* pArea, const bool bPr
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive())
 		{
 			// Minor civs will declare war on all, but won't get has met set so that they don't show in score board
@@ -510,6 +531,7 @@ AreaAITypes CvTeamAI::AI_calculateAreaAIType(const CvArea* pArea, const bool bPr
 
 		for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iJ).isAlive() && iJ != getID()
 			&& !GET_TEAM((TeamTypes)iJ).isMinorCiv()
 			&& AI_getWarPlan((TeamTypes)iJ) != NO_WARPLAN)
@@ -521,6 +543,7 @@ AreaAITypes CvTeamAI::AI_calculateAreaAIType(const CvArea* pArea, const bool bPr
 				{
 					for (int iK = 0; iK < MAX_PC_TEAMS; iK++)
 					{
+						aiLoopTrace.pass();
 						if (GET_TEAM((TeamTypes)iK).isAlive() && iK != getID()
 						&& GET_TEAM((TeamTypes)iJ).isVassal((TeamTypes)iK))
 						{
@@ -549,6 +572,7 @@ AreaAITypes CvTeamAI::AI_calculateAreaAIType(const CvArea* pArea, const bool bPr
 	{
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 			&&
 				(
@@ -613,6 +637,7 @@ AreaAITypes CvTeamAI::AI_calculateAreaAIType(const CvArea* pArea, const bool bPr
 
 int CvTeamAI::AI_calculateAdjacentLandPlots(const TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
@@ -624,6 +649,7 @@ int CvTeamAI::AI_calculateAdjacentLandPlots(const TeamTypes eTeam) const
 	//	instead of being called before each iteration in the iteration if statement stage.
 	for (int iI = map.numPlots()-1; iI > -1; iI--)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* plot = map.plotByIndex(iI);
 
 		if (!plot->isWater() && plot->getTeam() == eTeam && plot->isAdjacentTeam(getID(), true))
@@ -637,6 +663,7 @@ int CvTeamAI::AI_calculateAdjacentLandPlots(const TeamTypes eTeam) const
 
 int CvTeamAI::AI_calculatePlotWarValue(const TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssert(eTeam != getID());
 
@@ -645,6 +672,7 @@ int CvTeamAI::AI_calculatePlotWarValue(const TeamTypes eTeam) const
 
 	for (int iI = map.numPlots()-1; iI > -1; iI--)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* plot = map.plotByIndex(iI);
 
 		if (plot->getTeam() == eTeam)
@@ -667,6 +695,7 @@ int CvTeamAI::AI_calculatePlotWarValue(const TeamTypes eTeam) const
 // How much do we desire the land of another team based on bonuses available there
 int CvTeamAI::AI_calculateBonusWarValue(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssert(eTeam != getID());
 
@@ -675,6 +704,7 @@ int CvTeamAI::AI_calculateBonusWarValue(TeamTypes eTeam) const
 
 	for (int iI = map.numPlots()-1; iI > -1; iI--)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* plot = map.plotByIndex(iI);
 
 		if (plot->getTeam() == eTeam)
@@ -685,6 +715,7 @@ int CvTeamAI::AI_calculateBonusWarValue(TeamTypes eTeam) const
 				int iThisValue = 0;
 				for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 				{
+					aiLoopTrace.pass();
 					if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(getID()))
 					{
 						// 10 seems like a typical value for a health/happiness resource the AI doesn't have
@@ -703,6 +734,7 @@ int CvTeamAI::AI_calculateBonusWarValue(TeamTypes eTeam) const
 						{
 							for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 							{
+								aiLoopTrace.pass();
 								if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(getID())
 								&& pWorkingCity->AI_playerCloseness((PlayerTypes)iJ) > 0)
 								{
@@ -725,6 +757,7 @@ int CvTeamAI::AI_calculateBonusWarValue(TeamTypes eTeam) const
 // If eOtherTeam is our closest neighbour, then this will return GC.getMap().maxPlotDistance().
 int CvTeamAI::AI_calculateCapitalProximity(TeamTypes eOtherTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	const TeamTypes eTeam = getID();
 	FAssertMsg(eTeam != eOtherTeam, "shouldn't call this function on ourselves");
@@ -738,6 +771,7 @@ int CvTeamAI::AI_calculateCapitalProximity(TeamTypes eOtherTeam) const
 
 	for (int iPlayerX = 0; iPlayerX < MAX_PC_PLAYERS; iPlayerX++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayer& playerX = GET_PLAYER((PlayerTypes)iPlayerX);
 
 		if (playerX.isAliveAndTeam(eTeam))
@@ -748,6 +782,7 @@ int CvTeamAI::AI_calculateCapitalProximity(TeamTypes eOtherTeam) const
 			{
 				for (int iPlayerY = 0; iPlayerY < MAX_PC_PLAYERS; iPlayerY++)
 				{
+					aiLoopTrace.pass();
 					const CvPlayer& playerY = GET_PLAYER((PlayerTypes)iPlayerY);
 
 					if (playerY.isAliveAndTeam(eTeam, false))
@@ -789,6 +824,7 @@ int CvTeamAI::AI_calculateCapitalProximity(TeamTypes eOtherTeam) const
 
 bool CvTeamAI::AI_isLandTarget(TeamTypes eTeam, bool bNeighborsOnly) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if (!AI_hasCitiesInPrimaryArea(eTeam))
 	{
@@ -802,6 +838,7 @@ bool CvTeamAI::AI_isLandTarget(TeamTypes eTeam, bool bNeighborsOnly) const
 	{
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			const CvPlayer& player = GET_PLAYER((PlayerTypes)iI);
 
 			if (player.getTeam() == getID() && player.getNumCities() > 0)
@@ -822,6 +859,7 @@ bool CvTeamAI::AI_isLandTarget(TeamTypes eTeam, bool bNeighborsOnly) const
 // this determines if eTeam or any of its allies are land targets of us
 bool CvTeamAI::AI_isAllyLandTarget(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	const TeamTypes eMyTeam = getID();
 
@@ -831,6 +869,7 @@ bool CvTeamAI::AI_isAllyLandTarget(TeamTypes eTeam) const
 
 	for (int iTeamX = 0; iTeamX < MAX_PC_TEAMS; iTeamX++)
 	{
+		aiLoopTrace.pass();
 		const TeamTypes eTeamX = (TeamTypes)iTeamX;
 		if (eTeamX != eMyTeam
 		&&
@@ -851,6 +890,7 @@ bool CvTeamAI::AI_isAllyLandTarget(TeamTypes eTeam) const
 
 bool CvTeamAI::AI_shareWar(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 	// No dealing with minor civs
@@ -868,6 +908,7 @@ bool CvTeamAI::AI_shareWar(TeamTypes eTeam) const
 	// Only accumulate if someone actually declared war, not a left over from StartAsMinors
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (iI != getID() && iI != eTeam && isAtWar((TeamTypes)iI) && team.isAtWar((TeamTypes)iI))
 		{
 			const CvTeam& teamX = GET_TEAM((TeamTypes)iI);
@@ -895,6 +936,7 @@ AttitudeTypes CvTeamAI::AI_getAttitude(TeamTypes eTeam, bool bForced) const
 
 int CvTeamAI::AI_getAttitudeVal(TeamTypes eTeam, bool bForced) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	const CvTeam& team = GET_TEAM(eTeam);
 
@@ -910,12 +952,14 @@ int CvTeamAI::AI_getAttitudeVal(TeamTypes eTeam, bool bForced) const
 
 	for (int iA = 0; iA < MAX_PC_PLAYERS; iA++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayerAI& playerA = GET_PLAYER((PlayerTypes)iA);
 
 		if (playerA.isAliveAndTeam(getID()))
 		{
 			for (int iB = 0; iB < MAX_PC_PLAYERS; iB++)
 			{
+				aiLoopTrace.pass();
 				if (GET_PLAYER((PlayerTypes)iB).isAlive() && iA != iB)
 				{
 					// BBAI TODO: Attitude averaging ... what to do?
@@ -940,6 +984,7 @@ int CvTeamAI::AI_getAttitudeVal(TeamTypes eTeam, bool bForced) const
 
 int CvTeamAI::AI_getMemoryCount(TeamTypes eTeam, MemoryTypes eMemory) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
@@ -948,12 +993,14 @@ int CvTeamAI::AI_getMemoryCount(TeamTypes eTeam, MemoryTypes eMemory) const
 
 	for (int iA = 0; iA < MAX_PC_PLAYERS; iA++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayerAI& playerA = GET_PLAYER((PlayerTypes)iA);
 
 		if (playerA.isAliveAndTeam(getID()))
 		{
 			for (int iB = 0; iB < MAX_PC_PLAYERS; iB++)
 			{
+				aiLoopTrace.pass();
 				if (GET_PLAYER((PlayerTypes)iB).isAliveAndTeam(eTeam))
 				{
 					iMemoryCount += playerA.AI_getMemoryCount((PlayerTypes)iB, eMemory);
@@ -972,6 +1019,7 @@ int CvTeamAI::AI_getMemoryCount(TeamTypes eTeam, MemoryTypes eMemory) const
 
 int CvTeamAI::AI_chooseElection(const VoteSelectionData& kVoteSelectionData) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	const VoteSourceTypes eVoteSource = kVoteSelectionData.eVoteSource;
 
@@ -983,6 +1031,7 @@ int CvTeamAI::AI_chooseElection(const VoteSelectionData& kVoteSelectionData) con
 
 	for (int iI = 0; iI < (int)kVoteSelectionData.aVoteOptions.size(); iI++)
 	{
+		aiLoopTrace.pass();
 		const VoteTypes eVote = kVoteSelectionData.aVoteOptions[iI].eVote;
 
 		FAssert(GC.getVoteInfo(eVote).hasVoteSource(eVoteSource));
@@ -994,6 +1043,7 @@ int CvTeamAI::AI_chooseElection(const VoteSelectionData& kVoteSelectionData) con
 		{
 			for (int iJ = 0; iJ < MAX_PLAYERS; iJ++)
 			{
+				aiLoopTrace.pass();
 				if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(getID()))
 				{
 					const PlayerVoteTypes ePlayerVote = GET_PLAYER((PlayerTypes)iJ).AI_diploVote(kVoteSelectionData.aVoteOptions[iI], eVoteSource, true);
@@ -1140,6 +1190,7 @@ int CvTeamAI::AI_startWarVal(TeamTypes eTeam) const
 // XXX this should consider area power...
 int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
@@ -1176,6 +1227,7 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 			{
 				if (!bDagger && GET_PLAYER((PlayerTypes)iI).AI_isDoStrategy(AI_STRATEGY_DAGGER))
@@ -1273,6 +1325,7 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 	int iOurAttackers = 0;
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; iPlayer++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iPlayer).getTeam() == getID())
 		{
 			iOurAttackers += GET_PLAYER((PlayerTypes)iPlayer).AI_enemyTargetMissions(eTeam);
@@ -1281,6 +1334,7 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 	int iTheirAttackers = 0;
 	foreach_(const CvArea* pLoopArea, GC.getMap().areas())
 	{
+		aiLoopTrace.pass();
 		iTheirAttackers += countEnemyDangerByArea(pLoopArea, eTeam);
 	}
 
@@ -1315,6 +1369,7 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 
 bool CvTeamAI::AI_minorPeaceOut(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 
 	if (!AI_hasCitiesInPrimaryArea(eTeam) || AI_teamCloseness(eTeam) <= 0 || AI_getWarSuccess(eTeam) < GC.getWAR_SUCCESS_CITY_CAPTURING())
@@ -1324,6 +1379,7 @@ bool CvTeamAI::AI_minorPeaceOut(TeamTypes eTeam) const
 
 	for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iJ).getTeam() == getID())
 		{
 			if (GET_PLAYER((PlayerTypes)iJ).AI_isFinancialTrouble())
@@ -1391,6 +1447,7 @@ static const int aiTechTradeSquash[TECH_TRADE_SQUASH_STEPS + 1] =
 
 int CvTeamAI::AI_techTradeVal(TechTypes eTech, TeamTypes eTeam)
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssert(eTeam != getID());
 	FAssertMsg(!isHasTech(eTech), "Buying a tech one already own has no value");
@@ -1455,6 +1512,7 @@ int CvTeamAI::AI_techTradeVal(TechTypes eTech, TeamTypes eTeam)
 
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID() && isHasMet((TeamTypes)iI))
 			{
 				if (GET_TEAM((TeamTypes)iI).isHasTech(eTech))
@@ -1479,6 +1537,7 @@ int CvTeamAI::AI_techTradeVal(TechTypes eTech, TeamTypes eTeam)
 
 DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
@@ -1500,6 +1559,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 	// If any player in the team wonn't trade tech due to its attitude treshold, then no player on the team will.
 	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(getID())
 		&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)i).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_TECH))
 		{
@@ -1549,6 +1609,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID() && iI != eTeam && isHasMet((TeamTypes)iI))
 			{
 				if (GET_TEAM((TeamTypes)iI).isHasTech(eTech))
@@ -1581,6 +1642,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 
 	for (std::set<int>::const_iterator itUnlockedUnit = unlockedUnits.begin(); itUnlockedUnit != unlockedUnits.end(); ++itUnlockedUnit)
 	{
+		aiLoopTrace.pass();
 		const UnitTypes eLoopUnit = static_cast<UnitTypes>(*itUnlockedUnit);
 
 		if (isWorldUnit(eLoopUnit) && getUnitMaking(eLoopUnit) > 0)
@@ -1596,6 +1658,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 
 	for (std::set<int>::const_iterator itUnlocked = unlockedBuildings.begin(); itUnlocked != unlockedBuildings.end(); ++itUnlocked)
 	{
+		aiLoopTrace.pass();
 		const BuildingTypes eWonder = static_cast<BuildingTypes>(*itUnlocked);
 
 		if (isWorldWonder(eWonder) && getBuildingMaking(eWonder) > 0)
@@ -1609,6 +1672,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 
 	for (std::set<int>::const_iterator itUnlockedProject = unlockedProjects.begin(); itUnlockedProject != unlockedProjects.end(); ++itUnlockedProject)
 	{
+		aiLoopTrace.pass();
 		const ProjectTypes eLoopProject = static_cast<ProjectTypes>(*itUnlockedProject);
 
 		if (isWorldProject(eLoopProject) && getProjectMaking(eLoopProject) > 0)
@@ -1618,6 +1682,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 
 		for (int iJ = 0; iJ < GC.getNumVictoryInfos(); iJ++)
 		{
+			aiLoopTrace.pass();
 			if (game.isVictoryValid((VictoryTypes)iJ) && GC.getProjectInfo(eLoopProject).getVictoryThreshold((VictoryTypes)iJ))
 			{
 				return DENIAL_VICTORY;
@@ -1631,6 +1696,7 @@ DenialTypes CvTeamAI::AI_techTrade(const TechTypes eTech, const TeamTypes eTeam)
 
 int CvTeamAI::AI_mapTradeVal(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
@@ -1638,6 +1704,7 @@ int CvTeamAI::AI_mapTradeVal(TeamTypes eTeam) const
 
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 
 		if (pLoopPlot->isRevealed(eTeam, false))
@@ -1686,6 +1753,7 @@ int CvTeamAI::AI_mapTradeVal(TeamTypes eTeam) const
 		// We should check to see if their map covers the team(s) we are gearing for war with
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != eTeam && iI != getID()
 			&& AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN
 			&& GET_TEAM(eTeam).AI_teamCloseness((TeamTypes)iI) > 0)
@@ -1709,6 +1777,7 @@ int CvTeamAI::AI_mapTradeVal(TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_mapTrade(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
@@ -1730,6 +1799,7 @@ DenialTypes CvTeamAI::AI_mapTrade(TeamTypes eTeam) const
 	int iMapTradeAttitudeOtherTeam = -1;
 	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(eTeam))
 		{
 			const int iThreshold = GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)i).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_MAP);
@@ -1744,6 +1814,7 @@ DenialTypes CvTeamAI::AI_mapTrade(TeamTypes eTeam) const
 	{
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != eTeam && iI != getID()
 			&& AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN
 			&& GET_TEAM(eTeam).AI_getAttitude((TeamTypes)iI) >= iMapTradeAttitudeOtherTeam)
@@ -1756,6 +1827,7 @@ DenialTypes CvTeamAI::AI_mapTrade(TeamTypes eTeam) const
 
 	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(getID())
 		&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)i).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_MAP))
 		{
@@ -1777,6 +1849,7 @@ int CvTeamAI::AI_vassalTradeVal(TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_vassalTrade(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
@@ -1784,6 +1857,7 @@ DenialTypes CvTeamAI::AI_vassalTrade(TeamTypes eTeam) const
 
 	for (int iLoopTeam = 0; iLoopTeam < MAX_TEAMS; iLoopTeam++)
 	{
+		aiLoopTrace.pass();
 		CvTeam& kLoopTeam = GET_TEAM((TeamTypes)iLoopTeam);
 		if (kLoopTeam.isAlive() && iLoopTeam != getID() && iLoopTeam != kMasterTeam.getID())
 		{
@@ -1842,12 +1916,14 @@ int CvTeamAI::AI_surrenderTradeVal(TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultiplier) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	const TeamTypes eTeam = getID();
 	FAssertMsg(eMasterTeam != eTeam, "shouldn't call this function on ourselves");
 
 	for (int iTeamX = 0; iTeamX < MAX_TEAMS; iTeamX++)
 	{
+		aiLoopTrace.pass();
 		const CvTeam& teamX = GET_TEAM((TeamTypes)iTeamX);
 
 		if (teamX.isAlive() && iTeamX != eTeam && !teamX.isAVassal() && iTeamX != eMasterTeam)
@@ -1882,6 +1958,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 		int iMembers = 0;
 		for (int i = 0; i < MAX_PC_PLAYERS; i++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(eTeam))
 			{
 				iPersonalityModifier += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)i).getPersonalityType()).getVassalPowerModifier();
@@ -1893,6 +1970,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 		int iNumNonVassals = 0;
 		for (int i = 0; i < MAX_PC_TEAMS; i++)
 		{
+			aiLoopTrace.pass();
 			const CvTeam& teamX = GET_TEAM((TeamTypes) i);
 			if (teamX.isAlive())
 			{
@@ -1920,6 +1998,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 			int iOthersBestSuccess = 0;
 			for (int i = 0; i < MAX_PC_TEAMS; ++i)
 			{
+				aiLoopTrace.pass();
 				const TeamTypes eTeamX = (TeamTypes) i;
 
 				if (eTeamX != eMasterTeam && eTeamX != eTeam
@@ -1954,6 +2033,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 
 		for (int iTeamX = 0; iTeamX < MAX_PC_TEAMS; iTeamX++)
 		{
+			aiLoopTrace.pass();
 			if (iTeamX != eTeam)
 			{
 				const CvTeamAI& teamX = GET_TEAM((TeamTypes)iTeamX);
@@ -2002,6 +2082,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 
 		for (int i = 0; i < GC.getNumVictoryInfos(); i++)
 		{
+			aiLoopTrace.pass();
 			const int iAdjPopPrcnt = GC.getGame().getAdjustedPopulationPercent((VictoryTypes)i);
 			bool bPopulationThreat = true;
 			if (iAdjPopPrcnt > 0)
@@ -2072,6 +2153,7 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 
 		for (int i = 0; i < MAX_PC_PLAYERS; i++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(eTeam)
 			&& eModifiedAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)i).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_VASSAL))
 			{
@@ -2092,9 +2174,11 @@ DenialTypes CvTeamAI::AI_surrenderTrade(TeamTypes eMasterTeam, int iPowerMultipl
 
 bool CvTeamAI::AI_isAnyMemberDoVictoryStrategy( int iVictoryStrategy ) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(getID())
 		&&  GET_PLAYER((PlayerTypes)i).AI_isDoVictoryStrategy(iVictoryStrategy))
 		{
@@ -2107,9 +2191,11 @@ bool CvTeamAI::AI_isAnyMemberDoVictoryStrategy( int iVictoryStrategy ) const
 
 bool CvTeamAI::AI_isAnyMemberDoVictoryStrategyLevel4() const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(getID())
 		&&  GET_PLAYER((PlayerTypes)i).AI_isDoVictoryStrategyLevel4())
 		{
@@ -2121,9 +2207,11 @@ bool CvTeamAI::AI_isAnyMemberDoVictoryStrategyLevel4() const
 
 bool CvTeamAI::AI_isAnyMemberDoVictoryStrategyLevel3() const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	for (int i = 0; i < MAX_PC_PLAYERS; i++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)i).isAliveAndTeam(getID())
 		&&  GET_PLAYER((PlayerTypes)i).AI_isDoVictoryStrategyLevel3())
 		{
@@ -2140,10 +2228,12 @@ bool CvTeamAI::AI_isAnyMemberDoVictoryStrategyLevel3() const
 /// to perhaps have another player capitulate to us.
 int CvTeamAI::AI_getWarSuccessCapitulationRatio() const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	int iSum = 0;
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive() && isAtWar((TeamTypes)iI))
 		{
 			iSum += AI_getWarSuccess((TeamTypes)iI) - GET_TEAM((TeamTypes)iI).AI_getWarSuccess(getID());
@@ -2157,12 +2247,14 @@ int CvTeamAI::AI_getWarSuccessCapitulationRatio() const
 ///
 int CvTeamAI::AI_getEnemyPowerPercent( bool bConsiderOthers ) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	int64_t iEnemyPower = 0;
 	int iMinors = 0;
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive()
 		&& isHasMet((TeamTypes)iI) && GET_TEAM((TeamTypes)iI).isMinorCiv())
 		{
@@ -2172,6 +2264,7 @@ int CvTeamAI::AI_getEnemyPowerPercent( bool bConsiderOthers ) const
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (iI != getID() && GET_TEAM((TeamTypes)iI).isAlive() && isHasMet((TeamTypes)iI))
 		{
 			if (isAtWar((TeamTypes)iI))
@@ -2200,6 +2293,7 @@ int CvTeamAI::AI_getEnemyPowerPercent( bool bConsiderOthers ) const
 ///
 int CvTeamAI::AI_getRivalAirPower( ) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	// Count enemy air units, not just those visible to us
 	int iRivalAirPower = 0;
@@ -2208,12 +2302,14 @@ int CvTeamAI::AI_getRivalAirPower( ) const
 
 	for (int iI = 0; iI < GC.getNumUnitInfos(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvUnitInfo& kUnit = GC.getUnitInfo((UnitTypes)iI);
 
 		if (kUnit.getDomain() == DOMAIN_AIR && kUnit.getAirCombat() > 0)
 		{
 			for(int iTeamX = 0; iTeamX < MAX_PC_TEAMS; iTeamX++)
 			{
+				aiLoopTrace.pass();
 				if (iTeamX != iTeam && GET_TEAM((TeamTypes)iTeamX).isAlive() && isHasMet((TeamTypes)iTeamX))
 				{
 					int iUnitPower = GET_TEAM((TeamTypes)iTeamX).getUnitCount((UnitTypes)iI);
@@ -2239,6 +2335,7 @@ int CvTeamAI::AI_getRivalAirPower( ) const
 
 bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 
 	if (isHuman() || !isAtWar(eSurrenderTeam))
@@ -2257,6 +2354,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 	// Check for whether another team has won enough to cause capitulation
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID()
 		&& !GET_TEAM((TeamTypes)iI).isVassal(getID())
 		&&  GET_TEAM(eSurrenderTeam).isAtWar((TeamTypes)iI)
@@ -2282,10 +2380,12 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(eSurrenderTeam))
 		{
 			foreach_(CvCity* pLoopCity, GET_PLAYER((PlayerTypes)iI).cities())
 			{
+				aiLoopTrace.pass();
 				bool bValuable =
 				(
 						pLoopCity->isHolyCity()
@@ -2304,6 +2404,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 					// Valuable terrain bonuses
 					foreach_(const CvPlot* loopPlot, pLoopCity->plots(NUM_CITY_PLOTS))
 					{
+						aiLoopTrace.pass();
 						const BonusTypes eBonus = loopPlot->getNonObsoleteBonusType(getID());
 
 						if (eBonus != NO_BONUS && GET_PLAYER(getLeaderID()).AI_bonusVal(eBonus) > 15)
@@ -2339,6 +2440,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 					{
 						for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 						{
+							aiLoopTrace.pass();
 							if (GET_PLAYER((PlayerTypes)iJ).isAliveAndTeam(getID())
 							&& pLoopCity->AI_playerCloseness((PlayerTypes)iJ) > 5)
 							{
@@ -2383,6 +2485,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 	int iWarCount = 0;
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive() && iI != eSurrenderTeam
 		&& !GET_TEAM((TeamTypes)iI).isMinorCiv()
 		&& !GET_TEAM((TeamTypes)iI).isVassal(eSurrenderTeam)
@@ -2407,6 +2510,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 	);
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			const int iWarWearinessPercentAnger =
@@ -2439,6 +2543,7 @@ bool CvTeamAI::AI_acceptSurrender(TeamTypes eSurrenderTeam) const
 
 void CvTeamAI::AI_getWarRands( int &iMaxWarRand, int &iLimitedWarRand, int &iDogpileWarRand ) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	iMaxWarRand = AI_maxWarRand();
 	iLimitedWarRand = AI_limitedWarRand();
@@ -2451,6 +2556,7 @@ void CvTeamAI::AI_getWarRands( int &iMaxWarRand, int &iLimitedWarRand, int &iDog
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			if (GET_PLAYER((PlayerTypes)iI).AI_isDoStrategy(AI_STRATEGY_FINAL_WAR))
@@ -2523,6 +2629,7 @@ void CvTeamAI::AI_getWarRands( int &iMaxWarRand, int &iLimitedWarRand, int &iDog
 
 void CvTeamAI::AI_getWarThresholds( int &iTotalWarThreshold, int &iLimitedWarThreshold, int &iDogpileWarThreshold ) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	iLimitedWarThreshold = 0;
 	iDogpileWarThreshold = 0;
@@ -2533,6 +2640,7 @@ void CvTeamAI::AI_getWarThresholds( int &iTotalWarThreshold, int &iLimitedWarThr
 	bool bDom3 = false;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayerAI& playerX = GET_PLAYER((PlayerTypes)iI);
 
 		if (playerX.isAliveAndTeam(getID()))
@@ -2699,6 +2807,7 @@ DenialTypes CvTeamAI::AI_makePeaceTrade(TeamTypes ePeaceTeam, TeamTypes eTeam) c
 
 int CvTeamAI::AI_declareWarTradeVal(TeamTypes eWarTeam, TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 	FAssertMsg(eWarTeam != getID(), "shouldn't call this function on ourselves");
@@ -2798,6 +2907,7 @@ int CvTeamAI::AI_declareWarTradeVal(TeamTypes eWarTeam, TeamTypes eTeam) const
 
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID() && iI != eWarTeam && iI != eTeam
 			&& GET_TEAM(eWarTeam).isDefensivePact((TeamTypes)iI))
 			{
@@ -2825,6 +2935,7 @@ int CvTeamAI::AI_declareWarTradeVal(TeamTypes eWarTeam, TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_declareWarTrade(TeamTypes eWarTeam, TeamTypes eTeam, bool bConsiderPower) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 //	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 	//AI Autoplay calls this
@@ -2882,6 +2993,7 @@ DenialTypes CvTeamAI::AI_declareWarTrade(TeamTypes eWarTeam, TeamTypes eTeam, bo
 	{
 		for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 			&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_DECLARE_WAR))
 			{
@@ -2894,6 +3006,7 @@ DenialTypes CvTeamAI::AI_declareWarTrade(TeamTypes eWarTeam, TeamTypes eTeam, bo
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&& eAttitudeToVictim > GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_DECLARE_WAR_THEM))
 		{
@@ -2923,6 +3036,7 @@ int CvTeamAI::AI_openBordersTradeVal(TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_openBordersTrade(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 	FAssertMsg(!isNPC(), "NPC's doesn't trade!");
@@ -2945,6 +3059,7 @@ DenialTypes CvTeamAI::AI_openBordersTrade(TeamTypes eTeam) const
 	// Agree to open borders if planning war against their neighbour.
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID()
 		&& AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN
 		&& GET_TEAM(eTeam).AI_hasAdjacentLandPlots((TeamTypes)iI))
@@ -2961,6 +3076,7 @@ DenialTypes CvTeamAI::AI_openBordersTrade(TeamTypes eTeam) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_OPEN_BORDERS))
 		{
@@ -2979,6 +3095,7 @@ int CvTeamAI::AI_defensivePactTradeVal(TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 	FAssertMsg(!isNPC(), "NPC's doesn't trade!");
@@ -3002,6 +3119,7 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_DEFENSIVE_PACT))
 		{
@@ -3015,6 +3133,7 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eTeam) const
 
 DenialTypes CvTeamAI::AI_permanentAllianceTrade(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
@@ -3046,6 +3165,7 @@ DenialTypes CvTeamAI::AI_permanentAllianceTrade(TeamTypes eTeam) const
 
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_PERMANENT_ALLIANCE))
 		{
@@ -3064,6 +3184,7 @@ TeamTypes CvTeamAI::AI_getWorstEnemy() const
 
 void CvTeamAI::AI_updateWorstEnemy()
 {
+	AI_LOOP_TRACE(-1, getID());
 	if (isNPC())
 	{
 		return;
@@ -3076,6 +3197,7 @@ void CvTeamAI::AI_updateWorstEnemy()
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		const TeamTypes eTeamX = (TeamTypes) iI;
 		const CvTeam& teamX = GET_TEAM(eTeamX);
 
@@ -3266,6 +3388,7 @@ int CvTeamAI::AI_getWarSuccess(TeamTypes eIndex) const
 
 void CvTeamAI::AI_setWarSuccess(TeamTypes eIndex, int iNewValue)
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, MAX_TEAMS, eIndex);
 
@@ -3273,12 +3396,14 @@ void CvTeamAI::AI_setWarSuccess(TeamTypes eIndex, int iNewValue)
 	{
 		for (int iA = 0; iA < MAX_PC_PLAYERS; iA++)
 		{
+			aiLoopTrace.pass();
 			CvPlayerAI& playerA = GET_PLAYER((PlayerTypes)iA);
 
 			if (playerA.isAliveAndTeam(getID()))
 			{
 				for (int iB = 0; iB < MAX_PC_PLAYERS; iB++)
 				{
+					aiLoopTrace.pass();
 					if (GET_PLAYER((PlayerTypes)iB).isAliveAndTeam(eIndex))
 					{
 						GET_PLAYER((PlayerTypes)iB).AI_invalidateAttitudeCache((PlayerTypes)iA);
@@ -3400,6 +3525,7 @@ bool CvTeamAI::AI_isSneakAttackReady(TeamTypes eIndex) const
 
 void CvTeamAI::AI_setWarPlan(TeamTypes eIndex, WarPlanTypes eNewValue, bool bWar, bool bInFull)
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FASSERT_BOUNDS(0, MAX_TEAMS, eIndex);
 
@@ -3424,6 +3550,7 @@ void CvTeamAI::AI_setWarPlan(TeamTypes eIndex, WarPlanTypes eNewValue, bool bWar
 
 		for (int iI = 0; iI < MAX_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()) && !GET_PLAYER((PlayerTypes)iI).isHumanPlayer())
 			{
 				GET_PLAYER((PlayerTypes)iI).AI_makeProductionDirty();
@@ -3436,6 +3563,7 @@ void CvTeamAI::AI_setWarPlan(TeamTypes eIndex, WarPlanTypes eNewValue, bool bWar
 //this may be expensive to run, kinda O(N^2)...
 int CvTeamAI::AI_teamCloseness(TeamTypes eIndex, int iMaxDistance) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	// Toffer - NPC doesn't care what team it is close to, and the feeling is mutual.
 	//	NPC's are kinda everywhere and can thus have simplified logic for these kind of things.
@@ -3451,12 +3579,14 @@ int CvTeamAI::AI_teamCloseness(TeamTypes eIndex, int iMaxDistance) const
 	int iValue = 0;
 	for (int iA = 0; iA < MAX_PC_PLAYERS; iA++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayerAI& playerA = GET_PLAYER((PlayerTypes)iA);
 
 		if (playerA.isAliveAndTeam(getID()))
 		{
 			for (int iB = 0; iB < MAX_PC_PLAYERS; iB++)
 			{
+				aiLoopTrace.pass();
 				if (GET_PLAYER((PlayerTypes)iB).isAliveAndTeam(eIndex))
 				{
 					iValue += playerA.AI_playerCloseness((PlayerTypes)iB, iMaxDistance);
@@ -3595,6 +3725,7 @@ void CvTeamAI::write(FDataStreamBase* pStream)
 
 int CvTeamAI::AI_noTechTradeThreshold(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3605,6 +3736,7 @@ int CvTeamAI::AI_noTechTradeThreshold(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getNoTechTradeThreshold();
@@ -3626,6 +3758,7 @@ int CvTeamAI::AI_noTechTradeThreshold(bool bRecalculate) const
 
 int CvTeamAI::AI_techTradeKnownPercent(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3636,6 +3769,7 @@ int CvTeamAI::AI_techTradeKnownPercent(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getTechTradeKnownPercent();
@@ -3657,6 +3791,7 @@ int CvTeamAI::AI_techTradeKnownPercent(bool bRecalculate) const
 
 int CvTeamAI::AI_maxWarRand(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3667,6 +3802,7 @@ int CvTeamAI::AI_maxWarRand(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getMaxWarRand();
@@ -3679,6 +3815,7 @@ int CvTeamAI::AI_maxWarRand(bool bRecalculate) const
 
 int CvTeamAI::AI_maxWarNearbyPowerRatio(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3689,6 +3826,7 @@ int CvTeamAI::AI_maxWarNearbyPowerRatio(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getMaxWarNearbyPowerRatio();
@@ -3710,6 +3848,7 @@ int CvTeamAI::AI_maxWarNearbyPowerRatio(bool bRecalculate) const
 
 int CvTeamAI::AI_maxWarDistantPowerRatio(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3720,6 +3859,7 @@ int CvTeamAI::AI_maxWarDistantPowerRatio(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getMaxWarDistantPowerRatio();
@@ -3741,6 +3881,7 @@ int CvTeamAI::AI_maxWarDistantPowerRatio(bool bRecalculate) const
 
 int CvTeamAI::AI_maxWarMinAdjacentLandPercent(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3751,6 +3892,7 @@ int CvTeamAI::AI_maxWarMinAdjacentLandPercent(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getMaxWarMinAdjacentLandPercent();
@@ -3772,6 +3914,7 @@ int CvTeamAI::AI_maxWarMinAdjacentLandPercent(bool bRecalculate) const
 
 int CvTeamAI::AI_limitedWarRand(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3782,6 +3925,7 @@ int CvTeamAI::AI_limitedWarRand(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getLimitedWarRand();
@@ -3794,6 +3938,7 @@ int CvTeamAI::AI_limitedWarRand(bool bRecalculate) const
 
 int CvTeamAI::AI_limitedWarPowerRatio(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3804,6 +3949,7 @@ int CvTeamAI::AI_limitedWarPowerRatio(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getLimitedWarPowerRatio();
@@ -3816,6 +3962,7 @@ int CvTeamAI::AI_limitedWarPowerRatio(bool bRecalculate) const
 
 int CvTeamAI::AI_dogpileWarRand(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 	if (!bRecalculate)
@@ -3826,6 +3973,7 @@ int CvTeamAI::AI_dogpileWarRand(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getDogpileWarRand();
@@ -3838,6 +3986,7 @@ int CvTeamAI::AI_dogpileWarRand(bool bRecalculate) const
 
 int CvTeamAI::AI_makePeaceRand(bool bRecalculate) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	FAssertMsg(!isNPC(), "No point calling this for NPC");
 
@@ -3849,6 +3998,7 @@ int CvTeamAI::AI_makePeaceRand(bool bRecalculate) const
 	int iCount = 0;
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iRand += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getMakePeaceRand();
@@ -3861,12 +4011,14 @@ int CvTeamAI::AI_makePeaceRand(bool bRecalculate) const
 
 int CvTeamAI::AI_noWarAttitudeProb(AttitudeTypes eAttitude) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	int iVictoryStrategyAdjust = 0;
 	int iCount = 0;
 	int iProb = 0;
 	for (int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			iProb += GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getNoWarAttitudeProb(eAttitude);
@@ -3905,9 +4057,11 @@ int CvTeamAI::AI_noWarAttitudeProb(AttitudeTypes eAttitude) const
 
 void CvTeamAI::AI_doCounter()
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive())
 		{
 			if (iI != getID())
@@ -3965,6 +4119,7 @@ void CvTeamAI::AI_doCounter()
 // Block AI from declaring war on a distant vassal if it shares an area with the master
 bool CvTeamAI::AI_isOkayVassalTarget(const TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	if( GET_TEAM(eTeam).isAVassal() )
 	{
@@ -3972,6 +4127,7 @@ bool CvTeamAI::AI_isOkayVassalTarget(const TeamTypes eTeam) const
 		{
 			for( int iI = 0; iI < MAX_PC_TEAMS; iI++ )
 			{
+				aiLoopTrace.pass();
 				if( GET_TEAM(eTeam).isVassal((TeamTypes)iI) )
 				{
 					if( AI_hasCitiesInPrimaryArea((TeamTypes)iI) && AI_calculateAdjacentLandPlots((TeamTypes)iI) > 0)
@@ -4000,6 +4156,7 @@ bool CvTeamAI::AI_isOkayVassalTarget(const TeamTypes eTeam) const
 ///
 void CvTeamAI::AI_doWar()
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssert(!isHuman());
 	FAssert(!isNPC());
@@ -4070,6 +4227,7 @@ void CvTeamAI::AI_doWar()
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive() && isHasMet((TeamTypes)iI) && AI_getWarPlan((TeamTypes)iI) != NO_WARPLAN)
 		{
 			const bool bEnemyVictoryLevel4 = GET_TEAM((TeamTypes)iI).AI_isAnyMemberDoVictoryStrategyLevel4();
@@ -4101,6 +4259,7 @@ void CvTeamAI::AI_doWar()
 					bool bTarget = false;
 					for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++ )
 					{
+						aiLoopTrace.pass();
 						if (GET_PLAYER((PlayerTypes)iJ).getTeam() == getID() && GET_PLAYER((PlayerTypes)iJ).AI_enemyTargetMissions((TeamTypes)iI) > 0)
 						{
 							bTarget = true;
@@ -4130,6 +4289,7 @@ void CvTeamAI::AI_doWar()
 
 					foreach_(const CvArea* pLoopArea, GC.getMap().areas())
 					{
+						aiLoopTrace.pass();
 						if (AI_isPrimaryArea(pLoopArea) && GET_TEAM((TeamTypes)iI).countNumCitiesByArea(pLoopArea) > 0)
 						{
 							bSomeAreasValid = true;
@@ -4167,6 +4327,7 @@ void CvTeamAI::AI_doWar()
 					bool bActive = false;
 					for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 					{
+						aiLoopTrace.pass();
 						if (GET_PLAYER((PlayerTypes)iJ).getTeam() == getID()
 						&&  GET_PLAYER((PlayerTypes)iJ).AI_enemyTargetMissions((TeamTypes)iI) > 0)
 						{
@@ -4186,6 +4347,7 @@ void CvTeamAI::AI_doWar()
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID()))
 		{
 			GET_PLAYER((PlayerTypes)iI).AI_doPeace();
@@ -4197,6 +4359,7 @@ void CvTeamAI::AI_doWar()
 	{
 		for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 		{
+			aiLoopTrace.pass();
 			if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID()
 			&& !GET_TEAM((TeamTypes)iI).isHuman() && canContact((TeamTypes)iI))
 			{
@@ -4213,6 +4376,7 @@ void CvTeamAI::AI_doWar()
 
 						for (int iJ = 0; iJ < MAX_PC_PLAYERS; iJ++)
 						{
+							aiLoopTrace.pass();
 							if (GET_PLAYER((PlayerTypes)iJ).getTeam() == getID())
 							{
 								if (GET_PLAYER((PlayerTypes)iJ).AI_enemyTargetMissions((TeamTypes)iI) > 0)
@@ -4272,6 +4436,7 @@ void CvTeamAI::AI_doWar()
 		int iGetBetterUnitsCount = 0;
 		for (int iI = 0; iI < MAX_PLAYERS; iI++)
 		{
+			aiLoopTrace.pass();
 			CvPlayerAI& playerX = GET_PLAYER((PlayerTypes)iI);
 			if (playerX.isAliveAndTeam(getID()))
 			{
@@ -4362,8 +4527,10 @@ void CvTeamAI::AI_doWar()
 
 					for (int iPass = 0; iPass < 3; iPass++)
 					{
+						aiLoopTrace.pass();
 						for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 						{
+							aiLoopTrace.pass();
 							if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID() && isHasMet((TeamTypes)iI)
 							&& canEventuallyDeclareWar((TeamTypes)iI)
 							&& (!GET_TEAM((TeamTypes)iI).isAVassal() || AI_isOkayVassalTarget((TeamTypes)iI))
@@ -4399,6 +4566,7 @@ void CvTeamAI::AI_doWar()
 
 					for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 					{
+						aiLoopTrace.pass();
 						if (GET_TEAM((TeamTypes)iI).isAlive())
 						{
 							if (iI != getID())
@@ -4447,6 +4615,7 @@ void CvTeamAI::AI_doWar()
 
 					for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 					{
+						aiLoopTrace.pass();
 						if (GET_TEAM((TeamTypes)iI).isAlive() && iI != getID() && isHasMet((TeamTypes)iI) && canDeclareWar((TeamTypes)iI))
 						{
 							if (GET_TEAM((TeamTypes)iI).isAVassal() && !AI_isOkayVassalTarget((TeamTypes)iI))
@@ -4461,6 +4630,7 @@ void CvTeamAI::AI_doWar()
 
 								for (int iJ = 0; iJ < MAX_PC_TEAMS; iJ++)
 								{
+									aiLoopTrace.pass();
 									if (GET_TEAM((TeamTypes)iJ).isAlive() && iJ != iI && atWar((TeamTypes)iJ, (TeamTypes)iI))
 									{
 										iDogpilePower += GET_TEAM((TeamTypes)iJ).getPower(false);
@@ -4538,10 +4708,12 @@ int CvTeamAI::AI_getAttitudeWeight(const TeamTypes eTeam) const
 
 int CvTeamAI::AI_getLowestVictoryCountdown() const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	int iBestVictoryCountdown = MAX_INT;
 	for (int iVictory = 0; iVictory < GC.getNumVictoryInfos(); iVictory++)
 	{
+		aiLoopTrace.pass();
 		const int iCountdown = getVictoryCountdown((VictoryTypes)iVictory);
 		 if (iCountdown > 0)
 		 {
@@ -4557,6 +4729,7 @@ int CvTeamAI::AI_getLowestVictoryCountdown() const
 
 int CvTeamAI::AI_getTechMonopolyValue(TechTypes eTech, TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	int iValue = 0;
 
@@ -4569,6 +4742,7 @@ int CvTeamAI::AI_getTechMonopolyValue(TechTypes eTech, TeamTypes eTeam) const
 
 	for (std::set<int>::const_iterator itUnlockedUnit = unlockedUnits.begin(); itUnlockedUnit != unlockedUnits.end(); ++itUnlockedUnit)
 	{
+		aiLoopTrace.pass();
 		const UnitTypes eLoopUnit = static_cast<UnitTypes>(*itUnlockedUnit);
 
 		if (isWorldUnit(eLoopUnit))
@@ -4723,6 +4897,7 @@ int CvTeamAI::AI_getTechMonopolyValue(TechTypes eTech, TeamTypes eTeam) const
 
 	for (std::set<int>::const_iterator itUnlocked = unlockedBuildings.begin(); itUnlocked != unlockedBuildings.end(); ++itUnlocked)
 	{
+		aiLoopTrace.pass();
 		const BuildingTypes eLoopBuilding = static_cast<BuildingTypes>(*itUnlocked);
 
 		if (GC.getBuildingInfo(eLoopBuilding).getReligion() == NO_RELIGION)
@@ -4739,6 +4914,7 @@ int CvTeamAI::AI_getTechMonopolyValue(TechTypes eTech, TeamTypes eTeam) const
 
 	for (std::set<int>::const_iterator itUnlockedProject = unlockedProjects.begin(); itUnlockedProject != unlockedProjects.end(); ++itUnlockedProject)
 	{
+		aiLoopTrace.pass();
 		const ProjectTypes eLoopProject = static_cast<ProjectTypes>(*itUnlockedProject);
 
 		if (isWorldProject(eLoopProject))
@@ -4758,6 +4934,7 @@ int CvTeamAI::AI_getTechMonopolyValue(TechTypes eTech, TeamTypes eTeam) const
 
 bool CvTeamAI::AI_isWaterAreaRelevant(const CvArea* pArea) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 
 	const CvArea* pBiggestArea = GC.getMap().findBiggestArea(true);
@@ -4772,12 +4949,14 @@ bool CvTeamAI::AI_isWaterAreaRelevant(const CvArea* pArea) const
 	// Also count lakes which are connected to ocean by a bridge city
 	for (int iPlayer = 0; iPlayer < MAX_PC_PLAYERS; iPlayer++)
 	{
+		aiLoopTrace.pass();
 		const CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
 
 		if (iTeamCities < 2 && kPlayer.getTeam() == getID() || iOtherTeamCities < 2 && kPlayer.getTeam() != getID())
 		{
 			foreach_(const CvCity* pLoopCity, kPlayer.cities())
 			{
+				aiLoopTrace.pass();
 				if (pLoopCity->plot()->isAdjacentToArea(pArea->getID()))
 				{
 					if (kPlayer.getTeam() == getID())
@@ -4811,6 +4990,7 @@ bool CvTeamAI::AI_isWaterAreaRelevant(const CvArea* pArea) const
 
 DenialTypes CvTeamAI::AI_embassyTrade(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 
 	if (isHuman() || isVassal(eTeam) || AI_shareWar(eTeam))
@@ -4831,6 +5011,7 @@ DenialTypes CvTeamAI::AI_embassyTrade(TeamTypes eTeam) const
 
 	for (int iI = 0; iI < MAX_PC_PLAYERS; ++iI)
 	{
+		aiLoopTrace.pass();
 		if (GET_PLAYER((PlayerTypes)iI).isAliveAndTeam(getID())
 		&& eAttitude <= GC.getLeaderHeadInfo(GET_PLAYER((PlayerTypes)iI).getPersonalityType()).getRefuseAttitudeThreshold(REFUSAL_OPEN_BORDERS))
 		{
@@ -4899,6 +5080,7 @@ int CvTeamAI::AI_LimitedBordersTradeVal(TeamTypes eTeam) const
 
 int CvTeamAI::AI_contactTradeVal(TeamTypes eContactTeam, TeamTypes eTeamBuyer) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_EXTRA_FUNC();
 	const CvTeam& teamBuyer = GET_TEAM(eTeamBuyer);
 	int iValue = 5;
@@ -4909,6 +5091,7 @@ int CvTeamAI::AI_contactTradeVal(TeamTypes eContactTeam, TeamTypes eTeamBuyer) c
 
 	for (int iI = 0; iI < MAX_PC_TEAMS; iI++)
 	{
+		aiLoopTrace.pass();
 		if (GET_TEAM((TeamTypes)iI).isAlive() && iI != eTeamBuyer && iI != eContactTeam)
 		{
 			iCountTeams++;
@@ -5047,11 +5230,13 @@ DenialTypes CvTeamAI::AI_FreeTradeAgreement(TeamTypes eTeam) const
 
 bool CvTeamAI::AI_hasAdjacentLandPlots(TeamTypes eTeam) const
 {
+	AI_LOOP_TRACE(-1, getID());
 	PROFILE_FUNC();
 	FAssertMsg(eTeam != getID(), "shouldn't call this function on ourselves");
 
 	for (int iI = 0; iI < GC.getMap().numPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		const CvPlot* pLoopPlot = GC.getMap().plotByIndex(iI);
 
 		if (!pLoopPlot->isWater() && pLoopPlot->getTeam() == eTeam && pLoopPlot->isAdjacentTeam(getID(), true))

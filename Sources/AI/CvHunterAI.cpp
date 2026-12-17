@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "CvHunterAI.h"
 
 #include "Tools/FProfiler.h"
@@ -129,6 +130,7 @@ void CvHunterAI::onTurnBegin(int gameTurn)
 // turn so the spin can't waste the rest of the slice.
 bool CvHunterAI::detectSpin(CvUnitAI* unit)
 {
+	AI_LOOP_TRACE(-1, -1);
 	const int iPlotIdx = GC.getMap().plotNum(unit->getX(), unit->getY());
 	std::pair<int, int>& rec = m_decisionPlot[unit->getID()]; // value-inits to (0,0) on first sight
 
@@ -169,8 +171,10 @@ bool CvHunterAI::isClaimedByOther(int plotIdx, int unitId) const
 
 void CvHunterAI::releaseAllClaimsBy(int unitId)
 {
+	AI_LOOP_TRACE(-1, -1);
 	for (std::map<int, int>::iterator it = m_claims.begin(); it != m_claims.end(); )
 	{
+		aiLoopTrace.pass();
 		if (it->second == unitId)
 		{
 			m_claims.erase(it++);
@@ -189,6 +193,7 @@ void CvHunterAI::releaseAllClaimsBy(int unitId)
 // ---------------------------------------------------------------------------
 bool CvHunterAI::hunterMove(CvUnitAI* unit, bool bWithCommander)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	CvPlayerAI& player = GET_PLAYER(unit->getOwner());
@@ -553,6 +558,7 @@ bool CvHunterAI::hunterMove(CvUnitAI* unit, bool bWithCommander)
 // ---------------------------------------------------------------------------
 bool CvHunterAI::autoHuntMove(CvUnitAI* unit)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	CvPlayerAI& player = GET_PLAYER(unit->getOwner());
@@ -703,6 +709,7 @@ bool CvHunterAI::autoHuntMove(CvUnitAI* unit)
 // ---------------------------------------------------------------------------
 bool CvHunterAI::seaExplore(CvUnitAI* unit)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	const TeamTypes eTeam = unit->getTeam();
@@ -729,6 +736,7 @@ bool CvHunterAI::seaExplore(CvUnitAI* unit)
 			int iStillUnrevealed = 0;
 			foreach_(const CvPlot* pAdj, pPrev->adjacent())
 			{
+				aiLoopTrace.pass();
 				if (!pAdj->isRevealed(eTeam, false))
 				{
 					iStillUnrevealed++;
@@ -754,6 +762,7 @@ bool CvHunterAI::seaExplore(CvUnitAI* unit)
 	// turn times explode when every auto-hunt ship re-ran this on every move step.
 	foreach_(const CvPlot* plotX, unit->plot()->rect(iRange, iRange))
 	{
+		aiLoopTrace.pass();
 		if (plotX->area() != unit->area()
 		|| !plotX->isRevealed(eTeam, false)
 		|| plotX->isVisibleEnemyDefender(unit)
@@ -766,6 +775,7 @@ bool CvHunterAI::seaExplore(CvUnitAI* unit)
 		bool bAdjacentToLand = false;
 		foreach_(const CvPlot* plotY, plotX->adjacent())
 		{
+			aiLoopTrace.pass();
 			if (!plotY->isRevealed(eTeam, false))
 			{
 				iUnrevealedAdjacent++;

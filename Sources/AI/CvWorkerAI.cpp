@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "CvWorkerAI.h"
 
 #include "Tools/FProfiler.h"
@@ -511,9 +512,11 @@ bool considerCandidate(const CandidateContext& ctx,
 // this is hoisted out of the per-build inner loop in the bonus-trading branch.
 int computeYieldSum(CvPlot* plot, ImprovementTypes eImpr, PlayerTypes ePlayer)
 {
+	AI_LOOP_TRACE(-1, -1);
 	int iYieldSum = 0;
 	for (int iK = 0; iK < NUM_YIELD_TYPES; iK++)
 	{
+		aiLoopTrace.pass();
 		iYieldSum += plot->calculateImprovementYieldChange(eImpr, (YieldTypes)iK);
 	}
 	return iYieldSum;
@@ -541,6 +544,7 @@ int computeYieldSum(CvPlot* plot, ImprovementTypes eImpr, PlayerTypes ePlayer)
 bool CvWorkerAI::pushBuildMission(CvUnitAI* unit, CvPlot* pBestPlot, BuildTypes eBestBuild,
                                   MissionTypes eMission, int iBestValue, const char* section)
 {
+	AI_LOOP_TRACE(-1, -1);
 	FAssertMsg(unit != NULL && pBestPlot != NULL, "pushBuildMission requires unit+plot");
 	FAssertMsg(eBestBuild != NO_BUILD, "pushBuildMission requires a build");
 	FAssertMsg(eBestBuild < GC.getNumBuildInfos(), "BestBuild is assigned a corrupt value");
@@ -695,6 +699,7 @@ bool CvWorkerAI::pushBuildMission(CvUnitAI* unit, CvPlot* pBestPlot, BuildTypes 
 // ---------------------------------------------------------------------------
 bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	// --- One-time setup: pull invariants we'll reuse across all candidate plots ---
@@ -756,6 +761,7 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 	// =======================================================================
 	for (CvReachablePlotSet::const_iterator itr = plotSet.begin(); itr != plotSet.end(); ++itr)
 	{
+		aiLoopTrace.pass();
 		CvPlot* pLoopPlot = itr.plot();
 		const int iPlotIdx = GC.getMap().plotNum(pLoopPlot->getX(), pLoopPlot->getY());
 
@@ -1010,11 +1016,13 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 				const CvBonusInfo& kBonus = GC.getBonusInfo(eNonObsoleteBonus);
 				foreach_(const ImprovementTypes eImpr, kBonus.getProvidedByImprovementTypes())
 				{
+					aiLoopTrace.pass();
 					const CvImprovementInfo& kImpr = GC.getImprovementInfo(eImpr);
 					const int iYieldSum = computeYieldSum(pLoopPlot, eImpr, ePlayer);
 
 					foreach_(const BuildTypes eBuild, kImpr.getBuildTypes())
 					{
+						aiLoopTrace.pass();
 						considerCandidate(ctx, kImpr, eImpr, eBuild, iYieldSum,
 							/*bCultureBranch=*/false, W, best);
 					}
@@ -1026,6 +1034,7 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 				{
 					foreach_(const BuildTypes eBuild, BuildsRepo::get().cultureBuilds())
 					{
+						aiLoopTrace.pass();
 						const ImprovementTypes eImpr =
 							(ImprovementTypes)GC.getBuildInfo(eBuild).getImprovement();
 						const CvImprovementInfo& kImpr = GC.getImprovementInfo(eImpr);
@@ -1144,6 +1153,7 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 			{
 				for (int iK = 0; iK < NUM_YIELD_TYPES; iK++)
 				{
+					aiLoopTrace.pass();
 					iValueYields += W.improvementYieldInCityRadius
 						* pLoopPlot->calculateImprovementYieldChange(eImprovementX, (YieldTypes)iK);
 					iValueYields += W.natureYieldInCityRadius
@@ -1424,6 +1434,7 @@ bool CvWorkerAI::improveBonus(CvUnitAI* unit, int allowedMovementTurns)
 // ---------------------------------------------------------------------------
 bool CvWorkerAI::improveCity(CvUnitAI* unit, CvCity* pCity)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_FUNC();
 
 	if (pCity == NULL || unit == NULL) return false;
@@ -1467,6 +1478,7 @@ bool CvWorkerAI::improveCity(CvUnitAI* unit, CvCity* pCity)
 
 	for (int iI = 0; iI < pCity->getNumCityPlots(); iI++)
 	{
+		aiLoopTrace.pass();
 		CvPlot* pLoopPlot = plotCity(pCity->getX(), pCity->getY(), iI);
 		if (pLoopPlot == NULL) continue;
 
@@ -1644,6 +1656,7 @@ bool CvWorkerAI::improveCity(CvUnitAI* unit, CvCity* pCity)
 				int iAdjOwn = 0, iAdjForeign = 0, iAdjWater = 0, iAdjPeak = 0;
 				foreach_(const CvPlot* pAdj, pLoopPlot->adjacent())
 				{
+					aiLoopTrace.pass();
 					if (pAdj->isWater())      { iAdjWater++;   continue; }
 					if (pAdj->isPeak())       { iAdjPeak++;    continue; }
 					const PlayerTypes eAdjOwner = pAdj->getOwner();
@@ -1806,11 +1819,13 @@ bool CvWorkerAI::improveCity(CvUnitAI* unit, CvCity* pCity)
 // ---------------------------------------------------------------------------
 bool CvWorkerAI::shouldImproveCity(CvCity* pCity)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_EXTRA_FUNC();
 	if (pCity == NULL) return false;
 
 	foreach_(const CvPlot * pLoopPlot, pCity->plots())
 	{
+		aiLoopTrace.pass();
 		const int iPlotIndex = pCity->getCityPlotIndex(pLoopPlot);
 		if (pLoopPlot
 		&& pLoopPlot->getWorkingCity() == pCity
@@ -1832,6 +1847,7 @@ BuildTypes CvWorkerAI::getFastestBuildForImprovementType(
 	const CvPlayer& player, ImprovementTypes eImprovement, const CvPlot* pPlot,
 	const CvUnitAI* unit, bool includeCurrentImprovement)
 {
+	AI_LOOP_TRACE(-1, -1);
 	PROFILE_EXTRA_FUNC();
 	int        iFastestTime = 10000;
 	BuildTypes eFastestBuild = NO_BUILD;
@@ -1841,6 +1857,7 @@ BuildTypes CvWorkerAI::getFastestBuildForImprovementType(
 
 	foreach_(const BuildTypes eBuild, kImprovement.getBuildTypes())
 	{
+		aiLoopTrace.pass();
 		if (player.canBuild(pPlot, eBuild, false, false)
 		|| (includeCurrentImprovement && eImprovement == eCurrentImprovement))
 		{

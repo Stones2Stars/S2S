@@ -1,4 +1,5 @@
 #include "CvGameCoreDLL.h"
+#include "CvAiLoopTrace.h"
 #include "CvDecisionAI.h"
 
 #include "BetterBTSAI.h"
@@ -74,6 +75,7 @@ CvDecisionAI::CvDecisionAI(PlayerTypes owner)
 
 void CvDecisionAI::onTurnBegin(int gameTurn)
 {
+	AI_LOOP_TRACE(-1, -1);
 	m_lastTurn = gameTurn;
 
 	if (m_owner == NO_PLAYER)
@@ -121,6 +123,7 @@ void CvDecisionAI::onTurnBegin(int gameTurn)
 
 	for (int iI = 0; iI < GC.getNumFlavorTypes(); iI++)
 	{
+		aiLoopTrace.pass();
 		logDecisionAI(1, "[DAI/flavors] player=%d flavor=%s value=%d",
 			(int)m_owner, GC.getFlavorTypes((FlavorTypes)iI).c_str(),
 			kPlayer.AI_getFlavorValue((FlavorTypes)iI));
