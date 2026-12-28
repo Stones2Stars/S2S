@@ -20,6 +20,7 @@
 #include "AI/CvGameAI.h"
 #include "Defines/CvGlobals.h"
 #include "Tools/CvHttpServer.h"
+#include "Infrastructure/CvEnginePatch.h"
 #include "Infrastructure/CvInitCore.h"
 #include "CvInfos.h"
 #include "CvUnitCombatInfo.h"
@@ -474,6 +475,8 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 	// is idempotent w.r.t. this flag, so just (re)assert the true state rather
 	// than relying on an external precondition.
 	m_bFinalInitialized = true;
+
+	CvEnginePatch::disableMotionBlur();
 
 	// First code flow opportunity after fully loading a save is here
 	if (!bNewGame)

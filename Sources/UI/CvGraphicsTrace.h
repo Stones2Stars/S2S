@@ -93,4 +93,11 @@ void gfxTraceDefenderReject(int iX, int iY, int iUnitId, int iUnitType,
                             int iPredictedHitPoints, bool bIsDead,
                             int iOwnerFilter, int iUnitOwner);
 
+///<summary>
+///	The outcome of one in-memory change to the EXE (Infrastructure/CvEnginePatch), once per process.
+///</summary>
+///<param name="szPatch">A string LITERAL naming the change.</param>
+///<param name="szOutcome">A string LITERAL: `applied`, or why the EXE was left alone.</param>
+void gfxTraceEnginePatch(const char* szPatch, const char* szOutcome);
+
 #endif // CV_GRAPHICS_TRACE_H

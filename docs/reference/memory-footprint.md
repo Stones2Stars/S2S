@@ -207,6 +207,8 @@ Grounded candidates, biggest first:
   models for 185 cities (each with hundreds of buildings) and thousands of unit models. This scales exactly with
   exploration + city/unit count and is the vast majority of the 800 MB→2 GB. Only observable via the
   `workingSetMB` process gauge (currently un-emitted) — the DLL cannot see inside the EXE scene.
+- **Motion blur textures, leaked by the EXE** — about 12 MiB of one ~19 MiB turn with Quick Moves on, 1.6 MiB in a turn
+  with it off. The DLL switches the blur off ([engine.md](engine.md#patching-the-exe-in-memory)).
 - **Memory still in use, mostly EXE graphics.** With the blur off, six turns added ~88 MiB: ~40 MiB in blocks still in
   use, ~26 MiB of free space inside the heaps, ~11 MiB in the pathfinder's node pool (kept and reused).
 - **True leaks: ~40 KiB a turn.** Following every pointer from the modules, stacks and non-heap memory leaves 0.7 MiB
