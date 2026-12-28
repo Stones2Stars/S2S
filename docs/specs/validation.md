@@ -67,10 +67,9 @@ regression shows up as turn time; the spine's event stream names what drove it. 
 hot read path are poisoned and prove nothing
 ([legacy decache poisons perf measurement](../cascade/03-no-staleness-no-selfheal.md#-legacy-decache-poisons-perf-measurement--and-converts-an-ai-loop-into-a-hang)).
 
-**The MEMORY hunt stays PARKED by the same sequencing ruling.** Chasing per-turn memory is pointless until legacy
-is gone and everything runs on the cascade + enabler, because the growth is turn-processing-borne and that
-processing is what the rebuild replaces ([memory-footprint.md](../reference/memory-footprint.md)). The perf hunt
-resumes only after the caches are event-wired and the game runs behaviourally as it used to.
+**Memory is mostly an ASSET question.** The largest share of the process memory is the actual assets on the map, which
+is why graphics paging works; what grows from turn to turn is small beside it, and is measured, never assumed
+([memory-footprint.md §5](../reference/memory-footprint.md)).
 
 ## The observation surface
 

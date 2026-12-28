@@ -120,7 +120,7 @@ sufficient.
 
 **The process `memory` gauge** (`workingSetMB`/`peakWorkingSetMB`/`pagefileMB`, the CvPlotPaging
 `GetProcessMemoryInfo` mechanism) splits a per-turn RAM climb (leak) from a one-time step (retained structure) —
-load-bearing under the 32-bit ~3.2GB address-space ceiling. ⚠ Its `/computed/perf` route went with the route-table
+load-bearing under the 32-bit 4 GB address-space ceiling. ⚠ Its `/computed/perf` route went with the route-table
 purge; the gauge needs a surface again when the route table is rebuilt.
 
 ### The live HTTP server (today)

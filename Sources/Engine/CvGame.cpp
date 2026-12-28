@@ -474,6 +474,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 	// is idempotent w.r.t. this flag, so just (re)assert the true state rather
 	// than relying on an external precondition.
 	m_bFinalInitialized = true;
+
 	// First code flow opportunity after fully loading a save is here
 	if (!bNewGame)
 	{
@@ -573,6 +574,10 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 	// regenerateMap fires its own writePlotSnapshot("regen") because that path
 	// doesn't route through onFinalInitialized.
 	writePlotSnapshot(bNewGame ? "start" : "load");
+
+#ifdef MEMTRACK
+	MemTrack::reportGrowth(bNewGame ? "start" : "load", getGameTurn());
+#endif
 
 	// [INIT/*] -- one-time session header so every other AI log can be read against the active game setup.
 	// Emitted whenever any AI logging level is enabled. The tag is INIT rather than GAME so it cannot clash
@@ -6376,8 +6381,7 @@ void CvGame::doTurn()
 	{ PERF_SCOPE("game.autoSave", -1); gDLL->getEngineIFace()->AutoSave(); }
 
 #ifdef MEMTRACK
-	//MemTrack::TrackListMemoryUsage(); // total
-	MemTrack::TrackListMemoryUsageTurnDiff(); // leaks
+	MemTrack::reportGrowth("turn", getGameTurn());
 #endif
 }
 
