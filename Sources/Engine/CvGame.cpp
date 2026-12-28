@@ -477,6 +477,7 @@ void CvGame::onFinalInitialized(const bool bNewGame)
 	m_bFinalInitialized = true;
 
 	CvEnginePatch::disableMotionBlur();
+	CvEnginePatch::unmapArtPacks();
 
 	// First code flow opportunity after fully loading a save is here
 	if (!bNewGame)
