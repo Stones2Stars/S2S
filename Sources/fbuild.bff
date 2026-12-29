@@ -181,8 +181,19 @@ Settings
                     + ' /DFINAL_RELEASE'
 ]
 
+// Release plus the allocation tracker (Sources/Tools/CvAllocator.cpp); read its log with Tools/memtrack-report.py.
+.ConfigMemTrack =
+[
+    Using(.ConfigNonDebugCommon)
+    .ConfigName     = 'MemTrack'
+
+    .CLOptions      + ' /Oy-'                       // keep frame pointers: the tracker walks them
+                    + ' /DMEMTRACK'
+    .LDOptions      + ' /OPT:NOICF'                 // folded functions would report under each other's names
+]
+
 .Configs = { .ConfigDebug, .ConfigRelease, .ConfigAssert, .ConfigTesting,
-	.ConfigFinalRelease }
+	.ConfigFinalRelease, .ConfigMemTrack }
 
 .AllTargets = {}
 

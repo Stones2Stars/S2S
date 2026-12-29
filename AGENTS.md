@@ -102,8 +102,12 @@ The build is driven by **`Tools/_Build.ps1`** (a FastBuild wrapper). Invoke it
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "../Tools/_Build.ps1" <Config> <verb> [<verb> ...]
 ```
 
-- **Configs:** `Assert`, `Debug`, `Release`, `FinalRelease`, `Testing`.
+- **Configs:** `Assert`, `Debug`, `Release`, `FinalRelease`, `Testing`, `MemTrack`.
   Output lands in `Build/<Config>/CvGameCoreDLL.dll` (+ `.pdb`).
+  - **`MemTrack` is `Release` plus the allocation tracker, for finding what makes memory grow** — how to run and read it:
+    [memory-footprint.md §6](docs/reference/memory-footprint.md#6-finding-what-grows--the-memtrack-build). It is
+    slower and uses more memory than `Release`, so it is never shipped and its turn times mean nothing. It has nothing
+    to do with the internal profiler, which stays dead (next bullet).
   - **⛔ THE INTERNAL PROFILER CANNOT BE SELECTED, AND THAT IS STRUCTURAL — never
     add `PROFILE()`/FProfiler scopes as instrumentation, because they report to nothing.** `USE_INTERNAL_PROFILER`
     is defined NOWHERE, so no config compiles the profiler in; the `Profile`/`ProfileExtra` configs that once did

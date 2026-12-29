@@ -6,8 +6,8 @@
 
 The game executable is closed and was compiled in 2003, and everything we ship must stay ABI-compatible with
 it. So the DLL is built with the Microsoft Visual C++ Toolkit 2003: genuine C++03, 32-bit, against Python 2.4
-and Boost 1.32. No `std::thread`, no lambdas, no `auto`, no `nullptr`, and a ~3.2 GB address-space ceiling we
-actually hit.
+and Boost 1.32. No `std::thread`, no lambdas, no `auto`, no `nullptr`, and a 4 GB address-space ceiling that
+limits how large a map can be.
 
 This is a hard compiler limit, not a style preference. It constrains **syntax**. It turns out it does not
 constrain architecture nearly as much as everyone assumed. (Details: [reference/engine.md](../reference/engine.md).)

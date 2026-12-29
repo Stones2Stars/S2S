@@ -1,17 +1,27 @@
 # Memory footprint — where the RAM goes (the 32-bit ceiling)
 
 > **Reference — how the running DLL uses memory today.** The `CvGameCoreDLL.dll` is 32-bit and shares the
-> process address space with the closed Firaxis EXE, so it lives under a **~3.2 GB ceiling** (a `bad_alloc`
+> process address space with the closed Firaxis EXE, so it lives under a **4 GB address-space ceiling** (the EXE is large-address-aware; a `bad_alloc`
 > exit near it is the failure mode — [engine.md](engine.md), [validation.md §Turn time](../specs/validation.md)).
 > Measured anchor: a late-game save (era 3, **185 cities / ~9,200 units / ~9,600 plots / 17 live players+teams**)
-> sits at **~2.2–2.4 GB working set** and **climbs ~+150–230 MB per turn-end**, and **the climb resets on reload**.
+> sits at **~2.2–2.4 GB working set**. ⛔ **The ceiling is ADDRESS SPACE, not working set**: a mapped file takes its
+> full size whether or not its pages are in RAM. `python Tools/measure-address-space.py` reads it from outside the
+> running game. Measured on the 9,600-plot test save, graphics paging OFF, one session:
+>
+> | Moment | In use | Free |
+> |---|--:|--:|
+> | loaded, before any turn (paging ON: 2,661 / 1,422) | 3,214 MiB | 869 MiB |
+> | after turn 1 | 3,541 MiB | 542 MiB |
+> | after turn 2 | 3,603 MiB | 480 MiB |
+>
+> ⇒ **The first turn after a load is a large one-off (~+330 MiB); later turns add far less, and less each time:** private
+> memory rose ~15 MiB a turn over turns 3-8 and ~6 MiB a turn over turns 9-10. An idle game does not grow. ⛔ Never
+> multiply the first-turn figure by a turn count. The mod's FPKs hold **889 MiB** of the total for the whole session.
 > This doc attributes that number to structures, and answers "are textures loaded once or per-instance?".
 > ⛔ The only EXE-side window was the `workingSetMB`/`peakWorkingSetMB`/`pagefileMB` gauge (`GetProcessMemoryInfo`),
-> and **its route went with the route-table purge** — so there is currently NO way to read the process working set.
-> Every measurement this doc calls for needs that gauge re-emitted first, as a spine event rather than a route
-> ([spine.md](../spine.md), [../specs/http-endpoints.md](../specs/http-endpoints.md)).
+> and **its route went with the route-table purge**; the script above is the way to read the process.
 
-## The big picture — three FLAT static clusters (~126 MB), and a per-turn GROWER
+## The big picture — three FLAT static clusters (~126 MB), and growth outside them
 
 | Cluster | ~MB (late-game) | Grows per turn? | What it is |
 |---|--:|:--:|---|
@@ -19,30 +29,26 @@
 | Per-object **info-sized arrays** | ~31 | **No** (at fixed object/player count) | `CvCity`/`CvTeam`/`CvPlayer` arrays dimensioned by info counts (§2) |
 | **Cascade/enabler/property** derived state | ~40 | **No** — recomputed in place | the derived caches (§3) |
 | **Art / textures / icons** | ~0 in the DLL | **No** | loaded ONCE, shared; the DLL holds no pixels (§4) |
-| **The per-turn climb (+150–230 MB)** | — | **YES**, resets on reload | turn-processing allocation **churn + 32-bit heap fragmentation** (§5) |
+| **Turn growth** | — | **YES** — ~+330 MiB on the first turn after a load, then ~+15 MiB a turn and falling | memory still in use, mostly on the EXE side, and free space inside its heaps (§5) |
 
 > **⚠ SCOPE CAVEAT — this doc sizes the DLL's OWN data structures, NOT the whole process.** `workingSetMB` is
 > **process-wide**; the DLL structures below are a *small slice* of it (~126 MB of ~2 GB). "The DLL uses little" and
 > "the process is 2 GB" do **not** contradict — the bulk lives in surfaces static code analysis **cannot see**:
 > (1) the **EXE-side Gamebryo scene/graphics** (the biggest; grows as the map is revealed early→late — §5),
 > (2) the **Python 2.4 heap** (Revolution/events/UI — entirely uncounted here), (3) **save/serialization buffers**,
-> (4) **heap fragmentation**. Attributing the ~800 MB→2 GB early→late growth needs the delta measurement named
-> above (intro) — not more struct estimation; that is the honest open question this static audit does not answer.
+> (4) **heap fragmentation**. The vast majority is (1), the actual assets on the map, which is why graphics paging
+> works.
 
-**Headline:** none of the big *DLL* structures is the per-turn climb. The three static clusters sum to **~126 MB
+**Headline:** none of the big *DLL* structures is where the memory goes. The three static clusters sum to **~126 MB
 (~5 % of the working set)** and are flat. The useful conclusion is the *inverse* of what it looks like: **DLL-side
 trimming (the unitcombat purge, flattening the 2D arrays) buys single-digit MB — it is NOT the lever.** The
-~800 MB→2 GB is EXE scene + Python + fragmentation (§5). The one thing this audit *does* settle: the DLL is not
-where the memory goes, so the per-turn climb — whatever its exact split — is dominated by legacy turn-processing +
-EXE-side churn, which is why the memory hunt is sequenced *after* the legacy cut
-([legacy decache poisons perf measurement](../cascade/03-no-staleness-no-selfheal.md#-legacy-decache-poisons-perf-measurement--and-converts-an-ai-loop-into-a-hang)) and confirmed by a
-delta measurement, not static estimation.
+~800 MB→2 GB is overwhelmingly the assets on the map (§5), so the lever is how many plots hold graphics (§4).
 
 ---
 
 ## 1. Resident info classes — ~55 MB (~2 %)
 
-Boot-loaded once, immutable after load (`CvInfo.h` "write-once-at-load"), so they **cannot** be the per-turn climb.
+Boot-loaded once, immutable after load (`CvInfo.h` "write-once-at-load"), so they **cannot** grow during play.
 
 | Category | Count | ~total MB | Notes |
 |---|--:|--:|---|
@@ -125,17 +131,25 @@ the (shared) Info, and per instance an index into the shared Info array.
   **pooled/dynamic**: `ENABLE_DYNAMIC_UNIT_ENTITIES=1` gives a real entity only to on-screen units (plot center /
   active player), otherwise a shared `g_dummyEntity`; even a real entity references shared assets by path. It is
   counted + probed (`[PERF/entity]`).
-- **EXE render side** (Gamebryo): **empirical evidence points to PER-INSTANCE texture memory, NOT a path-shared store**
- — graphics **PAGING** (unloading off-screen scene regions) yields **significant working-set
-  reductions**, which a fully path-shared texture cache would *not* give (paging one instance wouldn't free a texture
-  others still reference). So a spawned texture — **even a copy of the same art — appears to inhabit its own EXE-side
-  memory**. This makes the EXE scene's per-instance texture/model footprint a **real memory lever** (it scales with
-  live instance count + revealed tiles), and is the concrete mechanism behind §5's ⭐ prime-grower attribution. (Still
-  closed-EXE / no-symbols: the mechanism is inferred from the paging delta, not a symbol read — but the paging delta is
-  a real measurement, no longer pure reasoning.) The **DLL art surface is a separate question and stays shared-once**
-  (the DLL holds only the tag string, above) — per-instance texture memory lives on the EXE side.
+- **⛔ EXE render side (Gamebryo): TEXTURES ARE SHARED, UNIT GEOMETRY IS SHARED, PLOT GEOMETRY IS COPIED.** Every
+  model loads the same way (`0x0069A880`: a cached original plus a clone that shares its vertex data). Plot and city
+  graphics then pass through `CvGeometryJoiner` (`0x004632C0`), which merges the pieces into NEW vertex buffers; no
+  unit code calls it. Counted in the live process, whole map loaded (paging OFF):
+
+  | | Objects | Distinct vertex sets | Used by one object only |
+  |---|--:|--:|--:|
+  | skinned (units) | 6,252 | 248 (1.8 MiB) | 22 |
+  | static (plots, cities, terrain) | 146,331 | 34,187 (187 MiB) | 31,662 (180 MiB) |
+
+  Of 2,313 named textures, 2,301 had distinct paths: one load per file, however many objects use it.
+  ⇒ Loading the whole map cost ~556 MiB of address space over paging ON, **at least ~60 KB per plot** (cities and units
+  included). Paging saves the plot's own geometry and scene objects, plus textures nothing else on screen needs.
+  ⚑ **A piece of plot geometry costs about twice its vertices.** The process heap holds ~69,000 blocks of ~3 KB each
+  (214 MiB) beside ~36,000 static vertex sets (187 MiB): nearly two blocks per set, so most likely a fixed cost of each
+  graphics buffer. The library that allocates them is not identified.
 - **⛔ FPK IS A RESIDENCY QUESTION, NOT A LOAD-TIME ONE — AND THE ART PATH IS NOT WHERE THE LOAD TIME GOES.**
-  Packed, the whole art set is resident from the start; unpacked, assets load on demand and the working set
+  Packed, the whole art set takes address space from the start (its pages enter RAM only when read); unpacked, assets
+  load on demand and the working set
   climbs toward the same ceiling as the map is revealed. ⇒ **The memory difference is REAL AT LOAD and ERODES
   AS YOU PLAY**, which is why a mid-session comparison shows packed and unpacked as near-identical while a
   measurement taken at the loading screen shows a large saving. Both readings are true of different moments;
@@ -160,8 +174,8 @@ the (shared) Info, and per instance an index into the shared Info array.
   EXE-internal and unreachable. **The only two quantities we control are HOW MANY objects have graphics
   (residency) and WHAT ONE COPY COSTS (art payload).**
   ⚑ **MEASURED, paging on, fog of war, no units visible: panning alone took the process 1.1 GB → 1.8 GB.**
-  That is ~70–190 KB per plot against a **68 KB mean NIF** — asset-scale, not pointer-scale, so per-plot
-  duplication is the better-supported reading. ⚠ It is bounded at roughly ONE copy per plot (~9,600), never a
+  That is ~70–190 KB per plot against a **68 KB mean NIF** — asset-scale, not pointer-scale, which is the per-plot
+  geometry copy above plus first-time texture loads. ⚠ It is bounded at roughly ONE copy per plot (~9,600), never a
   large multiple: the 32-bit ceiling would not hold otherwise.
 - **The plot-graphics residency configuration is what makes that growth permanent.** `ENABLE_VIEWPORTS = 0`, so
   `CvPlot::shouldHaveGraphics()` (= `IsGraphicsInitialized() && isInViewport()`) passes for **every** plot; its
@@ -170,51 +184,79 @@ the (shared) Info, and per instance an index into the shared Info array.
   ONLY High-memory plot component**; `SYMBOLS`/`RIVER`/`ROUTE` are Low, which is why their `PAGE_IN_DIST_* = 999`
   (whole-map) values are deliberate and not a misconfiguration. ⛔ **But `PAGING_RESIDENT_SOFT_CAP = 3000000` is
   compared against `g_iNumPagedInPlots`, a PLOT COUNT bounded by map size (~9,600) — so the proactive evictor
-  can never fire** (code default is `6000`), and `MAX_DESIRED_MEMORY_USED = 3500000` KB (~3.58 GB) sits above the
-  32-bit ceiling, so the safety net cannot fire either. ⇒ `FEATURE` graphics page IN within 15 tiles and are
+  can never fire** (code default is `6000`), and `MAX_DESIRED_MEMORY_USED = 3500000` KB (~3.58 GB) is compared
+  with the WORKING SET, which stays far below it when address space runs out, so the safety net does not fire either. ⇒ `FEATURE` graphics page IN within 15 tiles and are
   never given back: a ratchet, which is exactly the measured climb.
 
-**Implication:** the **DLL art surface is flat after load** (shared once — tag strings only), so a per-turn
-working-set climb is not DLL art re-instantiation. But on the **EXE side** the per-instance texture evidence (above)
-means scene texture/model memory **does** scale with live instance count + revealed tiles — so instance/texture count
-IS a memory lever *there*, which is exactly §5's ⭐ grower.
+**Implication:** the **DLL art surface is flat after load** (shared once — tag strings only), so
+working-set growth during play is not DLL art re-instantiation. But on the **EXE side** plot geometry
+and scene objects **do** scale with the plots that hold graphics — so residency IS a memory lever *there*, which is
+exactly §5's ⭐ grower.
 
 ---
 
-## 5. Where the +150–230 MB/turn actually goes
+## 5. Where the growth actually goes
 
-The static clusters (§1–§4) are flat, so the climb is elsewhere. There are TWO distinct questions — the
-**early→late baseline growth** (~800 MB→2 GB) and the **per-turn +150–230 MB**. Grounded candidates, biggest first:
+The static clusters (§1–§4) are flat, so the growth is elsewhere. There are TWO distinct questions — the
+**early→late baseline growth** (~800 MB→2 GB) and the **turn growth** (large on the first turn after a load, small after).
+Grounded candidates, biggest first:
 
 - **⭐ EXE-side revealed-map scene + city/unit models — the prime early→late grower (black box, gauge-only).**
   Early game most of the 9,600 tiles are *unexplored* and not in the Gamebryo scene; late game the whole map is
   revealed → the EXE holds terrain/feature/improvement/route/river scene nodes for all 9,600 tiles **plus** the 3D
   models for 185 cities (each with hundreds of buildings) and thousands of unit models. This scales exactly with
-  exploration + city/unit count and is almost certainly the bulk of the 800 MB→2 GB. Only observable via the
+  exploration + city/unit count and is the vast majority of the 800 MB→2 GB. Only observable via the
   `workingSetMB` process gauge (currently un-emitted) — the DLL cannot see inside the EXE scene.
-- **Python 2.4 heap (uncounted).** Revolution, random events, the EventManager, and the UI hold Python state that
-  grows with game state. Not measured by any DLL probe — a real blind spot.
-- **Per-turn allocation churn + heap fragmentation (reload-resetting).** Pathfinding vectors
+- **Motion blur textures, leaked by the EXE** — about 12 MiB of one ~19 MiB turn with Quick Moves on, 1.6 MiB in a turn
+  with it off. The DLL switches the blur off ([engine.md](engine.md#patching-the-exe-in-memory)).
+- **Memory still in use, mostly EXE graphics.** With the blur off, six turns added ~88 MiB: ~40 MiB in blocks still in
+  use, ~26 MiB of free space inside the heaps, ~11 MiB in the pathfinder's node pool (kept and reused).
+- **True leaks: ~40 KiB a turn.** Following every pointer from the modules, stacks and non-heap memory leaves 0.7 MiB
+  unreachable after ten turns, nearly all of it texture path strings the EXE never frees; the DLL's share is ~70 KiB,
+  once, during loading. Every loaded unit model belonged to a living unit.
+- **Python 2.4 heap: not a grower.** About 223,000 live objects, and the number stayed level over the turns counted.
+- **Turn-processing allocation churn + heap fragmentation.** Pathfinding vectors
   (`CvReachablePlotSet`/path vectors alloc+free every pathfind), the property-solver full rebuild each `doTurn`, the
-  a full-width keyed-ledger `.assign(getNumBuildingInfos())` realloc per touch. **Churn, not net accumulation** — but on a
-  fragmenting 32-bit heap freed blocks aren't reused and the working set climbs; **resets on reload** (defrag),
-  matching the owner's observation. The likely driver of the *per-turn* +150–230 MB.
+  a full-width keyed-ledger `.assign(getNumBuildingInfos())` realloc per touch. **Churn, not net accumulation**: the
+  first turn after a load is the first to allocate these working buffers, which makes them a candidate for the
+  first-turn jump. Not attributed by measurement.
 - **Save/serialization buffers** — the whole game state serialized each autosave (large, transient).
 - **True never-released DLL accumulators (small, ruled out as the big mover):** `CvPlayer`'s 8 history `hash_map`s
-  (~3.9 MB @T1338, survive reload); `CvContractBroker::m_workRequests` (measured-bounded). KB-scale, not the climb.
+  (~3.9 MB @T1338, survive reload); `CvContractBroker::m_workRequests` (measured-bounded). Too small to be the growth.
 
-**⚠ This split is REASONED, not measured.** Confirming it needs the delta measurement (scope caveat, top): capture
-working-set at an early-game state vs the late save, and whether it climbs on a *paused* turn (→ fragmentation/Python)
-vs tracks revealed-tiles/cities/units (→ EXE scene).
+Plot geometry stays at ~187 MiB from turn to turn. Named textures and unit models rise as art is seen for the first
+time, so newly seen art is part of the later growth; how much is not measured.
 
-**Conclusion for the ceiling hunt:** the structural levers that exist are (a) **flatten the remaining Building-outer
-2D array** (§2 — kills ~177k tiny blocks + their fragmentation), (b) the dense buildRate ledger (§3), (c) the
-allocation-churn pooling in turn processing. But the per-turn climb is fundamentally **legacy turn-processing
-churn**, so the sequencing ruling holds: finish the legacy cut first, then the climb is measurable and attributable
-against the cascade rather than a legacy/cascade mix.
+**Conclusion for the ceiling hunt:** the main lever is plot-graphics residency (§4). The DLL-side levers are minor:
+(a) **flatten the remaining Building-outer 2D array** (§2 — kills ~177k tiny blocks + their fragmentation), (b) the
+dense buildRate ledger (§3), (c) the allocation-churn pooling in turn processing.
+
+---
+
+## 6. Finding what grows — the `MemTrack` build
+
+The `MemTrack` config records the call stack behind every live block the DLL allocates. From `Sources/`, with the
+game closed:
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File ../Tools/_Build.ps1 MemTrack rebuild deploy
+```
+
+`Logs/MemTrack.log` gets one report when a game has loaded or started and one after every turn, each listing the call
+stacks whose live memory moved by 1 KiB or more since they were last listed. `python Tools/memtrack-report.py` names the
+functions, using `Build/MemTrack/CvGameCoreDLL.map`, so the map must come from the build that wrote the log.
+
+- **It sees the DLL's own `new` and nothing else.** Each report also prints the whole process's private memory: growth
+  there that is missing from the DLL total belongs to the EXE, to Python, or to memory the DLL gets some other way.
+- **⛔ A tracker must never move or enlarge a block.** The EXE frees memory the DLL allocated (the lists filled by
+  `CvGame::getPlotUnits` and `getGlobeLayers`), so it must receive the allocator's own address; a header in front of
+  the block corrupts the heap. All records are kept beside the heap.
+- ⚠ **A block the EXE frees stays listed until its address is used again**, so growth in a function the EXE calls is
+  not a leak until checked.
+- It writes its own file and not a spine event, because rendering and queueing one allocates through the `new` being measured.
 
 ## See also
 - [engine.md](engine.md) — the 32-bit/VC7.1 toolchain + the closed-EXE ABI that fixes the ceiling.
 - [spine.md](../spine.md) — the memory gauge and why its route is gone.
 - [../architecture/state-repositories.md](../cascade.md) — the derived-cache model (§3).
-- [../specs/validation.md](../specs/validation.md) — the parked memory hunt + the legacy cut it waits on.
+- [../specs/validation.md](../specs/validation.md) — turn time and memory as acceptance signals.

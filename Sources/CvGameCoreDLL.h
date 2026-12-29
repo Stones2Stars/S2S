@@ -241,10 +241,6 @@ int DECLARE_FLAGS(ECacheAccess::flags);
 //
 // Profiler
 //
-#ifdef USE_INTERNAL_PROFILER
-#define MEMTRACK
-#endif
-
 void startProfilingDLL(bool longLived);
 void stopProfilingDLL(bool longLived);
 //#define USE_INTERNAL_PROFILER
