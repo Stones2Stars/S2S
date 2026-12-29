@@ -85,19 +85,26 @@ teardown. Nothing reached `SaveRead.log`, which is why it read as a save-migrati
 
 ## Patching the EXE in memory
 
-A defect inside the closed EXE that no DLL call can avoid is fixed by overwriting its code in memory, in
+A defect inside the closed EXE that no DLL call can avoid is fixed by changing its code or data in memory, in
 `Infrastructure/CvEnginePatch`. The file on disk is never touched.
 
 - **⛔ Every patch checks the EXE's own bytes first**, at the address it changes and at the code that depends on the
   result. On any mismatch it writes nothing: another EXE build has other code at that address.
-- **Every patch reports itself** as `[GFX] enginePatch` in `Graphics.log`: `applied`, `unknownEngine` or
-  `protectFailed`.
+- **Every patch reports itself** as `[GFX] enginePatch` in `Graphics.log`: `applied`, `unknownEngine`, `protectFailed`,
+  or `nothingMapped` when the art packs were already unmapped.
 - **Motion blur is switched off this way.** The EXE draws a blur trail behind a unit when the player option Quick Moves
   is on, or when the unit has to move faster than its `getAnimationMaxSpeed`. To build it, `0x004C4240` unpacks the
   unit's texture to a 24-bit copy and never releases the copy: 192 KiB plus smaller sizes for a 256x256 skin, once per
   trail built. The patch makes the trail builder `0x004C4D40` return at once. Its only caller, `0x00610410`, already
   handles a trail that was not built (the EXE does the same for a very short path): it deletes the empty holder.
   Quick Moves keeps its speed and loses the streaks.
+- **The art packs are unmapped this way.** The EXE maps every `.fpk` whole when it opens it and keeps it mapped for the
+  session. Once a game is loaded, `unmapArtPacks` unmaps the views and clears them in the EXE's own file objects; the
+  EXE then takes the path it has for a pack that is not mapped, a seek and a read under the pack's lock.
+  - ⛔ **An open packed file can hold a pointer straight into the mapping** (`0x0040FEC0`, used by `0x00688930`), so the
+    packs are only unmapped on the game thread between loads. A file opened afterwards gets a copy in ordinary memory.
+  - Raw offsets into the EXE's objects are bound to one build, so this patch checks the EXE's timestamp and image size
+    as well as its code.
 
 ## Save / load
 

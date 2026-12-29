@@ -13,6 +13,13 @@ namespace CvEnginePatch
 	///	unit's texture per call. Runs once per process; later calls do nothing.
 	///</summary>
 	void disableMotionBlur();
+
+	///<summary>
+	///	Unmaps every open art pack (.fpk) to free its address space. The EXE then reads the packs with ordinary file
+	///	reads, which it already does for a pack it could not map. Call it on the game thread with no pack file open:
+	///	an open one can hold a pointer into the mapping.
+	///</summary>
+	void unmapArtPacks();
 }
 
 #endif // CV_ENGINE_PATCH_H

@@ -57,7 +57,8 @@ namespace
 		GFXF_VERB,
 		GFXF_DATA,
 		GFXF_SELECTED,
-		GFXF_PATCH
+		GFXF_PATCH,
+		GFXF_FREED_MIB
 	};
 
 	const char* gfx_domainPrefix(int iEventId)
@@ -119,6 +120,7 @@ namespace
 		case GFXF_DATA:              *peType = SFT_INT; return "data";
 		case GFXF_SELECTED:          *peType = SFT_INT; return "selected";
 		case GFXF_PATCH:             *peType = SFT_STR; return "patch";
+		case GFXF_FREED_MIB:         *peType = SFT_INT; return "freedMiB";
 		default:              *peType = SFT_INT;    return "?";
 		}
 	}
@@ -271,14 +273,18 @@ void gfxTraceStatement(const CvUnit* pUnit, const char* szVerb, int iData)
 		.addI(GFXF_SELECTED, pUnit->IsSelected() ? 1 : 0));
 }
 
-void gfxTraceEnginePatch(const char* szPatch, const char* szOutcome)
+void gfxTraceEnginePatch(const char* szPatch, const char* szOutcome, int iFreedMiB)
 {
 	gfx_ensureRegistered();
 
-	//	Level 0: one line per process, written even with logging off, because a report from a player depends on it.
-	eventSpine().emit(CvSpineEvent(EVENTKIND_DIAGNOSTIC, SD_GRAPHICS, GFXEVT_ENGINE_PATCH, 0)
-		.addStr(GFXF_PATCH, szPatch)
-		.addStr(GFXF_MOVE_OUTCOME, szOutcome));
+	//	Level 0: a line per game loaded at most, written even with logging off, because a player's report depends on it.
+	CvSpineEvent event(EVENTKIND_DIAGNOSTIC, SD_GRAPHICS, GFXEVT_ENGINE_PATCH, 0);
+	event.addStr(GFXF_PATCH, szPatch).addStr(GFXF_MOVE_OUTCOME, szOutcome);
+	if (iFreedMiB >= 0)
+	{
+		event.addI(GFXF_FREED_MIB, iFreedMiB);
+	}
+	eventSpine().emit(event);
 }
 
 void gfxTraceDefenderReject(int iX, int iY, int iUnitId, int iUnitType,

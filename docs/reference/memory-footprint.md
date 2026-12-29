@@ -6,7 +6,7 @@
 > Measured anchor: a late-game save (era 3, **185 cities / ~9,200 units / ~9,600 plots / 17 live players+teams**)
 > sits at **~2.2–2.4 GB working set**. ⛔ **The ceiling is ADDRESS SPACE, not working set**: a mapped file takes its
 > full size whether or not its pages are in RAM. `python Tools/measure-address-space.py` reads it from outside the
-> running game. Measured on the 9,600-plot test save, graphics paging OFF, one session:
+> running game. Measured on the 9,600-plot test save, graphics paging OFF, one session, art packs still mapped:
 >
 > | Moment | In use | Free |
 > |---|--:|--:|
@@ -16,7 +16,9 @@
 >
 > ⇒ **The first turn after a load is a large one-off (~+330 MiB); later turns add far less, and less each time:** private
 > memory rose ~15 MiB a turn over turns 3-8 and ~6 MiB a turn over turns 9-10. An idle game does not grow. ⛔ Never
-> multiply the first-turn figure by a turn count. The mod's FPKs hold **889 MiB** of the total for the whole session.
+> multiply the first-turn figure by a turn count. The art packs held **1,215 MiB** of that total (the
+> mod's 889, the base game's 326); the DLL unmaps them once a game has loaded
+> ([engine.md](engine.md#patching-the-exe-in-memory)), which leaves 3,111 MiB free at that point instead of ~1,900.
 > This doc attributes that number to structures, and answers "are textures loaded once or per-instance?".
 > ⛔ The only EXE-side window was the `workingSetMB`/`peakWorkingSetMB`/`pagefileMB` gauge (`GetProcessMemoryInfo`),
 > and **its route went with the route-table purge**; the script above is the way to read the process.
@@ -148,8 +150,8 @@ the (shared) Info, and per instance an index into the shared Info array.
   (214 MiB) beside ~36,000 static vertex sets (187 MiB): nearly two blocks per set, so most likely a fixed cost of each
   graphics buffer. The library that allocates them is not identified.
 - **⛔ FPK IS A RESIDENCY QUESTION, NOT A LOAD-TIME ONE — AND THE ART PATH IS NOT WHERE THE LOAD TIME GOES.**
-  Packed, the whole art set takes address space from the start (its pages enter RAM only when read); unpacked, assets
-  load on demand and the working set
+  Packed, the whole art set takes address space until the DLL unmaps the packs (its pages enter RAM only when read);
+  unpacked, assets load on demand and the working set
   climbs toward the same ceiling as the map is revealed. ⇒ **The memory difference is REAL AT LOAD and ERODES
   AS YOU PLAY**, which is why a mid-session comparison shows packed and unpacked as near-identical while a
   measurement taken at the loading screen shows a large saving. Both readings are true of different moments;
